@@ -151,7 +151,9 @@ export function MessageBusinessButton({
       const message =
         caughtError instanceof Error
           ? caughtError.message
-          : "Unable to start the conversation.";
+          : caughtError && typeof caughtError === "object" && "message" in caughtError
+            ? String((caughtError as { message?: unknown }).message || "Unable to start the conversation.")
+            : "Unable to start the conversation.";
 
       setError(message);
     } finally {
