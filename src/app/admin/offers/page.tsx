@@ -334,7 +334,7 @@ export default async function AdminOffers({
 
                           {offer.minimum_order_amount !== null ? (
                             <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                              Min â‚¹
+                              Min ₹
                               {formatNumber(
                                 offer.minimum_order_amount,
                               )}
@@ -343,7 +343,7 @@ export default async function AdminOffers({
 
                           {offer.maximum_discount_amount !== null ? (
                             <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                              Max â‚¹
+                              Max ₹
                               {formatNumber(
                                 offer.maximum_discount_amount,
                               )}
@@ -455,13 +455,13 @@ export default async function AdminOffers({
             {offers.length > 0 ? (
               <div className="flex flex-wrap gap-4 border-t bg-[var(--color-surface)] px-5 py-4 text-xs text-[var(--color-text-muted)]">
                 <span>Page {page} ({offers.length} offers)</span>
-                <span>â€¢</span>
+                <span>·</span>
                 <span>{activeCount} active</span>
-                <span>â€¢</span>
+                <span>·</span>
                 <span>{draftCount} draft</span>
-                <span>â€¢</span>
+                <span>·</span>
                 <span>{pausedCount} paused</span>
-                <span>â€¢</span>
+                <span>·</span>
                 <span>{featuredCount} featured</span>
               </div>
             ) : null}
@@ -598,7 +598,7 @@ function formatDiscount(offer: Offer) {
     offer.discount_value === null ||
     offer.discount_value === undefined
   ) {
-    return "â€”";
+    return "—";
   }
 
   if (offer.discount_type === "percentage") {
@@ -606,7 +606,7 @@ function formatDiscount(offer: Offer) {
   }
 
   if (offer.discount_type === "fixed") {
-    return `â‚¹${formatNumber(offer.discount_value)}`;
+    return `₹${formatNumber(offer.discount_value)}`;
   }
 
   return formatNumber(offer.discount_value);
@@ -620,13 +620,13 @@ function formatNumber(value: number) {
 
 function formatDate(value: string | null) {
   if (!value) {
-    return "â€”";
+    return "—";
   }
 
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
-    return "â€”";
+    return "—";
   }
 
   return new Intl.DateTimeFormat("en-IN", {
