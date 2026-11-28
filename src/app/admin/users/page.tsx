@@ -64,7 +64,7 @@ async function requireSuperAdmin() {
 }
 
 function formatDate(value: string | null) {
-  if (!value) return "â€”";
+  if (!value) return "—";
 
   return new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",
@@ -339,7 +339,7 @@ export default async function AdminUsers({
                           </td>
 
                           <td className="px-5 py-4">
-                            <p>{user.email || "â€”"}</p>
+                            <p>{user.email || "—"}</p>
 
                             {user.phone ? (
                               <p className="mt-1 text-xs text-[var(--color-text-muted)]">
@@ -351,13 +351,13 @@ export default async function AdminUsers({
                           <td className="px-5 py-4">
                             {user.city || user.state ? (
                               <>
-                                <p>{user.city || "â€”"}</p>
+                                <p>{user.city || "—"}</p>
                                 <p className="text-xs text-[var(--color-text-muted)]">
-                                  {user.state || user.country || "â€”"}
+                                  {user.state || user.country || "—"}
                                 </p>
                               </>
                             ) : (
-                              "â€”"
+                              "—"
                             )}
                           </td>
 
