@@ -109,22 +109,10 @@ export default function CommunityStories({ stories }: Props) {
   return (
     <>
       <section
-        aria-labelledby="community-stories-heading"
-        className="twimzi-home-stories mx-auto mb-1 w-full max-w-7xl border-0 bg-transparent px-4 py-2 sm:px-8 lg:px-10"
+        aria-label="Business stories"
+        className="twimzi-home-stories mx-auto w-full max-w-7xl border-0 bg-transparent px-4 py-2 sm:px-8 lg:px-10"
       >
-        <div className="mb-2 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="h-5 w-1 rounded-full bg-gradient-to-b from-[#8E07FB] via-[#1879FD] to-[#05CDFC]" aria-hidden="true" />
-            <h2 id="community-stories-heading" className="text-lg font-bold tracking-tight text-[#14243D] sm:text-xl">
-              Stories
-            </h2>
-          </div>
-          <span className="text-xs font-medium text-slate-500">
-            {groups.length} {groups.length === 1 ? "business" : "businesses"}
-          </span>
-        </div>
-
-        <div className="flex gap-4 overflow-x-auto pb-1 [scrollbar-width:thin]">
+        <div className="flex gap-4 overflow-x-auto pb-0 [scrollbar-width:none]">
           {groups.map((group) => {
             const latestStory = group.stories[0];
             return (
@@ -132,12 +120,12 @@ export default function CommunityStories({ stories }: Props) {
                 key={group.key}
                 type="button"
                 onClick={() => openGroup(group)}
-                className="group flex w-[80px] shrink-0 flex-col items-center gap-1 rounded-xl p-0.5 text-center transition duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1879FD] focus-visible:ring-offset-2"
+                className="group flex w-[72px] shrink-0 flex-col items-center gap-1 rounded-xl p-0.5 text-center transition duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1879FD] focus-visible:ring-offset-2"
                 aria-label={`View ${group.stories.length} stor${group.stories.length === 1 ? "y" : "ies"} from ${group.businessName}`}
               >
-                <span className="relative block rounded-[20px] bg-gradient-to-br from-[#8E07FB] via-[#1879FD] to-[#05CDFC] p-[2px] shadow-[0_4px_14px_rgba(24,121,253,0.12)] transition duration-200 group-hover:shadow-[0_8px_22px_rgba(24,121,253,0.2)]">
-                  <span className="block rounded-[18px] bg-white p-[3px]">
-                    <span className="block h-[64px] w-[64px] overflow-hidden rounded-[12px] bg-slate-100">
+                <span className="relative block h-[66px] w-[66px] rounded-full bg-gradient-to-br from-[#F97316] via-[#0D9488] to-[#FDBA74] p-[2px] transition duration-200 group-hover:scale-[1.03]">
+                  <span className="block h-full w-full rounded-full bg-white p-[2px]">
+                    <span className="block h-full w-full overflow-hidden rounded-full bg-slate-100">
                       <img
                         src={latestStory.imageUrl}
                         alt=""
