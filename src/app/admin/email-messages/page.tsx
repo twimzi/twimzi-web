@@ -72,9 +72,9 @@ export default function AdminEmailMessagesPage() {
   const [selectedMessage, setSelectedMessage] = useState<MailboxMessage | null>(null);
 
   const rawRecipientEmails = useMemo(() => {
-    const bracketedAddresses = Array.from(recipientsText.matchAll(/<\\s*([^<>]+?)\\s*>/g), (match) => match[1]);
-    const remainingText = recipientsText.replace(/[^,\\n;]*<\\s*[^<>]+?\\s*>/g, " ");
-    return [...bracketedAddresses, ...remainingText.split(/[\\s,;]+/)]
+    const bracketedAddresses = Array.from(recipientsText.matchAll(/<\s*([^<>]+?)\s*>/g), (match) => match[1]);
+    const remainingText = recipientsText.replace(/[^,\n;]*<\s*[^<>]+?\s*>/g, " ");
+    return [...bracketedAddresses, ...remainingText.split(/[\s,;]+/)]
       .map((value) => value.trim().replace(/^["']+|["']+$/g, "").replace(/^mailto:/i, "").toLowerCase())
       .filter(Boolean);
   }, [recipientsText]);
