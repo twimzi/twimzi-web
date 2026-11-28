@@ -56,7 +56,7 @@ async function expect(connection: SmtpConnection, expected: string[]) {
       }),
     ]);
     const code = response.slice(0, 3);
-    if (!expected.includes(code)) throw new Error("SMTP server rejected a command (" + code + "): " + response.replace(/\\s+/g, " ").slice(4, 304));
+    if (!expected.includes(code)) throw new Error("SMTP server rejected a command (" + code + "): " + response.replace(/\s+/g, " ").slice(4, 304));
     return response;
   } finally {
     if (timeout) clearTimeout(timeout);
