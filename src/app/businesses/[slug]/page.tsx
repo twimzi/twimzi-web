@@ -9,6 +9,7 @@ import { MessageBusinessButton } from "@/components/messaging/message-business-b
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
+import { BadgeCheck, MessageCircle, Sparkles } from "lucide-react";
 
 type Business = {
   id: string;
@@ -188,7 +189,7 @@ function formatPrice(value: number | null): string | null {
     return null;
   }
 
-  return `â‚¹${value.toLocaleString("en-IN", {
+  return `₹${value.toLocaleString("en-IN", {
     maximumFractionDigits: 2,
   })}`;
 }
@@ -249,7 +250,7 @@ function formatOfferValue(offer: Offer): string | null {
     discountType === "amount" ||
     discountType === "flat"
   ) {
-    return `â‚¹${discountValue.toLocaleString("en-IN")} OFF`;
+    return `₹${discountValue.toLocaleString("en-IN")} OFF`;
   }
 
   return `${discountValue}`;
@@ -599,7 +600,7 @@ export default async function BusinessDetailPage({
     url: canonicalUrl,
     description:
       business.description?.trim() ||
-      `${business.business_name} on Twimzi â€” discover products, services, offers and business information.`,
+      `${business.business_name} on Twimzi — discover products, services, offers and business information.`,
   };
 
   if (logoUrl) {
@@ -740,7 +741,7 @@ export default async function BusinessDetailPage({
 
                     {business.verification_status === "verified" && (
                       <span className="rounded-full bg-[var(--color-primary-light)] px-3 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">
-                        âœ“ Verified
+                        <><BadgeCheck className="mr-1 inline-block h-3.5 w-3.5" aria-hidden="true" /> Verified</>
                       </span>
                     )}
                   </div>
@@ -899,7 +900,7 @@ export default async function BusinessDetailPage({
                   ) : (
                     <div className="mt-5 rounded-2xl bg-[var(--color-surface)] px-5 py-8 text-center">
                       <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-primary-light)] text-lg">
-                        ðŸ’¬
+                        <MessageCircle className="h-5 w-5 text-[var(--color-primary)]" aria-hidden="true" />
                       </div>
 
                       <p className="mt-3 text-sm font-semibold text-[var(--color-text)]">
@@ -1098,7 +1099,7 @@ export default async function BusinessDetailPage({
                             <p className="mt-1 text-xs text-[var(--color-text-light)]">
                               {[product.brand, product.model]
                                 .filter(Boolean)
-                                .join(" â€¢ ")}
+                                .join(" · ")}
                             </p>
                           )}
 
@@ -1344,7 +1345,7 @@ export default async function BusinessDetailPage({
               posts.length === 0 && (
                 <section className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-10 text-center shadow-sm">
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-primary-light)] text-2xl">
-                    âœ¦
+                    <Sparkles className="h-6 w-6 text-[var(--color-primary)]" aria-hidden="true" />
                   </div>
 
                   <h2 className="mt-4 text-lg font-bold text-[var(--color-text)]">
@@ -1404,7 +1405,7 @@ export default async function BusinessDetailPage({
                   <p className="text-2xl font-bold text-[#05CDFC]">
                     {business.average_rating !== null
                       ? Number(business.average_rating).toFixed(1)
-                      : "â€”"}
+                      : "—"}
                   </p>
 
                   <p className="mt-1 text-xs font-medium text-[var(--color-text-muted)]">
