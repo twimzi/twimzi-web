@@ -11,7 +11,7 @@ export const siteConfig = {
     markPath: "/twimzi-mark.png",
   },
   seo: {
-    title: "Twimzi â€” Digital Operating System for Every Local Business",
+    title: "Twimzi — Digital Operating System for Every Local Business",
     description:
       "Discover businesses, products, services and offers near you with Twimzi.",
     keywords: [
