@@ -89,7 +89,7 @@ export default async function HomePage() {
 
   return (
     <main className="twimzi-home min-h-screen bg-white">
-      <div className="mx-auto w-full max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl px-4 pt-2 sm:px-6 lg:px-8">
         <CommunityStories stories={stories} />
       </div>
       <HomePreviewHero />
