@@ -431,7 +431,7 @@ export default function BusinessGrowthCenterPage() {
                     includeMargin
                     role="img"
                     aria-label={`QR code for ${business.business_name}`}
-                    imageSettings={{ src: "/twimzi-mark.png", height: 38, width: 38, excavate: true }}
+                    imageSettings={{ src: `${SITE_URL}/twimzi-mark.png`, height: 38, width: 38, excavate: true }}
                   />
                 </div>
               </div>
