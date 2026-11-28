@@ -1640,23 +1640,17 @@ main :is(.focus\:ring-blue-300,.focus\:ring-blue-500) { --tw-ring-color: rgba(13
 /* Final homepage-only composition: compact stories strip + clean pattern-led hero.
    These overrides intentionally target only the stories and hero sections. */
 .twimzi-home-stories {
-  border-bottom: 1px solid #EEF2F4;
-  background: rgba(255,255,255,.96);
+  border-bottom: 0;
+  background: transparent;
 }
 .twimzi-home-stories > div:last-child {
   scrollbar-width: thin;
   scrollbar-color: #D8C7FA transparent;
 }
-.twimzi-home-stories button > span:first-child {
-  border-radius: 14px !important;
-  padding: 2px !important;
-  background: linear-gradient(135deg,#F97316,#0D9488,#FDBA74) !important;
-}
-.twimzi-home-stories button > span:first-child > span {
-  border-radius: 12px !important;
-}
+.twimzi-home-stories button > span:first-child,
+.twimzi-home-stories button > span:first-child > span,
 .twimzi-home-stories button > span:first-child > span > span {
-  border-radius: 9px !important;
+  border-radius: 9999px !important;
 }
 .twimzi-home-hero {
   min-height: 0 !important;
