@@ -409,32 +409,42 @@ export default function BusinessGrowthCenterPage() {
           <div className="rounded-3xl border border-[var(--color-border)] bg-white p-4 shadow-sm sm:p-5">
             <div
               id="twimzi-business-qr-print-card"
-              className="mx-auto max-w-[360px] rounded-[2rem] border border-blue-100 bg-gradient-to-b from-blue-50 via-white to-cyan-50 px-4 py-6 text-center sm:px-5"
+              className="relative mx-auto max-w-[390px] overflow-hidden rounded-[28px] border border-[#DCEBE9] bg-white p-5 text-center shadow-[0_18px_50px_rgba(15,80,85,0.12)] sm:p-6"
             >
-              <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[var(--color-primary)]/20 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-primary-dark)]">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-primary-light)]">
-                  <QrCode className="h-4 w-4" />
-                </span>
-                Twimzi Business Profile
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-[#0D9488] via-[#38BDF8] to-[#F97316]" />
+              <div className="flex items-center justify-between gap-3 border-b border-[#E7F0EF] pb-4">
+                <img src="/twimzi-logo.png" alt="Twimzi" className="h-9 w-auto max-w-[116px] object-contain object-left" />
+                <span className="rounded-full bg-[#EAF7F5] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#0D766F]">Business profile</span>
               </div>
-              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-[var(--color-text)]">Here&apos;s your Twimzi QR</h2>
-              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Scan to discover this business on Twimzi.</p>
-              <div className="mx-auto mt-5 w-fit rounded-[1.5rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-blue-400 p-1.5 shadow-[var(--shadow-primary)]">
-                <div className="rounded-[1.25rem] bg-white p-2">
+              <div className="pt-5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0D9488]">Discover on Twimzi</p>
+                <h2 className="mt-2 break-words text-[25px] font-extrabold leading-tight tracking-[-0.035em] text-[#14243D]">{business.business_name}</h2>
+                <p className="mt-1 text-xs font-medium text-[#64748B]">{business.business_type || "Business"}{business.established_year ? ` · Est. ${business.established_year}` : ""}</p>
+              </div>
+              <div className="mx-auto mt-5 w-fit rounded-[26px] bg-gradient-to-br from-[#0D9488] via-[#38BDF8] to-[#F97316] p-[3px] shadow-[0_10px_26px_rgba(13,148,136,0.16)]">
+                <div className="rounded-[23px] bg-white p-2.5">
                   <QRCodeSVG
                     id="twimzi-business-qr"
                     value={profileUrl}
-                    size={228}
+                    size={224}
                     level="H"
                     includeMargin
                     role="img"
                     aria-label={`QR code for ${business.business_name}`}
+                    imageSettings={{ src: "/twimzi-mark.png", height: 38, width: 38, excavate: true }}
                   />
                 </div>
               </div>
-              <p className="mt-4 break-words text-lg font-bold text-[var(--color-text)]">{business.business_name}</p>
-              <p className="mt-1 text-xs leading-5 text-[var(--color-text-secondary)]">Scan with your phone camera to open this profile.</p>
-              <p className="mt-3 break-all text-[11px] font-medium text-[var(--color-primary-dark)]">{profileUrl}</p>
+              <div className="mt-5 rounded-2xl bg-[#F2F9F8] px-4 py-3">
+                <p className="text-sm font-bold text-[#14243D]">Scan. Connect. Grow.</p>
+                <p className="mt-1 text-xs leading-5 text-[#526579]">Scan this code with your phone camera to visit our business profile.</p>
+              </div>
+              <p className="mt-4 break-all text-[11px] font-semibold text-[#0D766F]">{profileUrl}</p>
+              <div className="mt-4 flex items-center justify-center gap-2 border-t border-[#E7F0EF] pt-3">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748B]">Powered by</span>
+                <img src="/twimzi-mark.png" alt="" className="h-4 w-4 object-contain" />
+                <span className="text-xs font-extrabold tracking-wide text-[#14243D]">TWIMZI</span>
+              </div>
             </div>
             <div id="twimzi-business-qr-print-actions" className="mx-auto mt-4 grid max-w-[360px] gap-2 sm:grid-cols-2">
               <button type="button" onClick={downloadQr} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-3 py-3 text-sm font-semibold text-white">
