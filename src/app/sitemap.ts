@@ -54,6 +54,26 @@ type PublicCatalogItem = {
   created_at?: string | null;
 };
 
+function getSitemapImageUrl(value: string | null | undefined): string | undefined {
+  if (!value) return undefined;
+
+  try {
+    const imageUrl = new URL(value);
+    // Raw ampersands in image query strings can be emitted as invalid XML
+    // entity references by sitemap serialization. Skip only this image
+    // metadata entry; keep the page URL and on-page featured image intact.
+    if (imageUrl.protocol !== "https:" || value.includes("&")) {
+      console.warn("Skipping sitemap image URL that is not XML-safe:", imageUrl.origin + imageUrl.pathname);
+      return undefined;
+    }
+
+    return imageUrl.toString();
+  } catch {
+    console.warn("Skipping invalid sitemap image URL:", value);
+    return undefined;
+  }
+}
+
 function slugPart(value: string): string {
   return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
@@ -131,12 +151,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (!post.slug) continue;
         const modifiedValue = post.updated_at ?? post.published_at;
         const modified = modifiedValue ? new Date(modifiedValue) : now;
+        const imageUrl = getSitemapImageUrl(post.featured_image_url);
         blogPages.push({
           url: `${siteConfig.url}/news/${encodeURIComponent(post.slug)}`,
           lastModified: Number.isNaN(modified.getTime()) ? now : modified,
           changeFrequency: "daily",
           priority: 0.7,
-          ...(post.featured_image_url ? { images: [post.featured_image_url] } : {}),
+          ...(imageUrl ? { images: [imageUrl] } : {}),
         });
       }
     }
@@ -155,12 +176,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (!post.slug) continue;
         const modifiedValue = post.updated_at ?? post.published_at;
         const modified = modifiedValue ? new Date(modifiedValue) : now;
+        const imageUrl = getSitemapImageUrl(post.featured_image_url);
         blogPages.push({
           url: `${siteConfig.url}/blog/${encodeURIComponent(post.slug)}`,
           lastModified: Number.isNaN(modified.getTime()) ? now : modified,
           changeFrequency: "monthly",
           priority: 0.65,
-          ...(post.featured_image_url ? { images: [post.featured_image_url] } : {}),
+          ...(imageUrl ? { images: [imageUrl] } : {}),
         });
       }
     }
