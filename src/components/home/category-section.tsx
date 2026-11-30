@@ -170,11 +170,74 @@ function getCategoryHref(category: Category) {
 
 const iconTheme = "bg-[#e8edf2] text-[var(--color-primary-dark)]";
 
+type PublicLocation = {
+  city: string;
+  state: string;
+  count: number;
+};
+
+const INDIA_CITIES = [
+  "Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai", "Kolkata",
+  "Pune", "Ahmedabad", "Jaipur", "Surat", "Lucknow", "Kanpur",
+  "Nagpur", "Indore", "Bhopal", "Patna", "Vadodara", "Ludhiana",
+  "Coimbatore", "Kochi", "Chandigarh", "Amritsar", "Jalandhar",
+  "Visakhapatnam", "Nashik", "Rajkot", "Gurugram", "Noida",
+];
+
+function slugPart(value: string) {
+  return value.trim().toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+}
+
+function getCityLocation(city: string, locations: PublicLocation[]) {
+  const aliases: Record<string, string[]> = {
+    Bengaluru: ["bengaluru", "bangalore"],
+    Delhi: ["delhi", "new delhi"],
+    Gurugram: ["gurugram", "gurgaon"],
+  };
+  const candidates = (aliases[city] ?? [city]).map((value) => value.toLowerCase());
+  return locations.find((location) => candidates.includes(location.city.trim().toLowerCase()));
+}
+
+function CityTicker({ locations }: { locations: PublicLocation[] }) {
+  const cities = INDIA_CITIES.map((city) => {
+    const location = getCityLocation(city, locations);
+    const href = location && location.count >= 5
+      ? `/businesses/location/${encodeURIComponent(`${slugPart(location.city)}-${slugPart(location.state)}`)}`
+      : null;
+    return { city, href };
+  });
+
+  const renderCities = (copy: boolean) => cities.map(({ city, href }, index) => {
+    const className = "twimzi-city-ticker-item";
+    const content = href
+      ? <Link className={className} href={href}>{city}</Link>
+      : <span className={className} title="More business listings coming soon">{city}</span>;
+
+    return (
+      <span className="twimzi-city-ticker-entry" key={`${copy ? "copy" : "primary"}-${city}`}>
+        {content}
+        <span aria-hidden="true" className="twimzi-city-ticker-separator">{index === cities.length - 1 ? "✦" : "•"}</span>
+      </span>
+    );
+  });
+
+  return (
+    <div className="twimzi-city-ticker" aria-label="Explore major cities across India">
+      <div className="twimzi-city-ticker-track">
+        <div className="twimzi-city-ticker-group">{renderCities(false)}</div>
+        <div className="twimzi-city-ticker-group" aria-hidden="true">{renderCities(true)}</div>
+      </div>
+    </div>
+  );
+}
+
 export function CategorySection({
   categories,
+  locations,
   error = false,
 }: {
   categories: Category[];
+  locations: PublicLocation[];
   error?: boolean;
 }) {
   const sortedCategories = [...categories]
@@ -189,6 +252,7 @@ export function CategorySection({
   return (
     <section className="twimzi-home-section bg-white py-16 sm:py-20">
       <Container>
+        <CityTicker locations={locations} />
         <SectionHeading
           eyebrow="Discover"
           title="Explore by category"
