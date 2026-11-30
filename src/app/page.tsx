@@ -73,15 +73,26 @@ export default async function HomePage() {
   const [
     { data: businessData },
     { data: categoryData, error: categoryError },
+    { data: locationData, error: locationError },
     stories,
   ] = await Promise.all([
     supabase.rpc("get_public_businesses", { p_search: null, p_limit: 50, p_offset: 0 }),
     supabase.rpc("get_public_categories"),
+    supabase.rpc("get_public_business_locations"),
     getPreviewStories(),
   ]);
 
   const businesses = (businessData ?? []) as Business[];
   const categories = (categoryData ?? []) as Category[];
+  const locationCounts = new Map<string, { city: string; state: string; count: number }>();
+  for (const item of (locationData ?? []) as Array<{ city: string; state: string }>) {
+    if (!item.city?.trim() || !item.state?.trim()) continue;
+    const key = `${item.city.trim().toLowerCase()}|${item.state.trim().toLowerCase()}`;
+    const existing = locationCounts.get(key);
+    if (existing) existing.count += 1;
+    else locationCounts.set(key, { city: item.city.trim(), state: item.state.trim(), count: 1 });
+  }
+  const publicLocations = [...locationCounts.values()];
   const featured = businesses.filter((business) => business.is_featured === true).slice(0, 6);
   const latest = [...businesses]
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
@@ -94,7 +105,7 @@ export default async function HomePage() {
       </div>
       <HomePreviewHero />
       <BusinessCta />
-      <CategorySection categories={categories} error={Boolean(categoryError)} />
+      <CategorySection categories={categories} locations={publicLocations} error={Boolean(categoryError)} />
       <BusinessSections featured={featured} latest={latest} />
       <section className="bg-[#F7FAFA] py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
