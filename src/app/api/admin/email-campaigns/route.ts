@@ -16,5 +16,24 @@ export async function GET() {
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) return NextResponse.json({ error: "Campaign history could not be loaded." }, { status: 500 });
-  return NextResponse.json({ campaigns: data ?? [] });
+
+  const campaignIds = (data ?? []).map((campaign) => campaign.id);
+  const { data: recipientRows, error: recipientError } = campaignIds.length
+    ? await supabase.from("email_campaign_recipients").select("campaign_id,status").in("campaign_id", campaignIds)
+    : { data: [], error: null };
+  if (recipientError) return NextResponse.json({ error: "Campaign recipient outcomes could not be loaded." }, { status: 500 });
+
+  const suppressedByCampaign = new Map<string, number>();
+  for (const recipient of recipientRows ?? []) {
+    if (recipient.status === "suppressed") {
+      suppressedByCampaign.set(recipient.campaign_id, (suppressedByCampaign.get(recipient.campaign_id) ?? 0) + 1);
+    }
+  }
+
+  return NextResponse.json({
+    campaigns: (data ?? []).map((campaign) => ({
+      ...campaign,
+      suppressed_count: suppressedByCampaign.get(campaign.id) ?? 0,
+    })),
+  });
 }
