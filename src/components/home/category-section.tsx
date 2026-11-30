@@ -210,7 +210,7 @@ function CityTicker({ locations }: { locations: PublicLocation[] }) {
   const renderCities = (copy: boolean) => cities.map(({ city, href }, index) => {
     const className = "twimzi-city-ticker-item";
     const content = href
-      ? <Link className={className} href={href}>{city}</Link>
+      ? <Link className={className} href={href} tabIndex={copy ? -1 : undefined}>{city}</Link>
       : <span className={className} title="More business listings coming soon">{city}</span>;
 
     return (
