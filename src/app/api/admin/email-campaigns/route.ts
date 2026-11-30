@@ -19,21 +19,25 @@ export async function GET() {
 
   const campaignIds = (data ?? []).map((campaign) => campaign.id);
   const { data: recipientRows, error: recipientError } = campaignIds.length
-    ? await supabase.from("email_campaign_recipients").select("campaign_id,status").in("campaign_id", campaignIds)
+    ? await supabase.from("email_campaign_recipients").select("campaign_id,status").in("campaign_id", campaignIds).limit(50000)
     : { data: [], error: null };
   if (recipientError) return NextResponse.json({ error: "Campaign recipient outcomes could not be loaded." }, { status: 500 });
 
-  const suppressedByCampaign = new Map<string, number>();
+  const outcomesByCampaign = new Map<string, { accepted: number; failed: number; suppressed: number }>();
   for (const recipient of recipientRows ?? []) {
-    if (recipient.status === "suppressed") {
-      suppressedByCampaign.set(recipient.campaign_id, (suppressedByCampaign.get(recipient.campaign_id) ?? 0) + 1);
-    }
+    const counts = outcomesByCampaign.get(recipient.campaign_id) ?? { accepted: 0, failed: 0, suppressed: 0 };
+    if (recipient.status === "accepted") counts.accepted += 1;
+    if (recipient.status === "failed") counts.failed += 1;
+    if (recipient.status === "suppressed") counts.suppressed += 1;
+    outcomesByCampaign.set(recipient.campaign_id, counts);
   }
 
   return NextResponse.json({
-    campaigns: (data ?? []).map((campaign) => ({
-      ...campaign,
-      suppressed_count: suppressedByCampaign.get(campaign.id) ?? 0,
-    })),
+    campaigns: (data ?? []).map((campaign) => {
+      const outcomes = outcomesByCampaign.get(campaign.id);
+      return outcomes
+        ? { ...campaign, accepted_count: outcomes.accepted, failed_count: outcomes.failed, suppressed_count: outcomes.suppressed }
+        : { ...campaign, suppressed_count: 0 };
+    }),
   });
 }
