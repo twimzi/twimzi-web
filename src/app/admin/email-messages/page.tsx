@@ -17,6 +17,7 @@ type CampaignRecord = {
   total_recipients: number;
   accepted_count: number;
   failed_count: number;
+  suppressed_count: number;
   created_at: string;
 };
 
@@ -166,6 +167,8 @@ export default function AdminEmailMessagesPage() {
     setStatus(null);
     let accepted = 0;
     let failed = 0;
+    let suppressed = 0;
+    const campaignDiagnostics: string[] = [];
     const batches = Array.from({ length: campaignRecipients.length }, (_, index) => campaignRecipients.slice(index, index + 1));
     try {
       for (let index = 0; index < batches.length; index++) {
@@ -176,7 +179,7 @@ export default function AdminEmailMessagesPage() {
           body: JSON.stringify({ recipients: batches[index], subject, body, templateId, campaignName: batches.length > 1 ? campaignName + " (" + (index + 1) + "/" + batches.length + ")" : campaignName, consentConfirmed, allowResendPreviouslyContacted: resendPreviouslyContactedSet.has(batches[index][0]) }),
         });
         const responseText = await response.text();
-        let result: { error?: string; sent?: number; failed?: number; suppressed?: number; failedRecipients?: Array<{ email: string; reason: string }>; suppressedRecipients?: Array<{ email: string; reason: string }> };
+        let result: { error?: string; message?: string; sent?: number; failed?: number; suppressed?: number; failedRecipients?: Array<{ email: string; reason: string }>; suppressedRecipients?: Array<{ email: string; reason: string }> };
         try {
           result = JSON.parse(responseText);
         } catch {
@@ -192,17 +195,22 @@ export default function AdminEmailMessagesPage() {
           throw new Error((result.error || "Batch " + (index + 1) + " could not be sent.") + " Earlier batches accepted " + accepted + " email(s).");
         }
         accepted += Number(result.sent || 0);
-        failed += Number(result.failed || 0) + Number(result.suppressed || 0);
+        failed += Number(result.failed || 0);
+        suppressed += Number(result.suppressed || 0);
         const diagnosticLines = [
           ...(Array.isArray(result.failedRecipients) ? result.failedRecipients.map((item: { email: string; reason: string }) => "SMTP failed — " + item.email + ": " + item.reason) : []),
           ...(Array.isArray(result.suppressedRecipients) ? result.suppressedRecipients.map((item: { email: string; reason: string }) => "Suppressed — " + item.email + ": " + item.reason) : []),
         ];
+        campaignDiagnostics.push(...diagnosticLines);
         setStatus({
-          kind: diagnosticLines.length ? "error" : "success",
-          text: "Batch " + (index + 1) + " of " + batches.length + ": " + Number(result.sent || 0) + " accepted, " + Number(result.failed || 0) + " SMTP failed, " + Number(result.suppressed || 0) + " suppressed." + (diagnosticLines.length ? "\\n" + diagnosticLines.join("\\n") : ""),
+          kind: Number(result.failed || 0) > 0 || Number(result.suppressed || 0) > 0 ? "error" : "success",
+          text: "Batch " + (index + 1) + " of " + batches.length + ": " + Number(result.sent || 0) + " accepted, " + Number(result.failed || 0) + " SMTP failed, " + Number(result.suppressed || 0) + " suppressed." + (result.message ? "\\n" + result.message : "") + (diagnosticLines.length ? "\\n" + diagnosticLines.join("\\n") : ""), 
         });
       }
-      setStatus({ kind: failed ? "error" : "success", text: accepted + " of " + campaignRecipients.length + " new emails accepted by Hostinger SMTP. " + failed + " failed or suppressed. " + alreadyContactedRecipients.length + " previously contacted address(es) skipped; " + selectedResendRecipients.length + " selected for resend." });
+      setStatus({
+        kind: failed || suppressed ? "error" : "success",
+        text: accepted + " of " + campaignRecipients.length + " new emails accepted by Hostinger SMTP. " + failed + " SMTP failed; " + suppressed + " suppressed before sending. " + alreadyContactedRecipients.length + " previously contacted address(es) skipped; " + selectedResendRecipients.length + " selected for resend." + (campaignDiagnostics.length ? "\\n" + campaignDiagnostics.join("\\n") : ""),
+      });
     } catch (error) {
       setStatus({ kind: "error", text: (error instanceof Error ? error.message : "Campaign could not be sent.") + " Accepted so far: " + accepted + "." });
     } finally {
@@ -480,7 +488,7 @@ export default function AdminEmailMessagesPage() {
 
       {tab === "automations" && <div className="rounded-2xl border border-white/80 bg-white/90 p-6 shadow-[0_12px_34px_rgba(24,45,100,0.08)] backdrop-blur sm:p-8"><div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary)]"><Clock3 size={22} /></div><h2 className="mt-4 text-xl font-bold">Email automations</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)]">Twimzi now has a central branded template library. The first two templates are connected to the existing queue; the remaining templates are ready for their matching product events to be connected.</p><div className="mt-5 grid gap-3 sm:grid-cols-2">{[["Welcome new businesses", "Sent after a business registration is queued", "Active"], ["Profile completion reminder", "Scheduled 3 days after registration; cancelled when the profile is complete", "Active"], ["Business listing approved", "Approval notification template is ready; approval event not connected", "Template ready"], ["Claim your business", "Business ownership invitation template is ready; claim event not connected", "Template ready"], ["New customer enquiry", "Enquiry notification template is ready; enquiry event not connected", "Template ready"], ["Support request received", "Support acknowledgement template is ready; ticket event not connected", "Template ready"], ["Account security notice", "Security notification template is ready; auth event not connected", "Template ready"], ["Business profile update", "Profile update template is ready; update event not connected", "Template ready"], ["Marketing unsubscribe", "Signed unsubscribe links and suppression checks remain enabled", "Active"], ["Campaign audit trail", "Campaign and per-recipient SMTP outcomes are stored", "Active"]].map(([name, trigger, state]) => <div key={name} className="rounded-xl border border-[var(--color-border)] p-4"><div className="flex items-center justify-between gap-2"><p className="font-semibold">{name}</p><span className={state === "Active" ? "rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase text-emerald-700" : "rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase text-slate-600"}>{state}</span></div><p className="mt-1 text-sm text-[var(--color-text-muted)]">{trigger}</p></div>)}</div><div className="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900"><strong>Scheduler required:</strong> configure Hostinger Cron Jobs to POST to <code>/api/cron/email-automation</code> every 5 minutes with header <code>Authorization: Bearer YOUR_EMAIL_AUTOMATION_CRON_SECRET</code>. Keep the secret private.</div></div>}
 
-      {tab === "history" && <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white"><div className="border-b border-[var(--color-border)] p-5"><h2 className="font-bold">Campaign history</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">SMTP acceptance and failures; not inbox delivery confirmation.</p></div>{historyLoading ? <p className="p-8 text-center text-sm">Loading campaigns…</p> : campaigns.length === 0 ? <p className="p-8 text-center text-sm text-[var(--color-text-muted)]">No campaign records yet.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-gray-50 text-xs uppercase"><tr><th className="p-4">Campaign</th><th className="p-4">Status</th><th className="p-4">Recipients</th><th className="p-4">Accepted</th><th className="p-4">Failed</th><th className="p-4">Created</th></tr></thead><tbody>{campaigns.map((item) => <tr key={item.id} className="border-t"><td className="p-4"><strong>{item.name}</strong><p className="text-xs text-gray-500">{item.subject}</p></td><td className="p-4 capitalize">{String(item.status).replaceAll("_", " ")}</td><td className="p-4">{item.total_recipients}</td><td className="p-4">{item.accepted_count}</td><td className="p-4">{item.failed_count}</td><td className="p-4">{new Date(item.created_at).toLocaleString()}</td></tr>)}</tbody></table></div>}</div>}
+      {tab === "history" && <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white"><div className="border-b border-[var(--color-border)] p-5"><h2 className="font-bold">Campaign history</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">SMTP acceptance and failures; not inbox delivery confirmation.</p></div>{historyLoading ? <p className="p-8 text-center text-sm">Loading campaigns…</p> : campaigns.length === 0 ? <p className="p-8 text-center text-sm text-[var(--color-text-muted)]">No campaign records yet.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-gray-50 text-xs uppercase"><tr><th className="p-4">Campaign</th><th className="p-4">Status</th><th className="p-4">Recipients</th><th className="p-4">Accepted</th><th className="p-4">SMTP failed</th><th className="p-4">Suppressed</th><th className="p-4">Created</th></tr></thead><tbody>{campaigns.map((item) => <tr key={item.id} className="border-t"><td className="p-4"><strong>{item.name}</strong><p className="text-xs text-gray-500">{item.subject}</p></td><td className="p-4 capitalize">{String(item.status).replaceAll("_", " ")}</td><td className="p-4">{item.total_recipients}</td><td className="p-4">{item.accepted_count}</td><td className="p-4">{item.failed_count}</td><td className="p-4">{item.suppressed_count}</td><td className="p-4">{new Date(item.created_at).toLocaleString()}</td></tr>)}</tbody></table></div>}</div>}
     </div>
   );
 }
