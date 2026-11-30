@@ -389,12 +389,35 @@ export async function POST(request: Request) {
         await supabase.from("email_campaign_recipients").update({ status: "failed", error_message: reason }).eq("campaign_id", campaign.id).eq("email", recipient);
       }
     }
-    await supabase.from("email_campaigns").update({ status: failed.length ? (sent ? "partially_sent" : "failed") : "sent", accepted_count: sent, failed_count: failed.length + suppressedRecipients.length, completed_at: new Date().toISOString() }).eq("id", campaign.id);
-    if (sent === 0) {
-      return NextResponse.json({ error: "No emails were accepted by SMTP. Check Hostinger SMTP settings or recipient suppression.", campaignId: campaign.id, suppressed: suppressedRecipients.length }, { status: 502 });
-    }
-    const message = `${sent} of ${recipients.length} emails accepted by Hostinger SMTP for "${campaignName}". ${failed.length} failed; ${suppressedRecipients.length} unsubscribed/suppressed.`;
-    return NextResponse.json({ ok: failed.length === 0 && suppressedRecipients.length === 0, campaignId: campaign.id, sent, failed: failed.length, suppressed: suppressedRecipients.length, failedRecipients: failed, suppressedRecipients: suppressedDetails, message }, { status: failed.length || suppressedRecipients.length ? 207 : 200 });
+    const campaignStatus = failed.length
+      ? (sent ? "partially_sent" : "failed")
+      : sent
+        ? "sent"
+        : "completed";
+    await supabase.from("email_campaigns").update({
+      status: campaignStatus,
+      accepted_count: sent,
+      // Suppressions are compliance exclusions, not SMTP delivery failures.
+      failed_count: failed.length,
+      completed_at: new Date().toISOString(),
+    }).eq("id", campaign.id);
+
+    const message = sent > 0
+      ? `${sent} of ${recipients.length} emails accepted by Hostinger SMTP for "${campaignName}". ${failed.length} SMTP failed; ${suppressedRecipients.length} suppressed before sending.`
+      : failed.length > 0
+        ? `No emails were accepted by Hostinger SMTP. ${failed.length} SMTP failure(s); ${suppressedRecipients.length} recipient(s) were suppressed.`
+        : `No emails were sent because all ${suppressedRecipients.length} recipient(s) were suppressed before reaching SMTP. ${suppressedDetails.map((item) => item.email + ": " + item.reason).join(" ")}`;
+
+    return NextResponse.json({
+      ok: failed.length === 0 && suppressedRecipients.length === 0,
+      campaignId: campaign.id,
+      sent,
+      failed: failed.length,
+      suppressed: suppressedRecipients.length,
+      failedRecipients: failed,
+      suppressedRecipients: suppressedDetails,
+      message,
+    }, { status: failed.length ? (sent ? 207 : 502) : (suppressedRecipients.length ? 207 : 200) });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to send email.";
     return NextResponse.json({ error: message }, { status: 500 });
