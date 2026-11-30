@@ -2161,3 +2161,92 @@ main :is(.focus\:ring-blue-300,.focus\:ring-blue-500) { --tw-ring-color: rgba(13
   background-clip: text;
   -webkit-background-clip: text;
 }
+
+
+/* Continuous India city ticker above the homepage discovery categories. */
+.twimzi-city-ticker {
+  position: relative;
+  width: 100%;
+  margin: 0 auto 34px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #14243D;
+  color: #FFFFFF;
+  isolation: isolate;
+}
+.twimzi-city-ticker::before,
+.twimzi-city-ticker::after {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: clamp(24px, 5vw, 64px);
+  content: "";
+  pointer-events: none;
+}
+.twimzi-city-ticker::before {
+  left: 0;
+  background: linear-gradient(90deg, #14243D, transparent);
+}
+.twimzi-city-ticker::after {
+  right: 0;
+  background: linear-gradient(270deg, #14243D, transparent);
+}
+.twimzi-city-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: twimzi-city-ticker-scroll 58s linear infinite;
+  will-change: transform;
+}
+.twimzi-city-ticker:hover .twimzi-city-ticker-track,
+.twimzi-city-ticker:focus-within .twimzi-city-ticker-track {
+  animation-play-state: paused;
+}
+.twimzi-city-ticker-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0;
+  min-height: 58px;
+  padding-inline: 18px;
+}
+.twimzi-city-ticker-entry {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 22px;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.twimzi-city-ticker-item {
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  transition: color 160ms ease;
+}
+a.twimzi-city-ticker-item:hover,
+a.twimzi-city-ticker-item:focus-visible {
+  color: #FDBA74;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.twimzi-city-ticker-separator {
+  color: #F97316;
+  font-size: 17px;
+  line-height: 1;
+}
+@keyframes twimzi-city-ticker-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@media (max-width: 639px) {
+  .twimzi-city-ticker { margin-bottom: 28px; border-radius: 11px; }
+  .twimzi-city-ticker-group { min-height: 50px; padding-inline: 12px; }
+  .twimzi-city-ticker-entry { gap: 16px; padding-inline: 9px; }
+  .twimzi-city-ticker-item { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twimzi-city-ticker-track { animation: none; }
+  .twimzi-city-ticker-group[aria-hidden="true"] { display: none; }
+}
