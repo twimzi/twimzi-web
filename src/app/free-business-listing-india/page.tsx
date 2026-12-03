@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, Store, Users, Megaphone } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Free Business Listing in India | List Your Business on Twimzi",
+  title: "Free Business Listing India | Twimzi",
   description:
     "Create a free business listing in India on Twimzi. Add your company profile, location, products and services to help customers and business buyers discover you.",
   alternates: { canonical: "https://www.twimzi.com/free-business-listing-india" },
