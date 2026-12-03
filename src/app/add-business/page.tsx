@@ -1561,7 +1561,10 @@ export default function AddBusiness() {
                   <div className="flex flex-wrap gap-3">
                     <button type="button" disabled={otpLoading} onClick={async () => {
                       setOtpLoading(true); setErrorMessage(""); setMessage("");
-                      const { error } = await createSupabaseBrowserClient().auth.signInWithOtp({ email: contactEmail.trim(), options: { shouldCreateUser: false } });
+                      const supabase = createSupabaseBrowserClient();
+                      const { error } = signupOtpType === "signup"
+                        ? await supabase.auth.resend({ type: "signup", email: contactEmail.trim() })
+                        : await supabase.auth.signInWithOtp({ email: contactEmail.trim(), options: { shouldCreateUser: false } });
                       setOtpLoading(false);
                       if (error) setErrorMessage(error.message); else setMessage("A new verification code has been sent.");
                     }} className="text-sm font-semibold text-[var(--color-primary)] underline">Resend code</button>
