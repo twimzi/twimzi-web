@@ -1570,7 +1570,7 @@ export default function AddBusiness() {
                   <Button type="button" disabled={otpLoading || signupOtp.length !== 6} onClick={async () => {
                     setOtpLoading(true); setErrorMessage(""); setMessage("");
                     const supabase = createSupabaseBrowserClient();
-                    const { error } = await supabase.auth.verifyOtp({ email: contactEmail.trim(), token: signupOtp, type: signupOtpType });
+                    const { error } = await supabase.auth.verifyOtp({ email: contactEmail.trim(), token: signupOtp, type: signupOtpType as "signup" });
                     setOtpLoading(false);
                     if (error) { setErrorMessage(error.message); return; }
                     setMessage("Email verified. Creating your business listing...");
