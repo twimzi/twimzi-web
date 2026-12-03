@@ -53,6 +53,7 @@ export default function AddBusiness() {
   const [longitude, setLongitude] = useState<number | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [pincodeLoading, setPincodeLoading] = useState(false);
+  const pincodeRequestRef = useRef(0);
   const [description, setDescription] = useState("");
   const [keywords, setKeywords] = useState("");
   const [hashtags, setHashtags] = useState("");
@@ -508,61 +509,64 @@ export default function AddBusiness() {
     const pin = value.replace(/\D/g, "").slice(0, 6);
     setPostalCode(pin);
     setMessage("");
-
-    if (pin.length !== 6) return;
-
-    setPincodeLoading(true);
     setErrorMessage("");
 
+    const requestId = ++pincodeRequestRef.current;
+    if (pin.length !== 6) {
+      setPincodeLoading(false);
+      return;
+    }
+
+    setPincodeLoading(true);
+
     try {
-      const response = await fetch(
-        `https://api.postalpincode.in/pincode/${encodeURIComponent(pin)}`,
-      );
+      // Use our same-origin route so the browser does not depend on a
+      // third-party API's CORS configuration or availability.
+      const response = await fetch(`/api/location/pincode/${encodeURIComponent(pin)}`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+      });
 
-      if (!response.ok) {
-        throw new Error("Unable to look up this PIN code right now.");
+      const result = (await response.json()) as {
+        success?: boolean;
+        message?: string;
+        data?: {
+          city?: string;
+          district?: string;
+          state?: string;
+          country?: string;
+          postOffice?: string;
+        };
+      };
+
+      if (!response.ok || !result.success || !result.data) {
+        throw new Error(result.message || "Unable to look up this PIN code. Please enter the location manually.");
       }
 
-      const data = (await response.json()) as Array<{
-        Status?: string;
-        Message?: string;
-        PostOffice?: Array<{
-          Name?: string;
-          District?: string;
-          State?: string;
-          Country?: string;
-          Block?: string;
-        }>;
-      }>;
+      // Ignore a slower response if the user has already entered another PIN.
+      if (requestId !== pincodeRequestRef.current) return;
 
-      const result = data[0];
-      const postOffice = result?.PostOffice?.[0];
-
-      if (result?.Status !== "Success" || !postOffice) {
-        throw new Error(
-          result?.Message || "Please enter a valid 6-digit PIN code.",
-        );
-      }
-
-      const detectedCity = postOffice.District || postOffice.Block || "";
-      const detectedState = postOffice.State || "";
-      const detectedCountry = postOffice.Country || "India";
+      const detectedCity = result.data.district || result.data.city || "";
+      const detectedState = result.data.state || "";
+      const detectedCountry = result.data.country || "India";
 
       if (detectedCity) setCity(detectedCity);
       if (detectedState) setState(detectedState);
       setCountry(detectedCountry);
 
       setMessage(
-        `PIN code verified: ${postOffice.Name || detectedCity}${detectedCity ? `, ${detectedCity}` : ""}${detectedState ? `, ${detectedState}` : ""}.`,
+        `PIN code verified: ${result.data.postOffice || detectedCity}${detectedCity ? `, ${detectedCity}` : ""}${detectedState ? `, ${detectedState}` : ""}. Please verify the suggested location.`,
       );
     } catch (error) {
+      if (requestId !== pincodeRequestRef.current) return;
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "Unable to verify the PIN code.",
+          : "PIN lookup is temporarily unavailable. Please enter the location manually.",
       );
     } finally {
-      setPincodeLoading(false);
+      if (requestId === pincodeRequestRef.current) setPincodeLoading(false);
     }
   }
 
