@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const CANONICAL_HOST = "www.twimzi.com";
+
 const protectedPathPrefixes = [
   "/businesses/dashboard",
   "/admin",
@@ -15,6 +17,9 @@ function isProtectedPath(pathname: string) {
 
 function loginRedirect(request: NextRequest) {
   const loginUrl = request.nextUrl.clone();
+  loginUrl.hostname = CANONICAL_HOST;
+  loginUrl.protocol = "https:";
+  loginUrl.port = "";
   loginUrl.pathname = "/login";
   loginUrl.search = "";
   loginUrl.searchParams.set(
@@ -25,8 +30,21 @@ function loginRedirect(request: NextRequest) {
 }
 
 export async function proxy(request: NextRequest) {
+  // Consolidate the apex domain onto the canonical www host before rendering.
+  // Preserve the full path and query string so deep links and campaign URLs survive.
+  if (request.nextUrl.hostname.toLowerCase() === "twimzi.com") {
+    const canonicalUrl = request.nextUrl.clone();
+    canonicalUrl.hostname = CANONICAL_HOST;
+    canonicalUrl.protocol = "https:";
+    canonicalUrl.port = "";
+    return NextResponse.redirect(canonicalUrl, 308);
+  }
+
   const protectedPath = isProtectedPath(request.nextUrl.pathname);
-  let response = NextResponse.next({ request });
+  const response = NextResponse.next({ request });
+
+  // Public pages do not need a Supabase auth round-trip.
+  if (!protectedPath) return response;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabasePublishableKey =
@@ -34,13 +52,10 @@ export async function proxy(request: NextRequest) {
 
   // Fail closed for protected routes if auth cannot be checked.
   if (!supabaseUrl || !supabasePublishableKey) {
-    if (protectedPath) {
-      return new NextResponse("Authentication is temporarily unavailable.", {
-        status: 503,
-        headers: { "Cache-Control": "no-store" },
-      });
-    }
-    return response;
+    return new NextResponse("Authentication is temporarily unavailable.", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
@@ -52,8 +67,6 @@ export async function proxy(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
         });
-
-        response = NextResponse.next({ request });
 
         cookiesToSet.forEach(({ name, value, options }) => {
           response.cookies.set(name, value, options);
@@ -68,7 +81,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // Never allow a protected route through when the session cannot be verified.
-  if (protectedPath && (error || !user)) {
+  if (error || !user) {
     return loginRedirect(request);
   }
 
@@ -76,14 +89,11 @@ export async function proxy(request: NextRequest) {
 }
 
 /*
- * This proxy provides a navigation-level authentication gate only.
- * Every database mutation, server action, RPC and admin operation must
+ * The proxy also enforces the canonical host for public routes. Static assets
+ * and Next.js internals are excluded to avoid unnecessary middleware work.
+ * Every database mutation, server action, RPC and admin operation must still
  * independently enforce authentication, ownership and role authorization.
  */
 export const config = {
-  matcher: [
-    "/businesses/dashboard/:path*",
-    "/admin/:path*",
-    "/messages/:path*",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 };
