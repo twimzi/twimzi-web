@@ -4,7 +4,7 @@ import { siteConfig } from "@/config/site";
 import { StructuredData } from "@/components/seo/structured-data";
 
 const canonical = `${siteConfig.url}/pa`;
-const title = "ਪੰਜਾਬ ਬਿਜ਼ਨਸ ਡਾਇਰੈਕਟਰੀ: ਨਿਰਮਾਤਾ, ਥੋਕ ਵਿਕਰੇਤਾ ਅਤੇ ਸਪਲਾਇਰ | Twimzi";
+const title = "ਪੰਜਾਬ ਬਿਜ਼ਨਸ ਡਾਇਰੈਕਟਰੀ: ਨਿਰਮਾਤਾ ਅਤੇ ਸਪਲਾਇਰ | Twimzi";
 const description = "ਪੰਜਾਬ ਅਤੇ ਭਾਰਤ ਦੇ ਨਿਰਮਾਤਾ, ਫੈਕਟਰੀਆਂ, ਥੋਕ ਵਿਕਰੇਤਾ, ਸਪਲਾਇਰ ਅਤੇ ਸਥਾਨਕ ਕਾਰੋਬਾਰ Twimzi ’ਤੇ ਲੱਭੋ। ਉਤਪਾਦ, ਸੇਵਾਵਾਂ ਅਤੇ ਕਾਰੋਬਾਰੀ ਜਾਣਕਾਰੀ ਵੇਖੋ ਅਤੇ ਸਿੱਧਾ ਸੰਪਰਕ ਕਰੋ।";
 
 export const metadata: Metadata = {

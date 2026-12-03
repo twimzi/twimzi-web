@@ -81,7 +81,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = item.meta_title?.trim() || item.title;
   const description = item.meta_description?.trim() || item.summary;
   return {
-    title: `${title.replace(/(?:\s*\|\s*Twimzi)+$/i, "")} | Twimzi Business News`,
+    title: title.replace(/(?:\s*\|\s*Twimzi)+$/i, "").trim(),
     description,
     alternates: { canonical: `/news/${item.slug}` },
     openGraph: {

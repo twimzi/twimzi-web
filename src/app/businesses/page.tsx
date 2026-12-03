@@ -671,6 +671,11 @@ export default async function BusinessesPage({
             </div>
           )}
         </section>
+        <section className="mb-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-[var(--color-text)]">Add your business to the directory</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)]">Create a public Twimzi profile with your business category, location, products and services so customers and business buyers can understand what you offer.</p>
+          <Link href="/free-business-listing-india" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] hover:underline">Learn about free business listing <ArrowRight className="h-4 w-4" /></Link>
+        </section>
       </Container>
     </>
   );

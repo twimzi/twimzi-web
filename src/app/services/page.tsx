@@ -7,7 +7,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: "Find Local Professionals & Services in India | Twimzi",
   description:
-    "Find local professionals, home services and business service providers across India. Explore available services and connect on Twimzi.",
+    "Find local professionals and service providers across India. Compare available services and contact businesses on Twimzi.",
+  alternates: { canonical: "/services" },
 };
 
 type Service = {
@@ -407,7 +408,10 @@ export default async function ServicesPage({
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">
               Confirm the provider&apos;s service area, scope of work, availability, visit charges, materials, estimated completion time and payment terms before booking. For regulated or safety-critical work, check relevant licences and qualifications. Service details and prices are supplied by businesses and should be verified directly.
             </p>
-            <Link href="/businesses" className="mt-4 inline-flex text-sm font-semibold text-[var(--color-primary)] hover:underline">Browse business profiles</Link>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-[var(--color-primary)]">
+              <Link href="/businesses" className="hover:underline">Browse business profiles</Link>
+              <Link href="/free-business-listing-india" className="hover:underline">List your business and services</Link>
+            </div>
           </div>
         </div>
       </section>
