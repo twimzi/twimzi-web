@@ -11,7 +11,7 @@ import NewsCoverImage from "@/components/news/news-cover-image";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const metadata: Metadata = {
-  title: "Business News & Insights India | Trade, MSME & Industry | Twimzi",
+  title: "India Business News: MSME, Trade & Industry | Twimzi",
   description: "Business news that matters to Indian businesses. Explore trade, exports, manufacturing and policy updates with clear summaries and original sources.",
   alternates: { canonical: "/news" },
   openGraph: {
