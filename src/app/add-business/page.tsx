@@ -65,6 +65,7 @@ export default function AddBusiness() {
   const [confirmAccountPassword, setConfirmAccountPassword] = useState("");
   const [signupOtp, setSignupOtp] = useState("");
   const [signupOtpSent, setSignupOtpSent] = useState(false);
+  const [signupOtpType, setSignupOtpType] = useState<"signup" | "email">("signup");
   const [otpLoading, setOtpLoading] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const [leadCaptureConsent, setLeadCaptureConsent] = useState(false);
@@ -740,9 +741,23 @@ export default function AddBusiness() {
           });
           if (signupError) throw signupError;
           if (signupData.session) {
-            formRef.current?.requestSubmit();
+            // Email confirmation may be disabled in Supabase, which makes signUp
+            // return an authenticated session immediately. Do not treat that as
+            // proof that the visitor controls this email address. End that
+            // session and require a fresh email OTP challenge before submission.
+            await supabase.auth.signOut();
+            setAuthUser(null);
+            const { error: otpError } = await supabase.auth.signInWithOtp({
+              email: normalizedContactEmail,
+              options: { shouldCreateUser: false },
+            });
+            if (otpError) throw otpError;
+            setSignupOtpType("email");
+            setSignupOtpSent(true);
+            setMessage("A 6-digit sign-in verification code has been sent to your email. Enter it below to continue your business registration.");
             return;
           }
+          setSignupOtpType("signup");
           setSignupOtpSent(true);
           setMessage("A 6-digit verification code has been sent to your email. Enter it below to create your account and submit the listing.");
           return;
@@ -1546,7 +1561,7 @@ export default function AddBusiness() {
                   <div className="flex flex-wrap gap-3">
                     <button type="button" disabled={otpLoading} onClick={async () => {
                       setOtpLoading(true); setErrorMessage(""); setMessage("");
-                      const { error } = await createSupabaseBrowserClient().auth.resend({ type: "signup", email: contactEmail.trim() });
+                      const { error } = await createSupabaseBrowserClient().auth.signInWithOtp({ email: contactEmail.trim(), options: { shouldCreateUser: false } });
                       setOtpLoading(false);
                       if (error) setErrorMessage(error.message); else setMessage("A new verification code has been sent.");
                     }} className="text-sm font-semibold text-[var(--color-primary)] underline">Resend code</button>
@@ -1555,7 +1570,7 @@ export default function AddBusiness() {
                   <Button type="button" disabled={otpLoading || signupOtp.length !== 6} onClick={async () => {
                     setOtpLoading(true); setErrorMessage(""); setMessage("");
                     const supabase = createSupabaseBrowserClient();
-                    const { error } = await supabase.auth.verifyOtp({ email: contactEmail.trim(), token: signupOtp, type: "signup" });
+                    const { error } = await supabase.auth.verifyOtp({ email: contactEmail.trim(), token: signupOtp, type: signupOtpType as "signup" });
                     setOtpLoading(false);
                     if (error) { setErrorMessage(error.message); return; }
                     setMessage("Email verified. Creating your business listing...");
