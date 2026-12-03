@@ -46,7 +46,7 @@ export function HomePreviewHero() {
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/businesses" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#14243D] px-6 text-sm font-bold text-white transition hover:bg-[#233B5D]">Explore businesses <ArrowRight size={16} /></Link>
-            <Link href="/add-business" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#FDBA74] bg-white px-6 text-sm font-bold text-[#EA580C] transition hover:bg-[#FFF7ED]"><Store size={17} /> List your business free</Link>
+            <Link href="/add-business" className="relative isolate inline-flex min-h-12 items-center gap-2 rounded-full border border-[#F97316] bg-white px-6 text-sm font-extrabold text-[#EA580C] shadow-[0_0_0_3px_rgba(249,115,22,0.10),0_8px_24px_rgba(249,115,22,0.16)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#FFF7ED] hover:shadow-[0_0_0_4px_rgba(249,115,22,0.14),0_12px_28px_rgba(249,115,22,0.22)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F97316]/25 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-[#F97316]/25 before:content-[''] before:animate-ping motion-reduce:before:animate-none"><Store size={17} /> List your business free <ArrowRight size={15} /></Link>
           </div>
         </div>
         <div className="relative">
