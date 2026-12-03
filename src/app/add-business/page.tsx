@@ -673,17 +673,25 @@ export default function AddBusiness() {
     try {
       const supabase = createSupabaseBrowserClient();
 
-      const { data: { user: initialUser }, error: userError } = await supabase.auth.getUser();
-      if (userError) throw userError;
-      let user = initialUser;
-      if (!user) {
-        const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
-        if (!refreshError && refreshed.user) user = refreshed.user;
-      }
-      if (!user) {
-        await new Promise((resolve) => window.setTimeout(resolve, 500));
-        const { data: retry, error: retryError } = await supabase.auth.getUser();
-        if (!retryError && retry.user) user = retry.user;
+      // A visitor who has not signed in yet is expected to have no auth
+      // session. getUser() returns AuthSessionMissingError in that case, which
+      // must not prevent the email-signup/OTP path from running.
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+
+      let user = sessionData.session?.user ?? null;
+
+      // Validate an existing session with Supabase. Only attempt a refresh when
+      // a session exists; never treat an ordinary signed-out visitor as an error.
+      if (user) {
+        const { data: { user: verifiedUser }, error: userError } = await supabase.auth.getUser();
+        if (userError) {
+          const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+          if (refreshError || !refreshed.user) throw userError;
+          user = refreshed.user;
+        } else {
+          user = verifiedUser;
+        }
       }
       if (user) setAuthUser({ id: user.id, email: user.email });
 
