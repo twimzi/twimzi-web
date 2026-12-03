@@ -10,7 +10,7 @@ import CommunityStories, { type CommunityStory } from "@/components/community/co
 
 export const metadata: Metadata = {
   title: "B2B Marketplace India & Business Directory | Twimzi",
-  description: "Explore Indian manufacturers, suppliers, wholesalers, traders and local businesses on Twimzi. Discover company profiles, products and services, and connect directly with businesses.",
+  description: "Discover Indian manufacturers, suppliers, wholesalers and local businesses. Explore company profiles, products and services, and connect directly on Twimzi.",
   alternates: { canonical: "https://www.twimzi.com" },
 };
 
