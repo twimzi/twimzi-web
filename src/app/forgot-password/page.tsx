@@ -10,7 +10,7 @@ import { Container } from "@/components/ui/container";
 
 function getAppOrigin(): string {
   if (typeof window === "undefined") {
-    return "";
+    return "https://www.twimzi.com";
   }
 
   const hostname = window.location.hostname;
@@ -20,10 +20,12 @@ function getAppOrigin(): string {
     hostname === "127.0.0.1" ||
     hostname === "0.0.0.0"
   ) {
-    return "http://localhost:3000";
+    return window.location.origin;
   }
 
-  return window.location.origin;
+  // Auth PKCE cookies are host-scoped. Always start and finish recovery on
+  // the canonical production host so apex/www redirects cannot split them.
+  return "https://www.twimzi.com";
 }
 
 export default function ForgotPassword() {
