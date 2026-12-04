@@ -1,4 +1,3 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 
 function getSafeNextPath(value: string | null): string {
@@ -9,79 +8,38 @@ function getSafeNextPath(value: string | null): string {
     value.includes("\\") ||
     /[\u0000-\u001f\u007f]/.test(value)
   ) {
-    return "/";
+    return "/update-password";
   }
 
   return value;
-}
-
-function redirectToLogin(requestUrl: URL, message: string) {
-  const loginUrl = new URL("/login", requestUrl.origin);
-  loginUrl.searchParams.set("error", message);
-  return NextResponse.redirect(loginUrl, { status: 303 });
 }
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
   const next = getSafeNextPath(requestUrl.searchParams.get("next"));
+  const error = requestUrl.searchParams.get("error");
+  const errorDescription = requestUrl.searchParams.get("error_description");
 
-  if (!code) {
-    return redirectToLogin(
-      requestUrl,
-      "This authentication link is incomplete, invalid, or expired. Please request a new one.",
+  if (!code && !error) {
+    const loginUrl = new URL("/login", requestUrl.origin);
+    loginUrl.searchParams.set(
+      "error",
+      "This authentication link is incomplete or expired. Please request a new one.",
     );
+    return NextResponse.redirect(loginUrl, { status: 303 });
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabasePublishableKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  if (!supabaseUrl || !supabasePublishableKey) {
-    return redirectToLogin(
-      requestUrl,
-      "Authentication is temporarily unavailable. Please try again.",
-    );
+  const destination = new URL("/auth/complete", requestUrl.origin);
+  if (code) destination.searchParams.set("code", code);
+  destination.searchParams.set("next", next);
+  if (error) destination.searchParams.set("error", error);
+  if (errorDescription) {
+    destination.searchParams.set("error_description", errorDescription);
   }
 
-  const destination = new URL(next, requestUrl.origin);
-  if (destination.origin !== requestUrl.origin) {
-    return redirectToLogin(requestUrl, "Invalid authentication destination.");
-  }
-
-  // Attach Supabase's exchanged session cookies to the exact redirect
-  // response that sends the browser to /update-password.
   const response = NextResponse.redirect(destination, { status: 303 });
-
-  const supabase = createServerClient(
-    supabaseUrl,
-    supabasePublishableKey,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => {
-            request.cookies.set(name, value);
-          });
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options);
-          });
-        },
-      },
-    },
-  );
-
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
-
-  if (error) {
-    return redirectToLogin(
-      requestUrl,
-      "This password reset link is invalid or has expired. Please request a new one.",
-    );
-  }
-
   response.headers.set("Cache-Control", "no-store");
+  response.headers.set("Referrer-Policy", "no-referrer");
   return response;
 }
