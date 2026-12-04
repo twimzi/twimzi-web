@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Container } from "@/components/ui/container";
@@ -112,12 +113,12 @@ export default function AuthCompletePage() {
             {message}
           </p>
           {isError ? (
-            <a
+            <Link
               href="/forgot-password"
               className="mt-6 inline-flex rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
             >
               Request a new reset link
-            </a>
+            </Link>
           ) : null}
         </section>
       </main>
