@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -189,6 +191,8 @@ export default function BusinessPostCard({
   const [shareLoading, setShareLoading] = useState(false);
 
   const [message, setMessage] = useState<string | null>(null);
+  const [isBusinessOwner, setIsBusinessOwner] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const postUrl = `/businesses/${post.business_id}?post=${encodeURIComponent(
     post.id,
@@ -207,6 +211,13 @@ export default function BusinessPostCard({
       if (!user || cancelled) {
         return;
       }
+
+      const { data: business } = await supabase
+        .from("businesses")
+        .select("owner_profile_id")
+        .eq("id", post.business_id)
+        .maybeSingle();
+      if (!cancelled) setIsBusinessOwner(business?.owner_profile_id === user.id);
 
       const [{ data: savedData }, { data: likeData }] =
         await Promise.all([
@@ -498,6 +509,22 @@ export default function BusinessPostCard({
     }
   }
 
+  async function handleDeletePost() {
+    if (!isBusinessOwner || deleteLoading) return;
+    if (!window.confirm("Delete this post? It will be removed from the community feed.")) return;
+    setDeleteLoading(true);
+    setMessage(null);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.from("business_posts").update({ is_active: false, deleted_at: new Date().toISOString() }).eq("id", post.id).eq("business_id", post.business_id);
+      if (error) throw error;
+      router.refresh();
+      setMessage("Post deleted.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to delete this post.");
+    } finally { setDeleteLoading(false); }
+  }
+
   function openPost() {
     router.push(postUrl);
   }
@@ -535,6 +562,13 @@ export default function BusinessPostCard({
               </span>
             )}
           </div>
+
+          {isBusinessOwner && (
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <Link href="/businesses/dashboard/posts" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50" aria-label="Edit post in business dashboard"><Pencil className="h-3.5 w-3.5" /> Edit</Link>
+              <button type="button" onClick={() => void handleDeletePost()} disabled={deleteLoading} className="inline-flex items-center gap-1.5 rounded-lg border border-red-100 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50" aria-label="Delete post"><Trash2 className="h-3.5 w-3.5" /> {deleteLoading ? "Deleting" : "Delete"}</button>
+            </div>
+          )}
 
           {publishedDate && (
             <time
