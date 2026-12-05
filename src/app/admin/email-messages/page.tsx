@@ -7,6 +7,45 @@ import { EMAIL_TEMPLATE_LIBRARY } from "@/lib/email/templates";
 
 const templates = EMAIL_TEMPLATE_LIBRARY;
 
+function renderEmailTextWithLinks(value: string) {
+  const pattern = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi;
+  const nodes: React.ReactNode[] = [];
+  let lastIndex = 0;
+
+  for (const match of value.matchAll(pattern)) {
+    const raw = match[0];
+    const index = match.index ?? 0;
+    const trailing = raw.match(/[.,!?;:)\]]+$/)?.[0] ?? "";
+    const label = trailing ? raw.slice(0, -trailing.length) : raw;
+    if (!label) continue;
+
+    nodes.push(value.slice(lastIndex, index));
+    const isEmail = /^[A-Z0-9._%+-]+@/i.test(label);
+    const href = isEmail
+      ? "mailto:" + label
+      : /^www\./i.test(label)
+        ? "https://" + label
+        : label;
+
+    nodes.push(
+      <a
+        key={index}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium text-[var(--color-primary)] underline decoration-[var(--color-primary)]/40 underline-offset-2 hover:decoration-[var(--color-primary)]"
+      >
+        {label}
+      </a>,
+    );
+    if (trailing) nodes.push(trailing);
+    lastIndex = index + raw.length;
+  }
+
+  nodes.push(value.slice(lastIndex));
+  return nodes;
+}
+
 type Tab = "inbox" | "sent" | "compose" | "templates" | "automations" | "history" | "settings";
 
 type CampaignRecord = {
@@ -33,6 +72,7 @@ type MailboxMessage = {
   date?: string;
   internalDate?: string;
   text?: string;
+  html?: string;
   body?: string;
   snippet?: string;
   preview?: string;
@@ -352,7 +392,19 @@ export default function AdminEmailMessagesPage() {
             <div><h2 className="font-bold">{tab === "inbox" ? "Inbox" : "Sent / Outbox"}</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">Live mailbox folder from Hostinger Mail API</p></div>
             <button type="button" onClick={() => { setMailboxPage(1); setSelectedMessage(null); }} className="rounded-lg border px-3 py-2 text-sm font-semibold">Refresh</button>
           </div>
-          {mailboxLoading ? <p className="p-8 text-center text-sm">Connecting to Hostinger mailbox…</p> : mailboxError ? <div className="p-6"><p className="font-semibold text-red-700">Mailbox connection unavailable</p><p className="mt-2 text-sm text-[var(--color-text-secondary)]">{mailboxError}</p><p className="mt-3 text-sm">Open Email Settings and configure the Hostinger Mail API token on the server.</p></div> : selectedMessage ? <div className="p-5"><button type="button" onClick={() => setSelectedMessage(null)} className="mb-4 text-sm font-semibold text-[var(--color-primary)]">← Back to messages</button><h3 className="text-lg font-bold">{selectedMessage.subject || "(No subject)"}</h3><p className="mt-2 text-sm text-[var(--color-text-muted)]">From: {selectedMessage.from || selectedMessage.sender || "—"} · To: {selectedMessage.to || "—"}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{selectedMessage.date || selectedMessage.internalDate || ""}</p><div className="mt-5 whitespace-pre-wrap rounded-xl bg-gray-50 p-4 text-sm leading-6">{selectedMessage.text || selectedMessage.body || selectedMessage.snippet || "Message content is not included in the list response."}</div></div> : mailboxMessages.length === 0 ? <p className="p-8 text-center text-sm text-[var(--color-text-muted)]">No messages found in this folder.</p> : <div className="divide-y">{mailboxMessages.map((message, index) => <button key={String(message.uid || message.id || index)} type="button" onClick={async () => { try { const folder = tab === "sent" ? "sent" : "inbox"; const response = await fetch("/api/admin/hostinger-mail?folder=" + encodeURIComponent(folder) + "&uid=" + encodeURIComponent(String(message.uid || message.id)), { cache: "no-store" }); const detail = await response.json(); if (!response.ok) throw new Error(detail.error || "Message could not be opened."); setSelectedMessage(detail.messages); } catch (error) { setMailboxError(error instanceof Error ? error.message : "Message could not be opened."); } }} className="flex w-full flex-col gap-1 p-4 text-left hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="truncate text-sm font-semibold">{message.subject || "(No subject)"}</p><p className="mt-1 truncate text-xs text-[var(--color-text-muted)]">{message.from || message.sender || message.to || "Unknown sender"}</p><p className="mt-1 truncate text-xs text-[var(--color-text-muted)]">{message.snippet || message.preview || ""}</p></div><span className="shrink-0 text-xs text-[var(--color-text-muted)]">{message.date || message.internalDate || ""}</span></button>)}</div>}
+          {mailboxLoading ? <p className="p-8 text-center text-sm">Connecting to Hostinger mailbox…</p> : mailboxError ? <div className="p-6"><p className="font-semibold text-red-700">Mailbox connection unavailable</p><p className="mt-2 text-sm text-[var(--color-text-secondary)]">{mailboxError}</p><p className="mt-3 text-sm">Open Email Settings and configure the Hostinger Mail API token on the server.</p></div> : selectedMessage ? <div className="p-5"><button type="button" onClick={() => setSelectedMessage(null)} className="mb-4 text-sm font-semibold text-[var(--color-primary)]">← Back to messages</button><h3 className="text-lg font-bold">{selectedMessage.subject || "(No subject)"}</h3><p className="mt-2 text-sm text-[var(--color-text-muted)]">From: {selectedMessage.from || selectedMessage.sender || "—"} · To: {selectedMessage.to || "—"}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{selectedMessage.date || selectedMessage.internalDate || ""}</p>{selectedMessage.html ? (
+                <iframe
+                  title={selectedMessage.subject || "Email message"}
+                  srcDoc={selectedMessage.html}
+                  sandbox="allow-popups allow-popups-to-escape-sandbox"
+                  referrerPolicy="no-referrer"
+                  className="mt-5 h-[70vh] min-h-[520px] w-full rounded-xl border border-[var(--color-border)] bg-white"
+                />
+              ) : (
+                <div className="mt-5 whitespace-pre-wrap break-words rounded-xl bg-gray-50 p-4 text-sm leading-6">
+                  {renderEmailTextWithLinks(selectedMessage.text || selectedMessage.body || selectedMessage.snippet || "Message content is not included in the list response.")}
+                </div>
+              )}</div> : mailboxMessages.length === 0 ? <p className="p-8 text-center text-sm text-[var(--color-text-muted)]">No messages found in this folder.</p> : <div className="divide-y">{mailboxMessages.map((message, index) => <button key={String(message.uid || message.id || index)} type="button" onClick={async () => { try { const folder = tab === "sent" ? "sent" : "inbox"; const response = await fetch("/api/admin/hostinger-mail?folder=" + encodeURIComponent(folder) + "&uid=" + encodeURIComponent(String(message.uid || message.id)), { cache: "no-store" }); const detail = await response.json(); if (!response.ok) throw new Error(detail.error || "Message could not be opened."); setSelectedMessage(detail.messages); } catch (error) { setMailboxError(error instanceof Error ? error.message : "Message could not be opened."); } }} className="flex w-full flex-col gap-1 p-4 text-left hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="truncate text-sm font-semibold">{message.subject || "(No subject)"}</p><p className="mt-1 truncate text-xs text-[var(--color-text-muted)]">{message.from || message.sender || message.to || "Unknown sender"}</p><p className="mt-1 truncate text-xs text-[var(--color-text-muted)]">{message.snippet || message.preview || ""}</p></div><span className="shrink-0 text-xs text-[var(--color-text-muted)]">{message.date || message.internalDate || ""}</span></button>)}</div>}
         </div>
       )}
 
