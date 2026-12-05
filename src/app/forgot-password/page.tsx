@@ -15,11 +15,13 @@ function getAppOrigin(): string {
 
   const hostname = window.location.hostname;
 
-  if (
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    hostname === "0.0.0.0"
-  ) {
+  if (hostname === "0.0.0.0") {
+    // 0.0.0.0 is only a bind address and cannot be opened by browsers.
+    // Use localhost for the local Next.js development server.
+    return `http://localhost:${window.location.port || "3000"}`;
+  }
+
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
     return window.location.origin;
   }
 
