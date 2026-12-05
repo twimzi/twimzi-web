@@ -212,6 +212,13 @@ export default function BusinessPostCard({
         return;
       }
 
+      const { data: business } = await supabase
+        .from("businesses")
+        .select("owner_profile_id")
+        .eq("id", post.business_id)
+        .maybeSingle();
+      if (!cancelled) setIsBusinessOwner(business?.owner_profile_id === user.id);
+
       const [{ data: savedData }, { data: likeData }] =
         await Promise.all([
           supabase.rpc("is_business_post_saved", {
