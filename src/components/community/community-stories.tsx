@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, Trash2, X } from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type CommunityStory = {
   id: string;
@@ -37,6 +38,8 @@ function formatStoryDate(value: string) {
 
 export default function CommunityStories({ stories }: Props) {
   const [activeGroup, setActiveGroup] = useState<BusinessStoryGroup | null>(null);
+  const [ownedStoryIds, setOwnedStoryIds] = useState<Set<string>>(new Set());
+  const [storyActionBusy, setStoryActionBusy] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const groups = stories.reduce<BusinessStoryGroup[]>((result, story) => {
@@ -56,6 +59,55 @@ export default function CommunityStories({ stories }: Props) {
   }, []);
 
   const activeStory = activeGroup?.stories[activeIndex] ?? null;
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadOwnedStories() {
+      const supabase = createSupabaseBrowserClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || cancelled) return;
+      const { data } = await supabase.from("business_stories").select("id").eq("profile_id", user.id).eq("is_active", true).is("deleted_at", null);
+      if (!cancelled) setOwnedStoryIds(new Set((data ?? []).map((row) => row.id)));
+    }
+    void loadOwnedStories();
+    return () => { cancelled = true; };
+  }, []);
+
+  async function editActiveStory() {
+    if (!activeStory || !ownedStoryIds.has(activeStory.id) || storyActionBusy) return;
+    const nextCaption = window.prompt("Edit story caption", activeStory.caption ?? "");
+    if (nextCaption === null) return;
+    setStoryActionBusy(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.from("business_stories").update({ caption: nextCaption.trim().slice(0, 500) || null }).eq("id", activeStory.id);
+      if (error) throw error;
+      setActiveGroup((current) => current ? ({ ...current, stories: current.stories.map((story) => story.id === activeStory.id ? { ...story, caption: nextCaption.trim() || null } : story) }) : current);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Unable to update this story.");
+    } finally { setStoryActionBusy(false); }
+  }
+
+  async function deleteActiveStory() {
+    if (!activeStory || !ownedStoryIds.has(activeStory.id) || storyActionBusy) return;
+    if (!window.confirm("Delete this story? It will no longer appear to viewers.")) return;
+    setStoryActionBusy(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.from("business_stories").update({ is_active: false, deleted_at: new Date().toISOString() }).eq("id", activeStory.id);
+      if (error) throw error;
+      setOwnedStoryIds((current) => { const next = new Set(current); next.delete(activeStory.id); return next; });
+      setActiveGroup((current) => {
+        if (!current) return current;
+        const remaining = current.stories.filter((story) => story.id !== activeStory.id);
+        if (!remaining.length) { setActiveIndex(0); setTimeout(() => setActiveGroup(null), 0); return { ...current, stories: [] }; }
+        setActiveIndex(Math.min(activeIndex, remaining.length - 1));
+        return { ...current, stories: remaining };
+      });
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Unable to delete this story.");
+    } finally { setStoryActionBusy(false); }
+  }
 
   useEffect(() => {
     if (!activeGroup) return;
@@ -168,7 +220,13 @@ export default function CommunityStories({ stories }: Props) {
                   <p className="text-xs text-white/75">{formatStoryDate(activeStory.createdAt)}</p>
                 </div>
               </div>
-              <button type="button" onClick={() => setActiveGroup(null)} className="rounded-full bg-white/15 p-2 text-white hover:bg-white/25" aria-label="Close stories"><X className="h-5 w-5" /></button>
+              <div className="flex items-center gap-2">
+                {ownedStoryIds.has(activeStory.id) && <>
+                  <button type="button" onClick={() => void editActiveStory()} disabled={storyActionBusy} className="rounded-full bg-white/15 p-2 text-white hover:bg-white/25 disabled:opacity-50" aria-label="Edit story caption"><Pencil className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => void deleteActiveStory()} disabled={storyActionBusy} className="rounded-full bg-red-500/80 p-2 text-white hover:bg-red-500 disabled:opacity-50" aria-label="Delete story"><Trash2 className="h-4 w-4" /></button>
+                </>}
+                <button type="button" onClick={() => setActiveGroup(null)} className="rounded-full bg-white/15 p-2 text-white hover:bg-white/25" aria-label="Close stories"><X className="h-5 w-5" /></button>
+              </div>
             </div>
 
             <img src={activeStory.imageUrl} alt={activeStory.caption || `Story from ${activeGroup.businessName}`} className="h-full w-full object-contain" />
