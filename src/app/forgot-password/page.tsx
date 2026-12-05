@@ -275,9 +275,7 @@ export default function ForgotPassword() {
 
           {step === "complete" ? (
             <div className="mt-8">
-              <Button asChild className="w-full">
-                <Link href="/login?reset=success">Continue to login</Link>
-              </Button>
+              <Link href="/login?reset=success" className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[image:var(--color-primary-gradient)] px-[30px] py-[14px] text-sm font-bold text-white shadow-[var(--shadow-primary)] transition-all hover:brightness-110">Continue to login</Link>
             </div>
           ) : null}
 
