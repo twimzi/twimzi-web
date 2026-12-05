@@ -62,6 +62,8 @@ export default function AddBusiness() {
   const [authUser, setAuthUser] = useState<{ id: string; email?: string } | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [signupOtp, setSignupOtp] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [confirmSignupPassword, setConfirmSignupPassword] = useState("");
   const [signupOtpSent, setSignupOtpSent] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -721,6 +723,8 @@ export default function AddBusiness() {
         }
         await trackAnalyticsEvent("business_registration_auth_required", { step_name: "email_otp" });
         if (!signupOtpSent) {
+          if (signupPassword.length < 8) throw new Error("Password must contain at least 8 characters.");
+          if (signupPassword !== confirmSignupPassword) throw new Error("Passwords do not match.");
           const { error: otpError } = await supabase.auth.signInWithOtp({
             email: normalizedContactEmail,
             options: {
@@ -1514,7 +1518,17 @@ export default function AddBusiness() {
                   <h3 className="font-semibold">Sign in or create your account</h3>
                   <Button type="button" variant="outline" className="w-full" onClick={continueWithGoogle}>Continue with Google</Button>
                   <p className="text-center text-xs text-[var(--color-text-muted)]">Or continue securely with email</p>
-                  <p className="text-sm text-[var(--color-text-muted)]">We will send a 6-digit verification code. No password is required to register. Existing Twimzi users can verify and continue with their account.</p>
+                  <p className="text-sm text-[var(--color-text-muted)]">Create a password for your Twimzi account, then verify your email with a 6-digit code.</p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="signup-password" className="mb-2 block text-sm font-semibold">Create password</label>
+                      <input id="signup-password" type="password" autoComplete="new-password" value={signupPassword} onChange={(event) => setSignupPassword(event.target.value)} minLength={8} required placeholder="At least 8 characters" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none focus:border-[var(--color-primary)]" />
+                    </div>
+                    <div>
+                      <label htmlFor="confirm-signup-password" className="mb-2 block text-sm font-semibold">Confirm password</label>
+                      <input id="confirm-signup-password" type="password" autoComplete="new-password" value={confirmSignupPassword} onChange={(event) => setConfirmSignupPassword(event.target.value)} minLength={8} required placeholder="Re-enter password" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none focus:border-[var(--color-primary)]" />
+                    </div>
+                  </div>
                 </section>
               ) : (
                 <section className="space-y-3 rounded-2xl border border-green-200 bg-green-50 p-5">
@@ -1535,9 +1549,11 @@ export default function AddBusiness() {
                     setOtpLoading(true); setErrorMessage(""); setMessage("");
                     const supabase = createSupabaseBrowserClient();
                     const { error } = await supabase.auth.verifyOtp({ email: contactEmail.trim(), token: signupOtp, type: "email" });
+                    if (error) { setOtpLoading(false); setErrorMessage(error.message); return; }
+                    const { error: passwordError } = await supabase.auth.updateUser({ password: signupPassword });
                     setOtpLoading(false);
-                    if (error) { setErrorMessage(error.message); return; }
-                    setMessage("Email verified. Creating your business listing...");
+                    if (passwordError) { setErrorMessage(`Email verified, but password could not be saved: ${passwordError.message}. Please sign in and set it from your account settings.`); return; }
+                    setMessage("Email verified and password saved. Creating your business listing...");
                     window.setTimeout(() => formRef.current?.requestSubmit(), 0);
                   }} className="w-full">{otpLoading ? "Verifying..." : "Verify email & create business"}</Button>
                 </section>
