@@ -185,6 +185,9 @@ export function Header() {
           role="menu"
           className="absolute right-0 top-[calc(100%+10px)] z-[60] w-56 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white p-2 shadow-xl"
         >
+          <Link href="/account" role="menuitem" onClick={closeMenus} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-primary-light)]">
+            <UserRound className="h-4 w-4 text-[var(--color-primary)]" /> My Account
+          </Link>
           {isBusinessOwner && (
             <Link href="/businesses/dashboard" role="menuitem" onClick={closeMenus} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-primary-light)]">
               <LayoutDashboard className="h-4 w-4 text-[var(--color-primary)]" /> Business dashboard
@@ -269,6 +272,7 @@ export function Header() {
                 </Link>
               );
             })}
+            {isAuthenticated && <Link href="/account" onClick={closeMenus} className={`rounded-xl px-3 py-3 text-sm font-medium transition ${pathname === "/account" ? activeClass : idleClass}`}>My Account</Link>}
             {isAuthenticated && (
               <Link href="/messages" onClick={closeMenus} className={`rounded-xl px-3 py-3 text-sm font-medium transition ${pathname.startsWith("/messages") ? activeClass : idleClass}`}>Messages</Link>
             )}
