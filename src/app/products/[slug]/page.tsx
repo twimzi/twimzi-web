@@ -84,7 +84,7 @@ async function getProduct(slug: string): Promise<Product | null> {
     products.find(
       (product) =>
         typeof product.slug === "string" &&
-        product.slug.toLowerCase() === slug.toLowerCase(),
+        (product.slug?.toLowerCase() === slug.toLowerCase() || product.id.toLowerCase() === slug.toLowerCase()),
     ) ?? null
   );
 }
