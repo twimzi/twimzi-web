@@ -8,14 +8,14 @@ import { EMAIL_TEMPLATE_LIBRARY } from "@/lib/email/templates";
 const templates = EMAIL_TEMPLATE_LIBRARY;
 
 function renderEmailTextWithLinks(value: string) {
-  const pattern = /(https?:\\/\\/[^\\s<>"']+|www\\.[^\\s<>"']+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,})/gi;
+  const pattern = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi;
   const nodes: React.ReactNode[] = [];
   let lastIndex = 0;
 
   for (const match of value.matchAll(pattern)) {
     const raw = match[0];
     const index = match.index ?? 0;
-    const trailing = raw.match(/[.,!?;:)] +$/)?.[0] ?? "";
+    const trailing = raw.match(/[.,!?;:)\]]+$/)?.[0] ?? "";
     const label = trailing ? raw.slice(0, -trailing.length) : raw;
     if (!label) continue;
 
@@ -23,7 +23,7 @@ function renderEmailTextWithLinks(value: string) {
     const isEmail = /^[A-Z0-9._%+-]+@/i.test(label);
     const href = isEmail
       ? "mailto:" + label
-      : /^www\\./i.test(label)
+      : /^www\./i.test(label)
         ? "https://" + label
         : label;
 
