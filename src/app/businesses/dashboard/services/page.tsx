@@ -335,10 +335,6 @@ export default function BusinessServicesDashboardPage() {
       return;
     }
 
-    if (!form.service_code.trim()) {
-      setError("Service code is required.");
-      return;
-    }
 
     setSaving(true);
     setError(null);
@@ -363,14 +359,14 @@ export default function BusinessServicesDashboardPage() {
       const payload = {
         business_id: business.id,
         service_name: form.service_name.trim(),
-        service_code: form.service_code.trim(),
+        service_code: form.service_code.trim() || `${form.service_name.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 18) || "SERVICE"}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
         slug: form.slug.trim() || null,
         short_description: form.short_description.trim() || null,
         description: form.description.trim() || null,
         keywords: parseTagList(form.keywords),
         hashtags: parseTagList(form.hashtags, true),
         duration_minutes: toNullableNumber(form.duration_minutes),
-        price: toNullableNumber(form.price),
+        price: toNullableNumber(form.price) ?? 0,
         booking_required: form.booking_required,
         home_service_available: form.home_service_available,
         service_radius_km: toNullableNumber(form.service_radius_km),
@@ -917,7 +913,7 @@ export default function BusinessServicesDashboardPage() {
                     htmlFor="service_code"
                     className="mb-1.5 block text-sm font-semibold text-slate-700"
                   >
-                    Service Code *
+                    Service Code (optional)
                   </label>
 
                   <input
@@ -926,8 +922,7 @@ export default function BusinessServicesDashboardPage() {
                     onChange={(event) =>
                       updateForm("service_code", event.target.value)
                     }
-                    placeholder="e.g. AC-001"
-                    required
+                    placeholder="Auto-generated if left blank"
                     className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
                   />
                 </div>

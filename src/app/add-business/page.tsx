@@ -61,11 +61,8 @@ export default function AddBusiness() {
   const [contactEmail, setContactEmail] = useState("");
   const [authUser, setAuthUser] = useState<{ id: string; email?: string } | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [accountPassword, setAccountPassword] = useState("");
-  const [confirmAccountPassword, setConfirmAccountPassword] = useState("");
   const [signupOtp, setSignupOtp] = useState("");
   const [signupOtpSent, setSignupOtpSent] = useState(false);
-  const [signupOtpType, setSignupOtpType] = useState<"signup" | "email">("signup");
   const [otpLoading, setOtpLoading] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const [leadCaptureConsent, setLeadCaptureConsent] = useState(false);
@@ -701,16 +698,6 @@ export default function AddBusiness() {
       if (user) setAuthUser({ id: user.id, email: user.email });
 
       if (!user) {
-        if (!signupOtpSent) {
-          if (accountPassword.length < 12 || !/[A-Z]/.test(accountPassword) ||
-              !/[a-z]/.test(accountPassword) || !/[0-9]/.test(accountPassword) ||
-              !/[^A-Za-z0-9]/.test(accountPassword)) {
-            throw new Error("Password must contain at least 12 characters, including uppercase, lowercase, a number and a special character.");
-          }
-          if (accountPassword !== confirmAccountPassword) {
-            throw new Error("Passwords do not match.");
-          }
-        }
         window.localStorage.setItem(
           "twimzi-business-registration-draft",
           JSON.stringify({
@@ -732,37 +719,22 @@ export default function AddBusiness() {
               city, state, country, postal_code: postalCode, description, keywords, hashtags },
           });
         }
-        await trackAnalyticsEvent("business_registration_auth_required");
+        await trackAnalyticsEvent("business_registration_auth_required", { step_name: "email_otp" });
         if (!signupOtpSent) {
-          const { data: signupData, error: signupError } = await supabase.auth.signUp({
-            email: contactEmail.trim(),
-            password: accountPassword,
-            options: { data: { full_name: contactName.trim() || businessName.trim() } },
+          const { error: otpError } = await supabase.auth.signInWithOtp({
+            email: normalizedContactEmail,
+            options: {
+              shouldCreateUser: true,
+              data: { full_name: contactName.trim() || businessName.trim() },
+            },
           });
-          if (signupError) throw signupError;
-          if (signupData.session) {
-            // Email confirmation may be disabled in Supabase, which makes signUp
-            // return an authenticated session immediately. Do not treat that as
-            // proof that the visitor controls this email address. End that
-            // session and require a fresh email OTP challenge before submission.
-            await supabase.auth.signOut();
-            setAuthUser(null);
-            const { error: otpError } = await supabase.auth.signInWithOtp({
-              email: normalizedContactEmail,
-              options: { shouldCreateUser: false },
-            });
-            if (otpError) throw otpError;
-            setSignupOtpType("email");
-            setSignupOtpSent(true);
-            setMessage("A 6-digit sign-in verification code has been sent to your email. Enter it below to continue your business registration.");
-            return;
-          }
-          setSignupOtpType("signup");
+          if (otpError) throw otpError;
           setSignupOtpSent(true);
-          setMessage("A 6-digit verification code has been sent to your email. Enter it below to create your account and submit the listing.");
+          setMessage("A 6-digit sign-in code has been sent. Enter it to verify your email and continue. If you already have a Twimzi account, this will sign you in to that account.");
+          void trackRegistrationDiagnostic({ eventName: "business_registration_otp_sent", stage: "email_otp" });
           return;
         }
-        throw new Error("Please verify the email OTP to continue.");
+        throw new Error("Please verify the email code to continue.");
       }
 
       let businessId = createdBusinessId;
@@ -1541,30 +1513,19 @@ export default function AddBusiness() {
                 <section className="space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
                   <h3 className="font-semibold">Sign in or create your account</h3>
                   <Button type="button" variant="outline" className="w-full" onClick={continueWithGoogle}>Continue with Google</Button>
-                  <p className="text-center text-xs text-[var(--color-text-muted)]">Or create an account using your email address</p>
-                  <p className="text-sm text-[var(--color-text-muted)]">Your email is compulsory. Set a password, then verify the 6-digit code sent to your email.</p>
-                  <div>
-                    <label htmlFor="account-password" className="mb-2 block text-sm font-semibold">Password *</label>
-                    <input id="account-password" type="password" autoComplete="new-password" value={accountPassword} onChange={(event) => setAccountPassword(event.target.value)} required minLength={12} className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm" placeholder="Create a strong password" />
-                    <p className="mt-1 text-xs text-[var(--color-text-muted)]">At least 12 characters with uppercase, lowercase, a number and a special character.</p>
-                  </div>
-                  <div>
-                    <label htmlFor="confirm-account-password" className="mb-2 block text-sm font-semibold">Confirm password *</label>
-                    <input id="confirm-account-password" type="password" autoComplete="new-password" value={confirmAccountPassword} onChange={(event) => setConfirmAccountPassword(event.target.value)} required minLength={12} className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm" placeholder="Confirm your password" />
-                  </div>
+                  <p className="text-center text-xs text-[var(--color-text-muted)]">Or continue securely with email</p>
+                  <p className="text-sm text-[var(--color-text-muted)]">We will send a 6-digit verification code. No password is required to register. Existing Twimzi users can verify and continue with their account.</p>
                 </section>
               ) : (
                 <section className="space-y-3 rounded-2xl border border-green-200 bg-green-50 p-5">
                   <h3 className="font-semibold text-green-900">Verify your email</h3>
-                  <p className="text-sm text-green-800">Enter the 6-digit code sent to {contactEmail}.</p>
+                  <p className="text-sm text-green-800">Enter the 6-digit sign-in code sent to {contactEmail}. No new password or duplicate account is needed.</p>
                   <input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={signupOtp} onChange={(event) => setSignupOtp(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="6-digit code" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm tracking-widest" />
                   <div className="flex flex-wrap gap-3">
                     <button type="button" disabled={otpLoading} onClick={async () => {
                       setOtpLoading(true); setErrorMessage(""); setMessage("");
                       const supabase = createSupabaseBrowserClient();
-                      const { error } = signupOtpType === "signup"
-                        ? await supabase.auth.resend({ type: "signup", email: contactEmail.trim() })
-                        : await supabase.auth.signInWithOtp({ email: contactEmail.trim(), options: { shouldCreateUser: false } });
+                      const { error } = await supabase.auth.signInWithOtp({ email: contactEmail.trim(), options: { shouldCreateUser: true } });
                       setOtpLoading(false);
                       if (error) setErrorMessage(error.message); else setMessage("A new verification code has been sent.");
                     }} className="text-sm font-semibold text-[var(--color-primary)] underline">Resend code</button>
@@ -1573,7 +1534,7 @@ export default function AddBusiness() {
                   <Button type="button" disabled={otpLoading || signupOtp.length !== 6} onClick={async () => {
                     setOtpLoading(true); setErrorMessage(""); setMessage("");
                     const supabase = createSupabaseBrowserClient();
-                    const { error } = await supabase.auth.verifyOtp({ email: contactEmail.trim(), token: signupOtp, type: signupOtpType as "signup" });
+                    const { error } = await supabase.auth.verifyOtp({ email: contactEmail.trim(), token: signupOtp, type: "email" });
                     setOtpLoading(false);
                     if (error) { setErrorMessage(error.message); return; }
                     setMessage("Email verified. Creating your business listing...");
