@@ -94,28 +94,37 @@ export default function AdminEmailMessagesPage() {
   const invalidRecipients = recipients.filter((email) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
   const filteredAudience = useMemo(() => {
     const q = audienceSearch.trim().toLowerCase();
+    const normalize = (value: string | undefined) => (value || "").trim().toLowerCase();
     const now = Date.now();
+
     return audienceContacts.filter((contact) => {
-      const matchesSearch = !q || [contact.email, contact.name, contact.company, contact.businessName || "", contact.businessCategory || ""].some((value) => value.toLowerCase().includes(q));
-      const matchesType = audienceTypeFilter === "all" || contact.contactType === audienceTypeFilter;
-      const matchesCity = !audienceCityFilter.trim() || contact.city.toLowerCase().includes(audienceCityFilter.trim().toLowerCase());
-      const matchesState = !audienceStateFilter.trim() || contact.state.toLowerCase().includes(audienceStateFilter.trim().toLowerCase());
-      const matchesCountry = !audienceCountryFilter.trim() || contact.country.toLowerCase().includes(audienceCountryFilter.trim().toLowerCase());
+      const matchesSearch = !q || [
+        contact.email, contact.name, contact.company, contact.businessName || "", contact.businessCategory || "",
+      ].some((value) => normalize(value).includes(q));
+      const matchesType = audienceTypeFilter === "all" || normalize(contact.contactType) === normalize(audienceTypeFilter);
+      const matchesCity = !normalize(audienceCityFilter) || normalize(contact.city).includes(normalize(audienceCityFilter));
+      const matchesState = !normalize(audienceStateFilter) || normalize(contact.state).includes(normalize(audienceStateFilter));
+      const matchesCountry = !normalize(audienceCountryFilter) || normalize(contact.country).includes(normalize(audienceCountryFilter));
+
       const registeredAt = contact.registeredAt ? new Date(contact.registeredAt).getTime() : Number.NaN;
       const hasRegistrationDate = Number.isFinite(registeredAt);
       const ageInDays = hasRegistrationDate ? (now - registeredAt) / 86400000 : Number.POSITIVE_INFINITY;
+      const isWithin30Days = hasRegistrationDate && ageInDays >= 0 && ageInDays <= 30;
       const matchesNewBusiness = audienceNewBusinessFilter === "all"
-        || (audienceNewBusinessFilter === "new30" && hasRegistrationDate && ageInDays <= 30 && ageInDays >= 0)
-        || (audienceNewBusinessFilter === "existing" && (!hasRegistrationDate || ageInDays > 30));
+        || (audienceNewBusinessFilter === "new30" && isWithin30Days)
+        || (audienceNewBusinessFilter === "existing" && hasRegistrationDate && ageInDays > 30);
+
       const matchesRegistrationPeriod = audienceRegistrationPeriod === "all"
         || (audienceRegistrationPeriod === "none" && !hasRegistrationDate)
-        || (/^\\d+$/.test(audienceRegistrationPeriod) && hasRegistrationDate && ageInDays <= Number(audienceRegistrationPeriod) && ageInDays >= 0);
-      const verificationStatus = (contact.verificationStatus || "").toLowerCase();
+        || (/^\\d+$/.test(audienceRegistrationPeriod) && hasRegistrationDate
+          && ageInDays >= 0 && ageInDays <= Number(audienceRegistrationPeriod));
+
+      const verificationStatus = normalize(contact.verificationStatus);
       const matchesVerification = audienceVerificationFilter === "all"
-        || (audienceVerificationFilter === "unverified" && (!verificationStatus || verificationStatus === "unverified" || verificationStatus === "not linked"))
-        || verificationStatus === audienceVerificationFilter;
+        || verificationStatus === normalize(audienceVerificationFilter);
       const matchesCategory = audienceCategoryFilter === "all"
-        || (contact.businessCategory || "").toLowerCase() === audienceCategoryFilter;
+        || normalize(contact.businessCategory) === normalize(audienceCategoryFilter);
+
       return matchesSearch && matchesType && matchesCity && matchesState && matchesCountry
         && matchesNewBusiness && matchesRegistrationPeriod && matchesVerification && matchesCategory;
     });
@@ -450,11 +459,11 @@ export default function AdminEmailMessagesPage() {
                   <input value={audienceCityFilter} onChange={(event) => setAudienceCityFilter(event.target.value)} placeholder="Filter city" className="rounded-lg border bg-white px-3 py-2 text-sm" />
                   <input value={audienceStateFilter} onChange={(event) => setAudienceStateFilter(event.target.value)} placeholder="Filter state / province" className="rounded-lg border bg-white px-3 py-2 text-sm" />
                   <input value={audienceCountryFilter} onChange={(event) => setAudienceCountryFilter(event.target.value)} placeholder="Filter country" className="rounded-lg border bg-white px-3 py-2 text-sm sm:col-span-2" />
-                  <select value={audienceNewBusinessFilter} onChange={(event) => setAudienceNewBusinessFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All businesses</option><option value="new30">Newly registered (last 30 days)</option><option value="existing">Existing businesses</option></select>\n                  <select value={audienceRegistrationPeriod} onChange={(event) => setAudienceRegistrationPeriod(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">Any registration date</option><option value="7">Registered in last 7 days</option><option value="30">Registered in last 30 days</option><option value="90">Registered in last 90 days</option><option value="none">No linked registration date</option></select>\n                  <select value={audienceVerificationFilter} onChange={(event) => setAudienceVerificationFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All verification statuses</option><option value="unverified">Unverified / not linked</option><option value="pending">Verification pending</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select>\n                  <select value={audienceCategoryFilter} onChange={(event) => setAudienceCategoryFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All business categories</option>{Array.from(new Set(audienceContacts.map((contact) => contact.businessCategory).filter(Boolean))).sort().map((category) => <option key={category} value={category!.toLowerCase()}>{category}</option>)}</select>
+                  <select value={audienceNewBusinessFilter} onChange={(event) => setAudienceNewBusinessFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All businesses</option><option value="new30">Newly registered (last 30 days)</option><option value="existing">Existing businesses</option></select>\n                  <select value={audienceRegistrationPeriod} onChange={(event) => setAudienceRegistrationPeriod(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">Any registration date</option><option value="7">Registered in last 7 days</option><option value="30">Registered in last 30 days</option><option value="90">Registered in last 90 days</option><option value="none">No linked registration date</option></select>\n                  <select value={audienceVerificationFilter} onChange={(event) => setAudienceVerificationFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All verification statuses</option><option value="unverified">Unverified</option><option value="verified">Verified</option><option value="failed">Failed verification</option></select>\n                  <select value={audienceCategoryFilter} onChange={(event) => setAudienceCategoryFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All business categories</option>{Array.from(new Set(audienceContacts.map((contact) => contact.businessCategory).filter(Boolean))).sort().map((category) => <option key={category} value={category!.toLowerCase()}>{category}</option>)}</select>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={allFilteredAudienceSelected} onChange={toggleAllFilteredAudience} className="h-4 w-4 rounded" />Select all {filteredAudience.length} filtered contacts</label><span className="text-xs text-[var(--color-text-muted)]">Only recorded marketing opt-ins are listed</span></div>
                 <div className="mt-2 max-h-72 overflow-y-auto rounded-lg border bg-white">
-                  {filteredAudience.length ? filteredAudience.map((contact) => <label key={contact.email} className="flex cursor-pointer items-start gap-3 border-b p-3 last:border-b-0 hover:bg-teal-50/40"><input type="checkbox" checked={selectedAudienceEmails.includes(contact.email)} onChange={() => toggleAudienceEmail(contact.email)} className="mt-1 h-4 w-4 shrink-0 rounded" /><span className="min-w-0 flex-1"><span className="block break-all text-sm font-semibold">{contact.email}</span><span className="mt-0.5 block text-xs text-[var(--color-text-muted)]">{contact.name}{contact.company ? " · " + contact.company : ""} · {contact.contactType}{contact.registeredAt ? " · Registered " + new Date(contact.registeredAt).toLocaleDateString() : ""}{contact.isNewBusiness ? " · NEW" : ""}{contact.city || contact.state || contact.country ? " · " + [contact.city, contact.state, contact.country].filter(Boolean).join(", ") : ""}</span></span></label>) : <p className="p-4 text-center text-sm text-[var(--color-text-muted)]">No opted-in contacts match these filters.</p>}
+                  {filteredAudience.length ? filteredAudience.map((contact) => <label key={contact.email} className="flex cursor-pointer items-start gap-3 border-b p-3 last:border-b-0 hover:bg-teal-50/40"><input type="checkbox" checked={selectedAudienceEmails.includes(contact.email)} onChange={() => toggleAudienceEmail(contact.email)} className="mt-1 h-4 w-4 shrink-0 rounded" /><span className="min-w-0 flex-1"><span className="block break-all text-sm font-semibold">{contact.email}</span><span className="mt-0.5 block text-xs text-[var(--color-text-muted)]">{contact.name}{contact.company ? " · " + contact.company : ""} · {contact.contactType}{contact.businessCategory ? " · " + contact.businessCategory : ""}{contact.verificationStatus ? " · " + contact.verificationStatus : ""}{contact.registeredAt ? " · Registered " + new Date(contact.registeredAt).toLocaleDateString() : ""}{contact.isNewBusiness ? " · NEW" : ""}{contact.city || contact.state || contact.country ? " · " + [contact.city, contact.state, contact.country].filter(Boolean).join(", ") : ""}</span></span></label>) : <p className="p-4 text-center text-sm text-[var(--color-text-muted)]">No opted-in contacts match these filters.</p>}
                 </div>
               </div>
               {invalidRecipients.length > 0 && <p className="mt-2 text-xs text-red-600">Invalid email(s): {invalidRecipients.slice(0, 3).join(", ")}</p>}
