@@ -155,7 +155,9 @@ export async function GET() {
       businessCategory: contact?.business_category || business?.business_type || "",
       businessName: business?.business_name || contact?.company_name || "",
       verificationStatus: verificationStatus || undefined,
-      isNewBusiness: !!registeredAt && new Date(registeredAt).getTime() >= Date.now() - 30 * 86400000,
+      isNewBusiness: !!registeredAt
+        && new Date(registeredAt).getTime() >= Date.now() - 30 * 86400000
+        && new Date(registeredAt).getTime() <= Date.now(),
     };
   };
 
