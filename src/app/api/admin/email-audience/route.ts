@@ -141,7 +141,7 @@ export async function GET() {
       || profileByEmail.get(email);
     const business = (profile ? businessByProfileId.get(profile.id) : undefined) || businessByEmail.get(email);
     const registeredAt = business?.created_at || "";
-    const verificationStatus = String(business?.verification_status || contact?.verification_status || "").trim().toLowerCase();
+    const verificationStatus = String(business?.verification_status || contact?.verification_status || "unverified").trim().toLowerCase();
 
     return {
       email,
