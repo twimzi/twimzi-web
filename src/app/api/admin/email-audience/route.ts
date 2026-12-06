@@ -21,6 +21,30 @@ export async function GET() {
   }
 
   const preferenceByEmail = new Map((preferences ?? []).map((item) => [String(item.email).trim().toLowerCase(), item]));
+  const profileEmailById = new Map(
+    (profiles ?? [])
+      .map((profile) => [profile.id, String(profile.email || "").trim().toLowerCase()] as const)
+      .filter((entry) => Boolean(entry[1])),
+  );
+  const businessByEmail = new Map<string, {
+    registeredAt: string;
+    businessCategory: string;
+    businessName: string;
+    verificationStatus: string;
+  }>();
+  for (const business of businesses ?? []) {
+    const email = profileEmailById.get(business.owner_profile_id);
+    if (!email) continue;
+    const registeredAt = business.created_at || "";
+    const existing = businessByEmail.get(email);
+    if (existing && new Date(existing.registeredAt).getTime() >= new Date(registeredAt).getTime()) continue;
+    businessByEmail.set(email, {
+      registeredAt,
+      businessCategory: business.business_type || "",
+      businessName: business.business_name || "",
+      verificationStatus: business.verification_status || "",
+    });
+  }
   const contactRowsByEmail = new Map<string, NonNullable<typeof contacts>>();
   for (const contact of contacts ?? []) {
     const email = String(contact.email || "").trim().toLowerCase();
@@ -32,7 +56,8 @@ export async function GET() {
 
   const recipients = new Map<string, {
     email: string; name: string; company: string; contactType: string;
-    city: string; state: string; country: string;
+    city: string; state: string; country: string; registeredAt?: string;
+    businessCategory?: string; businessName?: string; verificationStatus?: string; isNewBusiness?: boolean;
   }>();
   for (const [email, rows] of contactRowsByEmail) {
     const preference = preferenceByEmail.get(email);
@@ -40,14 +65,22 @@ export async function GET() {
     const suppressed = rows.some((row) => row.email_unsubscribed_at || row.do_not_contact || row.archived_at);
     if (!hasOptIn || suppressed || preference?.unsubscribed_at) continue;
     const contact = rows[0];
+    const business = businessByEmail.get(email);
     recipients.set(email, {
       email,
       name: rows.find((row) => row.full_name)?.full_name || "there",
-      company: contact.company_name || "",
+      company: contact.company_name || business?.businessName || "",
       contactType: contact.contact_type || "other",
       city: contact.city || "",
       state: contact.state || "",
       country: contact.country || "",
+      ...(business ? {
+        registeredAt: business.registeredAt,
+        businessCategory: business.businessCategory,
+        businessName: business.businessName,
+        verificationStatus: business.verificationStatus,
+        isNewBusiness: !!business.registeredAt && new Date(business.registeredAt).getTime() >= Date.now() - 30 * 86400000,
+      } : {}),
     });
   }
 
@@ -56,7 +89,22 @@ export async function GET() {
   for (const [email, preference] of preferenceByEmail) {
     if (recipients.has(email) || preference.marketing_consent !== true || preference.unsubscribed_at) continue;
     if (contactRowsByEmail.has(email)) continue;
-    const business = businessByEmail.get(email);\n    const registeredAt = business?.registeredAt || "";\n    recipients.set(email, { email, name: "there", company: business?.businessName || "", contactType: "other", city: "", state: "", country: "", registeredAt, businessCategory: business?.businessCategory || "", businessName: business?.businessName || "", verificationStatus: business?.verificationStatus || "", isNewBusiness: !!registeredAt && new Date(registeredAt).getTime() >= Date.now() - 30 * 86400000 });
+    const business = businessByEmail.get(email);
+    const registeredAt = business?.registeredAt || "";
+    recipients.set(email, {
+      email,
+      name: "there",
+      company: business?.businessName || "",
+      contactType: "other",
+      city: "",
+      state: "",
+      country: "",
+      registeredAt,
+      businessCategory: business?.businessCategory || "",
+      businessName: business?.businessName || "",
+      verificationStatus: business?.verificationStatus || "",
+      isNewBusiness: !!registeredAt && new Date(registeredAt).getTime() >= Date.now() - 30 * 86400000,
+    });
   }
 
   return NextResponse.json({ recipients: Array.from(recipients.values()), count: recipients.size });
