@@ -197,6 +197,18 @@ export async function GET() {
     recipients.set(email, buildContact(email, undefined, preference, { eligible, reason }));
   }
 
+  // Include every registered account with a profile email, even when it has no
+  // contact-bank or email-preference row. Such accounts remain non-eligible
+  // until explicit marketing consent is recorded.
+  for (const profile of profileRows) {
+    const email = String(profile.email || "").trim().toLowerCase();
+    if (!email || recipients.has(email)) continue;
+    recipients.set(email, buildContact(email, undefined, undefined, {
+      eligible: false,
+      reason: "No recorded marketing opt-in.",
+    }));
+  }
+
   const audience = Array.from(recipients.values());
   return NextResponse.json({
     recipients: audience,
