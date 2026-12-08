@@ -143,7 +143,8 @@ export async function GET() {
       || (preference?.profile_id ? profileById.get(preference.profile_id) : undefined)
       || profileByEmail.get(email);
     const business = (profile ? businessByProfileId.get(profile.id) : undefined) || businessByEmail.get(email);
-    const registeredAt = business?.created_at || profile?.created_at || "";
+    // Registration filters refer to the account signup date, not the age of its business listing.
+    const registeredAt = profile?.created_at || business?.created_at || "";
     const verificationStatus = String(business?.verification_status || contact?.verification_status || "unverified").trim().toLowerCase();
 
     return {
