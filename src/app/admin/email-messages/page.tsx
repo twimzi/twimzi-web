@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { AlertCircle, CheckCircle2, ChevronRight, Clock3, Copy, Eye, Mail, Send, Users, WandSparkles } from "lucide-react";
 import { EMAIL_TEMPLATE_LIBRARY } from "@/lib/email/templates";
 
@@ -41,7 +42,7 @@ type MailboxMessage = {
 
 function linkifyEmailText(value: string) {
   const urlPattern = /(https?:\\/\\/[^\\s<>"']+|www\\.[^\\s<>"']+)/gi;
-  const parts: React.ReactNode[] = [];
+  const parts: ReactNode[] = [];
   let cursor = 0;
   let match: RegExpExecArray | null;
 
@@ -76,12 +77,13 @@ function safeEmailHtmlDocument(html: string) {
   // remotely loaded content; hyperlinks are allowed only for web/mail protocols.
   let safe = html
     .replace(/<!--[\\s\\S]*?-->/g, "")
+    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi, "")
     .replace(/<(script|iframe|object|embed|form|video|audio|svg|math|img|picture|source|meta|base|link)[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "")
     .replace(/<(script|iframe|object|embed|form|video|audio|svg|math|img|picture|source|meta|base|link)\\b[^>]*\\/?\\s*>/gi, "")
     .replace(/\\s+on[a-z]+\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
     .replace(/\\s+(src|srcset|background)\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
     .replace(/\\s+style\\s*=\\s*("[^"]*url\\([^"]*"|'[^']*url\\([^']*'|[^\\s>]*url\\([^\\s>]*)/gi, "");
-  safe = safe.replace(/href\\s*=\\s*("([^"]*)"|'([^']*)')/gi, (_whole, quoted: string, doubleValue: string, singleValue: string) => {
+  safe = safe.replace(/href\\s*=\\s*("([^"]*)"|'([^']*)')/gi, (_whole, _quoted: string, doubleValue: string, singleValue: string) => {
     const href = doubleValue ?? singleValue ?? "";
     try {
       const protocol = new URL(href, "https://email.invalid").protocol;
