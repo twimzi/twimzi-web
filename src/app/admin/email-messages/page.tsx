@@ -94,6 +94,7 @@ function safeEmailHtmlDocument(html: string) {
       return 'href="#"';
     }
   });
+  safe = safe.replace(/\\s+href\\s*=\\s*[^"'\\x60\\s>]+/gi, ' href="#"');
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>body{font:14px/1.6 Arial,sans-serif;color:#334155;overflow-wrap:anywhere;margin:12px}a{color:#2563eb!important;text-decoration:underline!important;overflow-wrap:anywhere}img{display:none!important}</style></head><body>' + safe + '</body></html>';
 }
 
