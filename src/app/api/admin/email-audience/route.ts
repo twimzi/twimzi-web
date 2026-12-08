@@ -10,6 +10,7 @@ type ProfileRow = {
   city: string | null;
   state: string | null;
   country: string | null;
+  created_at: string | null;
 };
 
 type BusinessRow = {
@@ -58,6 +59,8 @@ type AudienceContact = {
   businessName?: string;
   verificationStatus?: string;
   isNewBusiness?: boolean;
+  eligible: boolean;
+  eligibilityReason?: string;
 };
 
 export async function GET() {
@@ -78,7 +81,7 @@ export async function GET() {
     supabase.from("admin_contact_bank")
       .select("full_name,company_name,email,contact_type,city,state,country,email_marketing_consent,email_unsubscribed_at,do_not_contact,archived_at,source_profile_id,business_category,verification_status")
       .not("email", "is", null),
-    supabase.from("profiles").select("id,email,full_name,city,state,country"),
+    supabase.from("profiles").select("id,email,full_name,city,state,country,created_at"),
     supabase.from("businesses")
       .select("owner_profile_id,email,business_name,business_type,verification_status,created_at")
       .is("deleted_at", null),
@@ -135,12 +138,12 @@ export async function GET() {
     contactRowsByEmail.set(email, rows);
   }
 
-  const buildContact = (email: string, contact?: ContactRow, preference?: PreferenceRow): AudienceContact => {
+  const buildContact = (email: string, contact?: ContactRow, preference?: PreferenceRow, eligibility?: { eligible: boolean; reason?: string }): AudienceContact => {
     const profile = (contact?.source_profile_id ? profileById.get(contact.source_profile_id) : undefined)
       || (preference?.profile_id ? profileById.get(preference.profile_id) : undefined)
       || profileByEmail.get(email);
     const business = (profile ? businessByProfileId.get(profile.id) : undefined) || businessByEmail.get(email);
-    const registeredAt = business?.created_at || "";
+    const registeredAt = business?.created_at || profile?.created_at || "";
     const verificationStatus = String(business?.verification_status || contact?.verification_status || "unverified").trim().toLowerCase();
 
     return {
@@ -158,28 +161,47 @@ export async function GET() {
       isNewBusiness: !!registeredAt
         && new Date(registeredAt).getTime() >= Date.now() - 30 * 86400000
         && new Date(registeredAt).getTime() <= Date.now(),
+      eligible: eligibility?.eligible === true,
+      eligibilityReason: eligibility?.reason,
     };
   };
 
   const recipients = new Map<string, AudienceContact>();
   for (const [email, rows] of contactRowsByEmail) {
     const preference = preferenceByEmail.get(email);
-    const hasOptIn = rows.some((row) => row.email_marketing_consent === true)
-      || preference?.marketing_consent === true;
-    const suppressed = rows.some((row) => row.email_unsubscribed_at || row.do_not_contact || row.archived_at)
-      || !!preference?.unsubscribed_at;
-    if (!hasOptIn || suppressed) continue;
-
+    const hasContactOptIn = rows.some((row) => row.email_marketing_consent === true);
+    const suppressionReason = rows.some((row) => row.email_unsubscribed_at)
+      ? "Unsubscribed in the contact bank."
+      : preference?.unsubscribed_at
+        ? "Unsubscribed in email preferences."
+        : rows.some((row) => row.do_not_contact)
+          ? "Marked do not contact."
+          : rows.some((row) => row.archived_at)
+            ? "Contact is archived."
+            : "";
+    // Keep this eligibility rule aligned with /api/admin/send-email.
+    const eligible = hasContactOptIn && !suppressionReason;
+    const reason = eligible ? undefined : suppressionReason || "No recorded marketing opt-in.";
     const preferredRow = rows.find((row) => row.email_marketing_consent === true) || rows[0];
-    recipients.set(email, buildContact(email, preferredRow, preference));
+    recipients.set(email, buildContact(email, preferredRow, preference, { eligible, reason }));
   }
 
-  // Preference-only subscribers remain supported, but contact-bank suppression records are never bypassed.
+  // Include preference-only addresses as well, so administrators can distinguish
+  // eligible subscribers from records that have not opted in or have unsubscribed.
   for (const [email, preference] of preferenceByEmail) {
-    if (recipients.has(email) || preference.marketing_consent !== true || preference.unsubscribed_at) continue;
-    if (contactRowsByEmail.has(email)) continue;
-    recipients.set(email, buildContact(email, undefined, preference));
+    if (recipients.has(email)) continue;
+    const eligible = preference.marketing_consent === true && !preference.unsubscribed_at;
+    const reason = eligible ? undefined : preference.unsubscribed_at
+      ? "Unsubscribed in email preferences."
+      : "No recorded marketing opt-in.";
+    recipients.set(email, buildContact(email, undefined, preference, { eligible, reason }));
   }
 
-  return NextResponse.json({ recipients: Array.from(recipients.values()), count: recipients.size });
+  const audience = Array.from(recipients.values());
+  return NextResponse.json({
+    recipients: audience,
+    count: audience.length,
+    eligibleCount: audience.filter((contact) => contact.eligible).length,
+    nonEligibleCount: audience.filter((contact) => !contact.eligible).length,
+  });
 }
