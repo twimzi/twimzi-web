@@ -69,7 +69,7 @@ export default function AdminEmailMessagesPage() {
   const [audienceRegistrationPeriod, setAudienceRegistrationPeriod] = useState("all");
   const [audienceVerificationFilter, setAudienceVerificationFilter] = useState("all");
   const [audienceCategoryFilter, setAudienceCategoryFilter] = useState("all");
-  const [audienceEligibilityFilter, setAudienceEligibilityFilter] = useState("eligible");
+  const [audienceEligibilityFilter, setAudienceEligibilityFilter] = useState("all");
   const [mailboxMessages, setMailboxMessages] = useState<MailboxMessage[]>([]);
   const [mailboxLoading, setMailboxLoading] = useState(false);
   const [mailboxError, setMailboxError] = useState("");
@@ -351,7 +351,7 @@ export default function AdminEmailMessagesPage() {
     setAudienceRegistrationPeriod("all");
     setAudienceVerificationFilter("all");
     setAudienceCategoryFilter("all");
-    setAudienceEligibilityFilter("eligible");
+    setAudienceEligibilityFilter("all");
   }
 
   async function copyCampaign() {
