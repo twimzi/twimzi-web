@@ -21,7 +21,7 @@ type CampaignRecord = {
   created_at: string;
 };
 
-type AudienceContact = { email: string; name: string; company: string; contactType: string; city: string; state: string; country: string; registeredAt?: string; businessCategory?: string; businessName?: string; verificationStatus?: string; isNewBusiness?: boolean; };
+type AudienceContact = { email: string; name: string; company: string; contactType: string; city: string; state: string; country: string; registeredAt?: string; businessCategory?: string; businessName?: string; verificationStatus?: string; isNewBusiness?: boolean; eligible: boolean; eligibilityReason?: string; };
 
 type MailboxMessage = {
   uid?: string | number;
@@ -69,6 +69,7 @@ export default function AdminEmailMessagesPage() {
   const [audienceRegistrationPeriod, setAudienceRegistrationPeriod] = useState("all");
   const [audienceVerificationFilter, setAudienceVerificationFilter] = useState("all");
   const [audienceCategoryFilter, setAudienceCategoryFilter] = useState("all");
+  const [audienceEligibilityFilter, setAudienceEligibilityFilter] = useState("eligible");
   const [mailboxMessages, setMailboxMessages] = useState<MailboxMessage[]>([]);
   const [mailboxLoading, setMailboxLoading] = useState(false);
   const [mailboxError, setMailboxError] = useState("");
@@ -114,7 +115,7 @@ export default function AdminEmailMessagesPage() {
       const matchesCountry = !normalize(audienceCountryFilter) || normalize(contact.country).includes(normalize(audienceCountryFilter));
 
       const registeredAt = contact.registeredAt ? new Date(contact.registeredAt).getTime() : Number.NaN;
-      const hasRegistrationDate = Number.isFinite(registeredAt);
+      const hasRegistrationDate = Number.isFinite(registeredAt) && registeredAt <= now;
       const ageInDays = hasRegistrationDate ? (now - registeredAt) / 86400000 : Number.POSITIVE_INFINITY;
       const isWithin30Days = hasRegistrationDate && ageInDays >= 0 && ageInDays <= 30;
       const matchesNewBusiness = audienceNewBusinessFilter === "all"
@@ -131,11 +132,14 @@ export default function AdminEmailMessagesPage() {
         || verificationStatus === normalize(audienceVerificationFilter);
       const matchesCategory = audienceCategoryFilter === "all"
         || normalize(contact.businessCategory) === normalize(audienceCategoryFilter);
+      const matchesEligibility = audienceEligibilityFilter === "all"
+        || (audienceEligibilityFilter === "eligible" && contact.eligible)
+        || (audienceEligibilityFilter === "noneligible" && !contact.eligible);
 
       return matchesSearch && matchesType && matchesCity && matchesState && matchesCountry
-        && matchesNewBusiness && matchesRegistrationPeriod && matchesVerification && matchesCategory;
+        && matchesNewBusiness && matchesRegistrationPeriod && matchesVerification && matchesCategory && matchesEligibility;
     });
-  }, [audienceContacts, audienceSearch, audienceTypeFilter, audienceCityFilter, audienceStateFilter, audienceCountryFilter, audienceNewBusinessFilter, audienceRegistrationPeriod, audienceVerificationFilter, audienceCategoryFilter]);
+  }, [audienceContacts, audienceSearch, audienceTypeFilter, audienceCityFilter, audienceStateFilter, audienceCountryFilter, audienceNewBusinessFilter, audienceRegistrationPeriod, audienceVerificationFilter, audienceCategoryFilter, audienceEligibilityFilter]);
   const audienceTypeOptions = useMemo(() => Array.from(new Set(
     audienceContacts.flatMap((contact) => [contact.contactType, contact.businessCategory || ""])
       .map((value) => value.trim())
@@ -151,8 +155,12 @@ export default function AdminEmailMessagesPage() {
     audienceRegistrationPeriod !== "all" ? audienceRegistrationPeriod : "",
     audienceVerificationFilter !== "all" ? audienceVerificationFilter : "",
     audienceCategoryFilter !== "all" ? audienceCategoryFilter : "",
+    audienceEligibilityFilter !== "eligible" ? audienceEligibilityFilter : "",
   ].filter(Boolean).length;
-  const allFilteredAudienceSelected = filteredAudience.length > 0 && filteredAudience.every((contact) => selectedAudienceEmails.includes(contact.email));
+  const selectableFilteredAudience = filteredAudience.filter((contact) => contact.eligible);
+  const eligibleAudienceCount = audienceContacts.filter((contact) => contact.eligible).length;
+  const nonEligibleAudienceCount = audienceContacts.length - eligibleAudienceCount;
+  const allFilteredAudienceSelected = selectableFilteredAudience.length > 0 && selectableFilteredAudience.every((contact) => selectedAudienceEmails.includes(contact.email));
 
   useEffect(() => {
     if (tab === "compose" && audienceContacts.length === 0 && !audienceLoading) {
@@ -298,7 +306,8 @@ export default function AdminEmailMessagesPage() {
       const contacts = (result.recipients || []) as AudienceContact[];
       setAudienceContacts(contacts);
       setSelectedAudienceEmails([]);
-      setAudienceMessage(String(contacts.length) + " eligible opted-in contact(s) loaded. Filter and tick recipients below.");
+      const eligibleCount = contacts.filter((contact) => contact.eligible).length;
+      setAudienceMessage(String(eligibleCount) + " eligible contact(s) and " + (contacts.length - eligibleCount) + " non-eligible contact(s) loaded. Only eligible contacts can be selected for marketing campaigns.");
     } catch (error) {
       setAudienceMessage(error instanceof Error ? error.message : "Could not load opted-in users.");
     } finally {
@@ -307,15 +316,18 @@ export default function AdminEmailMessagesPage() {
   }
 
   function applyAudienceSelection(emails: string[]) {
-    setSelectedAudienceEmails(emails);
+    const eligibleEmails = new Set(audienceContacts.filter((contact) => contact.eligible).map((contact) => contact.email));
+    const safeEmails = Array.from(new Set(emails.filter((email) => eligibleEmails.has(email)))).slice(0, 500);
+    setSelectedAudienceEmails(safeEmails);
     setRecipientsText((current) => {
       const manual = current.split(/[\s,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean)
         .filter((email) => !audienceContacts.some((contact) => contact.email === email));
-      return Array.from(new Set([...manual, ...emails])).join("\n");
+      return Array.from(new Set([...manual, ...safeEmails])).join("\n");
     });
   }
 
   function toggleAudienceEmail(email: string) {
+    if (!audienceContacts.some((contact) => contact.email === email && contact.eligible)) return;
     const next = selectedAudienceEmails.includes(email)
       ? selectedAudienceEmails.filter((value) => value !== email)
       : [...selectedAudienceEmails, email];
@@ -325,7 +337,7 @@ export default function AdminEmailMessagesPage() {
   function toggleAllFilteredAudience() {
     const next = allFilteredAudienceSelected
       ? selectedAudienceEmails.filter((email) => !filteredAudience.some((contact) => contact.email === email))
-      : Array.from(new Set([...selectedAudienceEmails, ...filteredAudience.map((contact) => contact.email)])).slice(0, 500);
+      : Array.from(new Set([...selectedAudienceEmails, ...selectableFilteredAudience.map((contact) => contact.email)])).slice(0, 500);
     applyAudienceSelection(next);
   }
 
@@ -339,6 +351,7 @@ export default function AdminEmailMessagesPage() {
     setAudienceRegistrationPeriod("all");
     setAudienceVerificationFilter("all");
     setAudienceCategoryFilter("all");
+    setAudienceEligibilityFilter("eligible");
   }
 
   async function copyCampaign() {
@@ -487,25 +500,26 @@ export default function AdminEmailMessagesPage() {
                 {audienceMessage && <span className="text-xs text-[var(--color-text-secondary)]">{audienceMessage}</span>}
               </div>
               <div className="mt-4 rounded-xl border border-[var(--color-border)] bg-slate-50 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-bold">Select email recipients</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{selectedAudienceEmails.length} selected from {audienceContacts.length} eligible opted-in contacts</p></div><button type="button" onClick={() => applyAudienceSelection([])} className="text-xs font-semibold text-[var(--color-primary)]">Clear selection</button></div>
+                <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-bold">Select email recipients</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{selectedAudienceEmails.length} selected · {eligibleAudienceCount} eligible · {nonEligibleAudienceCount} non-eligible</p></div><button type="button" onClick={() => applyAudienceSelection([])} className="text-xs font-semibold text-[var(--color-primary)]">Clear selection</button></div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-[var(--color-text-secondary)]">{filteredAudience.length} matching contact(s) · {activeAudienceFilterCount} active filter(s)</p>
                   <button type="button" onClick={resetAudienceFilters} disabled={activeAudienceFilterCount === 0} className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] hover:bg-white disabled:cursor-not-allowed disabled:opacity-40">Clear all filters</button>
                 </div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   <input aria-label="Search recipients" value={audienceSearch} onChange={(event) => setAudienceSearch(event.target.value)} placeholder="Search email, name, business or location…" className="rounded-lg border bg-white px-3 py-2 text-sm" />
+                  <select aria-label="Filter by email marketing eligibility" value={audienceEligibilityFilter} onChange={(event) => setAudienceEligibilityFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="eligible">Eligible contacts</option><option value="all">All contacts</option><option value="noneligible">Non-eligible contacts</option></select>
                   <select aria-label="Filter by contact or business type" value={audienceTypeFilter} onChange={(event) => setAudienceTypeFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All contact / business types</option>{audienceTypeOptions.map((type) => <option key={type} value={type.toLowerCase()}>{type}</option>)}</select>
                   <input aria-label="Filter by city" value={audienceCityFilter} onChange={(event) => setAudienceCityFilter(event.target.value)} placeholder="Filter city" className="rounded-lg border bg-white px-3 py-2 text-sm" />
                   <input aria-label="Filter by state or province" value={audienceStateFilter} onChange={(event) => setAudienceStateFilter(event.target.value)} placeholder="Filter state / province" className="rounded-lg border bg-white px-3 py-2 text-sm" />
                   <input aria-label="Filter by country" value={audienceCountryFilter} onChange={(event) => setAudienceCountryFilter(event.target.value)} placeholder="Filter country" className="rounded-lg border bg-white px-3 py-2 text-sm" />
-                  <select aria-label="Filter by business registration age" value={audienceNewBusinessFilter} onChange={(event) => setAudienceNewBusinessFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All eligible contacts</option><option value="new30">Newly registered (last 30 days)</option><option value="existing">Existing businesses (over 30 days)</option></select>
+                  <select aria-label="Filter by business registration age" value={audienceNewBusinessFilter} onChange={(event) => setAudienceNewBusinessFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All registration ages</option><option value="new30">Newly registered (last 30 days)</option><option value="existing">Existing businesses (over 30 days)</option></select>
                   <select aria-label="Filter by registration period" value={audienceRegistrationPeriod} onChange={(event) => setAudienceRegistrationPeriod(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">Any registration date</option><option value="7">Registered in last 7 days</option><option value="30">Registered in last 30 days</option><option value="90">Registered in last 90 days</option><option value="none">No linked registration date</option></select>
                   <select aria-label="Filter by verification status" value={audienceVerificationFilter} onChange={(event) => setAudienceVerificationFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All verification statuses</option><option value="unverified">Unverified</option><option value="verified">Verified</option></select>
                   <select aria-label="Filter by business category" value={audienceCategoryFilter} onChange={(event) => setAudienceCategoryFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All business categories</option>{audienceCategoryOptions.map((category) => <option key={category} value={category.toLowerCase()}>{category}</option>)}</select>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={allFilteredAudienceSelected} onChange={toggleAllFilteredAudience} className="h-4 w-4 rounded" />Select all {filteredAudience.length} filtered contacts</label><span className="text-xs text-[var(--color-text-muted)]">Only recorded marketing opt-ins are listed</span></div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={allFilteredAudienceSelected} onChange={toggleAllFilteredAudience} disabled={selectableFilteredAudience.length === 0} className="h-4 w-4 rounded" />Select all {selectableFilteredAudience.length} eligible filtered contacts</label><span className="text-xs text-[var(--color-text-muted)]">Non-eligible contacts are visible for review but cannot be selected or sent marketing email</span></div>
                 <div className="mt-2 max-h-72 overflow-y-auto rounded-lg border bg-white">
-                  {filteredAudience.length ? filteredAudience.map((contact) => <label key={contact.email} className="flex cursor-pointer items-start gap-3 border-b p-3 last:border-b-0 hover:bg-teal-50/40"><input type="checkbox" checked={selectedAudienceEmails.includes(contact.email)} onChange={() => toggleAudienceEmail(contact.email)} className="mt-1 h-4 w-4 shrink-0 rounded" /><span className="min-w-0 flex-1"><span className="block break-all text-sm font-semibold">{contact.email}</span><span className="mt-0.5 block text-xs text-[var(--color-text-muted)]">{contact.name}{contact.company ? " · " + contact.company : ""} · {contact.contactType}{contact.businessCategory ? " · " + contact.businessCategory : ""}{contact.verificationStatus ? " · " + contact.verificationStatus : ""}{contact.registeredAt ? " · Registered " + new Date(contact.registeredAt).toLocaleDateString() : ""}{contact.isNewBusiness ? " · NEW" : ""}{contact.city || contact.state || contact.country ? " · " + [contact.city, contact.state, contact.country].filter(Boolean).join(", ") : ""}</span></span></label>) : <p className="p-4 text-center text-sm text-[var(--color-text-muted)]">No opted-in contacts match these filters.</p>}
+                  {filteredAudience.length ? filteredAudience.map((contact) => <label key={contact.email} className={`flex items-start gap-3 border-b p-3 last:border-b-0 ${contact.eligible ? "cursor-pointer hover:bg-teal-50/40" : "cursor-not-allowed bg-slate-50 opacity-75"}`}><input type="checkbox" checked={selectedAudienceEmails.includes(contact.email)} disabled={!contact.eligible} onChange={() => toggleAudienceEmail(contact.email)} className="mt-1 h-4 w-4 shrink-0 rounded" /><span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2 break-all text-sm font-semibold">{contact.email}<span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${contact.eligible ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{contact.eligible ? "ELIGIBLE" : "NOT ELIGIBLE"}</span></span><span className="mt-0.5 block text-xs text-[var(--color-text-muted)]">{contact.name}{contact.company ? " · " + contact.company : ""} · {contact.contactType}{contact.businessCategory ? " · " + contact.businessCategory : ""}{contact.verificationStatus ? " · " + contact.verificationStatus : ""}{contact.registeredAt ? " · Registered " + new Date(contact.registeredAt).toLocaleDateString() : " · Registration date unavailable"}{contact.isNewBusiness ? " · NEW" : ""}{contact.city || contact.state || contact.country ? " · " + [contact.city, contact.state, contact.country].filter(Boolean).join(", ") : ""}</span>{!contact.eligible && contact.eligibilityReason && <span className="mt-1 block text-xs font-medium text-amber-700">Reason: {contact.eligibilityReason}</span>}</span></label>) : <p className="p-4 text-center text-sm text-[var(--color-text-muted)]">No contacts match these filters.</p>}
                 </div>
               </div>
               {invalidRecipients.length > 0 && <p className="mt-2 text-xs text-red-600">Invalid email(s): {invalidRecipients.slice(0, 3).join(", ")}</p>}
