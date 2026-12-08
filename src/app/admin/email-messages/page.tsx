@@ -41,7 +41,7 @@ type MailboxMessage = {
 };
 
 function linkifyEmailText(value: string) {
-  const urlPattern = /(https?:\\/\\/[^\\s<>"']+|www\\.[^\\s<>"']+)/gi;
+  const urlPattern = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
   const parts: ReactNode[] = [];
   let cursor = 0;
   let match: RegExpExecArray | null;
@@ -54,7 +54,7 @@ function linkifyEmailText(value: string) {
       rawUrl = rawUrl.slice(0, -1);
     }
     if (!rawUrl) continue;
-    const href = /^www\\./i.test(rawUrl) ? "https://" + rawUrl : rawUrl;
+    const href = /^www\./i.test(rawUrl) ? "https://" + rawUrl : rawUrl;
     let safe = false;
     try {
       safe = ["http:", "https:"].includes(new URL(href).protocol);
@@ -76,18 +76,20 @@ function safeEmailHtmlDocument(html: string) {
   // Email HTML is untrusted. Keep it in a sandboxed frame and remove active or
   // remotely loaded content; hyperlinks are allowed only for web/mail protocols.
   let safe = html
-    .replace(/<!--[\\s\\S]*?-->/g, "")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi, "")
-    .replace(/<(script|iframe|object|embed|form|video|audio|svg|math|img|picture|source|meta|base|link)[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "")
-    .replace(/<(script|iframe|object|embed|form|video|audio|svg|math|img|picture|source|meta|base|link)\\b[^>]*\\/?\\s*>/gi, "")
-    .replace(/\\s+on[a-z]+\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
-    .replace(/\\s+(src|srcset|background)\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
-    .replace(/\\s+style\\s*=\\s*("[^"]*url\\([^"]*"|'[^']*url\\([^']*'|[^\\s>]*url\\([^\\s>]*)/gi, "");
-  safe = safe.replace(/href\\s*=\\s*("([^"]*)"|'([^']*)')/gi, (_whole, _quoted: string, doubleValue: string, singleValue: string) => {
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, "")
+    .replace(/<(script|iframe|object|embed|form|video|audio|svg|math|img|picture|source|meta|base|link)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<(script|iframe|object|embed|form|video|audio|svg|math|img|picture|source|meta|base|link)\b[^>]*\/?\s*>/gi, "")
+    .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s+(src|srcset|background)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s+style\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+  safe = safe.replace(/href\s*=\s*("([^"]*)"|'([^']*)')/gi, (_whole, _quoted: string, doubleValue: string, singleValue: string) => {
     const href = doubleValue ?? singleValue ?? "";
     try {
       const protocol = new URL(href, "https://email.invalid").protocol;
-      return ["http:", "https:", "mailto:"].includes(protocol) ? 'href="' + href.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" target="_blank" rel="noopener noreferrer"' : 'href="#"';
+      return ["http:", "https:", "mailto:"].includes(protocol)
+        ? 'href="' + href.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" target="_blank" rel="noopener noreferrer"'
+        : 'href="#"';
     } catch {
       return 'href="#"';
     }
