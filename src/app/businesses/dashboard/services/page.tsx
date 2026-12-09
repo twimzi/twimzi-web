@@ -1,5 +1,8 @@
 "use client";
 
+import Image from "next/image";
+import { siteConfig } from "@/config/site";
+import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 import {
   ArrowLeft,
   Check,
@@ -8,6 +11,7 @@ import {
   Plus,
   Search,
   Trash2,
+  UploadCloud,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -31,6 +35,8 @@ type Service = {
   hashtags: string[];
   duration_minutes: number | null;
   price: number | null;
+  pricing_type: string | null;
+  thumbnail_url: string | null;
   booking_required: boolean;
   home_service_available: boolean;
   service_radius_km: number | null;
@@ -51,6 +57,8 @@ type ServiceForm = {
   hashtags: string;
   duration_minutes: string;
   price: string;
+  pricing_type: string;
+  thumbnail_url: string;
   booking_required: boolean;
   home_service_available: boolean;
   service_radius_km: string;
@@ -68,6 +76,8 @@ const emptyForm: ServiceForm = {
   hashtags: "",
   duration_minutes: "",
   price: "",
+  pricing_type: "fixed",
+  thumbnail_url: "",
   booking_required: false,
   home_service_available: false,
   service_radius_km: "",
@@ -94,10 +104,12 @@ function parseTagList(value: string, hashtags = false): string[] {
   }).filter(Boolean))).slice(0, 20);
 }
 
-function formatPrice(value: number | null) {
-  if (value === null || value === undefined) {
-    return "—";
-  }
+function formatPrice(value: number | null, pricingType: string | null = "fixed") {
+  if (pricingType === "free") return "Free";
+  if (pricingType === "price_on_request") return "Contact for pricing";
+  if (pricingType === "negotiable") return "Negotiable";
+  if (pricingType === "not_applicable") return "—";
+  if (value === null || value === undefined) return "—";
 
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -137,6 +149,8 @@ export default function BusinessServicesDashboardPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [form, setForm] = useState<ServiceForm>(emptyForm);
+  const [serviceImage, setServiceImage] = useState<File | null>(null);
+  const [serviceImagePreview, setServiceImagePreview] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -183,7 +197,7 @@ export default function BusinessServicesDashboardPage() {
         const { data: serviceData, error: servicesError } = await supabase
           .from("services")
           .select(
-            "id, business_id, service_code, service_name, slug, short_description, description, keywords, hashtags, duration_minutes, price, booking_required, home_service_available, service_radius_km, is_featured, is_active, created_at, updated_at, deleted_at",
+            "id, business_id, service_code, service_name, slug, short_description, description, keywords, hashtags, duration_minutes, price, pricing_type, thumbnail_url, booking_required, home_service_available, service_radius_km, is_featured, is_active, created_at, updated_at, deleted_at",
           )
           .eq("business_id", businessData.id)
           .is("deleted_at", null)
@@ -229,7 +243,7 @@ export default function BusinessServicesDashboardPage() {
     const { data, error: servicesError } = await supabase
       .from("services")
       .select(
-        "id, business_id, service_code, service_name, slug, short_description, description, keywords, hashtags, duration_minutes, price, booking_required, home_service_available, service_radius_km, is_featured, is_active, created_at, updated_at, deleted_at",
+        "id, business_id, service_code, service_name, slug, short_description, description, keywords, hashtags, duration_minutes, price, pricing_type, thumbnail_url, booking_required, home_service_available, service_radius_km, is_featured, is_active, created_at, updated_at, deleted_at",
       )
       .eq("business_id", businessId)
       .is("deleted_at", null)
@@ -266,6 +280,8 @@ export default function BusinessServicesDashboardPage() {
   function openCreateModal() {
     setEditingService(null);
     setForm(emptyForm);
+    setServiceImage(null);
+    setServiceImagePreview("");
     setError(null);
     setSuccess(null);
     setModalOpen(true);
@@ -273,6 +289,8 @@ export default function BusinessServicesDashboardPage() {
 
   function openEditModal(service: Service) {
     setEditingService(service);
+    setServiceImage(null);
+    setServiceImagePreview(service.thumbnail_url ?? "");
 
     setForm({
       service_name: service.service_name ?? "",
@@ -287,6 +305,8 @@ export default function BusinessServicesDashboardPage() {
           ? ""
           : String(service.duration_minutes),
       price: service.price === null ? "" : String(service.price),
+      pricing_type: service.pricing_type ?? "fixed",
+      thumbnail_url: service.thumbnail_url ?? "",
       booking_required: service.booking_required,
       home_service_available: service.home_service_available,
       service_radius_km:
@@ -310,6 +330,8 @@ export default function BusinessServicesDashboardPage() {
     setModalOpen(false);
     setEditingService(null);
     setForm(emptyForm);
+    setServiceImage(null);
+    setServiceImagePreview("");
   }
 
   function updateForm<K extends keyof ServiceForm>(
@@ -320,6 +342,36 @@ export default function BusinessServicesDashboardPage() {
       ...current,
       [field]: value,
     }));
+  }
+
+  function handleServiceImageChange(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setError("Please select a valid image file."); return; }
+    if (file.size > 10 * 1024 * 1024) { setError("Service image must be 10 MB or smaller."); return; }
+    setError(null);
+    setServiceImage(file);
+    setServiceImagePreview((current) => { if (current.startsWith("blob:")) URL.revokeObjectURL(current); return URL.createObjectURL(file); });
+  }
+
+  function clearServiceImage() {
+    setServiceImage(null);
+    setServiceImagePreview((current) => { if (current.startsWith("blob:")) URL.revokeObjectURL(current); return ""; });
+    updateForm("thumbnail_url", "");
+  }
+
+  async function uploadServiceImage(supabase: ReturnType<typeof createSupabaseBrowserClient>, serviceId: string, userId: string) {
+    if (!serviceImage || !business) return;
+    const body = new FormData();
+    body.append("business_id", business.id);
+    body.append("service_id", serviceId);
+    body.append("kind", "service");
+    body.append("file", await optimizeImageForUpload(serviceImage));
+    body.append("alt_text", `${form.service_name.trim()} service image`);
+    const { data, error: uploadError } = await supabase.functions.invoke("upload-media", { body });
+    if (uploadError) throw new Error(uploadError.message?.trim() || "Unable to upload the service image.");
+    if (!data?.success || !data?.media?.public_url) throw new Error(data?.error || "Unable to upload the service image.");
+    const { error: updateError } = await supabase.from("services").update({ thumbnail_url: data.media.public_url, updated_by: userId }).eq("id", serviceId).eq("business_id", business.id);
+    if (updateError) throw updateError;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -366,7 +418,9 @@ export default function BusinessServicesDashboardPage() {
         keywords: parseTagList(form.keywords),
         hashtags: parseTagList(form.hashtags, true),
         duration_minutes: toNullableNumber(form.duration_minutes),
-        price: toNullableNumber(form.price) ?? 0,
+        price: ["free", "price_on_request", "negotiable", "not_applicable"].includes(form.pricing_type) ? null : toNullableNumber(form.price),
+        pricing_type: form.pricing_type,
+        thumbnail_url: form.thumbnail_url || null,
         booking_required: form.booking_required,
         home_service_available: form.home_service_available,
         service_radius_km: toNullableNumber(form.service_radius_km),
@@ -375,6 +429,7 @@ export default function BusinessServicesDashboardPage() {
         updated_by: user.id,
       };
 
+      let savedServiceId = editingService?.id ?? "";
       if (editingService) {
         const { error: updateError } = await supabase
           .from("services")
@@ -388,18 +443,20 @@ export default function BusinessServicesDashboardPage() {
 
         setSuccess("Service updated successfully.");
       } else {
-        const { error: insertError } = await supabase
+        const { data: createdService, error: insertError } = await supabase
           .from("services")
-          .insert({
-            ...payload,
-            created_by: user.id,
-          });
+          .insert({ ...payload, created_by: user.id })
+          .select("id")
+          .single();
 
-        if (insertError) {
-          throw insertError;
-        }
-
+        if (insertError) throw insertError;
+        savedServiceId = createdService.id;
         setSuccess("Service created successfully.");
+      }
+
+      if (serviceImage && savedServiceId) {
+        setSuccess("Service saved. Uploading image...");
+        await uploadServiceImage(supabase, savedServiceId, user.id);
       }
 
       await loadServices(business.id);
@@ -407,6 +464,8 @@ export default function BusinessServicesDashboardPage() {
       setModalOpen(false);
       setEditingService(null);
       setForm(emptyForm);
+      setServiceImage(null);
+      setServiceImagePreview("");
     } catch (caughtError) {
       setError(
         caughtError instanceof Error
@@ -707,7 +766,7 @@ export default function BusinessServicesDashboardPage() {
                       </td>
 
                       <td className="px-5 py-4 text-sm font-semibold text-slate-900">
-                        {formatPrice(service.price)}
+                        {formatPrice(service.price, service.pricing_type)}
                       </td>
 
                       <td className="px-5 py-4 text-sm text-slate-700">
@@ -789,7 +848,7 @@ export default function BusinessServicesDashboardPage() {
                     <div>
                       <p className="text-xs text-slate-500">Price</p>
                       <p className="mt-0.5 text-sm font-semibold text-slate-900">
-                        {formatPrice(service.price)}
+                        {formatPrice(service.price, service.pricing_type)}
                       </p>
                     </div>
 
@@ -947,6 +1006,13 @@ export default function BusinessServicesDashboardPage() {
                 </div>
 
                 <div>
+                  <label htmlFor="pricing_type" className="mb-1.5 block text-sm font-semibold text-slate-700">Pricing Type</label>
+                  <select id="pricing_type" value={form.pricing_type} onChange={(event) => updateForm("pricing_type", event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100">
+                    <option value="fixed">Fixed Price</option><option value="starting_from">Starting From</option><option value="free">Free</option><option value="price_on_request">Price on Request</option><option value="negotiable">Negotiable</option><option value="not_applicable">Not Applicable</option>
+                  </select>
+                </div>
+
+                <div>
                   <label
                     htmlFor="price"
                     className="mb-1.5 block text-sm font-semibold text-slate-700"
@@ -963,9 +1029,11 @@ export default function BusinessServicesDashboardPage() {
                     onChange={(event) =>
                       updateForm("price", event.target.value)
                     }
-                    placeholder="0.00"
-                    className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
+                    placeholder="e.g. 499"
+                    disabled={["free", "price_on_request", "negotiable", "not_applicable"].includes(form.pricing_type)}
+                    className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100 disabled:bg-slate-100 disabled:text-slate-400"
                   />
+                  <p className="mt-1 text-xs text-slate-500">Enter an amount for Fixed Price or Starting From.</p>
                 </div>
 
                 <div>
@@ -1011,6 +1079,15 @@ export default function BusinessServicesDashboardPage() {
                     disabled={!form.home_service_available}
                     className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
                   />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="mb-1.5 block text-sm font-semibold text-slate-700" htmlFor="service_image">Service Image</label>
+                  <div className="flex flex-col gap-3 rounded-xl border border-dashed border-slate-300 p-4 sm:flex-row sm:items-center">
+                    {serviceImagePreview ? <Image src={serviceImagePreview} alt="Service preview" width={160} height={112} unoptimized className="h-28 w-40 rounded-lg object-cover" /> : <div className="flex h-28 w-40 items-center justify-center rounded-lg bg-slate-100 text-slate-400"><UploadCloud className="h-8 w-8" /></div>}
+                    <div className="flex-1"><p className="text-sm font-semibold text-slate-800">Upload a cover image</p><p className="mt-1 text-xs text-slate-500">JPG, PNG, WebP, GIF or AVIF. Maximum 10 MB. Optional.</p><input id="service_image" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={(event) => handleServiceImageChange(event.target.files?.[0])} className="mt-3 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-teal-700" /></div>
+                    {serviceImagePreview ? <button type="button" onClick={clearServiceImage} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Remove</button> : null}
+                  </div>
                 </div>
 
                 <div className="sm:col-span-2">
