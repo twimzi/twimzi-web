@@ -123,12 +123,14 @@ Deno.serve(async (request) => {
     const businessId = String(form.get("business_id") ?? "").trim();
     const kind = String(form.get("kind") ?? "").trim().toLowerCase();
     const productId = String(form.get("product_id") ?? "").trim();
+    const serviceId = String(form.get("service_id") ?? "").trim();
     const altText = String(form.get("alt_text") ?? "").trim().slice(0, 500);
     const file = form.get("file");
 
     if (!businessId) return json({ success: false, error: "Business ID is required." }, 400, origin);
-    if (!["logo", "cover", "gallery", "product", "story"].includes(kind)) return json({ success: false, error: "Invalid media type." }, 400, origin);
+    if (!["logo", "cover", "gallery", "product", "service", "story"].includes(kind)) return json({ success: false, error: "Invalid media type." }, 400, origin);
     if (kind === "product" && !productId) return json({ success: false, error: "Product ID is required." }, 400, origin);
+    if (kind === "service" && !serviceId) return json({ success: false, error: "Service ID is required." }, 400, origin);
     if (!(file instanceof File)) return json({ success: false, error: "Image file is required." }, 400, origin);
 
     const maxBytes = kind === "gallery" || kind === "product" || kind === "story" ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
@@ -156,6 +158,18 @@ Deno.serve(async (request) => {
       .maybeSingle();
     if (businessError) return json({ success: false, error: "Unable to verify business ownership." }, 500, origin);
     if (!business || !business.is_active) return json({ success: false, error: "Business not found or not owned by you." }, 403, origin);
+
+    if (kind === "service") {
+      const { data: service, error: serviceError } = await admin
+        .from("services")
+        .select("id,business_id,deleted_at")
+        .eq("id", serviceId)
+        .eq("business_id", businessId)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (serviceError) return json({ success: false, error: "Unable to verify service ownership." }, 500, origin);
+      if (!service) return json({ success: false, error: "Service not found or not owned by you." }, 403, origin);
+    }
 
     if (kind === "product") {
       const { data: product, error: productError } = await admin
@@ -189,6 +203,8 @@ Deno.serve(async (request) => {
     const cleanName = safeName(file.name.replace(/\.[^.]+$/, ""));
     const objectPath = kind === "product"
       ? ["businesses", businessId, "products", productId, crypto.randomUUID() + "-" + cleanName + "." + fileExtension].join("/")
+      : kind === "service"
+      ? ["businesses", businessId, "services", serviceId, crypto.randomUUID() + "-" + cleanName + "." + fileExtension].join("/")
       : ["businesses", businessId, kind, crypto.randomUUID() + "-" + cleanName + "." + fileExtension].join("/");
     const accountId = Deno.env.get("R2_ACCOUNT_ID")?.trim();
     const accessKeyId = Deno.env.get("R2_ACCESS_KEY_ID")?.trim();
@@ -254,6 +270,15 @@ Deno.serve(async (request) => {
         updated_by: user.id,
       }).eq("id", productId).eq("business_id", businessId);
       if (updateProductError) return json({ success: false, error: "Image uploaded but the product image could not be updated." }, 500, origin);
+      return json({ success: true, media: { id: media.id, object_path: media.object_path, mime_type: media.mime_type, file_size: media.file_size, is_public: media.is_public, public_url: publicUrl } }, 200, origin);
+    }
+
+    if (kind === "service") {
+      const publicBase = (Deno.env.get("R2_PUBLIC_URL") ?? "").trim().replace(/\/$/, "");
+      const publicUrl = publicBase ? publicBase + "/" + objectPath : null;
+      if (!publicUrl) return json({ success: false, error: "Public image URL is not configured." }, 503, origin);
+      const { error: updateServiceError } = await admin.from("services").update({ thumbnail_url: publicUrl, updated_by: user.id }).eq("id", serviceId).eq("business_id", businessId);
+      if (updateServiceError) return json({ success: false, error: "Image uploaded but the service image could not be saved." }, 500, origin);
       return json({ success: true, media: { id: media.id, object_path: media.object_path, mime_type: media.mime_type, file_size: media.file_size, is_public: media.is_public, public_url: publicUrl } }, 200, origin);
     }
 
