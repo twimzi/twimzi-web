@@ -17,6 +17,13 @@ Twimzi is an India-focused business discovery and marketplace platform. People c
 
 - [Home](/): Discover businesses and marketplace updates.
 - [About Twimzi](/about): Learn about the platform.
+- [Twimzi Platform](/platform): Explore the platform's business identity, catalogue, discovery, community, B2B and updates capabilities.
+- [Digital Business Identity](/platform/digital-business-identity): Create a structured digital business profile.
+- [Product & Service Showcase](/platform/product-service-showcase): Present products and services through digital listings.
+- [Local Business Discovery](/platform/local-business-discovery): Explore public business profiles by category and location.
+- [Business Community Network](/platform/business-community-network): Participate in business-related community discussions.
+- [Business & Supplier Connect](/platform/business-supplier-connect): Discover manufacturers, suppliers, wholesalers and traders.
+- [Business Updates & Offers Hub](/platform/business-updates-offers): Explore business posts, stories, updates and offers.
 - [Explore businesses](/businesses): Browse public business profiles.
 - [Products](/products): Discover products listed by businesses.
 - [Services](/services): Discover business and professional services.
