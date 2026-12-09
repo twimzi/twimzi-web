@@ -126,9 +126,7 @@ function ServiceCard({ service }: { service: Service }) {
         </Link>
       ) : (
         <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[var(--color-secondary)]">
-          <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-white text-4xl font-bold text-[var(--color-text-muted)] shadow-sm transition group-hover:scale-105">
-            {getInitial(service.service_name)}
-          </div>
+          {service.thumbnail_url ? <Image src={service.thumbnail_url} alt={`${name} service`} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-300 group-hover:scale-105" /> : <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-white text-4xl font-bold text-[var(--color-text-muted)] shadow-sm transition group-hover:scale-105">{getInitial(service.service_name)}</div>}
 
           <div className="absolute left-3 top-3 flex flex-wrap gap-2">
             {service.is_featured ? (
