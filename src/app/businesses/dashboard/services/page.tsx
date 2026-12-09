@@ -107,6 +107,7 @@ function parseTagList(value: string, hashtags = false): string[] {
 function formatPrice(value: number | null, pricingType: string | null = "fixed") {
   if (pricingType === "free") return "Free";
   if (pricingType === "price_on_request") return "Contact for pricing";
+  if (pricingType === "starting_from" && value !== null && value !== undefined) return `From ${new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value)}`;
   if (pricingType === "negotiable") return "Negotiable";
   if (pricingType === "not_applicable") return "—";
   if (value === null || value === undefined) return "—";
@@ -386,6 +387,10 @@ export default function BusinessServicesDashboardPage() {
       setError("Service name is required.");
       return;
     }
+    if (["fixed", "starting_from"].includes(form.pricing_type) && (toNullableNumber(form.price) === null || (toNullableNumber(form.price) ?? -1) < 0)) {
+      setError("Enter a valid amount or choose another pricing type.");
+      return;
+    }
 
 
     setSaving(true);
@@ -418,7 +423,7 @@ export default function BusinessServicesDashboardPage() {
         keywords: parseTagList(form.keywords),
         hashtags: parseTagList(form.hashtags, true),
         duration_minutes: toNullableNumber(form.duration_minutes),
-        price: ["free", "price_on_request", "negotiable", "not_applicable"].includes(form.pricing_type) ? null : toNullableNumber(form.price),
+        price: ["free", "price_on_request", "negotiable", "not_applicable"].includes(form.pricing_type) ? 0 : (toNullableNumber(form.price) ?? 0),
         pricing_type: form.pricing_type,
         thumbnail_url: form.thumbnail_url || null,
         booking_required: form.booking_required,
