@@ -2,13 +2,14 @@ import type { MetadataRoute } from "next";
 
 import { createClient } from "@supabase/supabase-js";
 import { siteConfig } from "@/config/site";
+import { platformCapabilities } from "@/lib/content/platform-capabilities";
 import { isSeoDirectoryIndexable, matchesSeoDirectoryPage, seoDirectoryPages } from "@/lib/seo/programmatic-directory";
 
 export const revalidate = 3600;
 
 const routes = [
   "/", "/about", "/contact", "/explore", "/businesses", "/products",
-  "/services", "/offers", "/community", "/blog", "/news", "/privacy-policy",
+  "/services", "/platform", "/offers", "/community", "/blog", "/news", "/privacy-policy",
   "/terms-and-conditions", "/acceptable-use", "/community-guidelines",
   "/business-terms", "/marketplace-policy", "/user-content-policy",
   "/intellectual-property-policy", "/messaging-policy", "/data-deletion-policy",
@@ -17,7 +18,7 @@ const routes = [
 ];
 
 const highPriorityRoutes = new Set([
-  "/", "/businesses", "/products", "/services", "/offers", "/community", "/blog", "/news", "/free-business-listing-india",
+  "/", "/businesses", "/products", "/services", "/platform", "/offers", "/community", "/blog", "/news", "/free-business-listing-india",
 ]);
 
 type PublicBusiness = {
@@ -379,8 +380,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
+  const platformPages: MetadataRoute.Sitemap = platformCapabilities.map((capability) => ({
+    url: `${siteConfig.url}/platform/${encodeURIComponent(capability.slug)}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
   return [
     ...staticPages,
+    ...platformPages,
     ...blogPages,
     ...businessPages,
     ...productPages,
