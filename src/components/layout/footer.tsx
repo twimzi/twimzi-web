@@ -6,6 +6,7 @@ import {
 
 const discoverLinks = [
   { label: "Explore", href: "/explore" },
+  { label: "Twimzi Platform", href: "/platform" },
   { label: "Businesses", href: "/businesses" },
   { label: "Products", href: "/products" },
   { label: "Business Calculators", href: "/tools/calculators" },
