@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Check, Clock3, Store, Wrench } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -19,6 +20,8 @@ type Service = {
   description: string | null;
   duration_minutes: number | null;
   price: number | null;
+  pricing_type: string | null;
+  thumbnail_url: string | null;
   booking_required: boolean | null;
   home_service_available: boolean | null;
   service_radius_km: number | null;
@@ -33,16 +36,14 @@ type PageProps = {
   }>;
 };
 
-function formatPrice(value: number | null) {
-  if (value === null || value === undefined) {
-    return "Contact for price";
-  }
-
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(value);
+function formatPrice(value: number | null, pricingType: string | null) {
+  if (pricingType === "free") return "Free";
+  if (pricingType === "price_on_request") return "Contact for pricing";
+  if (pricingType === "negotiable") return "Negotiable";
+  if (pricingType === "not_applicable") return "—";
+  if (value === null || value === undefined) return "Contact for price";
+  const amount = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
+  return pricingType === "starting_from" ? `Starting from ${amount}` : amount;
 }
 
 function formatDuration(value: number | null) {
@@ -115,13 +116,13 @@ export async function generateMetadata({
       description,
       type: "website",
       url: canonicalUrl,
-      images: [{ url: "/twimzi-logo.png", alt: `${name} on Twimzi` }],
+      images: [{ url: service.thumbnail_url || "/twimzi-logo.png", alt: `${name} on Twimzi` }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${name} | Twimzi`,
       description,
-      images: ["/twimzi-logo.png"],
+      images: [service.thumbnail_url || "/twimzi-logo.png"],
     },
   };
 }
@@ -217,11 +218,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
             <div className="relative aspect-square overflow-hidden bg-slate-100 sm:aspect-[4/3]">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="flex h-32 w-32 items-center justify-center rounded-[2rem] bg-white text-slate-400 shadow-sm">
-                  <Wrench className="h-16 w-16" />
-                </div>
-              </div>
+              {service.thumbnail_url ? <Image src={service.thumbnail_url} alt={`${name} service`} fill priority sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover" /> : <div className="absolute inset-0 flex items-center justify-center"><div className="flex h-32 w-32 items-center justify-center rounded-[2rem] bg-white text-slate-400 shadow-sm"><Wrench className="h-16 w-16" /></div></div>}
 
               <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                 {service.is_featured ? (
@@ -261,7 +258,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
 
             <div className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="text-3xl font-extrabold text-slate-950">
-                {formatPrice(service.price)}
+                {formatPrice(service.price, service.pricing_type)}
               </p>
 
               {duration ? (

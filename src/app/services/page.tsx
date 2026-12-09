@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock3, Search, Store, Wrench } from "lucide-react";
 
@@ -23,6 +24,8 @@ type Service = {
   description: string | null;
   duration_minutes: number | null;
   price: number | null;
+  pricing_type: string | null;
+  thumbnail_url: string | null;
   booking_required: boolean | null;
   home_service_available: boolean | null;
   service_radius_km: number | null;
@@ -35,16 +38,15 @@ type SearchParams = {
   q?: string;
 };
 
-function formatPrice(value: number | null) {
-  if (value === null || value === undefined) {
-    return "Contact for price";
-  }
+function formatPrice(value: number | null, pricingType: string | null) {
+  if (pricingType === "free") return "Free";
+  if (pricingType === "price_on_request") return "Contact for pricing";
+  if (pricingType === "negotiable") return "Negotiable";
+  if (pricingType === "not_applicable") return "—";
+  if (value === null || value === undefined) return "Contact for price";
+  const amount = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
+  return pricingType === "starting_from" ? `Starting from ${amount}` : amount;
 
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(value);
 }
 
 function formatDuration(value: number | null) {
@@ -97,9 +99,7 @@ function ServiceCard({ service }: { service: Service }) {
           aria-label={`View ${name} details`}
         >
           <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[var(--color-secondary)]">
-            <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-white text-4xl font-bold text-[var(--color-text-muted)] shadow-sm transition group-hover:scale-105">
-              {getInitial(service.service_name)}
-            </div>
+            {service.thumbnail_url ? <Image src={service.thumbnail_url} alt={`${name} service`} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-300 group-hover:scale-105" /> : <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-white text-4xl font-bold text-[var(--color-text-muted)] shadow-sm transition group-hover:scale-105">{getInitial(service.service_name)}</div>}
 
             <div className="absolute left-3 top-3 flex flex-wrap gap-2">
               {service.is_featured ? (
@@ -118,9 +118,7 @@ function ServiceCard({ service }: { service: Service }) {
         </Link>
       ) : (
         <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[var(--color-secondary)]">
-          <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-white text-4xl font-bold text-[var(--color-text-muted)] shadow-sm transition group-hover:scale-105">
-            {getInitial(service.service_name)}
-          </div>
+          {service.thumbnail_url ? <Image src={service.thumbnail_url} alt={`${name} service`} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-300 group-hover:scale-105" /> : <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-white text-4xl font-bold text-[var(--color-text-muted)] shadow-sm transition group-hover:scale-105">{getInitial(service.service_name)}</div>}
 
           <div className="absolute left-3 top-3 flex flex-wrap gap-2">
             {service.is_featured ? (
@@ -162,7 +160,7 @@ function ServiceCard({ service }: { service: Service }) {
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-base font-extrabold text-[var(--color-text)]">
-              {formatPrice(service.price)}
+              {formatPrice(service.price, service.pricing_type)}
             </p>
 
             {duration ? (
