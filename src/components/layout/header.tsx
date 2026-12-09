@@ -22,7 +22,6 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 const mainNavigation = [
   { label: "Home", href: "/" },
   { label: "Explore", href: "/explore" },
-  { label: "Platform", href: "/platform" },
   { label: "Businesses", href: "/businesses" },
   { label: "Products", href: "/products" },
   { label: "Calculators", href: "/tools/calculators" },
