@@ -47,14 +47,6 @@ function formatPrice(value: number | null, pricingType: string | null) {
   const amount = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
   return pricingType === "starting_from" ? `Starting from ${amount}` : amount;
 
-  /*
-
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(value);
-  */
 }
 
 function formatDuration(value: number | null) {
