@@ -133,7 +133,7 @@ Deno.serve(async (request) => {
     if (kind === "service" && !serviceId) return json({ success: false, error: "Service ID is required." }, 400, origin);
     if (!(file instanceof File)) return json({ success: false, error: "Image file is required." }, 400, origin);
 
-    const maxBytes = kind === "gallery" || kind === "product" || kind === "story" ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
+    const maxBytes = kind === "gallery" || kind === "product" || kind === "service" || kind === "story" ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
     if (file.size <= 0 || file.size > maxBytes) {
       return json({ success: false, error: "Image exceeds the allowed file size." }, 400, origin);
     }
