@@ -21,6 +21,9 @@ export const siteConfig = {
       "Discover local businesses, products, services and offers near you with Twimzi.",
     keywords: [
       "Twimzi",
+      "Twimzi.com",
+      "Twimzi app",
+      "Twimzi business platform",
       "local businesses",
       "business discovery",
       "local marketplace",
