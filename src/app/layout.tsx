@@ -21,7 +21,11 @@ const organizationSchema = {
   "@type": "Organization",
   "@id": `${siteConfig.url}/#organization`,
   name: siteConfig.name,
-  alternateName: "Twimzi Local Business Platform",
+  alternateName: ["Twimzi.com", "Twimzi Local Business Platform", "Twimzi Business Platform"],
+  identifier: [
+    { "@type": "PropertyValue", name: "Primary domain", value: "twimzi.com" },
+    { "@type": "PropertyValue", name: "Canonical website", value: siteConfig.url },
+  ],
   url: siteConfig.url,
   logo: new URL(siteConfig.brand.logo, siteConfig.url).toString(),
   description:
@@ -44,6 +48,7 @@ const websiteSchema = {
   "@type": "WebSite",
   "@id": `${siteConfig.url}/#website`,
   name: siteConfig.name,
+  alternateName: ["Twimzi.com", "Twimzi — Digital Operating System for Every Local Business"],
   url: siteConfig.url,
   publisher: { "@id": `${siteConfig.url}/#organization` },
   potentialAction: {
