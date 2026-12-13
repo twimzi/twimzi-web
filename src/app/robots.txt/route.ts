@@ -5,7 +5,6 @@ const privatePaths = [
   "/api/",
   "/auth/",
   "/businesses/dashboard/",
-  "/add-business",
   "/messages/",
   "/login",
   "/register",
