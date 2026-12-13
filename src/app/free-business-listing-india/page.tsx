@@ -45,24 +45,62 @@ const steps = [
 ];
 
 export default function FreeBusinessListingPage() {
+  const pageUrl = "https://www.twimzi.com/free-business-listing-india";
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: "Free Business Listing in India",
-    description: "Create a business profile on Twimzi to improve online business discovery.",
-    url: "https://www.twimzi.com/free-business-listing-india",
-    isPartOf: {
-      "@type": "WebSite",
-      name: "Twimzi",
-      url: "https://www.twimzi.com",
-    },
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": pageUrl + "#webpage",
+        name: "Free Business Listing in India",
+        description: "Create a free-to-start business profile on Twimzi to help customers discover your company, products and services.",
+        url: pageUrl,
+        inLanguage: "en-IN",
+        isPartOf: { "@id": "https://www.twimzi.com/#website" },
+        breadcrumb: { "@id": pageUrl + "#breadcrumb" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": pageUrl + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://www.twimzi.com/" },
+          { "@type": "ListItem", position: 2, name: "Free Business Listing India", item: pageUrl },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": pageUrl + "#faq",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "Is business listing on Twimzi free?",
+            acceptedAnswer: { "@type": "Answer", text: "You can start creating a business profile through the Twimzi registration page without a listing fee being requested in this flow. Review any plan or feature terms shown in your account before purchasing optional services." },
+          },
+          {
+            "@type": "Question",
+            name: "How long does it take for my business to appear on Twimzi?",
+            acceptedAnswer: { "@type": "Answer", text: "Submitted businesses are subject to review and approval. Public visibility starts after the profile is approved." },
+          },
+          {
+            "@type": "Question",
+            name: "Can manufacturers and wholesalers list their businesses on Twimzi?",
+            acceptedAnswer: { "@type": "Answer", text: "Yes. Manufacturers, wholesalers, traders, distributors, retailers, professionals and service providers can create profiles using the most relevant business category." },
+          },
+          {
+            "@type": "Question",
+            name: "Does a Twimzi business listing guarantee customers or sales?",
+            acceptedAnswer: { "@type": "Answer", text: "No. A profile helps people discover and learn about your business, but enquiries and sales depend on customer demand, profile quality, location, products and other factors." },
+          },
+        ],
+      },
+    ],
   };
 
   return (
     <main className="bg-[var(--color-background)]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
       <section className="border-b border-[var(--color-border)] bg-[var(--color-secondary)]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
