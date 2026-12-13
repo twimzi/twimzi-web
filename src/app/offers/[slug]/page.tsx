@@ -176,7 +176,9 @@ async function getOffer(slug: string): Promise<{
     .eq("slug", slug)
     .eq("is_active", true)
     .eq("status", "active")
-    .is("deleted_at", null)
+    .lte("start_at", new Date().toISOString())
+      .gte("end_at", new Date().toISOString())
+      .is("deleted_at", null)
     .maybeSingle();
 
   if (offerError || !offerData) {

@@ -47,10 +47,7 @@ type Offer = {
   is_featured: boolean;
   created_at: string;
   updated_at: string;
-  // NOTE: Live admin_get_offers does NOT return coupon_code or is_active.
-  // These fields are unavailable via the RPC and will show as "RPC Unavailable".
-  coupon_code?: string | null;
-  // is_active is intentionally omitted — never infer from status.
+  // The live admin_get_offers RPC currently omits coupon_code and is_active.
 };
 
 async function updateOfferState(formData: FormData) {
@@ -66,12 +63,12 @@ async function updateOfferState(formData: FormData) {
 
   const supabase = await requireSuperAdmin();
 
-  // NOTE: We do NOT send is_active because admin_get_offers does not return it.
-  // The database column exists but the RPC contract excludes it.
-  // Sending a guessed/inferred value would be misleading and incorrect.
+  // Keep the database activation flag aligned with the selected admin state.
+  // Draft, paused, and expired offers must not be publicly active.
   const { data, error } = await supabase.rpc("admin_set_offer_state", {
     p_offer_id: offerId,
     p_status: status,
+    p_is_active: status === "active",
     p_is_featured: isFeatured,
   });
 
@@ -79,7 +76,7 @@ async function updateOfferState(formData: FormData) {
     throw new Error(error.message);
   }
 
-  // Live function returns boolean (true on success)
+  // The RPC returns boolean (true on success).
   if (data !== true) {
     throw new Error("Offer state update did not succeed.");
   }
@@ -300,11 +297,7 @@ export default async function AdminOffers({
                               <span className="mt-2 inline-flex rounded-md bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-700">
                                 {offer.coupon_code}
                               </span>
-                            ) : (
-                              <span className="mt-2 inline-flex rounded-md bg-amber-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-700" title="Coupon code not returned by admin_get_offers RPC">
-                                RPC Unavailable
-                              </span>
-                            )}
+                            ) : null}
                           </div>
                         </td>
 
