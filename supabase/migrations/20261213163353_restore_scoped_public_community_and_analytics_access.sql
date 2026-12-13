@@ -1,6 +1,7 @@
 -- Restore narrowly scoped public access required by the live community and analytics flows.
 -- The public analytics policy already validates event names, metadata shape, and payload size.
-GRANT INSERT ON TABLE public.analytics_events TO anon;
+GRANT INSERT (event_name, platform, device_type, metadata)
+  ON TABLE public.analytics_events TO anon;
 
 -- Public post media is readable only when its post and business are publicly active
 -- and the linked media record is explicitly marked public.
