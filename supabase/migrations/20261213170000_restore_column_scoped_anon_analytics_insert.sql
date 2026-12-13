@@ -3,5 +3,5 @@
 -- Do not allow anonymous clients to supply created_at or unrelated columns.
 REVOKE INSERT ON TABLE public.analytics_events FROM anon;
 GRANT USAGE ON SCHEMA public TO anon;
-GRANT INSERT (event_name, platform, device_type, metadata)
+GRANT INSERT (event_name, platform, device_type, profile_id, metadata)
   ON TABLE public.analytics_events TO anon;
