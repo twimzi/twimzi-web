@@ -148,7 +148,7 @@ export default function B2BSupplierDirectoryIndiaPage() {
             <Building2 className="h-7 w-7 text-[var(--color-primary)]" aria-hidden="true" />
             <h2 className="mt-4 text-lg font-bold">Business profiles</h2>
             <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">
-              Review a company's stated business category, location, description
+              Review a company&apos;s stated business category, location, description
               and contact information before reaching out.
             </p>
           </article>
@@ -179,7 +179,7 @@ export default function B2BSupplierDirectoryIndiaPage() {
             </h2>
             <p className="mt-4 text-sm leading-7 text-[var(--color-text-secondary)]">
               The directory is designed for businesses and people looking to
-              discover companies across India's local and B2B economy. Relevant
+              discover companies across India&apos;s local and B2B economy. Relevant
               categories include:
             </p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
