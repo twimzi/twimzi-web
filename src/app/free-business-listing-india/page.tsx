@@ -211,6 +211,49 @@ export default function FreeBusinessListingPage() {
         </div>
       </section>
 
+      <section className="border-y border-[var(--color-border)] bg-[var(--color-secondary)]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
+              Choose the right online business listing channels
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-[var(--color-text-secondary)]">
+              Different platforms serve different business goals. Google Business Profile is useful for local Search and Maps visibility. B2B marketplaces such as IndiaMART and TradeIndia focus on supplier and buyer discovery. Amazon and Flipkart are designed for businesses selling products through online marketplaces. A Twimzi profile is another place to present your business, products, services, updates and offers. These channels can complement one another; choose them according to your audience and the way you sell.
+            </p>
+            <p className="mt-4 text-sm leading-7 text-[var(--color-text-secondary)]">
+              Twimzi is a business discovery platform, not a payment guarantee, lead-generation agency or replacement for your own website. Customers should verify business details and agree on commercial terms directly with the business.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--color-border)] bg-white p-7">
+            <h2 className="text-xl font-bold text-[var(--color-text)]">
+              Build a useful business profile
+            </h2>
+            <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">
+              Before publishing a listing, prepare accurate information that helps a potential customer understand what you do and how to contact you.
+            </p>
+            <ul className="mt-4 space-y-3 text-sm text-[var(--color-text-secondary)]">
+              {[
+                "Your registered or commonly used business name and category",
+                "City, state and service or delivery area",
+                "A clear description of products, services and industries served",
+                "A working phone number, email address and website if available",
+                "Original logo, business photos and current product information",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-4 text-sm font-bold">
+              <Link href="/businesses" className="text-[var(--color-primary)] hover:underline">Browse business profiles</Link>
+              <Link href="/products" className="text-[var(--color-primary)] hover:underline">Explore products</Link>
+              <Link href="/services" className="text-[var(--color-primary)] hover:underline">Explore services</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
           <h2 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
