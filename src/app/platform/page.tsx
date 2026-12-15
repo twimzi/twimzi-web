@@ -19,7 +19,7 @@ import { siteConfig } from "@/config/site";
 export const metadata: Metadata = {
   title: "Twimzi Platform | Digital Business Ecosystem in India",
   description:
-    "Explore the Twimzi platform: digital business identities, product and service showcases, local business discovery, business community, B2B supplier discovery, updates and offers.",
+    "Explore Twimzi: create a business profile, showcase products and services, discover Indian suppliers, and share business updates and offers.",
   alternates: { canonical: "/platform" },
   keywords: [
     "digital business platform India",

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Free Business Listing in India – Add Your Business on Twimzi",
   description:
-    "List your business online for free on Twimzi. Create a business profile, showcase products and services, share offers and help customers discover your business across India.",
+    "List your business on Twimzi. Create a profile, showcase products and services, and help customers discover what you offer across India.",
   alternates: { canonical: "/add-business" },
   openGraph: {
     type: "website",
