@@ -74,14 +74,24 @@ async function getRelatedNews(category: string, excludeSlug: string) {
   return data ?? [];
 }
 
+function fitMetaText(value: string, maxLength: number): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  if (normalized.length <= maxLength) return normalized;
+  const clipped = normalized.slice(0, maxLength - 1);
+  const boundary = clipped.lastIndexOf(" ");
+  const readable = boundary > maxLength * 0.6 ? clipped.slice(0, boundary) : clipped;
+  return `${readable.trimEnd()}…`;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const item = await getNews(slug);
   if (!item) return { title: "News update not found | Twimzi" };
-  const title = item.meta_title?.trim() || item.title;
-  const description = item.meta_description?.trim() || item.summary;
+  const sourceTitle = (item.meta_title?.trim() || item.title).replace(/(?:\s*\|\s*Twimzi)+$/i, "").trim();
+  const title = fitMetaText(sourceTitle, 60);
+  const description = fitMetaText(item.meta_description?.trim() || item.summary, 160);
   return {
-    title: title.replace(/(?:\s*\|\s*Twimzi)+$/i, "").trim(),
+    title,
     description,
     alternates: { canonical: `/news/${item.slug}` },
     openGraph: {
