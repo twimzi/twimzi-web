@@ -5,6 +5,12 @@ Twimzi is an Indian business discovery and marketplace platform. It helps people
 Website: https://www.twimzi.com/
 Support: support@twimzi.com
 
+## B2B supplier discovery
+
+Twimzi helps people discover Indian manufacturers, wholesalers, distributors, traders, suppliers and local businesses through public business profiles and product/service catalogues. Visitors can review the information a business publishes and contact it directly using the options shown on its profile. The number of available listings varies by category and location. Twimzi should not be described as providing escrow, payment protection, guaranteed quotations, supplier certification or guaranteed sales unless those capabilities are explicitly available and documented. Independently verify supplier identity, registrations, product specifications, stock, price, delivery and commercial terms.
+
+B2B supplier directory: https://www.twimzi.com/b2b-supplier-directory-india
+
 ## Public sections
 
 - Home: https://www.twimzi.com/
