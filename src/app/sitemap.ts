@@ -14,11 +14,11 @@ const routes = [
   "/business-terms", "/marketplace-policy", "/user-content-policy",
   "/intellectual-property-policy", "/messaging-policy", "/data-deletion-policy",
   "/grievance-redressal", "/cookie-policy", "/refund-policy", "/shipping-policy",
-  "/disclaimer", "/add-business", "/free-business-listing-india", "/hi", "/pa",
+  "/disclaimer", "/add-business", "/free-business-listing-india", "/b2b-supplier-directory-india", "/hi", "/pa",
 ];
 
 const highPriorityRoutes = new Set([
-  "/", "/businesses", "/products", "/services", "/platform", "/offers", "/community", "/blog", "/news", "/add-business", "/free-business-listing-india",
+  "/", "/businesses", "/products", "/services", "/platform", "/offers", "/community", "/blog", "/news", "/add-business", "/free-business-listing-india", "/b2b-supplier-directory-india",
 ]);
 
 type PublicBusiness = {
