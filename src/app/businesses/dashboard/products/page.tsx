@@ -998,6 +998,9 @@ export default function BusinessProductsDashboardPage() {
             </div>
 
             <form
+              id="business-product-form"
+              name="business-product-form"
+              noValidate
               onSubmit={handleSubmit}
               className="overflow-y-auto px-5 py-5 sm:px-6"
             >
