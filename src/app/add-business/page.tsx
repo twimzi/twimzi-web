@@ -772,7 +772,7 @@ export default function AddBusiness() {
         setCreatedBusinessId(businessId);
         await trackAnalyticsEvent("business_registration_step_completed", {
           step_name: "business_profile_created",
-          business_id: businessId,
+          target_path: `/businesses/${businessId}`,
         });
       }
 
@@ -839,7 +839,7 @@ export default function AddBusiness() {
       setMessage(successText);
       window.localStorage.removeItem("twimzi-business-registration-draft");
       window.sessionStorage.removeItem("twimzi-business-registration-draft");
-      await trackAnalyticsEvent("business_registration_submitted", { business_id: businessId });
+      await trackAnalyticsEvent("business_registration_submitted", { target_path: `/businesses/${businessId}` });
       if (leadCaptureConsent) {
         const attribution = getAnalyticsAttribution();
         await supabase.rpc("capture_business_registration_lead", {
