@@ -8,7 +8,6 @@ import BusinessPostCard from "@/components/business/business-post-card";
 import { MessageBusinessButton } from "@/components/messaging/message-business-button";
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import BusinessProfileAnalytics from "@/components/analytics/business-profile-analytics";
 import { siteConfig } from "@/config/site";
 import { BadgeCheck, MessageCircle, Sparkles } from "lucide-react";
 
@@ -677,7 +676,6 @@ export default async function BusinessDetailPage({
 
   return (
     <>
-      <BusinessProfileAnalytics businessId={business.id} />
       <StructuredData data={structuredData} />
       <StructuredData data={breadcrumbSchema} />
       <main className="min-h-screen bg-[var(--color-background)]">
