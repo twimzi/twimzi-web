@@ -48,7 +48,6 @@ type EventExtras = {
   target_path?: string;
   input_type?: string;
   status_code?: number;
-  business_id?: string;
 };
 
 const SESSION_KEY = "twimzi:analytics-session:v1";
@@ -151,7 +150,6 @@ export async function trackAnalyticsEvent(
       ...(extras.target_path ? { target_path: clean(extras.target_path, 200) } : {}),
       ...(extras.input_type ? { input_type: clean(extras.input_type, 40) } : {}),
       ...(typeof extras.status_code === "number" ? { status_code: extras.status_code } : {}),
-      ...(extras.business_id ? { business_id: clean(extras.business_id, 64) } : {}),
     };
 
     const supabase = createSupabaseBrowserClient();
