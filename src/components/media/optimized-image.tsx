@@ -62,7 +62,8 @@ export default function OptimizedImage({
       fetchPriority={fetchPriority}
       unoptimized={!isTrustedForOptimization(imageSource)}
       className={className}
-      onError={() => {
+      onError={(event) => {
+        event.stopPropagation();
         if (!failed && imageSource !== fallbackSrc) setFailed(true);
       }}
     />
