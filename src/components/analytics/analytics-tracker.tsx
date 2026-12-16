@@ -27,6 +27,7 @@ function safeLabel(element: Element): string | undefined {
 export function AnalyticsTracker() {
   const pathname = usePathname();
   const lastPath = useRef<string | null>(null);
+  const hasReportedNavigationPerformance = useRef(false);
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
@@ -175,8 +176,12 @@ export function AnalyticsTracker() {
     };
 
     const reportPagePerformance = () => {
+      // Navigation Timing describes the document load, not each Next.js client-side route.
+      // Emit it once per document so SPA route changes are not assigned a misleading load time.
+      if (hasReportedNavigationPerformance.current) return;
       const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
       if (!navigation) return;
+      hasReportedNavigationPerformance.current = true;
       void trackAnalyticsEvent("ux_page_performance", {
         metric_name: "dom_content_loaded_ms",
         metric_value: Math.round(navigation.domContentLoadedEventEnd),
