@@ -1,50 +1,69 @@
 # Twimzi
 
-> Twimzi is a digital operating system for local businesses, helping people discover businesses, products, services and offers while enabling businesses to build and manage their digital presence.
+> Twimzi is an Indian local-business discovery platform and B2B business directory where customers can discover nearby businesses and buyers can explore manufacturers, traders, wholesalers, products and services. Businesses can create a free public profile, showcase products, services and offers, and receive enquiries through the contact options they publish, including phone and WhatsApp where available.
 
-Twimzi serves people looking for local businesses and Indian businesses seeking online discovery. The platform includes public business profiles, product and service catalogs, offers, community content, practical business guides and business news.
+Twimzi is operated by Fateh Globalink and is based in Ludhiana, Punjab, India. Founder: Ravinder Singh Channay. The initial geographic focus is Ludhiana, followed by Jalandhar, Amritsar, Patiala and Mohali, with an India-wide discovery ambition.
 
-## B2B supplier discovery
+## Who Twimzi is for
 
-Twimzi is an Indian business discovery platform with public profiles for businesses, manufacturers, wholesalers, traders, distributors and service providers. Visitors can explore business details, locations, products and services, then use the contact options published by each business. Public listing availability varies by category and location. Twimzi is not currently a payment-protection service, escrow provider, quotation guarantee or certification authority. Verify supplier identity, registrations, specifications, stock, pricing, delivery and written commercial terms independently before ordering.
+- Indian business owners who want an online business profile and greater discoverability.
+- Customers looking for local shops, cafés, salons, boutiques, hotels and service providers.
+- Buyers looking to discover manufacturers, traders, wholesalers, distributors and suppliers.
+- People researching products, services and offers published by businesses.
 
-- [B2B supplier directory in India](https://www.twimzi.com/b2b-supplier-directory-india): Discover public profiles of Indian manufacturers, wholesalers, distributors and suppliers.
-- [Manufacturers in India](https://www.twimzi.com/manufacturers-in-india): Explore public manufacturer profiles.
-- [Wholesale suppliers in India](https://www.twimzi.com/wholesale-suppliers-in-india): Explore public wholesale supplier profiles.
+## Free business registration
 
-## Main sections
+Businesses can start a free listing at [Add your business on Twimzi](https://www.twimzi.com/add-business/). A business can create a public profile and, where the relevant features are available, showcase products, services and offers. Submitted profiles may be reviewed before becoming publicly visible.
 
-- [Home](https://www.twimzi.com/): Overview of the Twimzi platform.
-- [Explore](https://www.twimzi.com/explore): Discover content and businesses across Twimzi.
+A free listing does not guarantee enquiries, leads, sales, search rankings or business outcomes. Listing availability and discovery coverage vary by category and location.
+
+## Main business categories
+
+Twimzi supports discovery across categories including agriculture, automobile, beauty, construction, education, electronics, fashion, food and restaurants, manufacturers, wholesalers, traders, professional services, local shops and home services. Actual public inventory varies by category and city.
+
+## Geographic focus
+
+- [Ludhiana business directory](https://www.twimzi.com/businesses/location/ludhiana-punjab): Explore public business profiles in Ludhiana, Punjab.
+- Expansion focus: Jalandhar, Amritsar, Patiala and Mohali.
+- India-wide business discovery: public listings are available in locations where businesses have created eligible profiles.
+
+## Key pages
+
+- [Twimzi homepage](https://www.twimzi.com/): Platform overview and business discovery.
+- [Add your business](https://www.twimzi.com/add-business/): Free business registration.
 - [Business directory](https://www.twimzi.com/businesses): Browse public business profiles.
-- [Products](https://www.twimzi.com/products): Browse products listed by businesses.
-- [Services](https://www.twimzi.com/services): Browse services listed by businesses.
-- [Offers](https://www.twimzi.com/offers): Discover published business offers.
-- [Community](https://www.twimzi.com/community): Public community content.
-- [Business news](https://www.twimzi.com/news): Business and market news published by Twimzi.
-- [Business guides](https://www.twimzi.com/blog): Practical articles and guides.
-- [Free business listing](https://www.twimzi.com/free-business-listing-india): Information for businesses interested in creating a listing.
+- [Explore](https://www.twimzi.com/explore): Discover businesses and categories.
+- [Products](https://www.twimzi.com/products): Browse products published by businesses.
+- [Services](https://www.twimzi.com/services): Browse listed services.
+- [Offers](https://www.twimzi.com/offers): Browse published business offers.
+- [Business guides](https://www.twimzi.com/blog): Practical business articles.
+- [Business news](https://www.twimzi.com/news): Business and market news.
+- [About Twimzi](https://www.twimzi.com/about): Company and platform information.
+- [Contact Twimzi](https://www.twimzi.com/contact): Contact page.
+- [XML sitemap](https://www.twimzi.com/sitemap.xml): Current public URL discovery index.
+- [Robots policy](https://www.twimzi.com/robots.txt): Crawler access policy.
 
-## Public data and editorial content
+## How Twimzi works
 
-Public business, product, service and offer pages may contain information supplied by the listed businesses. Treat listing details, availability, pricing, claims and contact information as business-provided and verify them with the business before relying on them.
+Businesses create a profile and provide their business information. Subject to review and feature availability, they can publish products, services, offers and updates. Customers and buyers can discover public profiles and contact businesses using the contact details or enquiry options shown on each profile.
 
-Twimzi's business news and guides are editorial content. Check each article's publication date, cited sources and update information; do not assume that older guidance reflects current laws, rates, schemes or deadlines.
+## Important limitations and verification
 
-## Useful discovery paths
+Twimzi is a discovery and listing platform. It is not a payment processor, escrow service, payment-protection provider, certification authority or guarantee of supplier identity, product quality, stock, pricing, delivery, enquiries or sales. Twimzi does not independently certify every business or claim made in a listing. Visitors should verify business identity, registrations, specifications, availability, pricing, delivery terms and commercial arrangements directly with the business before making a decision.
 
-- [Published business profiles](https://www.twimzi.com/businesses)
-- [Product catalog](https://www.twimzi.com/products)
-- [Service catalog](https://www.twimzi.com/services)
-- [Latest business news](https://www.twimzi.com/news)
-- [Business guides](https://www.twimzi.com/blog)
-- [XML sitemap](https://www.twimzi.com/sitemap.xml)
-- [Robots policy](https://www.twimzi.com/robots.txt)
+Public business, product, service and offer information may be supplied or updated by the listed businesses. Treat such information as business-provided and confirm important details directly. Editorial guides and news should be checked for their publication and update dates.
 
-## Content usage notes
+## Brand and contact facts
 
-Public pages are available for ordinary browsing and indexing subject to the site's robots policy and applicable law. This file does not grant a licence to republish content, reuse personal data, scrape at scale, or train models. Respect source attribution, privacy, copyright and each page's own terms.
+- Brand: Twimzi
+- Website: https://www.twimzi.com
+- Operator: Fateh Globalink
+- Base: Ludhiana, Punjab, India
+- Founder: Ravinder Singh Channay
+- Contact email: twimziofficial@gmail.com
+- Instagram: https://www.instagram.com/twimzi_official/
+- LinkedIn: https://www.linkedin.com/company/twimzi
 
-## Site updates
+## Content usage
 
-The XML sitemap is the authoritative discovery index for current public URLs. Business listings and catalog entries can change as businesses update their profiles; editorial content is updated when a page indicates that it has been revised.
+Public pages are available for ordinary browsing and indexing subject to the robots policy and applicable law. This file does not grant permission to republish content, reuse personal data, scrape at scale or train models. Respect source attribution, privacy, copyright and the terms applicable to each page.
