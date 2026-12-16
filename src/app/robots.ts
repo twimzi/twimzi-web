@@ -29,7 +29,33 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: "GPTBot",
-        disallow: "/",
+        allow: "/",
+        disallow: privatePaths,
+      },
+      {
+        userAgent: "ClaudeBot",
+        allow: "/",
+        disallow: privatePaths,
+      },
+      {
+        userAgent: "Claude-SearchBot",
+        allow: "/",
+        disallow: privatePaths,
+      },
+      {
+        userAgent: "Claude-User",
+        allow: "/",
+        disallow: privatePaths,
+      },
+      {
+        userAgent: "PerplexityBot",
+        allow: "/",
+        disallow: privatePaths,
+      },
+      {
+        userAgent: "Google-Extended",
+        allow: "/",
+        disallow: privatePaths,
       },
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,
