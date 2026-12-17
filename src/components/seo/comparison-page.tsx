@@ -45,7 +45,7 @@ export function ComparisonPage({ competitor, title, intro, competitorSummary, ro
       </header>
       <section className="mt-10 max-w-4xl">
         <h2 className="text-2xl font-bold">What is each platform generally used for?</h2>
-        <p className="mt-4 leading-8 text-[var(--color-text-secondary)]">Twimzi is an Indian local-business discovery platform and B2B directory. It focuses on public business profiles, products, services, offers and direct contact options supplied by businesses. {competitorSummary} Platform features, availability, pricing and terms can change; check each provider's current official information before deciding.</p>
+        <p className="mt-4 leading-8 text-[var(--color-text-secondary)]">Twimzi is an Indian local-business discovery platform and B2B directory. It focuses on public business profiles, products, services, offers and direct contact options supplied by businesses. {competitorSummary} Platform features, availability, pricing and terms can change; check each provider&apos;s current official information before deciding.</p>
       </section>
       <section className="mt-10">
         <h2 className="text-2xl font-bold">Compare the use cases</h2>
@@ -64,7 +64,7 @@ export function ComparisonPage({ competitor, title, intro, competitorSummary, ro
       <section className="mt-10 max-w-4xl">
         <h2 className="text-2xl font-bold">How to compare listing costs and enquiry quality</h2>
         <p className="mt-4 leading-8 text-[var(--color-text-secondary)]">Do not compare platforms only by the word free or by a headline package price. Check what a basic profile includes, whether products or service details can be displayed, how a buyer contacts the business, whether enquiries are included or separately charged, how renewal works and what happens when a subscription ends. Ask for the current terms in writing before paying for an upgraded service.</p>
-        <p className="mt-4 leading-8 text-[var(--color-text-secondary)]">For WhatsApp enquiries, verify whether the platform displays the business's own WhatsApp contact or routes the enquiry through another workflow. Make sure the number belongs to the business and that someone monitors it. A WhatsApp button is a contact method, not a guarantee that a buyer will send a message or place an order.</p>
+        <p className="mt-4 leading-8 text-[var(--color-text-secondary)]">For WhatsApp enquiries, verify whether the platform displays the business&apos;s own WhatsApp contact or routes the enquiry through another workflow. Make sure the number belongs to the business and that someone monitors it. A WhatsApp button is a contact method, not a guarantee that a buyer will send a message or place an order.</p>
         <ul className="mt-4 list-disc space-y-2 pl-6 text-sm leading-7 text-[var(--color-text-secondary)]">
           <li>Check whether the profile is visible without a paid subscription.</li>
           <li>Confirm the location and category coverage relevant to your customers.</li>
@@ -75,8 +75,8 @@ export function ComparisonPage({ competitor, title, intro, competitorSummary, ro
       </section>
       <section className="mt-10 max-w-4xl">
         <h2 className="text-2xl font-bold">Which platform fits which business?</h2>
-        <p className="mt-4 leading-8 text-[var(--color-text-secondary)]">A manufacturer exporting or supplying components may need detailed product specifications, buyer qualification and quotation management. A neighbourhood shop may value local category searches, accurate opening information and a simple way for customers to call or message. A professional service provider may need clear service descriptions, service-area information and appointment enquiries. Start with the business outcome you need, then compare the platform's current features against that requirement.</p>
-        <p className="mt-4 leading-8 text-[var(--color-text-secondary)]">Twimzi's current focus begins with Ludhiana and expands towards Jalandhar, Amritsar, Patiala and Mohali as public inventory grows. Businesses outside those locations should check whether their category and city already have relevant public profiles. Do not assume that a directory has strong coverage in a location simply because it accepts registrations.</p>
+        <p className="mt-4 leading-8 text-[var(--color-text-secondary)]">A manufacturer exporting or supplying components may need detailed product specifications, buyer qualification and quotation management. A neighbourhood shop may value local category searches, accurate opening information and a simple way for customers to call or message. A professional service provider may need clear service descriptions, service-area information and appointment enquiries. Start with the business outcome you need, then compare the platform&apos;s current features against that requirement.</p>
+        <p className="mt-4 leading-8 text-[var(--color-text-secondary)]">Twimzi&apos;s current focus begins with Ludhiana and expands towards Jalandhar, Amritsar, Patiala and Mohali as public inventory grows. Businesses outside those locations should check whether their category and city already have relevant public profiles. Do not assume that a directory has strong coverage in a location simply because it accepts registrations.</p>
       </section>
       <section className="mt-10 max-w-4xl rounded-3xl border border-[var(--color-border)] p-6 sm:p-8">
         <h2 className="text-2xl font-bold">Frequently asked questions</h2>
