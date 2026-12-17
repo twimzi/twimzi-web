@@ -75,11 +75,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = `Businesses in ${location} | Twimzi`;
   const description = `Discover local businesses, shops, manufacturers, traders, professionals and service providers in ${location} on Twimzi.`;
 
+  const metaTitle = title.length <= 60 ? title : `${title.slice(0, 59).trimEnd()}…`;
+  const metaDescription = description.length >= 140 && description.length <= 160
+    ? description
+    : "Discover public business profiles in Ludhiana, Punjab. Explore local shops, manufacturers, traders and service providers and contact businesses on Twimzi.";
   return {
-    title,
-    description,
+    title: metaTitle,
+    description: metaDescription,
     alternates: { canonical },
-    openGraph: { title, description, url: canonical, type: "website" },
+    openGraph: { title: metaTitle, description: metaDescription, url: canonical, type: "website" },
+    twitter: { card: "summary_large_image", title: metaTitle, description: metaDescription },
   };
 }
 
@@ -101,12 +106,56 @@ export default async function BusinessLocationPage({ params }: PageProps) {
     ],
   };
 
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `Public business listings in ${location}`,
+    numberOfItems: businesses.length,
+    itemListElement: businesses.map((business, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: business.business_name,
+      url: `${siteConfig.url}/businesses/${encodeURIComponent(business.slug?.trim() || business.id)}`,
+    })),
+  };
   const collectionPageSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `Businesses in ${location} on Twimzi`,
+    description: `Discover public business profiles in ${location} on Twimzi.`,
     url: canonical,
+    numberOfItems: businesses.length,
+    mainEntity: { "@type": "ItemList", itemListElement: itemListSchema.itemListElement },
     isPartOf: { "@type": "WebSite", name: "Twimzi", url: siteConfig.url },
+  };
+  const categoryLinks = [
+    { label: "Manufacturers", href: "/manufacturers-in-ludhiana", types: ["manufacturer"] },
+    { label: "Traders", href: "/traders-in-ludhiana", types: ["trader", "wholesaler", "distributor"] },
+    { label: "Shops", href: "/shops-in-ludhiana", types: ["shop", "retailer", "retail store", "store"] },
+    { label: "Salons", href: "/salons-in-ludhiana", terms: ["salon", "beauty parlour", "hair studio"] },
+    { label: "Cafés", href: "/cafes-in-ludhiana", terms: ["cafe", "coffee shop", "coffee"] },
+    { label: "Boutiques", href: "/boutiques-in-ludhiana", terms: ["boutique", "fashion", "apparel"] },
+    { label: "Hotels", href: "/hotels-in-ludhiana", terms: ["hotel", "guest house", "accommodation"] },
+    { label: "Hosiery manufacturers", href: "/hosiery-manufacturers-in-ludhiana", terms: ["hosiery", "knitwear"] },
+    { label: "Bicycle-parts manufacturers", href: "/bicycle-parts-manufacturers-in-ludhiana", terms: ["bicycle", "cycle parts", "bike parts"] },
+  ].filter((category) => businesses.some((business) => {
+    const type = (business.business_type ?? "").toLowerCase();
+    const text = `${business.business_name} ${business.description ?? ""}`.toLowerCase();
+    return ("types" in category && category.types?.includes(type)) || ("terms" in category && category.terms?.some((term) => text.includes(term)));
+  }));
+  const locationFaqs = [
+    { question: "What kinds of businesses can I discover in Ludhiana?", answer: "This page lists public business profiles in Ludhiana that are available on Twimzi. Categories and listing availability depend on businesses that have submitted eligible profiles." },
+    { question: "How can I contact a business in Ludhiana?", answer: "Open a business profile and use the contact details or enquiry options the business has published. Confirm current availability, pricing and terms directly with the business." },
+    { question: "Can a Ludhiana business create a free Twimzi listing?", answer: "Yes. Businesses can submit a free profile through the Add Your Business page. Submitted profiles are subject to review before public listing." },
+  ];
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: locationFaqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
 
   return (
@@ -146,12 +195,39 @@ export default async function BusinessLocationPage({ params }: PageProps) {
         </div>
       </section>
 
+      {categoryLinks.length > 0 ? (
+        <section className="mt-12" aria-labelledby="ludhiana-category-links">
+          <h2 id="ludhiana-category-links" className="text-2xl font-bold">Explore Ludhiana business categories</h2>
+          <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">Browse category directories where matching public profiles are already available. Some category pages may remain out of search indexes until they have enough useful listings.</p>
+          <ul className="mt-4 flex flex-wrap gap-3">
+            {categoryLinks.map((category) => (
+              <li key={category.href}><Link href={category.href} className="inline-flex rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-secondary)]">{category.label}</Link></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="mt-12 max-w-4xl" aria-labelledby="ludhiana-faq">
+        <h2 id="ludhiana-faq" className="text-2xl font-bold">Frequently asked questions about businesses in Ludhiana</h2>
+        <div className="mt-4 divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-white px-5">
+          {locationFaqs.map((item) => (
+            <article key={item.question} className="py-5">
+              <h3 className="font-bold">{item.question}</h3>
+              <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">{item.answer}</p>
+            </article>
+          ))}
+        </div>
+        <Link href="/add-business" className="mt-5 inline-flex font-semibold text-[var(--color-primary)] underline">Create a free business listing</Link>
+      </section>
+
       <p className="mt-8 text-sm text-[var(--color-text-muted)]">
         Want to discover more? <Link href="/businesses" className="font-semibold text-[var(--color-primary)] hover:underline">Browse all businesses on Twimzi</Link>.
       </p>
 
       <StructuredData data={breadcrumbSchema} />
       <StructuredData data={collectionPageSchema} />
+      <StructuredData data={itemListSchema} />
+      <StructuredData data={faqSchema} />
     </main>
   );
 }
