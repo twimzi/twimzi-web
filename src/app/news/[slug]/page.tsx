@@ -76,8 +76,11 @@ async function getRelatedNews(category: string, excludeSlug: string) {
 
 function fitMetaText(value: string, maxLength: number): string {
   const normalized = value.replace(/\s+/g, " ").trim();
-  if (normalized.length <= maxLength) return normalized;
-  const clipped = normalized.slice(0, maxLength - 1);
+  const expanded = maxLength === 160 && normalized.length < 140
+    ? `${normalized.replace(/[.!?]$/, "")}. Read the latest business context and practical details on Twimzi.`
+    : normalized;
+  if (expanded.length <= maxLength) return expanded;
+  const clipped = expanded.slice(0, maxLength - 1);
   const boundary = clipped.lastIndexOf(" ");
   const readable = boundary > maxLength * 0.6 ? clipped.slice(0, boundary) : clipped;
   return `${readable.trimEnd()}…`;
