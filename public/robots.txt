@@ -1,0 +1,114 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /businesses/dashboard/
+Disallow: /messages/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /account/
+Disallow: /my-account/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /businesses/dashboard/
+Disallow: /messages/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /businesses/dashboard/
+Disallow: /messages/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /businesses/dashboard/
+Disallow: /messages/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /businesses/dashboard/
+Disallow: /messages/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /businesses/dashboard/
+Disallow: /messages/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /businesses/dashboard/
+Disallow: /messages/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /businesses/dashboard/
+Disallow: /messages/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /businesses/dashboard/
+Disallow: /messages/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /update-password
+
+Content-Signal: search=yes, ai-train=no
+
+Sitemap: https://www.twimzi.com/sitemap.xml
+Host: https://www.twimzi.com
