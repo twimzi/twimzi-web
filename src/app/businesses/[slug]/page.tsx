@@ -153,6 +153,16 @@ type PostComment = {
 
 type Offer = Record<string, unknown>;
 
+type RelatedBusiness = {
+  id?: string;
+  business_id?: string;
+  business_name?: string | null;
+  slug?: string | null;
+  business_type?: string | null;
+  city?: string | null;
+  state?: string | null;
+};
+
 type PageProps = {
   params: Promise<{
     slug: string;
@@ -161,6 +171,18 @@ type PageProps = {
     post?: string;
   }>;
 };
+
+function toSlug(value: string): string {
+  return value.trim().toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+}
+
+function fitSeoTitle(value: string): string {
+  const normalized = value.replace(/\\s+/g, " ").trim();
+  if (normalized.length <= 60) return normalized;
+  const clipped = normalized.slice(0, 59);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 36 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
 
 function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0
@@ -509,19 +531,19 @@ export async function generateMetadata({
   const socialImage = coverImage || logoImage || "/twimzi-logo.png";
 
   return {
-    title: `${business.business_name} | Twimzi`,
+    title: fitSeoTitle(`${business.business_name} | Twimzi`),
     description,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${business.business_name} | Twimzi`,
+      title: fitSeoTitle(`${business.business_name} | Twimzi`),
       description,
       url: canonicalUrl,
       type: "website",
       images: [{ url: socialImage, alt: `${business.business_name} business profile` }],
     },
-    twitter: { card: "summary_large_image", title: `${business.business_name} | Twimzi`, description, images: [socialImage] },
+    twitter: { card: "summary_large_image", title: fitSeoTitle(`${business.business_name} | Twimzi`), description, images: [socialImage] },
   };
 }
 
@@ -538,7 +560,7 @@ export default async function BusinessDetailPage({
     notFound();
   }
 
-  const [media, gallery, products, services, offers, posts, locationResult] = await Promise.all([
+  const [media, gallery, products, services, offers, posts, locationResult, relatedResult] = await Promise.all([
     getBusinessMedia(business.id),
     getBusinessGallery(business.id),
     getProducts(business.id),
@@ -548,9 +570,38 @@ export default async function BusinessDetailPage({
     createSupabaseServerClient().then((client) =>
       client.rpc("get_public_business_location", { p_business_id: business.id }),
     ),
+    createSupabaseServerClient().then((client) =>
+      client.rpc("get_public_businesses_with_location", {
+        p_search: null,
+        p_location: null,
+        p_limit: 100,
+        p_offset: 0,
+      }),
+    ),
   ]);
 
   const businessLocation = (locationResult.data?.[0] ?? null) as BusinessLocation | null;
+  const relatedBusinesses = ((relatedResult.data ?? []) as RelatedBusiness[])
+    .filter((item) => {
+      const id = item.id ?? item.business_id;
+      return Boolean(
+        id &&
+        id !== business.id &&
+        item.city?.trim().toLowerCase() === businessLocation?.city?.trim().toLowerCase() &&
+        (!business.business_type || item.business_type?.trim().toLowerCase() === business.business_type.trim().toLowerCase()),
+      );
+    })
+    .slice(0, 4);
+  const businessCityHref = businessLocation?.city && businessLocation.state
+    ? `/businesses/location/${toSlug(businessLocation.city)}-${toSlug(businessLocation.state)}`
+    : "/businesses";
+  const normalizedType = business.business_type?.trim().toLowerCase() ?? "";
+  const categoryCityHref = businessLocation?.city?.trim().toLowerCase() === "ludhiana"
+    ? normalizedType.includes("manufacturer") ? "/manufacturers-in-ludhiana"
+      : normalizedType.includes("trader") || normalizedType.includes("wholesaler") || normalizedType.includes("distributor") ? "/traders-in-ludhiana"
+      : normalizedType.includes("shop") || normalizedType.includes("retail") ? "/shops-in-ludhiana"
+      : null
+    : null;
 
   const galleryImages = gallery
     .map((image) => ({
@@ -1467,6 +1518,29 @@ export default async function BusinessDetailPage({
               </div>
             </section>
           </aside>
+        </div>
+      </section>
+      <section className="mx-auto mt-12 max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-[var(--color-text)]">Explore more businesses and local categories</h2>
+          <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-[var(--color-primary)]">
+            <Link href={businessCityHref} className="underline underline-offset-4">Browse businesses in {businessLocation?.city || "this location"}</Link>
+            {categoryCityHref ? <Link href={categoryCityHref} className="underline underline-offset-4">Explore {business.business_type} in Ludhiana</Link> : null}
+            <Link href="/businesses" className="underline underline-offset-4">Browse all Twimzi businesses</Link>
+          </div>
+          {relatedBusinesses.length > 0 ? (
+            <div className="mt-7">
+              <h3 className="font-bold text-[var(--color-text)]">More {business.business_type || "local"} businesses in {businessLocation?.city}</h3>
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {relatedBusinesses.map((item, index) => (
+                  <li key={item.id ?? item.business_id ?? item.slug ?? index} className="rounded-xl border border-[var(--color-border)] p-4">
+                    <Link href={`/businesses/${encodeURIComponent(item.slug?.trim() || item.id || item.business_id || "")}`} className="font-semibold text-[var(--color-primary)] hover:underline">{item.business_name}</Link>
+                    {item.business_type ? <p className="mt-1 text-xs text-[var(--color-text-muted)]">{item.business_type}</p> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </section>
       </main>
