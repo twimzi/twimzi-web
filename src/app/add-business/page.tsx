@@ -945,7 +945,7 @@ export default function AddBusiness() {
   }
 
   return (
-    <>
+    <main id="main-content">
       <PageHero
         eyebrow="For businesses"
         title="Create your Twimzi business presence."
@@ -1629,6 +1629,6 @@ export default function AddBusiness() {
         </section>
       </Container>
       <StructuredData data={registrationFaqSchema} />
-    </>
+    </main>
   );
 }
