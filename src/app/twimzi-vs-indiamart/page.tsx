@@ -26,5 +26,5 @@ const faqs = [
 ];
 
 export default function TwimziVsIndiaMartPage() {
-  return <ComparisonPage competitor="IndiaMART" title="Twimzi vs IndiaMART: which business platform fits your needs?" intro="A neutral comparison for Indian business owners deciding where to build a public profile, help customers discover their business or reach potential B2B buyers." competitorSummary="IndiaMART is widely used as a B2B marketplace for supplier and product discovery." rows={rows} faqs={faqs} />;
+  return <ComparisonPage competitor="IndiaMART" title="Twimzi vs IndiaMART: which business platform fits your needs?" intro="A neutral comparison for Indian business owners deciding where to build a public profile, help customers discover their business or reach potential B2B buyers." competitorSummary="IndiaMART is widely used as a B2B marketplace for supplier and product discovery." rows={rows} faqs={faqs} path="/twimzi-vs-indiamart" />;
 }
