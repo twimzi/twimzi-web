@@ -137,7 +137,7 @@ export default function Contact() {
   }
 
   return (
-    <main id="main-content">
+    <main>
       <PageHero
         eyebrow="Contact"
         title="We'd love to hear from you."
