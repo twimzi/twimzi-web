@@ -2,7 +2,7 @@
 -- No visitor identifiers, IP addresses, form contents, or authentication-provider referrers are added.
 drop policy if exists analytics_public_web_insert on public.analytics_events;
 create policy analytics_public_web_insert on public.analytics_events for insert to anon with check (
- event_name in ('page_view','business_registration_viewed','business_registration_started','business_registration_submitted','business_registration_auth_required','signup_started','signup_completed','whatsapp_click','cta_click','ux_click','ux_form_started','ux_form_submitted','ux_form_error','ux_js_error','ux_resource_error','ux_page_performance','ux_scroll_depth','ux_outbound_click','ux_search')
+ event_name in ('page_view','business_registration_viewed','business_registration_started','business_registration_submitted','business_registration_auth_required','business_registration_auth_failed','signup_started','signup_completed','whatsapp_click','cta_click','ux_click','ux_form_started','ux_form_submitted','ux_form_error','ux_js_error','ux_resource_error','ux_page_performance','ux_scroll_depth','ux_outbound_click','ux_search')
  and platform='web' and device_type in ('desktop','mobile','tablet')
  and profile_id is null and business_id is null and entity_type is null and entity_id is null
  and app_version is null and ip_address is null and user_agent is null
