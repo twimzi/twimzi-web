@@ -29,6 +29,12 @@ type Attribution = {
   utm_campaign?: string;
   utm_content?: string;
   utm_term?: string;
+  first_touch_source?: string;
+  first_touch_referrer_host?: string;
+  first_touch_landing_path?: string;
+  last_touch_source?: string;
+  last_touch_referrer_host?: string;
+  last_touch_landing_path?: string;
 };
 
 type EventExtras = {
@@ -51,7 +57,10 @@ type EventExtras = {
 };
 
 const SESSION_KEY = "twimzi:analytics-session:v1";
-const ATTRIBUTION_KEY = "twimzi:analytics-attribution:v1";
+const ATTRIBUTION_KEY = "twimzi:analytics-attribution:v2";
+const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+type StoredAttribution = Attribution & { captured_at: number };
 
 function clean(
   value: string | null | undefined,
@@ -77,23 +86,81 @@ export function getAnalyticsSessionId(): string {
   return sessionId;
 }
 
+function classifyAcquisitionSource(
+  utmSource: string | undefined,
+  referrerHost: string | undefined,
+): string {
+  if (utmSource) return utmSource.toLowerCase();
+  const host = referrerHost?.toLowerCase();
+  if (!host) return "direct_or_unknown";
+  if (host === "chatgpt.com" || host.endsWith(".chatgpt.com")) return "chatgpt";
+  if (host === "openai.com" || host.endsWith(".openai.com")) return "openai";
+  if (/^(www\.)?google\.[a-z.]+$/.test(host)) return "google";
+  if (host === "bing.com" || host.endsWith(".bing.com")) return "bing";
+  if (host === "yahoo.com" || host.endsWith(".yahoo.com")) return "yahoo";
+  if (host === "accounts.google.com" || host.endsWith(".accounts.google.com")) return "authentication_referral";
+  if (host === window.location.hostname || host.endsWith(".twimzi.com")) return "internal";
+  return "referral";
+}
+
+function isExternalAcquisitionReferrer(host: string | undefined): boolean {
+  if (!host) return false;
+  const normalized = host.toLowerCase();
+  if (normalized === window.location.hostname || normalized.endsWith(".twimzi.com")) return false;
+  if (normalized === "accounts.google.com" || normalized.endsWith(".accounts.google.com")) return false;
+  return true;
+}
+
 export function captureAnalyticsAttribution(): void {
   if (typeof window === "undefined") return;
 
   try {
     const params = new URLSearchParams(window.location.search);
-    const attribution: Attribution = {
+    const utm: Attribution = {
       utm_source: clean(params.get("utm_source"), 100),
       utm_medium: clean(params.get("utm_medium"), 100),
       utm_campaign: clean(params.get("utm_campaign"), 120),
       utm_content: clean(params.get("utm_content"), 120),
       utm_term: clean(params.get("utm_term"), 120),
     };
+    const referrerHost = getReferrerHost();
+    const explicitCampaign = Object.values(utm).some(Boolean);
+    const externalReferrer = isExternalAcquisitionReferrer(referrerHost);
+    const incomingSource = classifyAcquisitionSource(utm.utm_source, externalReferrer ? referrerHost : undefined);
+    const landingPath = clean(window.location.pathname, 200) ?? "/";
 
-    const hasCampaign = Object.values(attribution).some(Boolean);
-    if (hasCampaign) {
-      window.sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(attribution));
+    let stored: StoredAttribution | undefined;
+    try {
+      const raw = window.localStorage.getItem(ATTRIBUTION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as StoredAttribution;
+        if (typeof parsed.captured_at === "number" && Date.now() - parsed.captured_at <= ATTRIBUTION_TTL_MS) {
+          stored = parsed;
+        }
+      }
+    } catch {
+      stored = undefined;
     }
+
+    const next: StoredAttribution = {
+      ...(stored ?? {}),
+      captured_at: stored?.captured_at ?? Date.now(),
+      ...(stored ? {} : {
+        first_touch_source: incomingSource,
+        ...(externalReferrer && referrerHost ? { first_touch_referrer_host: referrerHost } : {}),
+        first_touch_landing_path: landingPath,
+      }),
+      ...(explicitCampaign || externalReferrer ? {
+        last_touch_source: incomingSource,
+        ...(externalReferrer && referrerHost ? { last_touch_referrer_host: referrerHost } : {}),
+        last_touch_landing_path: landingPath,
+      } : {}),
+      ...(explicitCampaign ? utm : {}),
+    };
+
+    window.localStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(next));
+    // Keep the current session copy available for OAuth and email-verification returns.
+    window.sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(next));
   } catch {
     // Analytics attribution is optional and must not interrupt navigation.
   }
@@ -101,21 +168,23 @@ export function captureAnalyticsAttribution(): void {
 
 export function getAnalyticsAttribution(): Attribution {
   try {
-    const stored = window.sessionStorage.getItem(ATTRIBUTION_KEY);
-    return stored ? (JSON.parse(stored) as Attribution) : {};
+    const raw = window.localStorage.getItem(ATTRIBUTION_KEY) ??
+      window.sessionStorage.getItem(ATTRIBUTION_KEY);
+    if (!raw) return {};
+    const stored = JSON.parse(raw) as StoredAttribution;
+    if (typeof stored.captured_at === "number" && Date.now() - stored.captured_at > ATTRIBUTION_TTL_MS) return {};
+    const { captured_at: _capturedAt, ...attribution } = stored;
+    return attribution;
   } catch {
     return {};
   }
 }
 
+
 function getReferrerHost(): string | undefined {
   if (!document.referrer) return undefined;
-
-  try {
-    return clean(new URL(document.referrer).hostname, 160);
-  } catch {
-    return undefined;
-  }
+  try { return clean(new URL(document.referrer).hostname, 160); }
+  catch { return undefined; }
 }
 
 export async function trackAnalyticsEvent(
@@ -123,19 +192,14 @@ export async function trackAnalyticsEvent(
   extras: EventExtras = {},
 ): Promise<void> {
   if (typeof window === "undefined") return;
-
   try {
     const metadata = {
       session_id: getAnalyticsSessionId(),
       path: clean(window.location.pathname, 200) ?? "/",
       referrer_host: getReferrerHost(),
       ...getAnalyticsAttribution(),
-      ...(extras.cta_label
-        ? { cta_label: clean(extras.cta_label, 80) }
-        : {}),
-      ...(extras.destination_host
-        ? { destination_host: clean(extras.destination_host, 160) }
-        : {}),
+      ...(extras.cta_label ? { cta_label: clean(extras.cta_label, 80) } : {}),
+      ...(extras.destination_host ? { destination_host: clean(extras.destination_host, 160) } : {}),
       ...(extras.step_name ? { step_name: clean(extras.step_name, 80) } : {}),
       ...(extras.element_type ? { element_type: clean(extras.element_type, 40) } : {}),
       ...(extras.element_label ? { element_label: clean(extras.element_label, 100) } : {}),
@@ -151,16 +215,13 @@ export async function trackAnalyticsEvent(
       ...(extras.input_type ? { input_type: clean(extras.input_type, 40) } : {}),
       ...(typeof extras.status_code === "number" ? { status_code: extras.status_code } : {}),
     };
-
     const supabase = createSupabaseBrowserClient();
     const { data: { user } } = await supabase.auth.getUser();
     await supabase.from("analytics_events").insert({
       profile_id: user?.id ?? null,
       event_name: eventName,
       platform: "web",
-      device_type: window.matchMedia("(max-width: 767px)").matches
-        ? "mobile"
-        : "desktop",
+      device_type: window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop",
       metadata,
     });
   } catch {
