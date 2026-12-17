@@ -377,6 +377,8 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             <p className="mt-3 text-sm leading-6 text-slate-600">Create a business listing and make your services easier to find online.</p>
             <Link href="/add-business" className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-blue-700">List your business <span className="ml-2" aria-hidden="true">→</span></Link>
             <Link href="/businesses" className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">Explore businesses</Link>
+            <Link href="/businesses/location/ludhiana-punjab" className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">Explore businesses in Ludhiana</Link>
+            <Link href="/manufacturers-in-ludhiana" className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">Find Ludhiana manufacturers</Link>
           </section>
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-base font-extrabold text-slate-950">About this guide</h2>
