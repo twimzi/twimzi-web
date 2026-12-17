@@ -281,6 +281,15 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
         </section>
         {relatedNews.length > 0 && <section className="mt-10"><p className="text-xs font-extrabold uppercase tracking-[.15em] text-[#7000D6]">Continue exploring</p><h2 className="mt-2 text-2xl font-extrabold text-[#263d70]">Related business news</h2><div className="mt-5 grid gap-4 md:grid-cols-3">{relatedNews.map((story) => <article key={story.id} className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-200 hover:shadow-md"><p className="text-xs font-semibold text-slate-500">{story.category} · {new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date(story.published_at))}</p><h3 className="mt-3 font-extrabold leading-snug text-[#263d70]"><Link href={`/news/${story.slug}`} className="hover:text-[#1455C7]">{story.title}</Link></h3><p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{story.summary}</p><Link href={`/news/${story.slug}`} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#1879FD]">Read story <ArrowUpRight className="h-4 w-4"/></Link></article>)}</div></section>}
         <p className="mt-7 text-xs leading-6 text-slate-500">Editorial note: This is an independent summary prepared by Twimzi from the linked source. It is not legal, tax, investment or export-compliance advice. Confirm current requirements with the relevant authority before acting.</p>
+        <section className="mt-9 rounded-[24px] border border-[#DCEBFF] bg-gradient-to-br from-[#F1E9FF] via-[#EEF5FF] to-[#EAFBFF] p-6 sm:p-8">
+          <h2 className="text-xl font-extrabold text-[#263d70]">Discover businesses on Twimzi</h2>
+          <p className="mt-2 text-sm leading-7 text-slate-600">Business owners can submit a free profile for review. Customers and buyers can explore public business information and contact the business using the details it publishes.</p>
+          <div className="mt-4 flex flex-wrap gap-4 text-sm font-bold text-[#1455C7]">
+            <Link href="/add-business" className="underline underline-offset-4">Add your business for free</Link>
+            <Link href="/businesses/location/ludhiana-punjab" className="underline underline-offset-4">Explore businesses in Ludhiana</Link>
+            <Link href="/manufacturers-in-ludhiana" className="underline underline-offset-4">Find Ludhiana manufacturers</Link>
+          </div>
+        </section>
         <Link href="/news" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#1879FD] hover:text-[#7000D6] hover:underline">
           Back to business news <ArrowUpRight className="h-4 w-4" />
         </Link>
