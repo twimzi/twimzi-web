@@ -1,8 +1,8 @@
 export const siteConfig = {
   name: "Twimzi",
-  tagline: "Digital Operating System for Every Local Business",
+  tagline: "Indian Local-Business Discovery Platform & B2B Directory",
   description:
-    "Discover local businesses, products, services, offers and opportunities with Twimzi.",
+    "Discover local businesses, manufacturers, traders, wholesalers, products and services across India with Twimzi.",
   url: "https://www.twimzi.com",
 
   media: {
@@ -16,9 +16,9 @@ export const siteConfig = {
   },
 
   seo: {
-    title: "Twimzi — Digital Operating System for Every Local Business",
+    title: "Twimzi — Indian Local-Business Discovery Platform",
     description:
-      "Discover local businesses, products, services and offers near you with Twimzi.",
+      "Discover local businesses, manufacturers, suppliers, products and services across India. Create a free business profile on Twimzi.",
     keywords: [
       "Twimzi",
       "Twimzi.com",
