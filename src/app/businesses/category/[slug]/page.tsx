@@ -49,6 +49,25 @@ async function getCategory(slug: string): Promise<Category | null> {
   }) ?? null;
 }
 
+function fitMetaTitle(value: string): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  if (normalized.length <= 60) return normalized;
+  const clipped = normalized.slice(0, 59);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 36 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
+function fitMetaDescription(value: string): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  const expanded = normalized.length < 140
+    ? `${normalized.replace(/[.!?]$/, "")}. Review public profiles and contact listed businesses directly through Twimzi.`
+    : normalized;
+  if (expanded.length <= 160) return expanded;
+  const clipped = expanded.slice(0, 159);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategory(slug);
@@ -64,15 +83,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     p_offset: 0,
   });
   const canIndex = Array.isArray(businesses) && businesses.length >= 5;
-  const description = category.description?.trim() ||
-    `Discover ${category.category_name.toLowerCase()} businesses, shops, professionals and service providers on Twimzi.`;
+  const title = fitMetaTitle(`${category.category_name} Businesses | Twimzi`);
+  const description = fitMetaDescription(
+    category.description?.trim() ||
+    `Discover ${category.category_name.toLowerCase()} businesses and service providers in India. Review public profiles, explore business details and contact listed companies directly on Twimzi.`,
+  );
 
   return {
-    title: `${category.category_name} Businesses | Twimzi`,
+    title,
     description,
     alternates: { canonical },
     robots: canIndex ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title: `${category.category_name} Businesses | Twimzi`, description, url: canonical, type: "website" },
+    openGraph: { title, description, url: canonical, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
