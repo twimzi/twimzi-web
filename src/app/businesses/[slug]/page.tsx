@@ -176,6 +176,17 @@ function toSlug(value: string): string {
   return value.trim().toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
+function fitSeoDescription(value: string): string {
+  const normalized = value.replace(/\\s+/g, " ").trim();
+  const expanded = normalized.length < 140
+    ? `${normalized.replace(/[.!?]$/, "")}. View business details and contact this company through Twimzi.`
+    : normalized;
+  if (expanded.length <= 160) return expanded;
+  const clipped = expanded.slice(0, 159);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
 function fitSeoTitle(value: string): string {
   const normalized = value.replace(/\\s+/g, " ").trim();
   if (normalized.length <= 60) return normalized;
