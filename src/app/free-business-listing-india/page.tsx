@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StructuredData } from "@/components/seo/structured-data";
 import { CheckCircle2, Store, Users, Megaphone } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -11,9 +12,29 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://www.twimzi.com/free-business-listing-india",
     title: "Free Business Listing in India | Twimzi",
-    description:
-      "Create a business profile on Twimzi and help customers discover your company, products and services.",
+    description: "Create a free business listing in India on Twimzi. Add your company profile, location, products and services to help customers and business buyers discover you.",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free Business Listing India | Twimzi",
+    description: "Create a free business listing in India on Twimzi. Add your company profile, location, products and services to help customers and business buyers discover you.",
+  },
+};
+
+const listingFaqs = [
+  { question: "Is business listing on Twimzi free?", answer: "You can start creating a business profile through the Twimzi registration page without a listing fee being requested in this flow. Review any plan or feature terms shown in your account before purchasing optional services." },
+  { question: "How long does it take for my business to appear?", answer: "Submitted businesses are subject to review and approval. Public visibility starts after the profile is approved." },
+  { question: "Can manufacturers and wholesalers list their businesses?", answer: "Yes. Manufacturers, wholesalers, traders, distributors, retailers, professionals and service providers can create profiles using the most relevant business category." },
+  { question: "Does a listing guarantee customers or sales?", answer: "No. A profile helps people discover and learn about your business, but enquiries and sales depend on customer demand, profile quality, location, products and other factors." },
+];
+const listingFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: listingFaqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
 };
 
 const benefits = [
@@ -288,6 +309,7 @@ export default function FreeBusinessListingPage() {
         </div>
       </section>
 
+      <StructuredData data={listingFaqSchema} />
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-[var(--color-primary)] px-7 py-10 text-white sm:px-10">
           <h2 className="text-2xl font-bold sm:text-3xl">Give your business a place to be discovered.</h2>
