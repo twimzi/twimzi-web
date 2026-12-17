@@ -202,6 +202,20 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
   const wordCount = item.content.trim().split(/\s+/).length;
   const faqStructuredData = item.faq?.length ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: item.faq.map((entry) => ({ "@type": "Question", name: entry.question, acceptedAnswer: { "@type": "Answer", text: entry.answer } })) } : null;
   const breadcrumbStructuredData = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url }, { "@type": "ListItem", position: 2, name: "Business News", item: `${siteConfig.url}/news` }, { "@type": "ListItem", position: 3, name: item.title, item: url }] };
+  const articleText = `${item.title} ${item.summary} ${item.content}`.toLowerCase();
+  const categoryLinkOptions = [
+    { terms: ["salon", "beauty parlour", "hair studio"], href: "/salons-in-ludhiana", label: "Explore salons in Ludhiana" },
+    { terms: ["cafe", "coffee shop", "restaurant"], href: "/cafes-in-ludhiana", label: "Explore cafés in Ludhiana" },
+    { terms: ["boutique", "fashion", "apparel"], href: "/boutiques-in-ludhiana", label: "Explore boutiques in Ludhiana" },
+    { terms: ["hotel", "hospitality", "accommodation"], href: "/hotels-in-ludhiana", label: "Explore hotels in Ludhiana" },
+    { terms: ["hosiery", "knitwear"], href: "/hosiery-manufacturers-in-ludhiana", label: "Find hosiery manufacturers in Ludhiana" },
+    { terms: ["bicycle", "cycle parts", "bike parts"], href: "/bicycle-parts-manufacturers-in-ludhiana", label: "Find bicycle-parts manufacturers in Ludhiana" },
+    { terms: ["manufacturer", "factory", "supplier", "wholesaler"], href: "/manufacturers-in-ludhiana", label: "Find manufacturers in Ludhiana" },
+    { terms: ["trader", "trading", "distributor"], href: "/traders-in-ludhiana", label: "Find traders in Ludhiana" },
+  ];
+  const contextualCategoryLink = categoryLinkOptions.find((option) =>
+    option.terms.some((term) => articleText.includes(term)),
+  ) ?? { href: "/businesses/location/ludhiana-punjab", label: "Explore businesses in Ludhiana" };
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -289,8 +303,7 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
           <p className="mt-2 text-sm leading-7 text-slate-600">Business owners can submit a free profile for review. Customers and buyers can explore public business information and contact the business using the details it publishes.</p>
           <div className="mt-4 flex flex-wrap gap-4 text-sm font-bold text-[#1455C7]">
             <Link href="/add-business" className="underline underline-offset-4">Add your business for free</Link>
-            <Link href="/businesses/location/ludhiana-punjab" className="underline underline-offset-4">Explore businesses in Ludhiana</Link>
-            <Link href="/manufacturers-in-ludhiana" className="underline underline-offset-4">Find Ludhiana manufacturers</Link>
+            <Link href={contextualCategoryLink.href} className="underline underline-offset-4">{contextualCategoryLink.label}</Link>
           </div>
         </section>
         <Link href="/news" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#1879FD] hover:text-[#7000D6] hover:underline">
