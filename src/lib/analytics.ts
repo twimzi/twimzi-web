@@ -204,7 +204,7 @@ export async function trackAnalyticsEvent(
       ...(extras.element_type ? { element_type: clean(extras.element_type, 40) } : {}),
       ...(extras.element_label ? { element_label: clean(extras.element_label, 100) } : {}),
       ...(extras.form_id ? { form_id: clean(extras.form_id, 100) } : {}),
-      ...(extras.error_message ? { error_message: clean(extras.error_message.replace(/[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}/g, "[email]").replace(/(password|token|authorization|access_token|refresh_token)\\s*[:=]\\s*[^\\s,;]+/gi, "$1=[redacted]"), 300) } : {}),
+      ...(extras.error_message ? { error_message: clean(extras.error_message.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, "[email]").replace(/(password|token|authorization|access_token|refresh_token)\s*[:=]\s*[^\s,;]+/gi, "$1=[redacted]"), 300) } : {}),
       ...(extras.error_name ? { error_name: clean(extras.error_name, 100) } : {}),
       ...(extras.error_code ? { error_code: clean(extras.error_code, 80) } : {}),
       ...(extras.metric_name ? { metric_name: clean(extras.metric_name, 40) } : {}),
@@ -242,8 +242,8 @@ export async function trackRegistrationDiagnostic(input: {
     const supabase = createSupabaseBrowserClient();
     const { data: { user } } = await supabase.auth.getUser();
     const safeMessage = input.errorMessage
-      ?.replace(/[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}/g, "[email]")
-      .replace(/(password|token|authorization|access_token|refresh_token)\\s*[:=]\\s*[^\\s,;]+/gi, "$1=[redacted]")
+      ?.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, "[email]")
+      .replace(/(password|token|authorization|access_token|refresh_token)\s*[:=]\s*[^\s,;]+/gi, "$1=[redacted]")
       .slice(0, 500);
     const metadata = Object.fromEntries(Object.entries(input.metadata ?? {}).slice(0, 20));
     await supabase.from("registration_audit_events").insert({
