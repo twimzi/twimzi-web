@@ -12,6 +12,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { StructuredData } from "@/components/seo/structured-data";
 import { PageHero } from "@/components/ui/page-hero";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { optimizeImageForUpload } from "@/lib/media/optimize-image";
@@ -1572,6 +1573,25 @@ export default function AddBusiness() {
           </form>
         </div>
       </Container>
+      <Container>
+        <section aria-labelledby="business-registration-faq" className="pb-16 pt-4">
+          <div className="mx-auto max-w-4xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">Business registration help</p>
+            <h2 id="business-registration-faq" className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Frequently asked questions about listing your business</h2>
+            <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">Clear answers about creating a free business profile on Twimzi. The registration form above remains unchanged.</p>
+            <div className="mt-7 divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-white px-5 sm:px-7">
+              {registrationFaqs.map((item) => (
+                <article key={item.question} className="py-5">
+                  <h3 className="font-bold text-[var(--color-text)]">{item.question}</h3>
+                  <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">{item.answer}</p>
+                </article>
+              ))}
+            </div>
+            <p className="mt-5 text-sm leading-7 text-[var(--color-text-secondary)]">Start with the <a href="/businesses/location/ludhiana-punjab" className="font-semibold text-[var(--color-primary)] underline">Ludhiana business directory</a> or <a href="/about" className="font-semibold text-[var(--color-primary)] underline">learn about Twimzi</a>.</p>
+          </div>
+        </section>
+      </Container>
+      <StructuredData data={registrationFaqSchema} />
     </>
   );
 }
