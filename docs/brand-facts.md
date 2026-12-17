@@ -9,7 +9,7 @@ Twimzi
 Twimzi is an Indian local-business discovery platform and B2B directory that helps people discover nearby businesses and helps businesses publish free profiles for products, services and direct enquiries.
 
 ## 50-word description
-Twimzi is an Indian local-business discovery platform and B2B directory operated by Fateh Globalink in Ludhiana, Punjab. It helps customers discover shops, cafés, salons, boutiques, hotels and service providers, while buyers explore manufacturers, traders and wholesalers. Businesses submit free profiles and share products, services, offers and contact options.
+Twimzi is an Indian local-business discovery platform and B2B directory operated by Fateh Globalink in Ludhiana, Punjab. It helps customers discover shops, cafés, salons, boutiques, hotels and service providers, while buyers explore manufacturers, traders and wholesalers. Businesses submit free public profiles and share products, services, offers and direct contact options.
 
 ## Company and founder
 - Operator: Fateh Globalink
