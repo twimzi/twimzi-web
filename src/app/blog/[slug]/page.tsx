@@ -28,7 +28,7 @@ type BlogPost = {
 const DEFAULT_COVER = "/images/blog-image-fallback.svg";
 
 function fitMetaTitle(value: string): string {
-  const normalized = value.replace(/\\s+/g, " ").trim();
+  const normalized = value.replace(/\s+/g, " ").trim();
   if (normalized.length <= 60) return normalized;
   const clipped = normalized.slice(0, 59);
   const boundary = clipped.lastIndexOf(" ");
@@ -36,7 +36,7 @@ function fitMetaTitle(value: string): string {
 }
 
 function fitMetaDescription(value: string): string {
-  const normalized = value.replace(/\\s+/g, " ").trim();
+  const normalized = value.replace(/\s+/g, " ").trim();
   const expanded = normalized.length < 140
     ? `${normalized.replace(/[.!?]$/, "")}. Read practical business guidance and discover local companies on Twimzi.`
     : normalized;
