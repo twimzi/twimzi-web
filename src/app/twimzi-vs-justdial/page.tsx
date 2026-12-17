@@ -26,5 +26,5 @@ const faqs = [
 ];
 
 export default function TwimziVsJustdialPage() {
-  return <ComparisonPage competitor="Justdial" title="Twimzi vs Justdial: compare local business discovery" intro="A straightforward comparison for Indian shops, local service providers and B2B businesses deciding how to present their business online and help customers find contact information." competitorSummary="Justdial is widely known as a local search and business-discovery service." rows={rows} faqs={faqs} />;
+  return <ComparisonPage competitor="Justdial" title="Twimzi vs Justdial: compare local business discovery" intro="A straightforward comparison for Indian shops, local service providers and B2B businesses deciding how to present their business online and help customers find contact information." competitorSummary="Justdial is widely known as a local search and business-discovery service." rows={rows} faqs={faqs} path="/twimzi-vs-justdial" />;
 }
