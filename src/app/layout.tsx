@@ -31,14 +31,6 @@ const organizationSchema = {
   description:
     "Twimzi is an Indian local-business discovery platform and B2B directory for discovering nearby businesses, manufacturers, traders, wholesalers, products and services. Businesses can create a free profile and receive enquiries through their published contact options.",
   email: "support@twimzi.com",
-  founder: { "@type": "Person", name: "Ravinder Singh Channay" },
-  contactPoint: {
-    "@type": "ContactPoint",
-    contactType: "customer support",
-    email: "support@twimzi.com",
-    areaServed: "IN",
-    availableLanguage: ["English", "Hindi", "Punjabi"],
-  },
   address: {
     "@type": "PostalAddress",
     addressLocality: "Ludhiana",
