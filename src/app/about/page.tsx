@@ -35,7 +35,6 @@ const aboutSchema = {
     "@type": "Organization",
     "@id": `${siteConfig.url}/#organization`,
     name: "Twimzi",
-    legalName: "Fateh Globalink",
     url: siteConfig.url,
     email: "support@twimzi.com",
     founder: {
