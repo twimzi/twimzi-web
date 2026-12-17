@@ -2,7 +2,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Check,
   ImagePlus,
@@ -76,7 +76,6 @@ const registrationFaqSchema = {
 };
 
 export default function AddBusiness() {
-  const router = useRouter();
 
   const [businessName, setBusinessName] = useState("");
   const [businessType, setBusinessType] = useState("");
@@ -1624,7 +1623,7 @@ export default function AddBusiness() {
                 </article>
               ))}
             </div>
-            <p className="mt-5 text-sm leading-7 text-[var(--color-text-secondary)]">Start with the <a href="/businesses/location/ludhiana-punjab" className="font-semibold text-[var(--color-primary)] underline">Ludhiana business directory</a> or <a href="/about" className="font-semibold text-[var(--color-primary)] underline">learn about Twimzi</a>.</p>
+            <p className="mt-5 text-sm leading-7 text-[var(--color-text-secondary)]">Start with the <Link href="/businesses/location/ludhiana-punjab" className="font-semibold text-[var(--color-primary)] underline">Ludhiana business directory</Link> or <Link href="/about" className="font-semibold text-[var(--color-primary)] underline">learn about Twimzi</Link>.</p>
           </div>
         </section>
       </Container>
