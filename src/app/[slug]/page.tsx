@@ -54,6 +54,25 @@ async function getBusinesses(page: NonNullable<ReturnType<typeof getSeoDirectory
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+function fitTitle(value: string): string {
+  const normalized = value.replace(/\\s+/g, " ").trim();
+  if (normalized.length <= 60) return normalized;
+  const clipped = normalized.slice(0, 59);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 36 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
+function fitDescription(value: string): string {
+  const normalized = value.replace(/\\s+/g, " ").trim();
+  const completed = normalized.length < 140
+    ? `${normalized.replace(/[.!?]$/, "")}. Explore public profiles and contact businesses directly through Twimzi.`
+    : normalized;
+  if (completed.length <= 160) return completed;
+  const clipped = completed.slice(0, 159);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const page = getSeoDirectoryPage(slug);
@@ -70,13 +89,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const businesses = await getBusinesses(page);
   const canonical = `${siteConfig.url}/${page.slug}`;
   const canIndex = isSeoDirectoryIndexable(page, businesses.length);
+  const title = fitTitle(page.title);
+  const description = fitDescription(page.description);
 
   return {
-    title: page.title,
-    description: page.description,
+    title,
+    description,
     alternates: { canonical },
     robots: canIndex ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { type: "website", url: canonical, title: page.title, description: page.description },
+    openGraph: { type: "website", url: canonical, title, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -93,6 +115,20 @@ export default async function SeoDirectoryPage({ params }: PageProps) {
   const businesses = await getBusinesses(page);
   const canonical = `${siteConfig.url}/${page.slug}`;
   const canIndex = isSeoDirectoryIndexable(page, businesses.length);
+  const faqItems = [
+    {
+      question: `What can I find on ${page.heading.toLowerCase()}?`,
+      answer: `This directory shows public business profiles that match this category and location. The number of available profiles can change as eligible businesses are published.`,
+    },
+    {
+      question: "How do I contact a listed business?",
+      answer: "Open a business profile and use the contact details or enquiry options the business has published. Confirm current availability, prices and terms directly with the business.",
+    },
+    {
+      question: "Can I add my business to Twimzi for free?",
+      answer: "Yes. Businesses can submit a free profile through the Add Your Business page. Submitted profiles are subject to review before public listing.",
+    },
+  ];
   const collectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -100,7 +136,26 @@ export default async function SeoDirectoryPage({ params }: PageProps) {
     description: page.description,
     url: canonical,
     numberOfItems: businesses.length,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: businesses.length,
+      itemListElement: businesses.map((business, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: `${siteConfig.url}/businesses/${encodeURIComponent(business.slug?.trim() || business.id)}`,
+        name: business.business_name,
+      })),
+    },
     isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
+  };
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -156,6 +211,18 @@ export default async function SeoDirectoryPage({ params }: PageProps) {
       </section>
 
       <section className="mt-12 max-w-4xl">
+        <h2 className="text-2xl font-bold">Frequently asked questions</h2>
+        <div className="mt-4 divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-white px-5">
+          {faqItems.map((item) => (
+            <article key={item.question} className="py-5">
+              <h3 className="font-bold">{item.question}</h3>
+              <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">{item.answer}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-12 max-w-4xl">
         <h2 className="text-2xl font-bold">What to check before contacting a business</h2>
         <p className="mt-4 text-base leading-7 text-[var(--color-text-secondary)]">{page.detail}</p>
         <p className="mt-4 text-sm leading-6 text-[var(--color-text-muted)]">
@@ -175,6 +242,7 @@ export default async function SeoDirectoryPage({ params }: PageProps) {
 
       <StructuredData data={breadcrumbSchema} />
       <StructuredData data={collectionSchema} />
+      <StructuredData data={faqSchema} />
     </main>
   );
 }
