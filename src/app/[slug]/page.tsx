@@ -55,7 +55,7 @@ async function getBusinesses(page: NonNullable<ReturnType<typeof getSeoDirectory
 type PageProps = { params: Promise<{ slug: string }> };
 
 function fitTitle(value: string): string {
-  const normalized = value.replace(/\\s+/g, " ").trim();
+  const normalized = value.replace(/\s+/g, " ").trim();
   if (normalized.length <= 60) return normalized;
   const clipped = normalized.slice(0, 59);
   const boundary = clipped.lastIndexOf(" ");
@@ -63,7 +63,7 @@ function fitTitle(value: string): string {
 }
 
 function fitDescription(value: string): string {
-  const normalized = value.replace(/\\s+/g, " ").trim();
+  const normalized = value.replace(/\s+/g, " ").trim();
   const completed = normalized.length < 140
     ? `${normalized.replace(/[.!?]$/, "")}. Explore public profiles and contact businesses directly through Twimzi.`
     : normalized;
