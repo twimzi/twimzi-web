@@ -144,11 +144,11 @@ export function captureAnalyticsAttribution(): void {
 
     const next: StoredAttribution = {
       ...(stored ?? {}),
+      captured_at: stored?.captured_at ?? Date.now(),
       ...(stored ? {} : {
         first_touch_source: incomingSource,
         ...(externalReferrer && referrerHost ? { first_touch_referrer_host: referrerHost } : {}),
         first_touch_landing_path: landingPath,
-        captured_at: Date.now(),
       }),
       ...(explicitCampaign || externalReferrer ? {
         last_touch_source: incomingSource,
@@ -173,7 +173,8 @@ export function getAnalyticsAttribution(): Attribution {
     if (!raw) return {};
     const stored = JSON.parse(raw) as StoredAttribution;
     if (typeof stored.captured_at === "number" && Date.now() - stored.captured_at > ATTRIBUTION_TTL_MS) return {};
-    const { captured_at: _capturedAt, ...attribution } = stored;
+    const attribution: Attribution = { ...stored };
+    delete (attribution as StoredAttribution).captured_at;
     return attribution;
   } catch {
     return {};
