@@ -7,7 +7,19 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: "Products from Indian Manufacturers & Wholesalers | Twimzi",
   description:
-    "Browse products from Indian manufacturers, traders, wholesalers and local sellers. Discover suppliers and product ranges on Twimzi.",
+    "Browse products from Indian manufacturers, traders, wholesalers and local sellers. Discover product ranges, supplier profiles and contact options on Twimzi.",
+  alternates: { canonical: "/products" },
+  openGraph: {
+    type: "website",
+    url: "/products",
+    title: "Products from Indian Manufacturers & Wholesalers | Twimzi",
+    description: "Browse products from Indian manufacturers, traders, wholesalers and local sellers. Discover product ranges, supplier profiles and contact options on Twimzi.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Products from Indian Manufacturers & Wholesalers | Twimzi",
+    description: "Browse products from Indian manufacturers, traders, wholesalers and local sellers. Discover product ranges, supplier profiles and contact options on Twimzi.",
+  },
 };
 
 type Product = {
