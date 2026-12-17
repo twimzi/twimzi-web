@@ -173,11 +173,11 @@ type PageProps = {
 };
 
 function toSlug(value: string): string {
-  return value.trim().toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
 function fitSeoDescription(value: string): string {
-  const normalized = value.replace(/\\s+/g, " ").trim();
+  const normalized = value.replace(/\s+/g, " ").trim();
   const expanded = normalized.length < 140
     ? `${normalized.replace(/[.!?]$/, "")}. View business details and contact this company through Twimzi.`
     : normalized;
@@ -188,7 +188,7 @@ function fitSeoDescription(value: string): string {
 }
 
 function fitSeoTitle(value: string): string {
-  const normalized = value.replace(/\\s+/g, " ").trim();
+  const normalized = value.replace(/\s+/g, " ").trim();
   if (normalized.length <= 60) return normalized;
   const clipped = normalized.slice(0, 59);
   const boundary = clipped.lastIndexOf(" ");
