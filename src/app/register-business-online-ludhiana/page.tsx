@@ -82,5 +82,5 @@ const faqs = [
 ];
 
 export default function RegisterBusinessOnlineLudhianaPage() {
-  return <EditorialLandingPage eyebrow="Ludhiana business registration" title="How to register your business online in Ludhiana" intro="A practical, step-by-step guide for Ludhiana business owners who want to create a free public business profile on Twimzi, share accurate business information and help customers find the right way to contact them." sections={sections} faqs={faqs} />;
+  return <EditorialLandingPage eyebrow="Ludhiana business registration" title="How to register your business online in Ludhiana" intro="A practical, step-by-step guide for Ludhiana business owners who want to create a free public business profile on Twimzi, share accurate business information and help customers find the right way to contact them." sections={sections} faqs={faqs} path="/register-business-online-ludhiana" />;
 }
