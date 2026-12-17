@@ -8,8 +8,19 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: "Find Local Professionals & Services in India | Twimzi",
   description:
-    "Find local professionals and service providers across India. Compare available services and contact businesses on Twimzi.",
+    "Find local professionals and service providers across India. Explore service descriptions, compare business profiles and contact providers directly on Twimzi.",
   alternates: { canonical: "/services" },
+  openGraph: {
+    type: "website",
+    url: "/services",
+    title: "Find Local Professionals & Services in India | Twimzi",
+    description: "Find local professionals and service providers across India. Explore service descriptions, compare business profiles and contact providers directly on Twimzi.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Find Local Professionals & Services in India | Twimzi",
+    description: "Find local professionals and service providers across India. Explore service descriptions, compare business profiles and contact providers directly on Twimzi.",
+  },
 };
 
 type Service = {
