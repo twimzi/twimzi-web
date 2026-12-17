@@ -29,18 +29,36 @@ const organizationSchema = {
   url: siteConfig.url,
   logo: new URL(siteConfig.brand.logo, siteConfig.url).toString(),
   description:
-    "Twimzi is a local business discovery platform where people can discover businesses, products, services and offers, and businesses can build their digital presence.",
+    "Twimzi is an Indian local-business discovery platform and B2B directory for discovering nearby businesses, manufacturers, traders, wholesalers, products and services. Businesses can create a free profile and receive enquiries through their published contact options.",
+  email: "support@twimzi.com",
+  founder: { "@type": "Person", name: "Ravinder Singh Channay" },
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    email: "support@twimzi.com",
+    areaServed: "IN",
+    availableLanguage: ["English", "Hindi", "Punjabi"],
+  },
   address: {
     "@type": "PostalAddress",
     addressLocality: "Ludhiana",
     addressRegion: "Punjab",
     addressCountry: "IN",
   },
+  founder: { "@id": `${siteConfig.url}/about#founder` },
   sameAs: [
     "https://www.instagram.com/twimzi_official/",
-    "https://www.facebook.com/profile.php?id=61595903981246",
+    "https://www.facebook.com/profile.php?id=61595944959562",
     "https://www.linkedin.com/company/twimzi",
   ],
+  email: "support@twimzi.com",
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    email: "support@twimzi.com",
+    areaServed: "IN",
+    availableLanguage: ["English", "Hindi", "Punjabi"],
+  },
 };
 
 const websiteSchema = {
@@ -48,7 +66,7 @@ const websiteSchema = {
   "@type": "WebSite",
   "@id": `${siteConfig.url}/#website`,
   name: siteConfig.name,
-  alternateName: ["Twimzi.com", "Twimzi — Digital Operating System for Every Local Business"],
+  alternateName: ["Twimzi.com", "Twimzi Indian Business Directory"],
   url: siteConfig.url,
   publisher: { "@id": `${siteConfig.url}/#organization` },
   potentialAction: {
