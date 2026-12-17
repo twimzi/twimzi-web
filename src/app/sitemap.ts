@@ -14,7 +14,7 @@ const routes = [
   "/business-terms", "/marketplace-policy", "/user-content-policy",
   "/intellectual-property-policy", "/messaging-policy", "/data-deletion-policy",
   "/grievance-redressal", "/cookie-policy", "/refund-policy", "/shipping-policy",
-  "/disclaimer", "/add-business", "/free-business-listing-india", "/b2b-supplier-directory-india", "/hi", "/pa",
+  "/disclaimer", "/add-business", "/free-business-listing-india", "/b2b-supplier-directory-india", "/register-business-online-ludhiana", "/free-business-listing-ludhiana", "/twimzi-vs-indiamart", "/twimzi-vs-justdial", "/register-business-online-ludhiana", "/free-business-listing-ludhiana", "/twimzi-vs-indiamart", "/twimzi-vs-justdial", "/hi", "/pa",
 ];
 
 const highPriorityRoutes = new Set([
@@ -167,6 +167,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .from("blog_posts")
       .select("slug, featured_image_url, updated_at, published_at")
       .eq("status", "published")
+      .lte("published_at", now.toISOString())
       .order("published_at", { ascending: false })
       .limit(1000);
 
