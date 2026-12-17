@@ -415,7 +415,7 @@ export default async function BusinessesPage({
       : "Discover Businesses";
 
   return (
-    <main id="main-content">
+    <main>
       <PageHero
         eyebrow="Businesses"
         title={title}
