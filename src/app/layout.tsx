@@ -44,7 +44,6 @@ const organizationSchema = {
     "https://www.facebook.com/profile.php?id=61595944959562",
     "https://www.linkedin.com/company/twimzi",
   ],
-  email: "support@twimzi.com",
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
