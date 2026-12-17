@@ -127,12 +127,40 @@ export default async function BusinessCategoryPage({ params }: PageProps) {
     ],
   };
 
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${category.category_name} business listings`,
+    numberOfItems: businesses.length,
+    itemListElement: businesses.map((business, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: business.business_name,
+      url: `${siteConfig.url}/businesses/${encodeURIComponent(business.slug?.trim() || business.id)}`,
+    })),
+  };
   const collectionPageSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `${category.category_name} Businesses on Twimzi`,
     url: canonical,
+    numberOfItems: businesses.length,
+    mainEntity: itemListSchema,
     isPartOf: { "@type": "WebSite", name: "Twimzi", url: siteConfig.url },
+  };
+  const categoryFaqs = [
+    { question: `What businesses are listed under ${category.category_name}?`, answer: `This directory shows public ${category.category_name.toLowerCase()} business profiles currently available on Twimzi. The number of listings can change as eligible businesses are reviewed and published.` },
+    { question: "How can I contact a listed business?", answer: "Open the business profile and use the contact information or enquiry options the business has published. Confirm current availability, pricing and terms directly with the business." },
+    { question: "Can a business submit a free profile on Twimzi?", answer: "Yes. Eligible businesses can submit a free profile through the Add Your Business page. Submitted profiles are subject to review before public listing." },
+  ];
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: categoryFaqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
 
   return (
@@ -195,8 +223,21 @@ export default async function BusinessCategoryPage({ params }: PageProps) {
         </section>
       )}
 
+      <section className="mt-12 max-w-4xl" aria-labelledby="category-faq">
+        <h2 id="category-faq" className="text-2xl font-bold">Frequently asked questions about {category.category_name.toLowerCase()} businesses</h2>
+        <div className="mt-4 divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-white px-5">
+          {categoryFaqs.map((item) => (
+            <article key={item.question} className="py-5">
+              <h3 className="font-bold">{item.question}</h3>
+              <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">{item.answer}</p>
+            </article>
+          ))}
+        </div>
+      </section>
       <StructuredData data={breadcrumbSchema} />
       <StructuredData data={collectionPageSchema} />
+      <StructuredData data={itemListSchema} />
+      <StructuredData data={faqSchema} />
     </main>
   );
 }
