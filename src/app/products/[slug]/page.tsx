@@ -91,7 +91,7 @@ async function getProduct(slug: string): Promise<Product | null> {
 }
 
 function fitSeoTitle(value: string): string {
-  const normalized = value.replace(/\\s+/g, " ").trim();
+  const normalized = value.replace(/\s+/g, " ").trim();
   if (normalized.length <= 60) return normalized;
   const clipped = normalized.slice(0, 59);
   const boundary = clipped.lastIndexOf(" ");
@@ -99,7 +99,7 @@ function fitSeoTitle(value: string): string {
 }
 
 function fitSeoDescription(value: string): string {
-  const normalized = value.replace(/\\s+/g, " ").trim();
+  const normalized = value.replace(/\s+/g, " ").trim();
   const expanded = normalized.length < 140
     ? `${normalized.replace(/[.!?]$/, "")}. View details and contact the business directly through Twimzi.`
     : normalized;
