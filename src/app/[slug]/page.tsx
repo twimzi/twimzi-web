@@ -117,7 +117,7 @@ export default async function SeoDirectoryPage({ params }: PageProps) {
   const canIndex = isSeoDirectoryIndexable(page, businesses.length);
   const faqItems = [
     {
-      question: `What can I find on ${page.heading.toLowerCase()}?`,
+      question: `What can I find in the ${page.keyword} directory?`,
       answer: `This directory shows public business profiles that match this category and location. The number of available profiles can change as eligible businesses are published.`,
     },
     {
