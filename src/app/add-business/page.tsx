@@ -38,6 +38,43 @@ function parseTagList(value: string, hashtags = false): string[] {
   }).filter(Boolean))).slice(0, 20);
 }
 
+const registrationFaqs = [
+  {
+    "question": "What is Twimzi?",
+    "answer": "Twimzi is an Indian local-business discovery platform and B2B directory. Customers can discover public business profiles, while businesses can present their products, services and offers and share contact options."
+  },
+  {
+    "question": "Is a business listing on Twimzi free?",
+    "answer": "Yes. Businesses can create and submit a free business profile on Twimzi. A free listing does not guarantee enquiries, leads, sales or search rankings."
+  },
+  {
+    "question": "How do I register my business online on Twimzi?",
+    "answer": "Open the Add Your Business page, enter your business name, type, address and contact details, capture the required location, then continue by signing in or creating an account. Verify your email with the six-digit code and submit the profile for review."
+  },
+  {
+    "question": "Who can list a business on Twimzi?",
+    "answer": "Local shops, cafés, restaurants, salons, boutiques, hotels, manufacturers, traders, wholesalers, distributors, professionals and service providers can submit a business profile, subject to platform review and eligibility."
+  },
+  {
+    "question": "How can customers contact my business?",
+    "answer": "Customers can use the contact options published on your approved business profile. These may include your business phone number, website or WhatsApp contact where available and provided by your business."
+  },
+  {
+    "question": "How long does business registration take?",
+    "answer": "The time depends on how quickly you complete your business details and account verification. Submitted profiles are subject to review before public listing, and approval time can vary."
+  }
+] as const;
+
+const registrationFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: registrationFaqs.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
+
 export default function AddBusiness() {
   const router = useRouter();
 
