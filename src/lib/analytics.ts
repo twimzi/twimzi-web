@@ -173,8 +173,7 @@ export function getAnalyticsAttribution(): Attribution {
     if (!raw) return {};
     const stored = JSON.parse(raw) as StoredAttribution;
     if (typeof stored.captured_at === "number" && Date.now() - stored.captured_at > ATTRIBUTION_TTL_MS) return {};
-    const attribution: Attribution = { ...stored };
-    delete (attribution as StoredAttribution).captured_at;
+    const { captured_at: _capturedAt, ...attribution } = stored;
     return attribution;
   } catch {
     return {};
