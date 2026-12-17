@@ -31,6 +31,16 @@ function getLocationSlug(location: BusinessLocation) {
   return `${slugPart(location.city)}-${slugPart(location.state)}`;
 }
 
+function fitLocationDescription(value: string): string {
+  const expanded = value.length < 140
+    ? `${value.replace(/[.!?]$/, "")}. Explore public profiles and contact local businesses directly through Twimzi.`
+    : value;
+  if (expanded.length <= 160) return expanded;
+  const clipped = expanded.slice(0, 159);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
 async function getLocationBusinesses(slug: string) {
   const supabase = await createSupabaseServerClient();
   const normalizedSlug = slugPart(slug);
@@ -76,9 +86,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = `Discover local businesses, shops, manufacturers, traders, professionals and service providers in ${location} on Twimzi.`;
 
   const metaTitle = title.length <= 60 ? title : `${title.slice(0, 59).trimEnd()}…`;
-  const metaDescription = description.length >= 140 && description.length <= 160
-    ? description
-    : "Discover public business profiles in Ludhiana, Punjab. Explore local shops, manufacturers, traders and service providers and contact businesses on Twimzi.";
+  const metaDescription = fitLocationDescription(description);
   return {
     title: metaTitle,
     description: metaDescription,
