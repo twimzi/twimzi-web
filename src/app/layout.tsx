@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { AnalyticsTracker } from "@/components/analytics/analytics-tracker";
+import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { StructuredData } from "@/components/seo/structured-data";
 import { WebMcpRegistration } from "@/components/seo/webmcp-registration";
 import "./globals.css";
@@ -142,6 +143,13 @@ export const metadata: Metadata = {
     images: ["/twitter-image"],
   },
 
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
+
   category: "business",
 };
 
@@ -158,6 +166,7 @@ export default function RootLayout({
         <WebMcpRegistration />
         <Header />
         <AnalyticsTracker />
+        <GoogleAnalytics />
         <main>{children}</main>
         <Footer />
       </body>
