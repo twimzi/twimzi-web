@@ -1,10 +1,9 @@
 import { seoKeywordTargets } from "./keyword-targets";
 
 /**
- * Indexability is based on page usefulness, not a fixed five-listing quota.
- * Curated and broad editorial directories may serve as acquisition landing pages
- * before listings arrive. Generated product pages must have at least one relevant
- * public listing to avoid creating large sets of empty, near-duplicate pages.
+ * Programmatic city/category directories are indexable only after they contain
+ * at least five matching, public business profiles. Below that threshold they
+ * remain accessible to users but are noindex and excluded from the sitemap.
  */
 export function isSeoDirectoryIndexable(_page: SeoDirectoryPage, listingCount: number): boolean {
   // Only index directory pages with enough real public listings to be useful.
