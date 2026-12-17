@@ -124,7 +124,7 @@ export default function About() {
         <section className="border-t border-[var(--color-border)] py-14">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Ludhiana roots, wider Indian reach</h2>
           <p className="mt-4 max-w-4xl leading-8 text-[var(--color-text-secondary)]">
-            Twimzi's initial focus is Ludhiana, Punjab, with planned geographic expansion towards Jalandhar, Amritsar, Patiala and Mohali. The longer-term goal is to make business discovery useful across India as eligible businesses create public profiles in more cities and categories.
+            Twimzi&apos;s initial focus is Ludhiana, Punjab, with planned geographic expansion towards Jalandhar, Amritsar, Patiala and Mohali. The longer-term goal is to make business discovery useful across India as eligible businesses create public profiles in more cities and categories.
           </p>
           <div className="mt-6 flex flex-wrap gap-4">
             <Link href="/businesses/location/ludhiana-punjab" className="font-semibold text-[var(--color-primary)] underline">Explore businesses in Ludhiana</Link>
