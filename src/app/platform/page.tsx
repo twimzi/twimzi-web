@@ -18,8 +18,7 @@ import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Twimzi Platform | Digital Business Ecosystem in India",
-  description:
-    "Explore Twimzi: create a business profile, showcase products and services, discover Indian suppliers, and share business updates and offers.",
+  description: "Explore Twimzi: create a business profile, showcase products and services, discover Indian suppliers, and share business updates and offers.",
   alternates: { canonical: "/platform" },
   keywords: [
     "digital business platform India",
@@ -32,11 +31,11 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Twimzi Platform | One Digital Ecosystem for Business",
-    description:
-      "Discover the six connected capabilities that bring business profiles, products, services, local discovery and business connections together on Twimzi.",
+    description: "Explore Twimzi: create a business profile, showcase products and services, discover Indian suppliers, and share business updates and offers.",
     url: "/platform",
     type: "website",
   },
+  twitter: { card: "summary_large_image", title: "Twimzi Platform | Digital Business Ecosystem in India", description: "Explore Twimzi: create a business profile, showcase products and services, discover Indian suppliers, and share business updates and offers." },
 };
 
 const icons = {
