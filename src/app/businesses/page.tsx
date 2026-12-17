@@ -246,7 +246,7 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
       <Link href={getBusinessHref(business)} className="block">
         <div className="relative flex h-44 items-center justify-center overflow-hidden bg-[var(--color-secondary)]">
           {business.coverUrl ? (
-            <>
+            <main id="main-content">
               <Image
                 src={business.coverUrl}
                 alt={`${business.business_name} cover`}
@@ -683,6 +683,6 @@ export default async function BusinessesPage({
           <Link href="/b2b-supplier-directory-india" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] hover:underline">Explore the B2B supplier directory <ArrowRight className="h-4 w-4" /></Link>
         </section>
       </Container>
-    </>
+    </main>
   );
 }
