@@ -18,7 +18,7 @@ export const siteConfig = {
   seo: {
     title: "Twimzi — Indian Local-Business Discovery Platform",
     description:
-      "Discover local businesses, manufacturers, suppliers, products and services across India. Create a free business profile on Twimzi.",
+      "Discover local businesses, manufacturers, suppliers, products and services across India. Create a free business profile and connect with customers on Twimzi.",
     keywords: [
       "Twimzi",
       "Twimzi.com",
