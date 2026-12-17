@@ -944,7 +944,7 @@ export default function AddBusiness() {
   }
 
   return (
-    <main id="main-content">
+    <main>
       <PageHero
         eyebrow="For businesses"
         title="Create your Twimzi business presence."
