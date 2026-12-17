@@ -9,7 +9,7 @@ Twimzi
 Twimzi is an Indian local-business discovery platform and B2B directory that helps people discover nearby businesses and helps businesses publish free profiles for products, services and direct enquiries.
 
 ## 50-word description
-Twimzi is an Indian local-business discovery platform and B2B directory operated by Fateh Globalink in Ludhiana, Punjab. It helps customers discover local shops, cafés, salons, boutiques, hotels and service providers, while buyers can explore manufacturers, traders and wholesalers. Businesses can submit a free profile and share products, services, offers and contact options.
+Twimzi is an Indian local-business discovery platform and B2B directory operated by Fateh Globalink in Ludhiana, Punjab. It helps customers discover shops, cafés, salons, boutiques, hotels and service providers, while buyers explore manufacturers, traders and wholesalers. Businesses submit free profiles and share products, services, offers and contact options.
 
 ## Company and founder
 - Operator: Fateh Globalink
@@ -25,12 +25,13 @@ Twimzi is an Indian local-business discovery platform and B2B directory operated
 - Clear space and aspect ratio should be preserved.
 
 ## Visual identity
-- Primary navy: #020D3A
-- Deep navy: #07183F
-- Purple: #8E07FB
-- Blue: #1879FD
-- Cyan: #05CDFC
+- Navy: #020D3A
+- Deep indigo: #17165B
+- Purple: #3D16A5
+- Pale blue: #C9DCFF
+- Cyan: #9AF0FF
 - Direction: classy, simple, minimal; navy foundations with a purple-to-cyan accent gradient.
+- Implementation note: the shared global CSS tokens still use teal (#0D9488) and orange (#F97316) as primary/accent colours. This PR does not recolour the full UI; a site-wide palette migration should be a separate explicit design change.
 - Avoid using unrelated logos, mock logos or competitor marks as Twimzi branding.
 
 ## Social profiles
