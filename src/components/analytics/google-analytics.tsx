@@ -12,7 +12,7 @@ export function GoogleAnalytics() {
         strategy="afterInteractive"
       />
       <Script id="twimzi-ga4" strategy="afterInteractive">
-        {"window.dataLayer = window.dataLayer || [];\nfunction gtag(){window.dataLayer.push(arguments);}\nwindow.gtag = gtag;\ngtag('js', new Date());\ngtag('config', '" + measurementId + "', { send_page_view: false });"}
+        {"window.dataLayer = window.dataLayer || [];\nfunction gtag(){window.dataLayer.push(arguments);}\nwindow.gtag = gtag;\ngtag('js', new Date());\ngtag('config', '" + measurementId + "', { send_page_view: true });"}
       </Script>
     </>
   );
