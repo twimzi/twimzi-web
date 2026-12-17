@@ -137,7 +137,7 @@ export default function Contact() {
   }
 
   return (
-    <>
+    <main>
       <PageHero
         eyebrow="Contact"
         title="We'd love to hear from you."
@@ -367,6 +367,6 @@ export default function Contact() {
           </div>
         </div>
       </Container>
-    </>
+    </main>
   );
 }

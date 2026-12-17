@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { AnalyticsTracker } from "@/components/analytics/analytics-tracker";
+import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { StructuredData } from "@/components/seo/structured-data";
 import { WebMcpRegistration } from "@/components/seo/webmcp-registration";
 import "./globals.css";
@@ -29,18 +30,27 @@ const organizationSchema = {
   url: siteConfig.url,
   logo: new URL(siteConfig.brand.logo, siteConfig.url).toString(),
   description:
-    "Twimzi is a local business discovery platform where people can discover businesses, products, services and offers, and businesses can build their digital presence.",
+    "Twimzi is an Indian local-business discovery platform and B2B directory for discovering nearby businesses, manufacturers, traders, wholesalers, products and services. Businesses can create a free profile and receive enquiries through their published contact options.",
+  email: "support@twimzi.com",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Ludhiana",
     addressRegion: "Punjab",
     addressCountry: "IN",
   },
+  founder: { "@id": `${siteConfig.url}/about#founder` },
   sameAs: [
     "https://www.instagram.com/twimzi_official/",
-    "https://www.facebook.com/profile.php?id=61595903981246",
+    "https://www.facebook.com/profile.php?id=61595944959562",
     "https://www.linkedin.com/company/twimzi",
   ],
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    email: "support@twimzi.com",
+    areaServed: "IN",
+    availableLanguage: ["English", "Hindi", "Punjabi"],
+  },
 };
 
 const websiteSchema = {
@@ -48,7 +58,7 @@ const websiteSchema = {
   "@type": "WebSite",
   "@id": `${siteConfig.url}/#website`,
   name: siteConfig.name,
-  alternateName: ["Twimzi.com", "Twimzi — Digital Operating System for Every Local Business"],
+  alternateName: ["Twimzi.com", "Twimzi Indian Business Directory"],
   url: siteConfig.url,
   publisher: { "@id": `${siteConfig.url}/#organization` },
   potentialAction: {
@@ -132,6 +142,13 @@ export const metadata: Metadata = {
     images: ["/twitter-image"],
   },
 
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
+
   category: "business",
 };
 
@@ -146,9 +163,16 @@ export default function RootLayout({
         <StructuredData data={organizationSchema} />
         <StructuredData data={websiteSchema} />
         <WebMcpRegistration />
+        <a
+          href="#main-content"
+          className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-white px-4 py-3 font-semibold text-slate-950 shadow-lg focus:not-sr-only"
+        >
+          Skip to main content
+        </a>
         <Header />
         <AnalyticsTracker />
-        <main>{children}</main>
+        <GoogleAnalytics />
+        <div id="main-content">{children}</div>
         <Footer />
       </body>
     </html>

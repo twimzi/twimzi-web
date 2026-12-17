@@ -49,6 +49,25 @@ async function getCategory(slug: string): Promise<Category | null> {
   }) ?? null;
 }
 
+function fitMetaTitle(value: string): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  if (normalized.length <= 60) return normalized;
+  const clipped = normalized.slice(0, 59);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 36 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
+function fitMetaDescription(value: string): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  const expanded = normalized.length < 140
+    ? `${normalized.replace(/[.!?]$/, "")}. Review public profiles and contact listed businesses directly through Twimzi.`
+    : normalized;
+  if (expanded.length <= 160) return expanded;
+  const clipped = expanded.slice(0, 159);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategory(slug);
@@ -64,15 +83,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     p_offset: 0,
   });
   const canIndex = Array.isArray(businesses) && businesses.length >= 5;
-  const description = category.description?.trim() ||
-    `Discover ${category.category_name.toLowerCase()} businesses, shops, professionals and service providers on Twimzi.`;
+  const title = fitMetaTitle(`${category.category_name} Businesses | Twimzi`);
+  const description = fitMetaDescription(
+    category.description?.trim() ||
+    `Discover ${category.category_name.toLowerCase()} businesses and service providers in India. Review public profiles, explore business details and contact listed companies directly on Twimzi.`,
+  );
 
   return {
-    title: `${category.category_name} Businesses | Twimzi`,
+    title,
     description,
     alternates: { canonical },
     robots: canIndex ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title: `${category.category_name} Businesses | Twimzi`, description, url: canonical, type: "website" },
+    openGraph: { title, description, url: canonical, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -104,12 +127,40 @@ export default async function BusinessCategoryPage({ params }: PageProps) {
     ],
   };
 
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${category.category_name} business listings`,
+    numberOfItems: businesses.length,
+    itemListElement: businesses.map((business, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: business.business_name,
+      url: `${siteConfig.url}/businesses/${encodeURIComponent(business.slug?.trim() || business.id)}`,
+    })),
+  };
   const collectionPageSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `${category.category_name} Businesses on Twimzi`,
     url: canonical,
+    numberOfItems: businesses.length,
+    mainEntity: itemListSchema,
     isPartOf: { "@type": "WebSite", name: "Twimzi", url: siteConfig.url },
+  };
+  const categoryFaqs = [
+    { question: `What businesses are listed under ${category.category_name}?`, answer: `This directory shows public ${category.category_name.toLowerCase()} business profiles currently available on Twimzi. The number of listings can change as eligible businesses are reviewed and published.` },
+    { question: "How can I contact a listed business?", answer: "Open the business profile and use the contact information or enquiry options the business has published. Confirm current availability, pricing and terms directly with the business." },
+    { question: "Can a business submit a free profile on Twimzi?", answer: "Yes. Eligible businesses can submit a free profile through the Add Your Business page. Submitted profiles are subject to review before public listing." },
+  ];
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: categoryFaqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
 
   return (
@@ -172,8 +223,21 @@ export default async function BusinessCategoryPage({ params }: PageProps) {
         </section>
       )}
 
+      <section className="mt-12 max-w-4xl" aria-labelledby="category-faq">
+        <h2 id="category-faq" className="text-2xl font-bold">Frequently asked questions about {category.category_name.toLowerCase()} businesses</h2>
+        <div className="mt-4 divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-white px-5">
+          {categoryFaqs.map((item) => (
+            <article key={item.question} className="py-5">
+              <h3 className="font-bold">{item.question}</h3>
+              <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">{item.answer}</p>
+            </article>
+          ))}
+        </div>
+      </section>
       <StructuredData data={breadcrumbSchema} />
       <StructuredData data={collectionPageSchema} />
+      <StructuredData data={itemListSchema} />
+      <StructuredData data={faqSchema} />
     </main>
   );
 }

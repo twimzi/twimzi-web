@@ -5,7 +5,7 @@ import { StructuredData } from "@/components/seo/structured-data";
 
 const canonical = `${siteConfig.url}/hi`;
 const title = "भारत बिज़नेस डायरेक्टरी: निर्माता और सप्लायर | Twimzi";
-const description = "भारत के निर्माता, सप्लायर और स्थानीय व्यवसाय Twimzi पर खोजें। उत्पादों, सेवाओं और व्यावसायिक प्रोफाइल की जानकारी पाएं।";
+const description = "भारत के निर्माता, सप्लायर और स्थानीय व्यवसाय Twimzi पर आसानी से खोजें। उत्पाद, सेवाएं और व्यावसायिक प्रोफाइल देखें और कंपनियों से सीधे संपर्क करें।";
 
 export const metadata: Metadata = {
   title,

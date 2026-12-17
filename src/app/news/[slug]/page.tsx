@@ -76,8 +76,11 @@ async function getRelatedNews(category: string, excludeSlug: string) {
 
 function fitMetaText(value: string, maxLength: number): string {
   const normalized = value.replace(/\s+/g, " ").trim();
-  if (normalized.length <= maxLength) return normalized;
-  const clipped = normalized.slice(0, maxLength - 1);
+  const expanded = maxLength === 160 && normalized.length < 140
+    ? `${normalized.replace(/[.!?]$/, "")}. Read the latest business context and practical details on Twimzi.`
+    : normalized;
+  if (expanded.length <= maxLength) return expanded;
+  const clipped = expanded.slice(0, maxLength - 1);
   const boundary = clipped.lastIndexOf(" ");
   const readable = boundary > maxLength * 0.6 ? clipped.slice(0, boundary) : clipped;
   return `${readable.trimEnd()}…`;
@@ -199,6 +202,20 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
   const wordCount = item.content.trim().split(/\s+/).length;
   const faqStructuredData = item.faq?.length ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: item.faq.map((entry) => ({ "@type": "Question", name: entry.question, acceptedAnswer: { "@type": "Answer", text: entry.answer } })) } : null;
   const breadcrumbStructuredData = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url }, { "@type": "ListItem", position: 2, name: "Business News", item: `${siteConfig.url}/news` }, { "@type": "ListItem", position: 3, name: item.title, item: url }] };
+  const articleText = `${item.title} ${item.summary} ${item.content}`.toLowerCase();
+  const categoryLinkOptions = [
+    { terms: ["salon", "beauty parlour", "hair studio"], href: "/salons-in-ludhiana", label: "Explore salons in Ludhiana" },
+    { terms: ["cafe", "coffee shop", "restaurant"], href: "/cafes-in-ludhiana", label: "Explore cafés in Ludhiana" },
+    { terms: ["boutique", "fashion", "apparel"], href: "/boutiques-in-ludhiana", label: "Explore boutiques in Ludhiana" },
+    { terms: ["hotel", "hospitality", "accommodation"], href: "/hotels-in-ludhiana", label: "Explore hotels in Ludhiana" },
+    { terms: ["hosiery", "knitwear"], href: "/hosiery-manufacturers-in-ludhiana", label: "Find hosiery manufacturers in Ludhiana" },
+    { terms: ["bicycle", "cycle parts", "bike parts"], href: "/bicycle-parts-manufacturers-in-ludhiana", label: "Find bicycle-parts manufacturers in Ludhiana" },
+    { terms: ["manufacturer", "factory", "supplier", "wholesaler"], href: "/manufacturers-in-ludhiana", label: "Find manufacturers in Ludhiana" },
+    { terms: ["trader", "trading", "distributor"], href: "/traders-in-ludhiana", label: "Find traders in Ludhiana" },
+  ];
+  const contextualCategoryLink = categoryLinkOptions.find((option) =>
+    option.terms.some((term) => articleText.includes(term)),
+  ) ?? { href: "/businesses/location/ludhiana-punjab", label: "Explore businesses in Ludhiana" };
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -281,6 +298,14 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
         </section>
         {relatedNews.length > 0 && <section className="mt-10"><p className="text-xs font-extrabold uppercase tracking-[.15em] text-[#7000D6]">Continue exploring</p><h2 className="mt-2 text-2xl font-extrabold text-[#263d70]">Related business news</h2><div className="mt-5 grid gap-4 md:grid-cols-3">{relatedNews.map((story) => <article key={story.id} className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-200 hover:shadow-md"><p className="text-xs font-semibold text-slate-500">{story.category} · {new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date(story.published_at))}</p><h3 className="mt-3 font-extrabold leading-snug text-[#263d70]"><Link href={`/news/${story.slug}`} className="hover:text-[#1455C7]">{story.title}</Link></h3><p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{story.summary}</p><Link href={`/news/${story.slug}`} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#1879FD]">Read story <ArrowUpRight className="h-4 w-4"/></Link></article>)}</div></section>}
         <p className="mt-7 text-xs leading-6 text-slate-500">Editorial note: This is an independent summary prepared by Twimzi from the linked source. It is not legal, tax, investment or export-compliance advice. Confirm current requirements with the relevant authority before acting.</p>
+        <section className="mt-9 rounded-[24px] border border-[#DCEBFF] bg-gradient-to-br from-[#F1E9FF] via-[#EEF5FF] to-[#EAFBFF] p-6 sm:p-8">
+          <h2 className="text-xl font-extrabold text-[#263d70]">Discover businesses on Twimzi</h2>
+          <p className="mt-2 text-sm leading-7 text-slate-600">Business owners can submit a free profile for review. Customers and buyers can explore public business information and contact the business using the details it publishes.</p>
+          <div className="mt-4 flex flex-wrap gap-4 text-sm font-bold text-[#1455C7]">
+            <Link href="/add-business" className="underline underline-offset-4">Add your business for free</Link>
+            <Link href={contextualCategoryLink.href} className="underline underline-offset-4">{contextualCategoryLink.label}</Link>
+          </div>
+        </section>
         <Link href="/news" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#1879FD] hover:text-[#7000D6] hover:underline">
           Back to business news <ArrowUpRight className="h-4 w-4" />
         </Link>

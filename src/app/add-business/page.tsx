@@ -2,7 +2,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Check,
   ImagePlus,
@@ -12,6 +12,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { StructuredData } from "@/components/seo/structured-data";
 import { PageHero } from "@/components/ui/page-hero";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { optimizeImageForUpload } from "@/lib/media/optimize-image";
@@ -37,8 +38,44 @@ function parseTagList(value: string, hashtags = false): string[] {
   }).filter(Boolean))).slice(0, 20);
 }
 
+const registrationFaqs = [
+  {
+    "question": "What is Twimzi?",
+    "answer": "Twimzi is an Indian local-business discovery platform and B2B directory. Customers can discover public business profiles, while businesses can present their products, services and offers and share contact options."
+  },
+  {
+    "question": "Is a business listing on Twimzi free?",
+    "answer": "Yes. Businesses can create and submit a free business profile on Twimzi. A free listing does not guarantee enquiries, leads, sales or search rankings."
+  },
+  {
+    "question": "How do I register my business online on Twimzi?",
+    "answer": "Open the Add Your Business page, enter your business name, type, address and contact details, capture the required location, then continue by signing in or creating an account. Verify your email with the six-digit code and submit the profile for review."
+  },
+  {
+    "question": "Who can list a business on Twimzi?",
+    "answer": "Local shops, cafés, restaurants, salons, boutiques, hotels, manufacturers, traders, wholesalers, distributors, professionals and service providers can submit a business profile, subject to platform review and eligibility."
+  },
+  {
+    "question": "How can customers contact my business?",
+    "answer": "Customers can use the contact options published on your approved business profile. These may include your business phone number, website or WhatsApp contact where available and provided by your business."
+  },
+  {
+    "question": "How long does business registration take?",
+    "answer": "The time depends on how quickly you complete your business details and account verification. Submitted profiles are subject to review before public listing, and approval time can vary."
+  }
+] as const;
+
+const registrationFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: registrationFaqs.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
+
 export default function AddBusiness() {
-  const router = useRouter();
 
   const [businessName, setBusinessName] = useState("");
   const [businessType, setBusinessType] = useState("");
@@ -907,7 +944,7 @@ export default function AddBusiness() {
   }
 
   return (
-    <>
+    <main>
       <PageHero
         eyebrow="For businesses"
         title="Create your Twimzi business presence."
@@ -1572,6 +1609,25 @@ export default function AddBusiness() {
           </form>
         </div>
       </Container>
-    </>
+      <Container>
+        <section aria-labelledby="business-registration-faq" className="pb-16 pt-4">
+          <div className="mx-auto max-w-4xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">Business registration help</p>
+            <h2 id="business-registration-faq" className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Frequently asked questions about listing your business</h2>
+            <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">Clear answers about creating a free business profile on Twimzi. The registration form above remains unchanged.</p>
+            <div className="mt-7 divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-white px-5 sm:px-7">
+              {registrationFaqs.map((item) => (
+                <article key={item.question} className="py-5">
+                  <h3 className="font-bold text-[var(--color-text)]">{item.question}</h3>
+                  <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">{item.answer}</p>
+                </article>
+              ))}
+            </div>
+            <p className="mt-5 text-sm leading-7 text-[var(--color-text-secondary)]">Start with the <Link href="/businesses/location/ludhiana-punjab" className="font-semibold text-[var(--color-primary)] underline">Ludhiana business directory</Link> or <Link href="/about" className="font-semibold text-[var(--color-primary)] underline">learn about Twimzi</Link>.</p>
+          </div>
+        </section>
+      </Container>
+      <StructuredData data={registrationFaqSchema} />
+    </main>
   );
 }

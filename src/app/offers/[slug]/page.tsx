@@ -208,6 +208,25 @@ async function getOffer(slug: string): Promise<{
   };
 }
 
+function fitSeoTitle(value: string): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  if (normalized.length <= 60) return normalized;
+  const clipped = normalized.slice(0, 59);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 36 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
+function fitSeoDescription(value: string): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  const expanded = normalized.length < 140
+    ? `${normalized.replace(/[.!?]$/, "")}. View details and contact the business directly through Twimzi.`
+    : normalized;
+  if (expanded.length <= 160) return expanded;
+  const clipped = expanded.slice(0, 159);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -220,14 +239,13 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${offer.title} | Twimzi`;
+  const title = fitSeoTitle(`${offer.title} | Twimzi`);
 
-  const description =
+  const description = fitSeoDescription(
     offer.short_description?.trim() ||
     offer.description?.trim() ||
-    `Discover this offer${
-      business ? ` from ${business.business_name}` : ""
-    } on Twimzi.`;
+    `Discover this offer${business ? ` from ${business.business_name}` : ""} on Twimzi.`,
+  );
 
   const canonicalUrl = new URL(
     `/offers/${encodeURIComponent(offer.slug)}`,

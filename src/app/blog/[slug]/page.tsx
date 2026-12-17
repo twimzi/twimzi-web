@@ -27,6 +27,25 @@ type BlogPost = {
 
 const DEFAULT_COVER = "/images/blog-image-fallback.svg";
 
+function fitMetaTitle(value: string): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  if (normalized.length <= 60) return normalized;
+  const clipped = normalized.slice(0, 59);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 36 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
+function fitMetaDescription(value: string): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  const expanded = normalized.length < 140
+    ? `${normalized.replace(/[.!?]$/, "")}. Read practical business guidance and discover local companies on Twimzi.`
+    : normalized;
+  if (expanded.length <= 160) return expanded;
+  const clipped = expanded.slice(0, 159);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
 function getPublicClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -88,13 +107,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       type: "article",
       url: `/blog/${post.slug}`,
-      title,
+      title: pageTitle,
       description,
       publishedTime: post.published_at ?? post.created_at,
       modifiedTime: post.updated_at,
       images: [{ url: image, alt: post.title }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
+    twitter: { card: "summary_large_image", title: pageTitle, description, images: [image] },
   };
 }
 
@@ -272,6 +291,21 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const publishedAt = post.published_at ?? post.created_at;
   const modifiedAt = post.updated_at ?? publishedAt;
   const wordCount = post.content.trim().split(/\s+/).filter(Boolean).length;
+  const articleText = `${post.title} ${post.excerpt} ${post.content}`.toLowerCase();
+  const categoryLinkOptions = [
+    { terms: ["salon", "beauty parlour", "hair studio"], href: "/salons-in-ludhiana", label: "Explore salons in Ludhiana" },
+    { terms: ["cafe", "coffee shop", "restaurant"], href: "/cafes-in-ludhiana", label: "Explore cafés in Ludhiana" },
+    { terms: ["boutique", "fashion", "apparel"], href: "/boutiques-in-ludhiana", label: "Explore boutiques in Ludhiana" },
+    { terms: ["hotel", "hospitality", "accommodation"], href: "/hotels-in-ludhiana", label: "Explore hotels in Ludhiana" },
+    { terms: ["hosiery", "knitwear"], href: "/hosiery-manufacturers-in-ludhiana", label: "Find hosiery manufacturers in Ludhiana" },
+    { terms: ["bicycle", "cycle parts", "bike parts"], href: "/bicycle-parts-manufacturers-in-ludhiana", label: "Find bicycle-parts manufacturers in Ludhiana" },
+    { terms: ["manufacturer", "factory", "supplier", "wholesaler"], href: "/manufacturers-in-ludhiana", label: "Find manufacturers in Ludhiana" },
+    { terms: ["trader", "trading", "distributor"], href: "/traders-in-ludhiana", label: "Find traders in Ludhiana" },
+  ];
+  const contextualCategoryLink = categoryLinkOptions.find((option) =>
+    option.terms.some((term) => articleText.includes(term)),
+  ) ?? { href: "/businesses/location/ludhiana-punjab", label: "Explore businesses in Ludhiana" };
+
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -377,6 +411,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             <p className="mt-3 text-sm leading-6 text-slate-600">Create a business listing and make your services easier to find online.</p>
             <Link href="/add-business" className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-blue-700">List your business <span className="ml-2" aria-hidden="true">→</span></Link>
             <Link href="/businesses" className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">Explore businesses</Link>
+            <Link href={contextualCategoryLink.href} className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">{contextualCategoryLink.label}</Link>
           </section>
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-base font-extrabold text-slate-950">About this guide</h2>

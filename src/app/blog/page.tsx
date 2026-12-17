@@ -9,15 +9,16 @@ export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Small Business Tips, Local Guides & Insights | Twimzi",
-  description: "Practical guides to help Indian businesses grow online and help people discover trusted local businesses with Twimzi.",
+  description: "Practical guides to help Indian businesses grow online and help people discover trusted local businesses with Twimzi. Learn more about using Twimzi and…",
   alternates: { canonical: "/blog" },
   openGraph: {
     type: "website",
     url: "/blog",
     title: "Twimzi Blog — Small Business Tips & Local Guides",
-    description: "Practical guides for local businesses, shoppers and service seekers.",
+    description: "Practical guides to help Indian businesses grow online and help people discover trusted local businesses with Twimzi. Learn more about using Twimzi and…",
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Twimzi business guides and local discovery" }],
   },
+  twitter: { card: "summary_large_image", title: "Small Business Tips, Local Guides & Insights | Twimzi", description: "Practical guides to help Indian businesses grow online and help people discover trusted local businesses with Twimzi. Learn more about using Twimzi and…" },
 };
 
 type BlogPost = {

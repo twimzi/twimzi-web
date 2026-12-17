@@ -18,9 +18,10 @@ export const metadata: Metadata = {
     type: "website",
     url: "/news",
     title: "Twimzi Business News & Insights",
-    description: "Important business developments, explained with original source links.",
+    description: "Business news that matters to Indian businesses. Explore trade, exports, manufacturing and policy updates with clear summaries and original sources.",
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Twimzi business news and insights" }],
   },
+  twitter: { card: "summary_large_image", title: "India Business News: MSME, Trade & Industry | Twimzi", description: "Business news that matters to Indian businesses. Explore trade, exports, manufacturing and policy updates with clear summaries and original sources." },
 };
 
 type NewsItem = {

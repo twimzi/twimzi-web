@@ -35,7 +35,12 @@ export const metadata: Metadata = {
     type: "website",
     url: "/businesses",
     title: "Business Directory India | Twimzi",
-    description: "Discover manufacturers, wholesalers, traders and local service providers across India.",
+    description: "Find manufacturers, traders, wholesalers and local service providers across India. Explore business profiles and connect directly on Twimzi.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Business Directory India: Find Local Businesses | Twimzi",
+    description: "Find manufacturers, traders, wholesalers and local service providers across India. Explore business profiles and connect directly on Twimzi.",
   },
 };
 
@@ -410,7 +415,7 @@ export default async function BusinessesPage({
       : "Discover Businesses";
 
   return (
-    <>
+    <main>
       <PageHero
         eyebrow="Businesses"
         title={title}
@@ -678,6 +683,6 @@ export default async function BusinessesPage({
           <Link href="/b2b-supplier-directory-india" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] hover:underline">Explore the B2B supplier directory <ArrowRight className="h-4 w-4" /></Link>
         </section>
       </Container>
-    </>
+    </main>
   );
 }

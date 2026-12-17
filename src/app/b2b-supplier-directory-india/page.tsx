@@ -15,8 +15,12 @@ export const metadata: Metadata = {
     type: "website",
     url: pageUrl,
     title: "B2B Supplier Directory India | Twimzi",
-    description:
-      "Explore Indian supplier and manufacturer profiles, business locations, products and services on Twimzi.",
+    description: "Discover Indian manufacturers, wholesalers, distributors and suppliers on Twimzi. Explore business profiles, products and services, then contact businesses directly.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "B2B Supplier Directory India | Twimzi",
+    description: "Discover Indian manufacturers, wholesalers, distributors and suppliers on Twimzi. Explore business profiles, products and services, then contact businesses directly.",
   },
 };
 

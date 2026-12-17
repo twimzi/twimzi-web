@@ -85,6 +85,25 @@ async function getService(slug: string): Promise<Service | null> {
   );
 }
 
+function fitSeoTitle(value: string): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  if (normalized.length <= 60) return normalized;
+  const clipped = normalized.slice(0, 59);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 36 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
+function fitSeoDescription(value: string): string {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  const expanded = normalized.length < 140
+    ? `${normalized.replace(/[.!?]$/, "")}. View details and contact the business directly through Twimzi.`
+    : normalized;
+  if (expanded.length <= 160) return expanded;
+  const clipped = expanded.slice(0, 159);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -100,19 +119,20 @@ export async function generateMetadata({
   const name = service.service_name?.trim() || "Service";
   const business = service.business_name?.trim();
 
-  const description =
+  const description = fitSeoDescription(
     service.short_description?.trim() ||
     service.description?.trim() ||
-    `${name}${business ? ` from ${business}` : ""} on Twimzi.`;
+    `${name}${business ? ` from ${business}` : ""} on Twimzi.`,
+  );
 
   const canonicalUrl = new URL(`/services/${service.slug}`, siteConfig.url).toString();
 
   return {
-    title: `${name} | Twimzi`,
+    title: fitSeoTitle(`${name} | Twimzi`),
     description,
     alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: `${name} | Twimzi`,
+      title: fitSeoTitle(`${name} | Twimzi`),
       description,
       type: "website",
       url: canonicalUrl,
@@ -120,7 +140,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${name} | Twimzi`,
+      title: fitSeoTitle(`${name} | Twimzi`),
       description,
       images: [service.thumbnail_url || "/twimzi-logo.png"],
     },

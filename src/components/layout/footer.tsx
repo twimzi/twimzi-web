@@ -18,6 +18,12 @@ const discoverLinks = [
 
 const businessLinks = [
   { label: "Add Your Business", href: "/add-business" },
+  { label: "Register a Business in Ludhiana", href: "/register-business-online-ludhiana" },
+  { label: "Free Business Listing in Ludhiana", href: "/free-business-listing-ludhiana" },
+  { label: "Businesses in Ludhiana", href: "/businesses/location/ludhiana-punjab" },
+  { label: "Manufacturers in Ludhiana", href: "/manufacturers-in-ludhiana" },
+  { label: "Twimzi vs IndiaMART", href: "/twimzi-vs-indiamart" },
+  { label: "Twimzi vs Justdial", href: "/twimzi-vs-justdial" },
   { label: "Promote an Offer", href: "/offers" },
   { label: "Contact Us", href: "/contact" },
 ];
@@ -82,7 +88,7 @@ export function Footer() {
             </Link>
 
             <p className="mt-4 max-w-xs text-sm leading-7 text-slate-300">
-              Digital Operating System for Every Local Business.
+              Indian local-business discovery platform and B2B directory. Discover businesses, manufacturers, suppliers and services.
             </p>
 
             <a

@@ -48,8 +48,10 @@ type PageProps = {
 
 export const metadata: Metadata = {
   title: "Community | Twimzi",
-  description:
-    "Discover the latest updates, announcements, offers and posts from local businesses on Twimzi.",
+  description: "Discover the latest updates, announcements, offers and posts from local businesses on Twimzi. Learn more about business updates and discover businesses across…",
+  alternates: { canonical: "/community" },
+  openGraph: { type: "website", url: "/community", title: "Community | Twimzi", description: "Discover the latest updates, announcements, offers and posts from local businesses on Twimzi. Learn more about business updates and discover businesses across…" },
+  twitter: { card: "summary_large_image", title: "Community | Twimzi", description: "Discover the latest updates, announcements, offers and posts from local businesses on Twimzi. Learn more about business updates and discover businesses across…" },
 };
 
 async function getBusinesses(search: string): Promise<Business[]> {

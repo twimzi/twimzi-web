@@ -13,8 +13,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Local Business Offers & Deals in India | Twimzi",
-  description:
-    "Explore current offers, discounts and promotions shared by local businesses on Twimzi. Discover deals from nearby sellers and service providers.",
+  description: "Explore current offers, discounts and promotions shared by local businesses on Twimzi. Discover deals from nearby sellers and service providers.",
+  alternates: { canonical: "/offers" },
+  openGraph: { type: "website", url: "/offers", title: "Local Business Offers & Deals in India | Twimzi", description: "Explore current offers, discounts and promotions shared by local businesses on Twimzi. Discover deals from nearby sellers and service providers." },
+  twitter: { card: "summary_large_image", title: "Local Business Offers & Deals in India | Twimzi", description: "Explore current offers, discounts and promotions shared by local businesses on Twimzi. Discover deals from nearby sellers and service providers." },
 };
 
 type Offer = {

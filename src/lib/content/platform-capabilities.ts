@@ -177,7 +177,7 @@ export const platformCapabilities: PlatformCapability[] = [
     shortDescription: "A place for businesses to publish announcements, stories, new arrivals, updates and special offers.",
     intro: "Keep business information current and give people a reason to revisit. Twimzi brings business posts, stories and offers together with the profiles and offerings they relate to.",
     seoTitle: "Business Updates, Stories & Offers Platform | Twimzi",
-    metaDescription: "Explore business updates, stories, new arrivals and offers on Twimzi. Follow what local businesses and brands are sharing.",
+    metaDescription: "Explore business updates, stories, new arrivals and offers on Twimzi. Follow local businesses, discover new products and find current offers.",
     keywords: ["business updates platform", "business offers India", "local business offers", "business stories", "business announcement platform"],
     sections: [
       {
