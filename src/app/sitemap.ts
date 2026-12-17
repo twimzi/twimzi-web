@@ -14,11 +14,11 @@ const routes = [
   "/business-terms", "/marketplace-policy", "/user-content-policy",
   "/intellectual-property-policy", "/messaging-policy", "/data-deletion-policy",
   "/grievance-redressal", "/cookie-policy", "/refund-policy", "/shipping-policy",
-  "/disclaimer", "/add-business", "/free-business-listing-india", "/b2b-supplier-directory-india", "/register-business-online-ludhiana", "/free-business-listing-ludhiana", "/twimzi-vs-indiamart", "/twimzi-vs-justdial", "/register-business-online-ludhiana", "/free-business-listing-ludhiana", "/twimzi-vs-indiamart", "/twimzi-vs-justdial", "/hi", "/pa",
+  "/disclaimer", "/add-business", "/free-business-listing-india", "/b2b-supplier-directory-india", "/register-business-online-ludhiana", "/free-business-listing-ludhiana", "/twimzi-vs-indiamart", "/twimzi-vs-justdial", "/hi", "/pa",
 ];
 
 const highPriorityRoutes = new Set([
-  "/", "/businesses", "/products", "/services", "/platform", "/offers", "/community", "/blog", "/news", "/add-business", "/free-business-listing-india", "/b2b-supplier-directory-india",
+  "/", "/businesses", "/products", "/services", "/platform", "/offers", "/community", "/blog", "/news", "/add-business", "/free-business-listing-india", "/b2b-supplier-directory-india", "/register-business-online-ludhiana", "/free-business-listing-ludhiana",
 ]);
 
 type PublicBusiness = {
@@ -117,7 +117,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "pa-IN": `${siteConfig.url}/pa`,
     "x-default": siteConfig.url,
   };
-  const staticPages: MetadataRoute.Sitemap = routes.map((route) => ({
+  const staticPages: MetadataRoute.Sitemap = [...new Set(routes)].map((route) => ({
     url: `${siteConfig.url}${route}`,
     lastModified: now,
     changeFrequency: highPriorityRoutes.has(route) ? "daily" : "monthly",
