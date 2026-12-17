@@ -11,9 +11,18 @@ type Props = {
   competitorSummary: string;
   rows: Row[];
   faqs: Faq[];
+  path: string;
 };
 
-export function ComparisonPage({ competitor, title, intro, competitorSummary, rows, faqs }: Props) {
+export function ComparisonPage({ competitor, title, intro, competitorSummary, rows, faqs, path }: Props) {
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.twimzi.com/" },
+      { "@type": "ListItem", position: 2, name: title, item: `https://www.twimzi.com${path}` },
+    ],
+  };
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -80,6 +89,7 @@ export function ComparisonPage({ competitor, title, intro, competitorSummary, ro
         <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-200">Submit your business details and complete the review process to create a public profile on Twimzi.</p>
         <Link href="/add-business" className="mt-5 inline-flex rounded-full bg-white px-6 py-3 text-sm font-bold text-[#07183F]">Add your business for free</Link>
       </section>
+      <StructuredData data={breadcrumbSchema} />
       <StructuredData data={faqSchema} />
     </main>
   );
