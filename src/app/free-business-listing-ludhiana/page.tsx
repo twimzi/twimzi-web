@@ -80,5 +80,5 @@ const faqs = [
 ];
 
 export default function FreeBusinessListingLudhianaPage() {
-  return <EditorialLandingPage eyebrow="Free local business listing" title="Free business listing in Ludhiana, Punjab" intro="Learn how Ludhiana shops, cafés, salons, boutiques, hotels, manufacturers, traders and service providers can submit a free Twimzi profile and share useful business information with local customers and buyers." sections={sections} faqs={faqs} />;
+  return <EditorialLandingPage eyebrow="Free local business listing" title="Free business listing in Ludhiana, Punjab" intro="Learn how Ludhiana shops, cafés, salons, boutiques, hotels, manufacturers, traders and service providers can submit a free Twimzi profile and share useful business information with local customers and buyers." sections={sections} faqs={faqs} path="/free-business-listing-ludhiana" />;
 }
