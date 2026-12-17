@@ -246,7 +246,7 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
       <Link href={getBusinessHref(business)} className="block">
         <div className="relative flex h-44 items-center justify-center overflow-hidden bg-[var(--color-secondary)]">
           {business.coverUrl ? (
-            <main id="main-content">
+            <>
               <Image
                 src={business.coverUrl}
                 alt={`${business.business_name} cover`}
@@ -415,7 +415,7 @@ export default async function BusinessesPage({
       : "Discover Businesses";
 
   return (
-    <>
+    <main id="main-content">
       <PageHero
         eyebrow="Businesses"
         title={title}
