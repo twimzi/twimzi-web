@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Free Business Listing in India – Add Your Business on Twimzi",
+  title: "Free Business Listing in India | Register on Twimzi",
   description:
-    "List your business on Twimzi. Create a profile, showcase products and services, and help customers discover what you offer across India.",
+    "Create a free business listing on Twimzi. Showcase your products and services, help customers find your business and receive direct enquiries online.",
   alternates: { canonical: "/add-business" },
   openGraph: {
     type: "website",
     url: "/add-business",
     title: "Free Business Listing in India | Twimzi",
     description:
-      "Create your free Twimzi business listing and showcase your products, services and business profile to potential customers.",
+      "Create a free Twimzi business profile, showcase your products and services, and help customers discover and contact your business.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Free Business Listing in India | Twimzi",
     description:
-      "List your business online for free and help customers discover what you offer.",
+      "Create a free Twimzi business profile, showcase your products and services, and help customers discover and contact your business.",
   },
 };
 
