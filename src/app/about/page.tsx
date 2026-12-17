@@ -52,7 +52,7 @@ const aboutSchema = {
 
 export default function About() {
   return (
-    <main id="main-content">
+    <main>
       <StructuredData data={aboutSchema} />
       <PageHero
         eyebrow="About Twimzi"
