@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Twimzi vs Justdial | Local Business Platform Comparison",
   description: "Compare Twimzi and Justdial for local business discovery, public profiles, B2B categories and contact options. Confirm current plans and features directly.",
   alternates: { canonical: "/twimzi-vs-justdial" },
-  openGraph: { type: "website", url: "/twimzi-vs-justdial", title: "Twimzi vs Justdial | Local Business Platform Comparison", description: "A practical comparison of Twimzi and Justdial for local business owners and customers." },
+  openGraph: { type: "website", url: "/twimzi-vs-justdial", title: "Twimzi vs Justdial | Local Business Platform Comparison", description: "Compare Twimzi and Justdial for local business discovery, public profiles, B2B categories and contact options. Confirm current plans and features directly." },
   twitter: { card: "summary_large_image", title: "Twimzi vs Justdial | Local Business Platform Comparison", description: "A practical comparison of Twimzi and Justdial for local business owners and customers." },
 };
 
