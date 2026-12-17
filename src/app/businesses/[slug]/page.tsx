@@ -529,10 +529,7 @@ export async function generateMetadata({
     locationLabel ? `Located in ${locationLabel}.` : "",
     "Explore its products, services, offers and contact information on Twimzi.",
   ].filter(Boolean);
-  const description = `${business.business_name} — ${descriptionParts.join(" ")}`
-    .replace(/\s+/g, " ")
-    .slice(0, 160)
-    .trim();
+  const description = fitSeoDescription(`${business.business_name} — ${descriptionParts.join(" ")}`);
 
   const businessPath = `/businesses/${business.slug || business.id}`;
   const canonicalUrl = new URL(businessPath, siteConfig.url).toString();
