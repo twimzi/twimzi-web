@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { StructuredData } from "@/components/seo/structured-data";
+import { siteConfig } from "@/config/site";
 
 type LandingSection = { heading: string; paragraphs: string[]; bullets?: string[] };
 type LandingFaq = { question: string; answer: string };
@@ -11,6 +12,7 @@ type Props = {
   sections: LandingSection[];
   faqs: LandingFaq[];
   primaryLabel?: string;
+  path: string;
 };
 
 export function EditorialLandingPage({
@@ -20,7 +22,16 @@ export function EditorialLandingPage({
   sections,
   faqs,
   primaryLabel = "Create a free Twimzi business listing",
+  path,
 }: Props) {
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+      { "@type": "ListItem", position: 2, name: title, item: `${siteConfig.url}${path}` },
+    ],
+  };
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -77,6 +88,7 @@ export function EditorialLandingPage({
         <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-200">Submit your business details on Twimzi. A submitted profile is reviewed before it becomes publicly visible. Keep your address, contact details and business information accurate and up to date.</p>
         <Link href="/add-business" className="mt-5 inline-flex rounded-full bg-white px-6 py-3 text-sm font-bold text-[#07183F] hover:bg-cyan-50">Add your business for free</Link>
       </section>
+      <StructuredData data={breadcrumbSchema} />
       <StructuredData data={faqSchema} />
     </main>
   );
