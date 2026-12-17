@@ -52,7 +52,7 @@ const aboutSchema = {
 
 export default function About() {
   return (
-    <>
+    <main id="main-content">
       <StructuredData data={aboutSchema} />
       <PageHero
         eyebrow="About Twimzi"
@@ -133,6 +133,6 @@ export default function About() {
           </div>
         </section>
       </Container>
-    </>
+    </main>
   );
 }
