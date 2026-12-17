@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { StructuredData } from "@/components/seo/structured-data";
-import { siteConfig } from "@/config/site";
 
 type LandingSection = { heading: string; paragraphs: string[]; bullets?: string[] };
 type LandingFaq = { question: string; answer: string };
@@ -22,7 +21,6 @@ export function EditorialLandingPage({
   faqs,
   primaryLabel = "Create a free Twimzi business listing",
 }: Props) {
-  const canonical = `${siteConfig.url}/${typeof window === "undefined" ? "" : ""}`;
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
