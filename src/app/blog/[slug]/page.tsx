@@ -27,6 +27,25 @@ type BlogPost = {
 
 const DEFAULT_COVER = "/images/blog-image-fallback.svg";
 
+function fitMetaTitle(value: string): string {
+  const normalized = value.replace(/\\s+/g, " ").trim();
+  if (normalized.length <= 60) return normalized;
+  const clipped = normalized.slice(0, 59);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 36 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
+function fitMetaDescription(value: string): string {
+  const normalized = value.replace(/\\s+/g, " ").trim();
+  const expanded = normalized.length < 140
+    ? `${normalized.replace(/[.!?]$/, "")}. Read practical business guidance and discover local companies on Twimzi.`
+    : normalized;
+  if (expanded.length <= 160) return expanded;
+  const clipped = expanded.slice(0, 159);
+  const boundary = clipped.lastIndexOf(" ");
+  return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
+}
+
 function getPublicClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -88,13 +107,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       type: "article",
       url: `/blog/${post.slug}`,
-      title,
+      title: pageTitle,
       description,
       publishedTime: post.published_at ?? post.created_at,
       modifiedTime: post.updated_at,
       images: [{ url: image, alt: post.title }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
+    twitter: { card: "summary_large_image", title: pageTitle, description, images: [image] },
   };
 }
 
