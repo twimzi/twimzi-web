@@ -9,8 +9,6 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /update-password
-Disallow: /account/
-Disallow: /my-account/
 
 User-agent: GPTBot
 Allow: /
