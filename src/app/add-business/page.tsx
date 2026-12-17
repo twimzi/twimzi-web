@@ -193,7 +193,7 @@ export default function AddBusiness() {
         p_session_id: getAnalyticsSessionId(),
         p_consent: true,
         p_submitted: false,
-        p_source: attribution.utm_source ?? null,
+        p_source: attribution.first_touch_source ?? attribution.utm_source ?? null,
         p_medium: attribution.utm_medium ?? null,
         p_campaign: attribution.utm_campaign ?? null,
         p_payload: {
