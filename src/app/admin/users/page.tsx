@@ -66,10 +66,14 @@ async function requireSuperAdmin() {
 function formatDate(value: string | null) {
   if (!value) return "—";
 
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+
   return new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date(value));
+    timeZone: "Asia/Kolkata",
+  }).format(date);
 }
 
 function getStatusClass(status: string | null) {
