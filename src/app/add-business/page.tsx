@@ -637,8 +637,17 @@ export default function AddBusiness() {
     setMessage("");
     setErrorMessage("");
 
-    if (!businessName.trim()) {
+    const normalizedBusinessName = businessName.trim().replace(/\\s+/g, " ");
+    if (!normalizedBusinessName) {
       setErrorMessage("Business name is required.");
+      return;
+    }
+    if (normalizedBusinessName.length > 120) {
+      setErrorMessage("Business name must be 120 characters or fewer. Move additional details into About your business.");
+      return;
+    }
+    if (/[\\r\\n]/.test(businessName) || /[.!?].{2,}/.test(normalizedBusinessName)) {
+      setErrorMessage("Enter only the business name here. Move sentences and promotional details into About your business.");
       return;
     }
     if (!businessType.trim()) {
@@ -782,7 +791,7 @@ export default function AddBusiness() {
 
       if (!businessId) {
         const { data, error } = await supabase.rpc("create_business", {
-          p_business_name: businessName.trim(),
+          p_business_name: normalizedBusinessName,
           p_business_type: businessType.trim(),
           p_city: city.trim(),
           p_description: description.trim() || null,
@@ -1006,13 +1015,44 @@ export default function AddBusiness() {
                 <input
                   id="business-name"
                   value={businessName}
-                  onChange={(event) =>
-                    setBusinessName(event.target.value)
-                  }
-                  placeholder="Enter your business name"
+                  onChange={(event) => setBusinessName(event.target.value.slice(0, 120))}
+                  placeholder="e.g. ABC Manufacturing"
+                  maxLength={120}
                   required
+                  aria-describedby="business-name-help business-name-count"
                   className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
                 />
+                <div className="mt-1.5 flex items-start justify-between gap-3">
+                  <p id="business-name-help" className="text-xs leading-5 text-[var(--color-text-muted)]">
+                    Enter only your business or professional name. Add products, services and promotional details in the description below.
+                  </p>
+                  <span id="business-name-count" className="shrink-0 text-xs text-[var(--color-text-muted)]" aria-live="polite">
+                    {businessName.length}/120
+                  </span>
+                </div>
+              <div>
+                <label htmlFor="description" className="mb-2 block text-sm font-semibold">
+                  About your business <span className="font-normal text-[var(--color-text-muted)]">(optional)</span>
+                </label>
+                <textarea
+                  id="description"
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value.slice(0, 2000))}
+                  rows={4}
+                  maxLength={2000}
+                  aria-describedby="business-description-help business-description-count"
+                  placeholder="Describe what your business does, the products or services you offer, your specialities and the customers you serve."
+                  className="w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
+                />
+                <div className="mt-1.5 flex items-start justify-between gap-3">
+                  <p id="business-description-help" className="text-xs leading-5 text-[var(--color-text-muted)]">
+                    Keep the name short and put all additional information here.
+                  </p>
+                  <span id="business-description-count" className="shrink-0 text-xs text-[var(--color-text-muted)]" aria-live="polite">
+                    {description.length}/2,000
+                  </span>
+                </div>
+              </div>
               </div>
 
               <div>
@@ -1259,25 +1299,7 @@ export default function AddBusiness() {
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="description"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  About your business
-                </label>
 
-                <textarea
-                  id="description"
-                  value={description}
-                  onChange={(event) =>
-                    setDescription(event.target.value)
-                  }
-                  rows={6}
-                  placeholder="Tell customers about your business..."
-                  className="w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
-                />
-              </div>
 
               <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
                 <div className="flex items-start gap-3">
