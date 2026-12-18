@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import OptimizedImage from "@/components/media/optimized-image";
 import Link from "next/link";
-import { ArrowLeft, Check, Package, Store, Tag } from "lucide-react";
+import { ArrowLeft, Package, Store, Tag } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { StructuredData } from "@/components/seo/structured-data";
