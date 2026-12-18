@@ -170,17 +170,7 @@ function ProductCard({ product }: { product: Product }) {
             ) : null}
           </div>
 
-          {product.stock_quantity !== null ? (
-            <span
-              className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                product.stock_quantity > 0
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : "border-red-200 bg-red-50 text-red-700"
-              }`}
-            >
-              {product.stock_quantity > 0 ? "In stock" : "Out of stock"}
-            </span>
-          ) : null}
+
         </div>
 
         <div className="mt-4 border-t border-[var(--color-border)] pt-4">
