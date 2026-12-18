@@ -30,6 +30,7 @@ const businessLinks = [
 
 const companyLinks = [
   { label: "About Twimzi", href: "/about" },
+  { label: "Contact Form", href: "/contact" },
   { label: "Support", href: "/contact" },
   { label: "Login", href: "/login" },
 ];
@@ -49,6 +50,16 @@ const socialLinks = [
     label: "Facebook Page",
     href: "https://www.facebook.com/profile.php?id=61595944959562",
     platform: "facebook",
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/company/144184582/",
+    platform: "linkedin",
+  },
+  {
+    label: "X",
+    href: "https://x.com/Twimzi_official",
+    platform: "x",
   },
 ];
 
@@ -138,6 +149,10 @@ export function Footer() {
                             stroke="none"
                           />
                         </svg>
+                      ) : link.platform === "linkedin" ? (
+                        <span className="text-sm font-extrabold leading-none">in</span>
+                      ) : link.platform === "x" ? (
+                        <span className="text-base font-bold leading-none">𝕏</span>
                       ) : (
                         <span className="text-lg font-bold leading-none">f</span>
                       )}
