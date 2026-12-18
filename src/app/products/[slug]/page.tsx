@@ -328,31 +328,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 ) : null}
               </div>
 
-              {product.stock_quantity !== null ? (
-                <div className="mt-4 flex items-center gap-2 text-sm">
-                  <span
-                    className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${
-                      product.stock_quantity > 0
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-red-100 text-red-700"
-                    }`}
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                  </span>
 
-                  <span
-                    className={
-                      product.stock_quantity > 0
-                        ? "font-semibold text-emerald-700"
-                        : "font-semibold text-red-700"
-                    }
-                  >
-                    {product.stock_quantity > 0
-                      ? "In stock"
-                      : "Out of stock"}
-                  </span>
-                </div>
-              ) : null}
             </div>
 
             {(product.brand || product.model) && (
