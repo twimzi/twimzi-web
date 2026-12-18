@@ -42,7 +42,8 @@ const organizationSchema = {
   sameAs: [
     "https://www.instagram.com/twimzi_official/",
     "https://www.facebook.com/profile.php?id=61595944959562",
-    "https://www.linkedin.com/company/twimzi",
+    "https://www.linkedin.com/company/144184582/",
+    "https://x.com/Twimzi_official",
   ],
   contactPoint: {
     "@type": "ContactPoint",
