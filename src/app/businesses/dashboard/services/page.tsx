@@ -948,6 +948,8 @@ export default function BusinessServicesDashboardPage() {
             </div>
 
             <form
+              id="business-service-form"
+              name="business-service-form"
               onSubmit={handleSubmit}
               className="overflow-y-auto px-5 py-5 sm:px-6"
             >

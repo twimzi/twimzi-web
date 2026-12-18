@@ -24,11 +24,11 @@ export default function NewsCoverImage({
         ? BriefcaseBusiness
         : Newspaper;
 
-  if (src) {
+  if (src?.trim()) {
     return (
       <OptimizedImage
         src={src}
-        alt={alt}
+        alt={alt || `Editorial image for ${category}`}
         className={className}
         loading={featured ? "eager" : "lazy"}
         fetchPriority={featured ? "high" : "auto"}
