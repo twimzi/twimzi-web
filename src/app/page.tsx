@@ -150,7 +150,6 @@ export default async function HomePage() {
     supabase.rpc("get_public_categories"),
     supabase.rpc("get_public_business_locations"),
     supabase.from("businesses").select("id", { count: "exact", head: true }).eq("is_active", true).is("deleted_at", null).eq("business_status", "approved"),
-    supabase.rpc("get_public_business_contacts", { p_business_ids: [] as string[] }),
   ]);
   const businesses = (businessData ?? []) as Business[];
   const categoryRows = (categoryData ?? []) as Category[];
