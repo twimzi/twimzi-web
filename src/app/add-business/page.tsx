@@ -49,7 +49,7 @@ const registrationFaqs = [
   },
   {
     "question": "How do I register my business online on Twimzi?",
-    "answer": "Open the Add Your Business page, enter your business name, type, address and contact details, capture the required location, then continue by signing in or creating an account. Verify your email with the six-digit code and submit the profile for review."
+    "answer": "Open the Add Your Business page, sign in with Google or verify your email using a six-digit code, then complete the business details and address. GPS and photos are optional. Submit the profile for review."
   },
   {
     "question": "Who can list a business on Twimzi?",
@@ -97,7 +97,6 @@ export default function AddBusiness() {
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [authUser, setAuthUser] = useState<{ id: string; email?: string } | null>(null);
-  const [authReady, setAuthReady] = useState(false);
   const [authEmail, setAuthEmail] = useState("");
   const [signupOtp, setSignupOtp] = useState("");
   const [signupOtpSent, setSignupOtpSent] = useState(false);
@@ -135,7 +134,6 @@ export default function AddBusiness() {
       } catch {
         if (active) setAuthUser(null);
       } finally {
-        if (active) setAuthReady(true);
       }
     };
     void syncUser();
@@ -143,7 +141,6 @@ export default function AddBusiness() {
       if (!active) return;
       setAuthUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
       if (session?.user) { setCurrentStep(2); if (session.user.email) { setAuthEmail(session.user.email); setContactEmail((current) => current || session.user.email || ""); } }
-      setAuthReady(true);
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
@@ -1004,6 +1001,8 @@ export default function AddBusiness() {
                   <div className="flex items-center justify-between gap-3 text-sm"><button type="button" disabled={otpLoading} onClick={sendEmailOtp} className="font-semibold text-[var(--color-primary)] underline">Resend code</button><button type="button" onClick={() => { setSignupOtpSent(false); setSignupOtp(""); }} className="font-semibold text-[var(--color-primary)] underline">Change email</button></div>
                   <Button type="button" className="w-full" disabled={otpLoading || signupOtp.length !== 6} onClick={verifyEmailOtp}>{otpLoading ? "Verifying..." : "Verify email and continue"}</Button>
                 </>}
+                {errorMessage && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{errorMessage}</div>}
+                {message && <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">{message}</div>}
                 <p className="text-center text-xs leading-5 text-[var(--color-text-muted)]">No password is required for email OTP sign-in.</p>
               </section>
             ) : (
@@ -1245,7 +1244,7 @@ export default function AddBusiness() {
                     </div>
                   ) : (
                     <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-                      Exact GPS location is not captured yet. Use the location button above before submitting.
+                      GPS location has not been shared. You can continue without it.
                     </div>
                   )}
                 </div>
@@ -1609,6 +1608,8 @@ export default function AddBusiness() {
                 </div>
               ) : null}
             </div>
+            </>
+            )}
           </form>
         </div>
       </Container>
