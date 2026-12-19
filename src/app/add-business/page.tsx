@@ -104,6 +104,8 @@ export default function AddBusiness() {
   const [currentStep, setCurrentStep] = useState(1);
   const formRef = useRef<HTMLFormElement>(null);
   const [leadCaptureConsent, setLeadCaptureConsent] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const TERMS_VERSION = "2026-12-19";
   const [phone, setPhone] = useState("");
   const [website, setWebsite] = useState("");
 
@@ -146,11 +148,23 @@ export default function AddBusiness() {
 
   async function sendEmailOtp() {
     const email = authEmail.trim().toLowerCase();
+    if (!termsAccepted) { setErrorMessage("Please accept the Terms & Conditions and Privacy Policy before continuing."); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErrorMessage("Enter a valid email address."); return; }
     setOtpLoading(true); setErrorMessage(""); setMessage("");
     try {
       const supabase = createSupabaseBrowserClient();
-      const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: true,
+          data: {
+            twimzi_terms_accepted: true,
+            twimzi_terms_version: TERMS_VERSION,
+            twimzi_terms_accepted_at: new Date().toISOString(),
+            twimzi_privacy_policy_version: TERMS_VERSION,
+          },
+        },
+      });
       if (error) throw error;
       setAuthEmail(email); setContactEmail((current) => current || email); setSignupOtpSent(true); setSignupOtp("");
       setMessage("A 6-digit verification code has been sent to your email.");
@@ -182,10 +196,12 @@ export default function AddBusiness() {
   async function continueWithGoogle() {
     setErrorMessage("");
     setMessage("");
+    if (!termsAccepted) { setErrorMessage("Please accept the Terms & Conditions and Privacy Policy before continuing."); return; }
     try {
       const supabase = createSupabaseBrowserClient();
       window.localStorage.setItem("twimzi-business-registration-draft", JSON.stringify({
         analyticsSessionId: getAnalyticsSessionId(),
+        termsAccepted: true,
         businessName, businessType, contactName, contactEmail, leadCaptureConsent,
         addressLine1, addressLine2, landmark, city, state, country, postalCode,
         latitude, longitude, description, keywords, hashtags, phone, website,
@@ -237,6 +253,7 @@ export default function AddBusiness() {
         if (typeof draft.contactName === "string") setContactName(draft.contactName);
         if (typeof draft.contactEmail === "string") setContactEmail(draft.contactEmail);
         if (draft.leadCaptureConsent === true) setLeadCaptureConsent(true);
+        if (draft.termsAccepted === true) setTermsAccepted(true);
         if (typeof draft.phone === "string") setPhone(draft.phone);
         if (typeof draft.website === "string") setWebsite(draft.website);
         if (typeof draft.latitude === "number") setLatitude(draft.latitude);
@@ -991,10 +1008,14 @@ export default function AddBusiness() {
             {currentStep === 1 ? (
               <section className="space-y-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-6 sm:p-8">
                 <div className="text-center"><h2 className="text-2xl font-bold">Welcome to Twimzi</h2><p className="mt-2 text-sm text-[var(--color-text-muted)]">Create or verify your account to start registering your business.</p></div>
-                <Button type="button" variant="outline" className="w-full" onClick={continueWithGoogle}>Continue with Google</Button>
+                <label className="flex items-start gap-3 rounded-xl border border-[var(--color-border)] bg-white p-4 text-sm leading-6">
+                  <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-primary)]" />
+                  <span>I have read and agree to Twimzi&apos;s <Link href="/terms-and-conditions" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Terms &amp; Conditions</Link> and acknowledge the <Link href="/privacy-policy" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Privacy Policy</Link>. Acceptance is required to create or use an account for business registration.</span>
+                </label>
+                <Button type="button" variant="outline" className="w-full" disabled={!termsAccepted || otpLoading} onClick={continueWithGoogle}>Continue with Google</Button>
                 <div className="flex items-center gap-3 text-xs text-[var(--color-text-muted)]"><span className="h-px flex-1 bg-[var(--color-border)]" />OR CONTINUE WITH EMAIL<span className="h-px flex-1 bg-[var(--color-border)]" /></div>
                 <div><label htmlFor="registration-email" className="mb-2 block text-sm font-semibold">Email address</label><input id="registration-email" type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none focus:border-[var(--color-primary)]" /></div>
-                {!signupOtpSent ? <Button type="button" className="w-full" disabled={otpLoading || !authEmail.trim()} onClick={sendEmailOtp}>{otpLoading ? "Sending code..." : "Send verification code"}</Button> : <>
+                {!signupOtpSent ? <Button type="button" className="w-full" disabled={otpLoading || !authEmail.trim() || !termsAccepted} onClick={sendEmailOtp}>{otpLoading ? "Sending code..." : "Send verification code"}</Button> : <>
                   <p className="text-sm text-[var(--color-text-muted)]">Enter the 6-digit code sent to <strong>{authEmail}</strong>.</p>
                   <input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={signupOtp} onChange={(event) => setSignupOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-center text-lg tracking-[0.4em]" />
                   <div className="flex items-center justify-between gap-3 text-sm"><button type="button" disabled={otpLoading} onClick={sendEmailOtp} className="font-semibold text-[var(--color-primary)] underline">Resend code</button><button type="button" onClick={() => { setSignupOtpSent(false); setSignupOtp(""); }} className="font-semibold text-[var(--color-primary)] underline">Change email</button></div>
