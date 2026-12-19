@@ -28,7 +28,7 @@ export function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <Link href="/" aria-label="Twimzi home" className="inline-flex">
-              <Image src="/twimzi-logo.png" alt="Twimzi" width={132} height={46} className="h-10 w-auto object-contain" />
+              <Image src="/twimzi-logo.png" alt="Twimzi" width={180} height={156} className="h-14 w-auto object-contain" />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-[#657084]">Discover local businesses and help customers find what they need across India.</p>
             <a href="mailto:support@twimzi.com" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#6D28D9] hover:underline">support@twimzi.com</a>
