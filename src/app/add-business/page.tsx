@@ -199,6 +199,10 @@ export default function AddBusiness() {
         },
       });
       if (consentError || !updated.user) throw consentError || new Error("Unable to save your legal acceptance. Please try again.");
+      const accountEmail = updated.user.email?.trim().toLowerCase();
+      if (!accountEmail) throw new Error("Your verified account email is unavailable.");
+      const { error: profileError } = await supabase.from("profiles").update({ username: accountEmail }).eq("id", updated.user.id);
+      if (profileError) throw new Error("Your account was verified, but we could not save your email as the account username. Please retry.");
       setAuthUser({ id: updated.user.id, email: updated.user.email });
       setContactEmail((current) => current || data.user?.email || authEmail.trim());
       setCurrentStep(2); setSignupOtpSent(false); setSignupOtp("");
@@ -222,6 +226,10 @@ export default function AddBusiness() {
         },
       });
       if (error || !data.user) throw error || new Error("Unable to save your acceptance. Please try again.");
+      const accountEmail = data.user.email?.trim().toLowerCase();
+      if (!accountEmail) throw new Error("Your verified account email is unavailable.");
+      const { error: profileError } = await supabase.from("profiles").update({ username: accountEmail }).eq("id", data.user.id);
+      if (profileError) throw new Error("Your acceptance was saved, but we could not save your email as the account username. Please retry.");
       setAuthUser({ id: data.user.id, email: data.user.email });
       setCurrentStep(2);
       setMessage("Acceptance saved. Continue with your business details.");
