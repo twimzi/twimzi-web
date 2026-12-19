@@ -166,7 +166,7 @@ export default async function HomePage() {
             </form>
             <p className="mt-5 text-xs leading-6 text-[#697386]">Punjab <span className="px-1 text-[#B3A9C8]">·</span> Gujarat <span className="px-1 text-[#B3A9C8]">·</span> Delhi <span className="px-1 text-[#B3A9C8]">·</span> UP <span className="px-1 text-[#B3A9C8]">·</span> Tamil Nadu <span className="px-1 text-[#B3A9C8]">·</span> Karnataka <span className="px-1 text-[#B3A9C8]">·</span> Maharashtra</p>
           </div>
-          <div className="relative flex items-center justify-center lg:justify-end"><div aria-hidden="true" className="absolute h-[82%] w-[82%] rounded-full bg-gradient-to-br from-[#EDE4FF] via-[#F7F5FF] to-[#DDF9FC] blur-2xl"/><Image src="/images/twimzi-global-business-community.webp" alt="A global community of local business owners connected across cities and countries" width={1792} height={1024} priority sizes="(max-width: 1024px) 100vw, 48vw" className="relative h-auto w-full max-w-[650px] object-contain" /></div>
+          <div className="relative flex items-center justify-center lg:justify-end"><div aria-hidden="true" className="absolute h-[82%] w-[82%] rounded-full bg-gradient-to-br from-[#EDE4FF] via-[#F7F5FF] to-[#DDF9FC] blur-2xl"/><Image src="/images/twimzi-global-business-community.png" alt="A global community of local business owners connected across cities and countries" width={1792} height={1024} priority sizes="(max-width: 1024px) 100vw, 48vw" className="relative h-auto w-full max-w-[650px] object-contain" /></div>
         </div>
       </section>
 
