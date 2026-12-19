@@ -1055,10 +1055,6 @@ export default function AddBusiness() {
             {currentStep === 1 ? (
               <section className="space-y-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-6 sm:p-8">
                 <div className="text-center"><h2 className="text-2xl font-bold">Welcome to Twimzi</h2><p className="mt-2 text-sm text-[var(--color-text-muted)]">Create or verify your account to start registering your business.</p></div>
-                <label className="flex items-start gap-3 rounded-xl border border-[var(--color-border)] bg-white p-4 text-sm leading-6">
-                  <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-primary)]" />
-                  <span>I have read and agree to Twimzi&apos;s <Link href="/terms-and-conditions" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Terms &amp; Conditions</Link> and acknowledge the <Link href="/privacy-policy" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Privacy Policy</Link>. Acceptance is required to create or use an account for business registration.</span>
-                </label>
                 <Button type="button" variant="outline" className="w-full" disabled={!termsAccepted || otpLoading} onClick={continueWithGoogle}>Continue with Google</Button>
                 {authUser && <Button type="button" className="w-full" disabled={!termsAccepted || otpLoading} onClick={acceptTermsForSignedInUser}>{otpLoading ? "Saving acceptance..." : "Accept & continue with existing account"}</Button>}
                 <div className="flex items-center gap-3 text-xs text-[var(--color-text-muted)]"><span className="h-px flex-1 bg-[var(--color-border)]" />OR CONTINUE WITH EMAIL<span className="h-px flex-1 bg-[var(--color-border)]" /></div>
@@ -1072,6 +1068,10 @@ export default function AddBusiness() {
                 {errorMessage && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{errorMessage}</div>}
                 {message && <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">{message}</div>}
                 <p className="text-center text-xs leading-5 text-[var(--color-text-muted)]">No password is required for email OTP sign-in.</p>
+                <label className="flex items-start gap-3 rounded-xl border border-[var(--color-border)] bg-white p-4 text-sm leading-6">
+                  <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-primary)]" />
+                  <span>I have read and agree to Twimzi&apos;s <Link href="/terms-and-conditions" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Terms &amp; Conditions</Link> and acknowledge the <Link href="/privacy-policy" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Privacy Policy</Link>. Acceptance is required to create or use an account for business registration.</span>
+                </label>
               </section>
             ) : (
             <>
