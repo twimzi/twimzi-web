@@ -131,7 +131,10 @@ export default function AddBusiness() {
         if (error) throw error;
         if (active) {
           setAuthUser(user ? { id: user.id, email: user.email } : null);
-          if (user) { setCurrentStep(2); if (user.email) { setAuthEmail(user.email); setContactEmail((current) => current || user.email || ""); } }
+          if (user) {
+            setCurrentStep(user.user_metadata?.twimzi_terms_version === TERMS_VERSION ? 2 : 1);
+            if (user.email) { setAuthEmail(user.email); setContactEmail((current) => current || user.email || ""); }
+          }
         }
       } catch {
         if (active) setAuthUser(null);
@@ -141,7 +144,10 @@ export default function AddBusiness() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       setAuthUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
-      if (session?.user) { setCurrentStep(2); if (session.user.email) { setAuthEmail(session.user.email); setContactEmail((current) => current || session.user.email || ""); } }
+      if (session?.user) {
+        setCurrentStep(session.user.user_metadata?.twimzi_terms_version === TERMS_VERSION ? 2 : 1);
+        if (session.user.email) { setAuthEmail(session.user.email); setContactEmail((current) => current || session.user.email || ""); }
+      }
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
@@ -184,13 +190,46 @@ export default function AddBusiness() {
       const { data, error } = await supabase.auth.verifyOtp({ email: authEmail.trim().toLowerCase(), token: signupOtp, type: "email" });
       if (error) throw error;
       if (!data.user) throw new Error("Email verified, but no account session was returned. Please try signing in again.");
-      setAuthUser({ id: data.user.id, email: data.user.email });
+      const { data: updated, error: consentError } = await supabase.auth.updateUser({
+        data: {
+          twimzi_terms_accepted: true,
+          twimzi_terms_version: TERMS_VERSION,
+          twimzi_terms_accepted_at: new Date().toISOString(),
+          twimzi_privacy_policy_version: TERMS_VERSION,
+        },
+      });
+      if (consentError || !updated.user) throw consentError || new Error("Unable to save your legal acceptance. Please try again.");
+      setAuthUser({ id: updated.user.id, email: updated.user.email });
       setContactEmail((current) => current || data.user?.email || authEmail.trim());
       setCurrentStep(2); setSignupOtpSent(false); setSignupOtp("");
       setMessage("Email verified. Continue with your business details.");
       void trackAnalyticsEvent("business_registration_step_completed", { step_name: "account_verified" });
     } catch (error) { setErrorMessage(extractSupabaseError(error)); }
     finally { setOtpLoading(false); }
+  }
+
+  async function acceptTermsForSignedInUser() {
+    if (!termsAccepted) { setErrorMessage("Please accept the Terms & Conditions and Privacy Policy to continue."); return; }
+    setOtpLoading(true); setErrorMessage(""); setMessage("");
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { data, error } = await supabase.auth.updateUser({
+        data: {
+          twimzi_terms_accepted: true,
+          twimzi_terms_version: TERMS_VERSION,
+          twimzi_terms_accepted_at: new Date().toISOString(),
+          twimzi_privacy_policy_version: TERMS_VERSION,
+        },
+      });
+      if (error || !data.user) throw error || new Error("Unable to save your acceptance. Please try again.");
+      setAuthUser({ id: data.user.id, email: data.user.email });
+      setCurrentStep(2);
+      setMessage("Acceptance saved. Continue with your business details.");
+    } catch (error) {
+      setErrorMessage(extractSupabaseError(error));
+    } finally {
+      setOtpLoading(false);
+    }
   }
 
   async function continueWithGoogle() {
@@ -1013,6 +1052,7 @@ export default function AddBusiness() {
                   <span>I have read and agree to Twimzi&apos;s <Link href="/terms-and-conditions" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Terms &amp; Conditions</Link> and acknowledge the <Link href="/privacy-policy" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Privacy Policy</Link>. Acceptance is required to create or use an account for business registration.</span>
                 </label>
                 <Button type="button" variant="outline" className="w-full" disabled={!termsAccepted || otpLoading} onClick={continueWithGoogle}>Continue with Google</Button>
+                {authUser && <Button type="button" className="w-full" disabled={!termsAccepted || otpLoading} onClick={acceptTermsForSignedInUser}>{otpLoading ? "Saving acceptance..." : "Accept & continue with existing account"}</Button>}
                 <div className="flex items-center gap-3 text-xs text-[var(--color-text-muted)]"><span className="h-px flex-1 bg-[var(--color-border)]" />OR CONTINUE WITH EMAIL<span className="h-px flex-1 bg-[var(--color-border)]" /></div>
                 <div><label htmlFor="registration-email" className="mb-2 block text-sm font-semibold">Email address</label><input id="registration-email" type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none focus:border-[var(--color-primary)]" /></div>
                 {!signupOtpSent ? <Button type="button" className="w-full" disabled={otpLoading || !authEmail.trim() || !termsAccepted} onClick={sendEmailOtp}>{otpLoading ? "Sending code..." : "Send verification code"}</Button> : <>
