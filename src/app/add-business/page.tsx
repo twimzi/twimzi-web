@@ -133,7 +133,6 @@ export default function AddBusiness() {
         }
       } catch {
         if (active) setAuthUser(null);
-      } finally {
       }
     };
     void syncUser();
@@ -1290,6 +1289,17 @@ export default function AddBusiness() {
               </>)}
 
               {currentStep === 4 && (<>
+              <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
+                <h3 className="font-bold">Review your business details</h3>
+                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                  <div><dt className="text-[var(--color-text-muted)]">Business name</dt><dd className="font-semibold">{businessName || "Not entered"}</dd></div>
+                  <div><dt className="text-[var(--color-text-muted)]">Business type</dt><dd className="font-semibold">{businessType || "Not selected"}</dd></div>
+                  <div><dt className="text-[var(--color-text-muted)]">Contact number</dt><dd className="font-semibold">{phone || "Not entered"}</dd></div>
+                  <div><dt className="text-[var(--color-text-muted)]">Contact email</dt><dd className="font-semibold">{contactEmail || authUser?.email || "Not entered"}</dd></div>
+                  <div className="sm:col-span-2"><dt className="text-[var(--color-text-muted)]">Business address</dt><dd className="font-semibold">{[addressLine1, addressLine2, landmark, city, state, postalCode, country].filter(Boolean).join(", ") || "Not entered"}</dd></div>
+                </dl>
+                <p className="mt-3 text-xs text-[var(--color-text-muted)]">You can go Back to edit any details. Photos and GPS location are optional.</p>
+              </section>
               <details open className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
                 <summary className="cursor-pointer text-sm font-bold text-[var(--color-text)]">
                   Optional profile enhancements — add now or later
