@@ -66,7 +66,7 @@ async function enrichBusinesses(rows: Business[], locations: Location[], contact
       ...business,
       city: location?.city ?? "",
       state: location?.state ?? "",
-      image: mediaUrl(media?.cover_bucket_name, media?.cover_object_path, media?.cover_is_public) ?? mediaUrl(media?.logo_bucket_name, media?.logo_object_path, media?.logo_is_public),
+      image: mediaUrl(media?.cover_bucket_name ?? null, media?.cover_object_path ?? null, media?.cover_is_public ?? null) ?? mediaUrl(media?.logo_bucket_name ?? null, media?.logo_object_path ?? null, media?.logo_is_public ?? null),
       whatsapp: waHref(contact?.whatsapp_number || null),
     };
   }));
