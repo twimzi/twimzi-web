@@ -1049,7 +1049,7 @@ export default function AddBusiness() {
           </div>
         </div>
 
-        <div className="max-w-3xl py-8">
+        <div className="mx-auto w-full max-w-6xl py-8">
           <div className="mb-5 rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5 p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
             <strong className="text-[var(--color-text)]">Simple 4-step registration.</strong>{" "}
             Verify your account first, then add business details, address and optional photos. GPS and photo uploads are optional.
@@ -1061,7 +1061,7 @@ export default function AddBusiness() {
             className="rounded-3xl border border-[var(--color-border)] bg-white p-6 shadow-[var(--shadow-md)] sm:p-8"
           >
             {currentStep === 1 ? (
-              <section className="space-y-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-6 sm:p-8">
+              <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(320px,0.92fr)]"><section className="space-y-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-6 sm:p-8">
                 <div className="text-center"><h2 className="text-2xl font-bold">Welcome to Twimzi</h2><p className="mt-2 text-sm text-[var(--color-text-muted)]">Create or verify your account to start registering your business.</p></div>
                 <Button type="button" variant="outline" className="w-full" disabled={otpLoading} onClick={continueWithGoogle}>Continue with Google</Button>
                 {authUser && <Button type="button" className="w-full" disabled={otpLoading} onClick={acceptTermsForSignedInUser}>{otpLoading ? "Saving acceptance..." : "Accept & continue with existing account"}</Button>}
@@ -1081,6 +1081,27 @@ export default function AddBusiness() {
                   <span>I have read and agree to Twimzi&apos;s <Link href="/terms-and-conditions" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Terms &amp; Conditions</Link> and acknowledge the <Link href="/privacy-policy" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Privacy Policy</Link>. Acceptance is required to create or use an account for business registration.</span>
                 </label>
               </section>
+              <aside className="relative isolate flex min-h-[560px] flex-col justify-between overflow-hidden rounded-3xl bg-[#11152F] p-7 text-white shadow-[0_24px_70px_rgba(35,29,91,0.22)] sm:p-9">
+                <div aria-hidden="true" className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#7548E8]/50 blur-3xl" />
+                <div aria-hidden="true" className="absolute -bottom-28 -left-20 -z-10 h-72 w-72 rounded-full bg-[#12C9D5]/30 blur-3xl" />
+                <div>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-cyan-100"><span className="h-2 w-2 rounded-full bg-[#36D5CE]" /> YOUR BUSINESS, DISCOVERED</span>
+                  <h2 className="mt-6 max-w-md text-3xl font-bold leading-tight sm:text-4xl">Give your business a place to <span className="bg-gradient-to-r from-[#B79BFF] to-[#48E0DD] bg-clip-text text-transparent">get noticed.</span></h2>
+                  <p className="mt-4 max-w-md text-sm leading-7 text-slate-300">Create your free Twimzi business profile and bring your story, products and services together in one place.</p>
+                </div>
+                <div className="relative my-9 rounded-2xl border border-white/15 bg-white/[0.08] p-5 backdrop-blur-sm">
+                  <div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">Your business profile</span><span className="rounded-full bg-emerald-300/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-200">YOUR SPACE TO GROW</span></div>
+                  <div className="mt-5 flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-[#A78BFA] to-[#22D3D1] text-xl font-bold text-[#15152F]">B</div><div><div className="h-3 w-32 rounded-full bg-white/80" /><div className="mt-2 h-2 w-20 rounded-full bg-white/30" /></div></div>
+                  <div className="mt-5 grid grid-cols-3 gap-2"><div className="rounded-xl bg-white/10 p-3"><span className="text-lg">🏪</span><p className="mt-2 text-[11px] font-medium text-slate-200">Business</p></div><div className="rounded-xl bg-white/10 p-3"><span className="text-lg">📦</span><p className="mt-2 text-[11px] font-medium text-slate-200">Products</p></div><div className="rounded-xl bg-white/10 p-3"><span className="text-lg">📍</span><p className="mt-2 text-[11px] font-medium text-slate-200">Location</p></div></div>
+                  <div className="mt-4 flex items-center gap-2 text-xs text-cyan-100"><span className="h-1.5 w-1.5 rounded-full bg-[#36D5CE]" /> Built around what makes your business unique</div>
+                </div>
+                <div className="space-y-4">
+                  <h3 className="text-sm font-semibold text-white">Your journey starts with four simple steps</h3>
+                  <div className="grid grid-cols-2 gap-3 text-xs text-slate-200"><div className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-full bg-white/10 font-bold text-cyan-200">1</span> Verify account</div><div className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-full bg-white/10 font-bold text-cyan-200">2</span> Add details</div><div className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-full bg-white/10 font-bold text-cyan-200">3</span> Add address</div><div className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-full bg-white/10 font-bold text-cyan-200">4</span> Review & submit</div></div>
+                  <p className="border-t border-white/15 pt-4 text-xs leading-5 text-slate-400">Free to submit · No password needed for email verification · Photos are optional</p>
+                </div>
+              </aside>
+              </div>
             ) : (
             <>
             <div className="mb-6">
