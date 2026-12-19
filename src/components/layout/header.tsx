@@ -215,6 +215,26 @@ export function Header() {
     </Link>
   );
 
+  if (pathname === "/homepage-preview") {
+    return (
+      <header className="sticky top-0 z-50 border-b border-[#EAE7E1] bg-[#FAF9F6]/95 backdrop-blur-xl">
+        <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 lg:px-10">
+          <Link href="/homepage-preview" aria-label="Twimzi preview home" className="shrink-0">
+            <Image src="/twimzi-logo.png" alt="Twimzi" width={160} height={140} priority className="h-12 w-auto object-contain sm:h-14" />
+          </Link>
+          <nav aria-label="Preview navigation" className="hidden items-center gap-8 md:flex">
+            <Link href="/businesses" className="text-sm font-medium text-[#586477] hover:text-[#6D28D9]">Discover</Link>
+            <Link href="#categories" className="text-sm font-medium text-[#586477] hover:text-[#6D28D9]">Categories</Link>
+            <Link href="#for-businesses" className="text-sm font-medium text-[#586477] hover:text-[#6D28D9]">For Businesses</Link>
+          </nav>
+          <Link href="/add-business/" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#6D28D9] to-[#06B6D4] px-4 text-xs font-semibold text-white sm:px-5 sm:text-sm">
+            <span className="hidden sm:inline">Register your business free</span><span className="sm:hidden">Register free</span>
+          </Link>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-white/95 shadow-[0_1px_3px_rgba(20,36,61,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-[68px] w-full max-w-[1600px] items-center gap-4 px-4 sm:px-6 xl:px-8">
