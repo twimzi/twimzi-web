@@ -91,37 +91,6 @@ const faqs = [
   { question: "Do I need a website?", answer: "No. You can create a Twimzi business profile without having your own website." },
 ];
 
-function HomeIllustration() {
-  return (
-    <svg viewBox="0 0 520 420" role="img" aria-label="Illustration of a local shop owner connecting with customers" className="h-auto w-full max-w-[500px]">
-      <defs>
-        <linearGradient id="twimzi-route" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#6D28D9"/><stop offset="1" stopColor="#06B6D4"/></linearGradient>
-        <linearGradient id="twimzi-card" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#F5F0FF"/><stop offset="1" stopColor="#E8FBFC"/></linearGradient>
-      </defs>
-      <path d="M54 314 C90 360 178 365 216 298 C249 239 205 210 236 164 C276 104 372 130 420 54" fill="none" stroke="url(#twimzi-route)" strokeWidth="7" strokeLinecap="round" strokeDasharray="2 15"/>
-      <circle cx="55" cy="314" r="17" fill="#6D28D9"/><circle cx="55" cy="314" r="7" fill="#fff"/>
-      <path d="M405 48 L458 20 L435 83 L422 61 L405 48Z" fill="#06B6D4"/>
-      <rect x="100" y="78" width="322" height="270" rx="28" fill="url(#twimzi-card)" stroke="#DDE5EF" strokeWidth="2"/>
-      <rect x="132" y="115" width="258" height="190" rx="20" fill="#fff" stroke="#E2E8F0"/>
-      <path d="M159 196 L181 158 L340 158 L363 196" fill="#D9D0FF" stroke="#7C3AED" strokeWidth="4" strokeLinejoin="round"/>
-      <path d="M166 195 H356 V266 H166Z" fill="#F7FAFC" stroke="#CBD5E1" strokeWidth="3"/>
-      <path d="M166 196 H356 V224 H166Z" fill="#A5F3FC"/>
-      <path d="M191 224 V265 M229 224 V265 M267 224 V265 M305 224 V265" stroke="#D6DEE9" strokeWidth="3"/>
-      <rect x="222" y="236" width="78" height="30" rx="6" fill="#17233F"/>
-      <circle cx="261" cy="151" r="19" fill="#F3C7A6"/>
-      <path d="M242 149 Q246 124 269 132 Q282 137 279 153 Q269 144 260 145 Q251 151 242 149" fill="#17233F"/>
-      <path d="M232 196 Q236 168 261 168 Q286 168 290 196" fill="#6D28D9"/>
-      <rect x="293" y="172" width="31" height="47" rx="7" fill="#17233F" transform="rotate(-10 293 172)"/>
-      <rect x="298" y="177" width="21" height="34" rx="4" fill="#A5F3FC" transform="rotate(-10 298 177)"/>
-      <circle cx="366" cy="112" r="24" fill="#fff" stroke="#DDE5EF" strokeWidth="2"/>
-      <path d="M356 112 L364 120 L378 103" fill="none" stroke="#0D9488" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-      <circle cx="129" cy="281" r="17" fill="#E9D5FF"/><path d="M122 281h14m-7-7v14" stroke="#6D28D9" strokeWidth="3" strokeLinecap="round"/>
-      <circle cx="390" cy="282" r="12" fill="#CFFAFE"/><path d="M385 282h10" stroke="#0891B2" strokeWidth="3" strokeLinecap="round"/>
-      <ellipse cx="260" cy="370" rx="165" ry="14" fill="#E8EDF4"/>
-    </svg>
-  );
-}
-
 function BusinessCard({ business }: { business: HomeBusiness }) {
   const href = businessHref(business);
   return (
@@ -197,7 +166,7 @@ export default async function HomePage() {
             </form>
             <p className="mt-5 text-xs leading-6 text-[#697386]">Punjab <span className="px-1 text-[#B3A9C8]">·</span> Gujarat <span className="px-1 text-[#B3A9C8]">·</span> Delhi <span className="px-1 text-[#B3A9C8]">·</span> UP <span className="px-1 text-[#B3A9C8]">·</span> Tamil Nadu <span className="px-1 text-[#B3A9C8]">·</span> Karnataka <span className="px-1 text-[#B3A9C8]">·</span> Maharashtra</p>
           </div>
-          <div className="relative flex items-center justify-center lg:justify-end"><div aria-hidden="true" className="absolute h-[82%] w-[82%] rounded-full bg-gradient-to-br from-[#EDE4FF] via-[#F7F5FF] to-[#DDF9FC] blur-2xl"/><div className="relative w-full max-w-[500px]"><HomeIllustration/></div></div>
+          <div className="relative flex items-center justify-center lg:justify-end"><div aria-hidden="true" className="absolute h-[82%] w-[82%] rounded-full bg-gradient-to-br from-[#EDE4FF] via-[#F7F5FF] to-[#DDF9FC] blur-2xl"/><Image src="/images/twimzi-global-business-community.webp" alt="A global community of local business owners connected across cities and countries" width={1792} height={1024} priority sizes="(max-width: 1024px) 100vw, 48vw" className="relative h-auto w-full max-w-[650px] object-contain" /></div>
         </div>
       </section>
 
