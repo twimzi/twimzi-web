@@ -146,7 +146,7 @@ export default function AddBusiness() {
 
   async function sendEmailOtp() {
     const email = authEmail.trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { setErrorMessage("Enter a valid email address."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErrorMessage("Enter a valid email address."); return; }
     setOtpLoading(true); setErrorMessage(""); setMessage("");
     try {
       const supabase = createSupabaseBrowserClient();
@@ -996,7 +996,7 @@ export default function AddBusiness() {
                 <div><label htmlFor="registration-email" className="mb-2 block text-sm font-semibold">Email address</label><input id="registration-email" type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none focus:border-[var(--color-primary)]" /></div>
                 {!signupOtpSent ? <Button type="button" className="w-full" disabled={otpLoading || !authEmail.trim()} onClick={sendEmailOtp}>{otpLoading ? "Sending code..." : "Send verification code"}</Button> : <>
                   <p className="text-sm text-[var(--color-text-muted)]">Enter the 6-digit code sent to <strong>{authEmail}</strong>.</p>
-                  <input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={signupOtp} onChange={(event) => setSignupOtp(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="6-digit code" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-center text-lg tracking-[0.4em]" />
+                  <input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={signupOtp} onChange={(event) => setSignupOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-center text-lg tracking-[0.4em]" />
                   <div className="flex items-center justify-between gap-3 text-sm"><button type="button" disabled={otpLoading} onClick={sendEmailOtp} className="font-semibold text-[var(--color-primary)] underline">Resend code</button><button type="button" onClick={() => { setSignupOtpSent(false); setSignupOtp(""); }} className="font-semibold text-[var(--color-primary)] underline">Change email</button></div>
                   <Button type="button" className="w-full" disabled={otpLoading || signupOtp.length !== 6} onClick={verifyEmailOtp}>{otpLoading ? "Verifying..." : "Verify email and continue"}</Button>
                 </>}
@@ -1600,13 +1600,13 @@ export default function AddBusiness() {
                     setErrorMessage(""); setMessage("");
                     if (currentStep === 2) {
                       if (!businessName.trim() || !businessType.trim() || !phone.trim() || !contactEmail.trim()) { setErrorMessage("Please complete the required business details before continuing."); return; }
-                      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail.trim())) { setErrorMessage("Enter a valid contact email address."); return; }
-                      const digits = phone.replace(/\\D/g, "");
+                      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) { setErrorMessage("Enter a valid contact email address."); return; }
+                      const digits = phone.replace(/\D/g, "");
                       if (digits.length < 7 || digits.length > 15) { setErrorMessage("Enter a valid business phone number."); return; }
                     }
                     if (currentStep === 3) {
                       if (!addressLine1.trim() || !city.trim() || !state.trim() || !country.trim() || !postalCode.trim()) { setErrorMessage("Please complete the required business address fields."); return; }
-                      if (country.trim().toLowerCase() === "india" && !/^\\d{6}$/.test(postalCode.trim())) { setErrorMessage("Enter a valid 6-digit PIN code."); return; }
+                      if (country.trim().toLowerCase() === "india" && !/^\d{6}$/.test(postalCode.trim())) { setErrorMessage("Enter a valid 6-digit PIN code."); return; }
                     }
                     setCurrentStep(currentStep + 1);
                   }}>Next</Button>
