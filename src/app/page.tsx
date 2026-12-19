@@ -65,8 +65,8 @@ async function enrichBusinesses(rows: Business[], locations: Location[], contact
       ...business,
       city: location?.city ?? "",
       state: location?.state ?? "",
-      image: mediaUrl(media?.cover_bucket_name ?? media?.logo_bucket_name ?? null, media?.cover_object_path ?? media?.logo_object_path ?? null, media?.cover_is_public ?? media?.logo_is_public ?? null),
-      whatsapp: waHref(contact?.whatsapp_number || contact?.phone || null),
+      image: mediaUrl(media?.cover_bucket_name, media?.cover_object_path, media?.cover_is_public) ?? mediaUrl(media?.logo_bucket_name, media?.logo_object_path, media?.logo_is_public),
+      whatsapp: waHref(contact?.whatsapp_number || null),
     };
   }));
 }
@@ -127,7 +127,7 @@ function BusinessCard({ business }: { business: HomeBusiness }) {
     <article className="overflow-hidden rounded-2xl border border-[#E6E3DE] bg-white">
       <Link href={href} className="block">
         <div className="relative h-40 bg-[#F1EEE8]">
-          {business.image ? <Image src={business.image} alt={`${business.business_name} business photo`} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" /> : <div className="flex h-full items-center justify-center text-[#7B8290]"><Building2 className="h-9 w-9" aria-hidden="true"/></div>}
+          {business.image ? <Image src={business.image} alt={`${business.business_name} business photo`} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" unoptimized /> : <div className="flex h-full items-center justify-center text-[#7B8290]"><Building2 className="h-9 w-9" aria-hidden="true"/></div>}
         </div>
       </Link>
       <div className="p-5">
