@@ -220,7 +220,7 @@ export function Header() {
       <header className="sticky top-0 z-50 border-b border-[#EAE7E1] bg-[#FAF9F6]/95 backdrop-blur-xl">
         <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 lg:px-10">
           <Link href="/" aria-label="Twimzi home" className="shrink-0">
-            <Image src="/twimzi-logo.png" alt="Twimzi" width={128} height={44} priority className="h-9 w-auto object-contain sm:h-10" />
+            <Image src="/twimzi-logo.png" alt="Twimzi" width={160} height={140} priority className="h-12 w-auto object-contain sm:h-14" />
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
             <Link href="/businesses" className="text-sm font-medium text-[#586477] transition hover:text-[#6D28D9]">Discover</Link>
