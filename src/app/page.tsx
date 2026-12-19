@@ -145,11 +145,11 @@ function BusinessCard({ business }: { business: HomeBusiness }) {
 
 export default async function HomePage() {
   const supabase = await createSupabaseServerClient();
-  const [{ data: businessData }, { data: categoryData }, { data: locationData }, { count: liveCount }] = await Promise.all([
+  const [{ data: businessData }, { data: categoryData }, { data: locationData }, { data: liveCount }] = await Promise.all([
     supabase.rpc("get_public_businesses", { p_search: null, p_limit: 100, p_offset: 0 }),
     supabase.rpc("get_public_categories"),
     supabase.rpc("get_public_business_locations"),
-    supabase.from("businesses").select("id", { count: "exact", head: true }).eq("is_active", true).is("deleted_at", null).eq("business_status", "approved"),
+    supabase.rpc("get_public_business_count"),
   ]);
   const businesses = (businessData ?? []) as Business[];
   const categoryRows = (categoryData ?? []) as Category[];
