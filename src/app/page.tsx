@@ -154,7 +154,11 @@ export default async function HomePage() {
   const businesses = (businessData ?? []) as Business[];
   const categoryRows = (categoryData ?? []) as Category[];
   const locations = (locationData ?? []) as Location[];
-  const businessIds = businesses.map((business) => business.id);\n  const { data: publicContacts } = businessIds.length\n    ? await supabase.rpc("get_public_business_contacts", { p_business_ids: businessIds })\n    : { data: [] };\n  const contacts = (publicContacts ?? []) as Contact[];
+  const businessIds = businesses.map((business) => business.id);
+  const { data: publicContacts } = businessIds.length
+    ? await supabase.rpc("get_public_business_contacts", { p_business_ids: businessIds })
+    : { data: [] };
+  const contacts = (publicContacts ?? []) as Contact[];
   const featuredRows = businesses.filter((business) => business.is_featured && (!business.featured_until || new Date(business.featured_until).getTime() > Date.now())).slice(0, 6);
   const latestRows = [...businesses].sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 6);
   const [featured, latest] = await Promise.all([
