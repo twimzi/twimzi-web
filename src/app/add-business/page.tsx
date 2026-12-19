@@ -98,11 +98,11 @@ export default function AddBusiness() {
   const [contactEmail, setContactEmail] = useState("");
   const [authUser, setAuthUser] = useState<{ id: string; email?: string } | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [authEmail, setAuthEmail] = useState("");
   const [signupOtp, setSignupOtp] = useState("");
-  const [signupPassword, setSignupPassword] = useState("");
-  const [confirmSignupPassword, setConfirmSignupPassword] = useState("");
   const [signupOtpSent, setSignupOtpSent] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
   const formRef = useRef<HTMLFormElement>(null);
   const [leadCaptureConsent, setLeadCaptureConsent] = useState(false);
   const [phone, setPhone] = useState("");
@@ -128,7 +128,10 @@ export default function AddBusiness() {
       try {
         const { data: { user }, error } = await supabase.auth.getUser();
         if (error) throw error;
-        if (active) setAuthUser(user ? { id: user.id, email: user.email } : null);
+        if (active) {
+          setAuthUser(user ? { id: user.id, email: user.email } : null);
+          if (user) { setCurrentStep(2); if (user.email) { setAuthEmail(user.email); setContactEmail((current) => current || user.email || ""); } }
+        }
       } catch {
         if (active) setAuthUser(null);
       } finally {
@@ -139,10 +142,46 @@ export default function AddBusiness() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       setAuthUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
+      if (session?.user) { setCurrentStep(2); if (session.user.email) { setAuthEmail(session.user.email); setContactEmail((current) => current || session.user.email || ""); } }
       setAuthReady(true);
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
+
+  async function sendEmailOtp() {
+    const email = authEmail.trim().toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { setErrorMessage("Enter a valid email address."); return; }
+    setOtpLoading(true); setErrorMessage(""); setMessage("");
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      if (error) throw error;
+      setAuthEmail(email); setContactEmail((current) => current || email); setSignupOtpSent(true); setSignupOtp("");
+      setMessage("A 6-digit verification code has been sent to your email.");
+      void trackAnalyticsEvent("business_registration_auth_required", { step_name: "email_otp" });
+      void trackRegistrationDiagnostic({ eventName: "business_registration_otp_sent", stage: "email_otp" });
+    } catch (error) {
+      const message = extractSupabaseError(error); setErrorMessage(message);
+      void trackRegistrationDiagnostic({ eventName: "business_registration_auth_failed", stage: "email_otp", errorMessage: message });
+    } finally { setOtpLoading(false); }
+  }
+
+  async function verifyEmailOtp() {
+    if (signupOtp.length !== 6) return;
+    setOtpLoading(true); setErrorMessage(""); setMessage("");
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { data, error } = await supabase.auth.verifyOtp({ email: authEmail.trim().toLowerCase(), token: signupOtp, type: "email" });
+      if (error) throw error;
+      if (!data.user) throw new Error("Email verified, but no account session was returned. Please try signing in again.");
+      setAuthUser({ id: data.user.id, email: data.user.email });
+      setContactEmail((current) => current || data.user?.email || authEmail.trim());
+      setCurrentStep(2); setSignupOtpSent(false); setSignupOtp("");
+      setMessage("Email verified. Continue with your business details.");
+      void trackAnalyticsEvent("business_registration_step_completed", { step_name: "account_verified" });
+    } catch (error) { setErrorMessage(extractSupabaseError(error)); }
+    finally { setOtpLoading(false); }
+  }
 
   async function continueWithGoogle() {
     setErrorMessage("");
@@ -745,47 +784,7 @@ export default function AddBusiness() {
       }
       if (user) setAuthUser({ id: user.id, email: user.email });
 
-      if (!user) {
-        window.localStorage.setItem(
-          "twimzi-business-registration-draft",
-          JSON.stringify({
-            savedAt: Date.now(), analyticsSessionId: getAnalyticsSessionId(),
-            businessName, businessType, contactName, contactEmail, leadCaptureConsent,
-            addressLine1, addressLine2, landmark, city, state, country, postalCode,
-            latitude, longitude, description, keywords, hashtags, phone, website,
-          }),
-        );
-        if (leadCaptureConsent) {
-          const attribution = getAnalyticsAttribution();
-          await supabase.rpc("capture_business_registration_lead", {
-            p_session_id: getAnalyticsSessionId(), p_consent: true, p_submitted: false,
-            p_source: attribution.utm_source ?? null, p_medium: attribution.utm_medium ?? null,
-            p_campaign: attribution.utm_campaign ?? null,
-            p_payload: { business_name: businessName, business_type: businessType,
-              contact_name: contactName, contact_email: contactEmail, phone, website,
-              address_line_1: addressLine1, address_line_2: addressLine2, landmark,
-              city, state, country, postal_code: postalCode, description, keywords, hashtags },
-          });
-        }
-        await trackAnalyticsEvent("business_registration_auth_required", { step_name: "email_otp" });
-        if (!signupOtpSent) {
-          if (signupPassword.length < 8) throw new Error("Password must contain at least 8 characters.");
-          if (signupPassword !== confirmSignupPassword) throw new Error("Passwords do not match.");
-          const { error: otpError } = await supabase.auth.signInWithOtp({
-            email: normalizedContactEmail,
-            options: {
-              shouldCreateUser: true,
-              data: { full_name: contactName.trim() || businessName.trim() },
-            },
-          });
-          if (otpError) throw otpError;
-          setSignupOtpSent(true);
-          setMessage("A 6-digit sign-in code has been sent. Enter it to verify your email and continue. If you already have a Twimzi account, this will sign you in to that account.");
-          void trackRegistrationDiagnostic({ eventName: "business_registration_otp_sent", stage: "email_otp" });
-          return;
-        }
-        throw new Error("Please verify the email code to continue.");
-      }
+      if (!user) throw new Error("Please sign in with Google or verify your email before submitting your business.");
 
       let businessId = createdBusinessId;
 
@@ -984,8 +983,8 @@ export default function AddBusiness() {
 
         <div className="max-w-3xl py-8">
           <div className="mb-5 rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5 p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
-            <strong className="text-[var(--color-text)]">No account needed to start.</strong>{" "}
-            Fill in your business details first. When you submit, you will be asked to create an account or sign in. Your text details will be saved in this browser while you complete that step. Selected photos are not saved and can be added after sign-in.
+            <strong className="text-[var(--color-text)]">Simple 4-step registration.</strong>{" "}
+            Verify your account first, then add business details, address and optional photos. GPS and photo uploads are optional.
           </div>
           <form
             ref={formRef}
@@ -993,17 +992,29 @@ export default function AddBusiness() {
             onFocusCapture={handleRegistrationFocus}
             className="rounded-3xl border border-[var(--color-border)] bg-white p-6 shadow-[var(--shadow-md)] sm:p-8"
           >
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold">
-                Business information
-              </h2>
-
-              <p className="mt-2 text-sm leading-6 text-[var(--color-text-muted)]">
-                Complete the essential business details first. You can add your website, description, keywords and photos now or later.
-              </p>
+            {currentStep === 1 ? (
+              <section className="space-y-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-6 sm:p-8">
+                <div className="text-center"><h2 className="text-2xl font-bold">Welcome to Twimzi</h2><p className="mt-2 text-sm text-[var(--color-text-muted)]">Create or verify your account to start registering your business.</p></div>
+                <Button type="button" variant="outline" className="w-full" onClick={continueWithGoogle}>Continue with Google</Button>
+                <div className="flex items-center gap-3 text-xs text-[var(--color-text-muted)]"><span className="h-px flex-1 bg-[var(--color-border)]" />OR CONTINUE WITH EMAIL<span className="h-px flex-1 bg-[var(--color-border)]" /></div>
+                <div><label htmlFor="registration-email" className="mb-2 block text-sm font-semibold">Email address</label><input id="registration-email" type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none focus:border-[var(--color-primary)]" /></div>
+                {!signupOtpSent ? <Button type="button" className="w-full" disabled={otpLoading || !authEmail.trim()} onClick={sendEmailOtp}>{otpLoading ? "Sending code..." : "Send verification code"}</Button> : <>
+                  <p className="text-sm text-[var(--color-text-muted)]">Enter the 6-digit code sent to <strong>{authEmail}</strong>.</p>
+                  <input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={signupOtp} onChange={(event) => setSignupOtp(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="6-digit code" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-center text-lg tracking-[0.4em]" />
+                  <div className="flex items-center justify-between gap-3 text-sm"><button type="button" disabled={otpLoading} onClick={sendEmailOtp} className="font-semibold text-[var(--color-primary)] underline">Resend code</button><button type="button" onClick={() => { setSignupOtpSent(false); setSignupOtp(""); }} className="font-semibold text-[var(--color-primary)] underline">Change email</button></div>
+                  <Button type="button" className="w-full" disabled={otpLoading || signupOtp.length !== 6} onClick={verifyEmailOtp}>{otpLoading ? "Verifying..." : "Verify email and continue"}</Button>
+                </>}
+                <p className="text-center text-xs leading-5 text-[var(--color-text-muted)]">No password is required for email OTP sign-in.</p>
+              </section>
+            ) : (
+            <>
+            <div className="mb-6">
+              <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[var(--color-text-muted)]"><span>Step {currentStep} of 4</span><span>{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</span></div>
+              <div className="grid grid-cols-4 gap-2">{[1,2,3,4].map((step) => <div key={step} className={`h-1.5 rounded-full ${step <= currentStep ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]"}`} />)}</div>
+              <div className="mt-4 flex items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">{currentStep === 2 ? "Tell customers about your business." : currentStep === 3 ? "Where can customers find your business?" : "Add optional photos and review your information before submitting."}</p></div><span className="rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">Step {currentStep}/4</span></div>
             </div>
-
             <div className="grid gap-5">
+              {currentStep === 2 && (<>
               <div>
                 <label
                   htmlFor="business-name"
@@ -1088,13 +1099,15 @@ export default function AddBusiness() {
                   <option value="Other">Other</option>
                 </select>
               </div>
+              </>)}
 
+              {currentStep === 3 && (<>
               <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <h3 className="font-bold">Business location</h3>
                     <p className="mt-1 text-sm leading-6 text-[var(--color-text-muted)]">
-                      Add the complete address and capture the exact GPS location so customers can find your business.
+                      Add your business address. Sharing your exact GPS location is optional.
                     </p>
                   </div>
 
@@ -1237,7 +1250,9 @@ export default function AddBusiness() {
                   )}
                 </div>
               </section>
+              </>)}
 
+              {currentStep === 2 && (<>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="contact-name" className="mb-2 block text-sm font-semibold">Contact person (optional)</label>
@@ -1273,7 +1288,10 @@ export default function AddBusiness() {
                 />
               </div>
 
-              <details className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
+              </>)}
+
+              {currentStep === 4 && (<>
+              <details open className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
                 <summary className="cursor-pointer text-sm font-bold text-[var(--color-text)]">
                   Optional profile enhancements — add now or later
                 </summary>
@@ -1540,6 +1558,7 @@ export default function AddBusiness() {
               </section>
                 </div>
               </details>
+              </>)}
 
               {errorMessage && (
                 <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700">
@@ -1565,68 +1584,30 @@ export default function AddBusiness() {
                 <span>I agree that Twimzi may securely save the business and contact details I enter here if I do not complete registration, so the Twimzi team can contact me to help finish setup. I can continue registration without opting in.</span>
               </label>
 
-              {!authReady ? (
-                <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5 text-sm text-[var(--color-text-muted)]">Checking your sign-in securely…</section>
-              ) : authUser ? (
-                <section className="rounded-2xl border border-green-200 bg-green-50 p-5">
-                  <h3 className="font-semibold text-green-900">Signed in successfully</h3>
-                  <p className="mt-1 text-sm text-green-800">Continuing as {authUser.email || "your Twimzi account"}. You do not need to create another password.</p>
-                </section>
-              ) : !signupOtpSent ? (
-                <section className="space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
-                  <h3 className="font-semibold">Sign in or create your account</h3>
-                  <Button type="button" variant="outline" className="w-full" onClick={continueWithGoogle}>Continue with Google</Button>
-                  <p className="text-center text-xs text-[var(--color-text-muted)]">Or continue securely with email</p>
-                  <p className="text-sm text-[var(--color-text-muted)]">Create a password for your Twimzi account, then verify your email with a 6-digit code.</p>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="signup-password" className="mb-2 block text-sm font-semibold">Create password</label>
-                      <input id="signup-password" type="password" autoComplete="new-password" value={signupPassword} onChange={(event) => setSignupPassword(event.target.value)} minLength={8} required placeholder="At least 8 characters" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none focus:border-[var(--color-primary)]" />
-                    </div>
-                    <div>
-                      <label htmlFor="confirm-signup-password" className="mb-2 block text-sm font-semibold">Confirm password</label>
-                      <input id="confirm-signup-password" type="password" autoComplete="new-password" value={confirmSignupPassword} onChange={(event) => setConfirmSignupPassword(event.target.value)} minLength={8} required placeholder="Re-enter password" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none focus:border-[var(--color-primary)]" />
-                    </div>
-                  </div>
-                </section>
-              ) : (
-                <section className="space-y-3 rounded-2xl border border-green-200 bg-green-50 p-5">
-                  <h3 className="font-semibold text-green-900">Verify your email</h3>
-                  <p className="text-sm text-green-800">Enter the 6-digit sign-in code sent to {contactEmail}. No new password or duplicate account is needed.</p>
-                  <input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={signupOtp} onChange={(event) => setSignupOtp(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="6-digit code" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm tracking-widest" />
-                  <div className="flex flex-wrap gap-3">
-                    <button type="button" disabled={otpLoading} onClick={async () => {
-                      setOtpLoading(true); setErrorMessage(""); setMessage("");
-                      const supabase = createSupabaseBrowserClient();
-                      const { error } = await supabase.auth.signInWithOtp({ email: contactEmail.trim(), options: { shouldCreateUser: true } });
-                      setOtpLoading(false);
-                      if (error) setErrorMessage(error.message); else setMessage("A new verification code has been sent.");
-                    }} className="text-sm font-semibold text-[var(--color-primary)] underline">Resend code</button>
-                    <button type="button" onClick={() => { setSignupOtpSent(false); setSignupOtp(""); }} className="text-sm font-semibold text-[var(--color-primary)] underline">Change email or password</button>
-                  </div>
-                  <Button type="button" disabled={otpLoading || signupOtp.length !== 6} onClick={async () => {
-                    setOtpLoading(true); setErrorMessage(""); setMessage("");
-                    const supabase = createSupabaseBrowserClient();
-                    const { error } = await supabase.auth.verifyOtp({ email: contactEmail.trim(), token: signupOtp, type: "email" });
-                    if (error) { setOtpLoading(false); setErrorMessage(error.message); return; }
-                    const { error: passwordError } = await supabase.auth.updateUser({ password: signupPassword });
-                    setOtpLoading(false);
-                    if (passwordError) { setErrorMessage(`Email verified, but password could not be saved: ${passwordError.message}. Please sign in and set it from your account settings.`); return; }
-                    setMessage("Email verified and password saved. Creating your business listing...");
-                    window.setTimeout(() => formRef.current?.requestSubmit(), 0);
-                  }} className="w-full">{otpLoading ? "Verifying..." : "Verify email & create business"}</Button>
-                </section>
-              )}
-              {!signupOtpSent ? (
-                <Button type="submit" disabled={loading}>
-                  {loading ? uploadProgress || "Continuing..." : authUser ? "Submit business for review" : "Continue & send email OTP"}
-                </Button>
+              {currentStep > 1 && currentStep < 4 ? (
+                <div className="flex items-center justify-between gap-3 pt-3">
+                  <Button type="button" variant="outline" onClick={() => { setErrorMessage(""); setMessage(""); setCurrentStep(currentStep - 1); }}>Back</Button>
+                  <Button type="button" onClick={() => {
+                    setErrorMessage(""); setMessage("");
+                    if (currentStep === 2) {
+                      if (!businessName.trim() || !businessType.trim() || !phone.trim() || !contactEmail.trim()) { setErrorMessage("Please complete the required business details before continuing."); return; }
+                      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail.trim())) { setErrorMessage("Enter a valid contact email address."); return; }
+                      const digits = phone.replace(/\\D/g, "");
+                      if (digits.length < 7 || digits.length > 15) { setErrorMessage("Enter a valid business phone number."); return; }
+                    }
+                    if (currentStep === 3) {
+                      if (!addressLine1.trim() || !city.trim() || !state.trim() || !country.trim() || !postalCode.trim()) { setErrorMessage("Please complete the required business address fields."); return; }
+                      if (country.trim().toLowerCase() === "india" && !/^\\d{6}$/.test(postalCode.trim())) { setErrorMessage("Enter a valid 6-digit PIN code."); return; }
+                    }
+                    setCurrentStep(currentStep + 1);
+                  }}>Next</Button>
+                </div>
+              ) : currentStep === 4 ? (
+                <div className="flex items-center justify-between gap-3 pt-3">
+                  <Button type="button" variant="outline" onClick={() => { setErrorMessage(""); setMessage(""); setCurrentStep(3); }}>Back</Button>
+                  <Button type="submit" disabled={loading}>{loading ? uploadProgress || "Submitting..." : "Submit business for review"}</Button>
+                </div>
               ) : null}
-
-              <p className="text-center text-xs leading-5 text-[var(--color-text-muted)]">
-                You must be signed in to submit a business. Submitted
-                businesses are subject to approval before public listing.
-              </p>
             </div>
           </form>
         </div>
@@ -1636,7 +1617,7 @@ export default function AddBusiness() {
           <div className="mx-auto max-w-4xl">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">Business registration help</p>
             <h2 id="business-registration-faq" className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Frequently asked questions about listing your business</h2>
-            <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">Clear answers about creating a free business profile on Twimzi. The registration form above remains unchanged.</p>
+            <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">Clear answers about creating a free business profile on Twimzi.</p>
             <div className="mt-7 divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-white px-5 sm:px-7">
               {registrationFaqs.map((item) => (
                 <article key={item.question} className="py-5">
