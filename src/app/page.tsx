@@ -41,7 +41,7 @@ type Business = {
 };
 type Category = { id: string; category_name: string; slug: string | null; category_code: string };
 type Location = { business_id: string; city: string; state: string };
-type Contact = { id: string; whatsapp_number: string | null; phone: string | null };
+type Contact = { business_id: string; whatsapp_number: string | null };
 type Media = { logo_bucket_name: string | null; logo_object_path: string | null; logo_is_public: boolean | null; cover_bucket_name: string | null; cover_object_path: string | null; cover_is_public: boolean | null };
 type HomeBusiness = Business & { city: string; state: string; image: string | null; whatsapp: string | null };
 
@@ -58,7 +58,7 @@ const waHref = (value: string | null) => {
 async function enrichBusinesses(rows: Business[], locations: Location[], contacts: Contact[], supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>): Promise<HomeBusiness[]> {
   return Promise.all(rows.map(async (business) => {
     const location = locations.find((item) => item.business_id === business.id);
-    const contact = contacts.find((item) => item.id === business.id);
+    const contact = contacts.find((item) => item.business_id === business.id);
     const { data } = await supabase.rpc("get_public_business_media", { p_business_id: business.id });
     const media = Array.isArray(data) && data.length ? data[0] as Media : null;
     return {
@@ -145,17 +145,17 @@ function BusinessCard({ business }: { business: HomeBusiness }) {
 
 export default async function HomePage() {
   const supabase = await createSupabaseServerClient();
-  const [{ data: businessData }, { data: categoryData }, { data: locationData }, { count: liveCount }, { data: contactData }] = await Promise.all([
+  const [{ data: businessData }, { data: categoryData }, { data: locationData }, { count: liveCount }] = await Promise.all([
     supabase.rpc("get_public_businesses", { p_search: null, p_limit: 100, p_offset: 0 }),
     supabase.rpc("get_public_categories"),
     supabase.rpc("get_public_business_locations"),
     supabase.from("businesses").select("id", { count: "exact", head: true }).eq("is_active", true).is("deleted_at", null).eq("business_status", "approved"),
-    supabase.from("businesses").select("id,whatsapp_number,phone").eq("is_active", true).is("deleted_at", null).eq("business_status", "approved"),
+    supabase.rpc("get_public_business_contacts", { p_business_ids: [] as string[] }),
   ]);
   const businesses = (businessData ?? []) as Business[];
   const categoryRows = (categoryData ?? []) as Category[];
   const locations = (locationData ?? []) as Location[];
-  const contacts = (contactData ?? []) as Contact[];
+  const businessIds = businesses.map((business) => business.id);\n  const { data: publicContacts } = businessIds.length\n    ? await supabase.rpc("get_public_business_contacts", { p_business_ids: businessIds })\n    : { data: [] };\n  const contacts = (publicContacts ?? []) as Contact[];
   const featuredRows = businesses.filter((business) => business.is_featured && (!business.featured_until || new Date(business.featured_until).getTime() > Date.now())).slice(0, 6);
   const latestRows = [...businesses].sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 6);
   const [featured, latest] = await Promise.all([
