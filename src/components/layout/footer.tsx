@@ -94,13 +94,21 @@ export function Footer() {
   if (pathname === "/homepage-preview") {
     return (
       <footer className="border-t border-[#E7E3DC] bg-[#F4F1EB] text-[#17233F]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10">
-          <div><Link href="/homepage-preview" aria-label="Twimzi preview home" className="inline-flex"><Image src="/twimzi-logo.png" alt="Twimzi" width={180} height={156} className="h-14 w-auto object-contain" /></Link><p className="mt-4 max-w-xs text-sm leading-6 text-[#657084]">Discover local businesses and help customers find what they need across India.</p><a href="mailto:support@twimzi.com" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#6D28D9]">support@twimzi.com</a></div>
-          <div><h2 className="text-sm font-semibold">Explore</h2><ul className="mt-4 space-y-3 text-sm text-[#657084]"><li><Link href="/businesses">Discover businesses</Link></li><li><Link href="/about">About Twimzi</Link></li><li><Link href="/contact">Contact</Link></li></ul></div>
-          <div><h2 className="text-sm font-semibold">Categories</h2><ul className="mt-4 space-y-3 text-sm text-[#657084]"><li><Link href="/businesses?q=cafe">Cafés</Link></li><li><Link href="/businesses?q=salon">Salons & beauty</Link></li><li><Link href="/businesses?q=fashion">Boutiques & fashion</Link></li><li><Link href="/businesses?q=restaurant">Bakeries & restaurants</Link></li><li><Link href="/businesses?q=hotel">Hotels</Link></li><li><Link href="/businesses?q=manufacturer">Manufacturers</Link></li><li><Link href="/businesses?q=trader">Traders & shops</Link></li></ul></div>
-          <div><h2 className="text-sm font-semibold">For businesses</h2><Link href="/add-business/" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-gradient-to-r from-[#6D28D9] to-[#06B6D4] px-5 text-sm font-semibold text-white">Register free</Link><div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm text-[#657084]"><a href="https://www.instagram.com/twimzi_official/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/profile.php?id=61595944959562" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.linkedin.com/company/144184582/" target="_blank" rel="noopener noreferrer">LinkedIn</a></div></div>
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:px-10">
+          <div>
+            <Link href="/homepage-preview" aria-label="Twimzi preview home" className="inline-flex"><Image src="/twimzi-logo.png" alt="Twimzi" width={180} height={156} className="h-14 w-auto object-contain" /></Link>
+            <p className="mt-4 max-w-xs text-sm leading-6 text-[#657084]">Discover local businesses and help customers find what they need across India.</p>
+            <a href="mailto:support@twimzi.com" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#6D28D9]"><Mail className="h-4 w-4"/>support@twimzi.com</a>
+          </div>
+          <div><h2 className="text-sm font-bold">Discover</h2><ul className="mt-4 space-y-3 text-sm text-[#657084]">{discoverLinks.map((item)=><li key={item.href}><Link href={item.href} className="hover:text-[#6D28D9]">{item.label}</Link></li>)}</ul></div>
+          <div><h2 className="text-sm font-bold">For Business</h2><ul className="mt-4 space-y-3 text-sm text-[#657084]">{businessLinks.map((item)=><li key={item.href}><Link href={item.href} className="hover:text-[#6D28D9]">{item.label}</Link></li>)}</ul></div>
+          <div><h2 className="text-sm font-bold">Company & Social</h2><ul className="mt-4 space-y-3 text-sm text-[#657084]">{companyLinks.map((item)=><li key={item.href}><Link href={item.href} className="hover:text-[#6D28D9]">{item.label}</Link></li>)}{socialLinks.map((item)=><li key={item.label}><a href={item.href} target="_blank" rel="noopener noreferrer" className="hover:text-[#6D28D9]">{item.label}</a></li>)}</ul></div>
         </div>
-        <div className="mx-auto max-w-7xl border-t border-[#E1DDD5] px-5 py-6 text-xs text-[#778092] sm:px-8 lg:px-10">© ${new Date().getFullYear()} Twimzi. <Link href="/privacy-policy">Privacy</Link> · <Link href="/terms-and-conditions">Terms</Link> · <Link href="/business-terms">Business terms</Link></div>
+        <div className="mx-auto max-w-7xl border-t border-[#E1DDD5] px-5 py-6 sm:px-8 lg:px-10">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#657084]">Legal & Policies</h2>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3">{legalLinks.map((item)=><Link key={item.href} href={item.href} className="text-xs text-[#657084] hover:text-[#6D28D9]">{item.label}</Link>)}</div>
+          <div className="mt-6 flex flex-col gap-3 border-t border-[#E1DDD5] pt-5 text-xs text-[#778092] sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} Twimzi. All rights reserved.</span><Link href="/sitemap" className="font-semibold hover:text-[#6D28D9]">HTML Sitemap</Link></div>
+        </div>
       </footer>
     );
   }
