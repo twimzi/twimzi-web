@@ -19,3 +19,21 @@ $function$;
 
 revoke all on function public.get_public_business_contacts(uuid[]) from public;
 grant execute on function public.get_public_business_contacts(uuid[]) to anon, authenticated;
+
+-- Return the live count of published public profiles without exposing table rows.
+create or replace function public.get_public_business_count()
+returns integer
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $function$
+  select count(*)::integer
+  from public.businesses b
+  where b.is_active = true
+    and b.deleted_at is null
+    and b.business_status = 'approved'::public.business_status;
+$function$;
+
+revoke all on function public.get_public_business_count() from public;
+grant execute on function public.get_public_business_count() to anon, authenticated;
