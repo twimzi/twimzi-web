@@ -47,6 +47,7 @@ export const metadata: Metadata = {
 type SearchParams = {
   q?: string;
   category?: string;
+  city?: string;
 };
 
 type Category = {
@@ -336,6 +337,7 @@ export default async function BusinessesPage({
   const params = await searchParams;
   const search = params.q?.trim() ?? "";
   const categoryId = params.category?.trim() ?? "";
+  const city = params.city?.trim() ?? "";
 
   const supabase = await createSupabaseServerClient();
 
@@ -379,6 +381,16 @@ export default async function BusinessesPage({
     }
   }
 
+  if (city) {
+    const { data: locationRows } = await supabase.rpc("get_public_business_locations");
+    const matchingBusinessIds = new Set(
+      ((locationRows ?? []) as Array<{ business_id: string; city: string; state: string }>)
+        .filter((location) => `${location.city} ${location.state}`.toLowerCase().includes(city.toLowerCase()))
+        .map((location) => location.business_id),
+    );
+    businesses = businesses.filter((business) => matchingBusinessIds.has(business.id));
+  }
+
   // Resolve public logo and cover media through the same RPC used by public profiles.
   // Keep media lookup scoped to businesses currently displayed in this directory.
   const businessesWithMedia: BusinessCardData[] = await Promise.all(
@@ -410,9 +422,11 @@ export default async function BusinessesPage({
 
   const title = selectedCategory
     ? selectedCategory.category_name
-    : search
-      ? `Search results for "${search}"`
-      : "Discover Businesses";
+    : city
+      ? `Businesses in ${city}`
+      : search
+        ? `Search results for "${search}"`
+        : "Discover Businesses";
 
   return (
     <main>
@@ -422,9 +436,11 @@ export default async function BusinessesPage({
         description={
           selectedCategory
             ? `Discover businesses listed under ${selectedCategory.category_name} on Twimzi.`
-            : search
-              ? "Find businesses matching your search across the Twimzi marketplace."
-              : "Discover local businesses, manufacturers, traders, professionals, shops and service providers."
+            : city
+              ? `Browse real business profiles with locations matching ${city}.`
+              : search
+                ? "Find businesses matching your search across the Twimzi marketplace."
+                : "Discover local businesses, manufacturers, traders, professionals, shops and service providers."
         }
       />
 
@@ -449,6 +465,15 @@ export default async function BusinessesPage({
                 className="h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-secondary)] pl-12 pr-4 text-sm text-[var(--color-text)] outline-none transition placeholder:text-[var(--color-text-light)] focus:border-[var(--color-primary)] focus:bg-white focus:ring-4 focus:ring-[var(--color-primary)]/10"
               />
             </div>
+
+            <input
+              type="search"
+              name="city"
+              defaultValue={city}
+              placeholder="City"
+              aria-label="Filter by city or state"
+              className="mt-2 h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-secondary)] px-4 text-sm text-[var(--color-text)] outline-none transition placeholder:text-[var(--color-text-light)] focus:border-[var(--color-primary)] focus:bg-white focus:ring-4 focus:ring-[var(--color-primary)]/10 sm:mt-0 sm:w-44"
+            />
 
             <button
               type="submit"
