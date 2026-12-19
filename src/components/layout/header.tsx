@@ -223,15 +223,15 @@ export function Header() {
             <Image src="/twimzi-logo.png" alt="Twimzi" width={160} height={140} priority className="h-12 w-auto object-contain sm:h-14" />
           </Link>
           <nav aria-label="Main navigation" className="ml-auto hidden min-w-0 items-center justify-end gap-1 xl:flex">
-              <Link href="/explore" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/explore" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Discover</Link>
-              <Link href="/businesses" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/businesses" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Businesses</Link>
-              <Link href="/products" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/products" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Products</Link>
-              <Link href="/tools/calculators" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/tools/calculators" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Calculators</Link>
-              <Link href="/services" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/services" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Services</Link>
-              <Link href="/offers" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/offers" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Offers</Link>
-              <Link href="/community" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/community" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Community</Link>
-              <Link href="/blog" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/blog" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Blog</Link>
-              <Link href="/news" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/news" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Business News</Link>
+              <Link href="/explore" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Discover</Link>
+              <Link href="/businesses" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Businesses</Link>
+              <Link href="/products" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Products</Link>
+              <Link href="/tools/calculators" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Calculators</Link>
+              <Link href="/services" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Services</Link>
+              <Link href="/offers" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Offers</Link>
+              <Link href="/community" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Community</Link>
+              <Link href="/blog" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Blog</Link>
+              <Link href="/news" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Business News</Link>
           </nav>
           <Link href="/add-business/" className="ml-auto inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#6D28D9] to-[#06B6D4] px-4 text-xs font-semibold text-white sm:px-5 sm:text-sm xl:ml-3">
             <span className="hidden sm:inline">Register your business free</span><span className="sm:hidden">Register free</span>
@@ -243,15 +243,15 @@ export function Header() {
         {isMobileMenuOpen && (
           <nav aria-label="Mobile main navigation" className="border-t border-[#EAE7E1] bg-[#FAF9F6] px-4 py-3 shadow-lg xl:hidden">
             <div className="mx-auto grid max-w-7xl grid-cols-2 gap-1 sm:grid-cols-3">
-              <Link href="/explore" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/explore" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Discover</Link>
-              <Link href="/businesses" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/businesses" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Businesses</Link>
-              <Link href="/products" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/products" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Products</Link>
-              <Link href="/tools/calculators" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/tools/calculators" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Calculators</Link>
-              <Link href="/services" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/services" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Services</Link>
-              <Link href="/offers" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/offers" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Offers</Link>
-              <Link href="/community" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/community" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Community</Link>
-              <Link href="/blog" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/blog" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Blog</Link>
-              <Link href="/news" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] ${pathname === "/news" ? "text-[#6D28D9]" : "text-[#586477]"}`}>Business News</Link>
+              <Link href="/explore" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Discover</Link>
+              <Link href="/businesses" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Businesses</Link>
+              <Link href="/products" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Products</Link>
+              <Link href="/tools/calculators" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Calculators</Link>
+              <Link href="/services" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Services</Link>
+              <Link href="/offers" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Offers</Link>
+              <Link href="/community" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Community</Link>
+              <Link href="/blog" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Blog</Link>
+              <Link href="/news" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Business News</Link>
             </div>
           </nav>
         )}
