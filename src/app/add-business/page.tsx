@@ -846,6 +846,14 @@ export default function AddBusiness() {
 
       if (!user) throw new Error("Please sign in with Google or verify your email before submitting your business.");
 
+      const profileDisplayName = contactName.trim() || user.email?.trim().toLowerCase();
+      if (!profileDisplayName) throw new Error("Your account email is unavailable. Please sign in again.");
+      const { error: profileUpdateError } = await supabase
+        .from("profiles")
+        .update({ full_name: profileDisplayName, username: user.email?.trim().toLowerCase() })
+        .eq("id", user.id);
+      if (profileUpdateError) throw new Error(`Unable to save your account name: ${profileUpdateError.message}`);
+
       let businessId = createdBusinessId;
 
       if (!businessId) {
@@ -1322,8 +1330,8 @@ export default function AddBusiness() {
               {currentStep === 2 && (<>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="contact-name" className="mb-2 block text-sm font-semibold">Contact person (optional)</label>
-                  <input id="contact-name" value={contactName} onChange={(event) => setContactName(event.target.value)} placeholder="Your name" autoComplete="name" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)]" />
+                  <label htmlFor="contact-name" className="mb-2 block text-sm font-semibold">Your name <span className="font-normal text-[var(--color-text-muted)]">(optional)</span></label>
+                  <input id="contact-name" value={contactName} onChange={(event) => setContactName(event.target.value)} placeholder="Enter your name (leave blank to use your email)" autoComplete="name" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)]" />
                 </div>
                 <div>
                   <label htmlFor="contact-email" className="mb-2 block text-sm font-semibold">Contact email *</label>
