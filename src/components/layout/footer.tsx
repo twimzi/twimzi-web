@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -85,6 +89,22 @@ const legalLinks = [
 ];
 
 export function Footer() {
+  const pathname = usePathname();
+
+  if (pathname === "/homepage-preview") {
+    return (
+      <footer className="border-t border-[#E7E3DC] bg-[#F4F1EB] text-[#17233F]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10">
+          <div><Link href="/homepage-preview" aria-label="Twimzi preview home" className="inline-flex"><Image src="/twimzi-logo.png" alt="Twimzi" width={180} height={156} className="h-14 w-auto object-contain" /></Link><p className="mt-4 max-w-xs text-sm leading-6 text-[#657084]">Discover local businesses and help customers find what they need across India.</p><a href="mailto:support@twimzi.com" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#6D28D9]">support@twimzi.com</a></div>
+          <div><h2 className="text-sm font-semibold">Explore</h2><ul className="mt-4 space-y-3 text-sm text-[#657084]"><li><Link href="/businesses">Discover businesses</Link></li><li><Link href="/about">About Twimzi</Link></li><li><Link href="/contact">Contact</Link></li></ul></div>
+          <div><h2 className="text-sm font-semibold">Categories</h2><ul className="mt-4 space-y-3 text-sm text-[#657084]"><li><Link href="/businesses?q=cafe">Cafés</Link></li><li><Link href="/businesses?q=salon">Salons & beauty</Link></li><li><Link href="/businesses?q=fashion">Boutiques & fashion</Link></li><li><Link href="/businesses?q=restaurant">Bakeries & restaurants</Link></li><li><Link href="/businesses?q=hotel">Hotels</Link></li><li><Link href="/businesses?q=manufacturer">Manufacturers</Link></li><li><Link href="/businesses?q=trader">Traders & shops</Link></li></ul></div>
+          <div><h2 className="text-sm font-semibold">For businesses</h2><Link href="/add-business/" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-gradient-to-r from-[#6D28D9] to-[#06B6D4] px-5 text-sm font-semibold text-white">Register free</Link><div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm text-[#657084]"><a href="https://www.instagram.com/twimzi_official/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/profile.php?id=61595944959562" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.linkedin.com/company/144184582/" target="_blank" rel="noopener noreferrer">LinkedIn</a></div></div>
+        </div>
+        <div className="mx-auto max-w-7xl border-t border-[#E1DDD5] px-5 py-6 text-xs text-[#778092] sm:px-8 lg:px-10">© ${new Date().getFullYear()} Twimzi. <Link href="/privacy-policy">Privacy</Link> · <Link href="/terms-and-conditions">Terms</Link> · <Link href="/business-terms">Business terms</Link></div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="border-t border-white/10 bg-[#020D3A] text-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
