@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/add-business",
-    title: "Free Business Listing in India | Twimzi",
-    description: "Create a free business listing on Twimzi. Showcase your products and services, help customers find your business and receive direct enquiries online.",
+    title: "Free Business Listing Worldwide | Twimzi",
+    description: "Create a free business profile on Twimzi from anywhere. Showcase your products and services and help customers discover and contact your business.",
   },
   twitter: {
     card: "summary_large_image",
