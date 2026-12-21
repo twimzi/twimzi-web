@@ -239,7 +239,6 @@ export async function trackRegistrationDiagnostic(input: {
   if (typeof window === "undefined") return;
   try {
     const supabase = createSupabaseBrowserClient();
-    const { data: { user } } = await supabase.auth.getUser();
     const safeMessage = input.errorMessage
       ?.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, "[email]")
       .replace(/(password|token|authorization|access_token|refresh_token)\s*[:=]\s*[^\s,;]+/gi, "$1=[redacted]")
