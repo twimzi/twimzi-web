@@ -21,6 +21,7 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { BusinessReviewPanel } from "@/components/business/business-review-panel";
 
 type Business = {
   id: string;
@@ -34,6 +35,8 @@ type Business = {
   total_views: number | null;
   is_featured: boolean | null;
   public_handle: string | null;
+  review_submitted_at?: string | null;
+  review_reason?: string | null;
 };
 
 type DashboardSummary = {
@@ -236,7 +239,7 @@ export default function BusinessDashboardPage() {
         const { data: businessData, error: businessError } = await supabase
           .from("businesses")
           .select(
-            "id,business_name,slug,business_type,business_status,verification_status,profile_completion,total_followers,total_views,is_featured,public_handle",
+            "id,business_name,slug,business_type,business_status,verification_status,profile_completion,total_followers,total_views,is_featured,public_handle,review_submitted_at,review_reason",
           )
           .eq("owner_profile_id", user.id)
           .eq("is_active", true)
@@ -485,6 +488,8 @@ export default function BusinessDashboardPage() {
             </div>
           </div>
         </section>
+
+        <BusinessReviewPanel businessId={business.id} status={business.business_status} submittedAt={business.review_submitted_at} reviewReason={business.review_reason} />
 
         {/* Primary stats */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
