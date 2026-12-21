@@ -118,6 +118,18 @@ Disallow: /register
 Disallow: /forgot-password
 Disallow: /update-password
 
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /businesses/dashboard/
+Disallow: /messages/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /update-password
+
 User-agent: Google-Extended
 Allow: /
 Disallow: /admin/
