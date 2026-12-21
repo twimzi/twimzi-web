@@ -30,7 +30,7 @@ const organizationSchema = {
   url: siteConfig.url,
   logo: new URL(siteConfig.brand.logo, siteConfig.url).toString(),
   description:
-    "Twimzi is an Indian local-business discovery platform and B2B directory for discovering nearby businesses, manufacturers, traders, wholesalers, products and services. Businesses can create a free profile and receive enquiries through their published contact options.",
+    "Twimzi is a global local-business discovery platform for discovering businesses, manufacturers, traders, wholesalers, products and services. Business owners can create a free profile and receive enquiries through their published contact options.",
   email: "support@twimzi.com",
   address: {
     "@type": "PostalAddress",
@@ -38,7 +38,7 @@ const organizationSchema = {
     addressRegion: "Punjab",
     addressCountry: "IN",
   },
-  founder: { "@id": `${siteConfig.url}/about#founder` },
+  founder: { "@type": "Person", name: "Ravinder Singh Channay" },\n  parentOrganization: { "@type": "Organization", name: "Fateh Globalink" },
   sameAs: [
     "https://www.instagram.com/twimzi_official/",
     "https://www.facebook.com/profile.php?id=61595944959562",
@@ -49,7 +49,7 @@ const organizationSchema = {
     "@type": "ContactPoint",
     contactType: "customer support",
     email: "support@twimzi.com",
-    areaServed: "IN",
+    areaServed: "Worldwide",
     availableLanguage: ["English", "Hindi", "Punjabi"],
   },
 };
@@ -59,7 +59,7 @@ const websiteSchema = {
   "@type": "WebSite",
   "@id": `${siteConfig.url}/#website`,
   name: siteConfig.name,
-  alternateName: ["Twimzi.com", "Twimzi Indian Business Directory"],
+  alternateName: ["Twimzi.com", "Twimzi Global Business Discovery Platform"],
   url: siteConfig.url,
   publisher: { "@id": `${siteConfig.url}/#organization` },
   potentialAction: {
