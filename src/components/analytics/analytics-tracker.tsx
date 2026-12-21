@@ -173,12 +173,22 @@ export function AnalyticsTracker() {
     const handleResourceError = (event: Event) => {
       const target = event.target;
       if (!(target instanceof HTMLImageElement || target instanceof HTMLScriptElement || target instanceof HTMLLinkElement || target instanceof HTMLIFrameElement)) return;
+      const resourceUrl = target instanceof HTMLLinkElement ? target.href : target.src;
+      let resourcePath: string | undefined;
+      let resourceHost: string | undefined;
+      try {
+        const parsedUrl = new URL(resourceUrl, window.location.origin);
+        resourcePath = parsedUrl.pathname.slice(0, 200);
+        resourceHost = parsedUrl.hostname.slice(0, 160);
+      } catch {
+        // Keep the page-level resource failure even if the URL cannot be parsed.
+      }
       void trackAnalyticsEvent("ux_resource_error", {
         element_type: target.tagName.toLowerCase(),
-        target_path: (() => {
-          try { const resourceUrl = target instanceof HTMLLinkElement ? target.href : target.src; return new URL(resourceUrl, window.location.origin).pathname.slice(0, 200); } catch { return undefined; }
-        })(),
-        error_message: "Page resource failed to load",
+        target_path: resourcePath,
+        destination_host: resourceHost,
+        error_name: "ResourceLoadError",
+        error_message: "Browser could not load a page resource",
       });
     };
 

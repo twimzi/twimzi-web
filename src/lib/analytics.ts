@@ -252,7 +252,7 @@ export async function trackRegistrationDiagnostic(input: {
       event_name: input.eventName.slice(0, 80),
       stage: input.stage.slice(0, 80),
       path: window.location.pathname.slice(0, 200),
-      http_status: input.httpStatus ?? 500,
+      http_status: input.httpStatus ?? null,
       error_code: input.errorCode?.slice(0, 80) ?? null,
       error_message: safeMessage ?? null,
       metadata,

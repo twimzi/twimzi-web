@@ -11,6 +11,9 @@ type ErrorRow = {
   message: string | null;
   error_name: string | null;
   status_code: string | null;
+  resource_type: string | null;
+  resource_path: string | null;
+  resource_host: string | null;
   session_id: string | null;
   created_at: string;
 };
@@ -134,6 +137,7 @@ export default function AdminUserExperiencePage() {
               <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-md bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">{row.event_name.replaceAll("_", " ")}</span><time className="text-xs text-[var(--color-text-muted)]">{dateTime(row.created_at)}</time></div>
               <p className="mt-2 text-sm font-semibold">{row.error_name || "Interaction failure"}{row.status_code ? " · HTTP " + row.status_code : ""}</p>
               <p className="mt-1 break-words text-sm text-[var(--color-text-secondary)]">{row.message || "No error message supplied"}</p>
+              {row.resource_type || row.resource_path || row.resource_host ? <p className="mt-2 break-all text-xs text-[var(--color-text-muted)]">Resource: {row.resource_type || "—"} · {row.resource_host || "same-site"}{row.resource_path || ""}</p> : null}
               <p className="mt-2 text-xs text-[var(--color-text-muted)]">Page: {row.path || "—"} · Session: {row.session_id ? row.session_id.slice(0, 12) + "…" : "—"}</p>
             </div>) : <p className="p-10 text-center text-sm text-[var(--color-text-muted)]">No errors recorded. This is a good sign, but not proof that every journey is working.</p>}
           </div>
