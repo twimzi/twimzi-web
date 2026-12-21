@@ -176,6 +176,13 @@ function toSlug(value: string): string {
   return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
+function canonicalCity(value: string): string {
+  const normalized = value.trim().toLowerCase().replace(/\s+/g, " ");
+  if (normalized === "bengaluru") return "Bangalore";
+  if (normalized === "ludhiana") return "Ludhiana";
+  return value.trim().replace(/\s+/g, " ");
+}
+
 function fitSeoDescription(value: string): string {
   const normalized = value.replace(/\s+/g, " ").trim();
   const expanded = normalized.length < 140
@@ -604,7 +611,7 @@ export default async function BusinessDetailPage({
     })
     .slice(0, 4);
   const businessCityHref = businessLocation?.city && businessLocation.state
-    ? `/businesses/location/${toSlug(businessLocation.city)}-${toSlug(businessLocation.state)}`
+    ? `/businesses/location/${toSlug(canonicalCity(businessLocation.city))}-${toSlug(businessLocation.state)}`
     : "/businesses";
   const normalizedType = business.business_type?.trim().toLowerCase() ?? "";
   const categoryCityHref = businessLocation?.city?.trim().toLowerCase() === "ludhiana"
