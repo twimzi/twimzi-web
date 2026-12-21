@@ -100,6 +100,18 @@ export default async function CityCategoryPage({ params }: PageProps) {
       { "@type": "ListItem", position: 4, name: `${categoryName} in ${city}`, item: canonical },
     ],
   };
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${categoryName} businesses in ${location}`,
+    numberOfItems: businesses.length,
+    itemListElement: businesses.map((business, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: business.business_name,
+      url: `${siteConfig.url}/businesses/${encodeURIComponent(business.slug?.trim() || business.id)}`,
+    })),
+  };
   const collectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -151,6 +163,7 @@ export default async function CityCategoryPage({ params }: PageProps) {
       </section>
       <StructuredData data={breadcrumbSchema} />
       <StructuredData data={collectionSchema} />
+      <StructuredData data={itemListSchema} />
     </main>
   );
 }
