@@ -272,7 +272,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-white/95 shadow-[0_1px_3px_rgba(20,36,61,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-[68px] w-full max-w-[1600px] items-center gap-4 px-4 sm:px-6 xl:px-8">
-        <Link href="/" aria-label="Twimzi home" onClick={closeMenus} className="flex w-[112px] shrink-0 items-center">
+        <Link href="/" aria-label="Twimzi home" onClick={closeMenus} className="flex w-[88px] shrink-0 items-center sm:w-[112px]">
           <Image src="/twimzi-logo.png" alt="Twimzi" width={120} height={40} priority className="h-9 w-auto object-contain" />
         </Link>
 
@@ -299,13 +299,30 @@ export function Header() {
           {!isSessionLoading && isAuthenticated ? profileMenu : null}
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 xl:hidden">
+        <div className="ml-auto flex min-w-0 shrink-0 items-center gap-0.5 xl:hidden">
+          {searchAction}
+          {messagesAction}
+          {!isSessionLoading && (isAuthenticated ? (
+            <>
+              <Link href={accountActionHref} onClick={closeMenus} aria-label={accountActionLabel} title={accountActionLabel} className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-2 text-[11px] font-bold text-white">
+                {isBusinessOwner ? "Manage" : "List"}
+              </Link>
+              <div className="[&>button]:h-9 [&>button]:w-9 [&>button]:justify-center [&>button]:gap-0 [&>button]:px-0 [&>button>svg:last-child]:hidden">
+                {profileMenu}
+              </div>
+            </>
+          ) : (
+            <>
+              <Link href="/login" onClick={closeMenus} className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-white px-2 text-[11px] font-semibold text-[var(--color-text)]">Log in</Link>
+              <Link href="/add-business" onClick={closeMenus} className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-2 text-[11px] font-bold text-white">Register</Link>
+            </>
+          ))}
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen((open) => !open)}
             aria-label={isMobileMenuOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={isMobileMenuOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"
           >
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
