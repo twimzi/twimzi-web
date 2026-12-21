@@ -23,7 +23,7 @@ type BusinessLocation = {
 type PageProps = { params: Promise<{ slug: string }> };
 
 function slugPart(value: string) {
-  return value.trim().toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
 function getLocationSlug(location: BusinessLocation) {
