@@ -27,15 +27,15 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Business Directory India: Find Local Businesses | Twimzi",
+  title: "Global Business Directory: Find Local Businesses | Twimzi",
   description:
-    "Find manufacturers, traders, wholesalers and local service providers across India. Explore business profiles and connect directly on Twimzi.",
+    "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.",
   alternates: { canonical: "/businesses" },
   openGraph: {
     type: "website",
     url: "/businesses",
-    title: "Business Directory India | Twimzi",
-    description: "Find manufacturers, traders, wholesalers and local service providers across India. Explore business profiles and connect directly on Twimzi.",
+    title: "Global Business Directory | Twimzi",
+    description: "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.",
   },
   twitter: {
     card: "summary_large_image",
