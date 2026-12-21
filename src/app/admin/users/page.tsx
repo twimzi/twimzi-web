@@ -19,6 +19,7 @@ type User = {
   is_active: boolean;
   created_at: string | null;
   updated_at: string | null;
+  business_name: string | null;
 };
 
 const USERS_PER_PAGE = 25;
