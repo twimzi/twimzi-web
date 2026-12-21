@@ -26,8 +26,15 @@ function slugPart(value: string) {
   return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
+function canonicalCity(value: string) {
+  const normalized = value.trim().toLowerCase().replace(/\s+/g, " ");
+  if (normalized === "bengaluru") return "Bangalore";
+  if (normalized === "ludhiana") return "Ludhiana";
+  return value.trim().replace(/\s+/g, " ");
+}
+
 function getLocationSlug(location: BusinessLocation) {
-  return `${slugPart(location.city)}-${slugPart(location.state)}`;
+  return `${slugPart(canonicalCity(location.city))}-${slugPart(location.state)}`;
 }
 
 function getPluralCategorySlug(value: string) {
@@ -81,7 +88,7 @@ async function getLocationBusinesses(slug: string) {
   const firstLocation = matchingLocations[0];
   return {
     businesses,
-    location: firstLocation ? `${firstLocation.city}, ${firstLocation.state}` : "",
+    location: firstLocation ? `${canonicalCity(firstLocation.city)}, ${firstLocation.state}` : "",
   };
 }
 
