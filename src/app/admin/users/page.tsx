@@ -291,7 +291,7 @@ export default async function AdminUsers({
                         "User",
                         "Contact",
                         "Location",
-                        "Business",
+                        "Business Name",
                         "Verified",
                         "Status",
                         "Joined",
@@ -372,15 +372,18 @@ export default async function AdminUsers({
                           </td>
 
                           <td className="px-5 py-4">
-                            {user.is_business ? (
-                              <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">
-                                Business
-                              </span>
-                            ) : (
-                              <span className="text-slate-500">
-                                Customer
-                              </span>
-                            )}
+                            <div>
+                              {user.business_name ? (
+                                <p className="font-semibold text-slate-800">
+                                  {user.business_name}
+                                </p>
+                              ) : (
+                                <p className="text-slate-500">—</p>
+                              )}
+                              <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+                                {user.is_business ? "Business account" : "Customer account"}
+                              </p>
+                            </div>
                           </td>
 
                           <td className="px-5 py-4">
