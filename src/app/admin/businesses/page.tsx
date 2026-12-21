@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { BusinessActions } from "@/components/admin/business-actions";
+import { BusinessReviewActions } from "@/components/admin/business-review-actions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type PageProps = {
@@ -475,6 +476,7 @@ export default async function AdminBusinesses({
                               onUpdate={updateBusiness}
                               onDelete={deleteBusiness}
                             />
+                            <BusinessReviewActions businessId={business.id} status={business.business_status} />
                           </div>
                         </td>
                       </tr>
