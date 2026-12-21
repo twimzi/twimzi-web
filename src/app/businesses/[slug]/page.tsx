@@ -657,6 +657,7 @@ export default async function BusinessDetailPage({
     "@type": "LocalBusiness",
     "@id": canonicalUrl,
     name: business.business_name,
+    ...(business.business_type ? { category: business.business_type } : {}),
     url: canonicalUrl,
     description:
       business.description?.trim() ||
