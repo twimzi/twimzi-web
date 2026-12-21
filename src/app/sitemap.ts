@@ -385,7 +385,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const platformPages: MetadataRoute.Sitemap = platformCapabilities.map((capability) => ({
     url: `${siteConfig.url}/platform/${encodeURIComponent(capability.slug)}`,
-    lastModified: now,
     changeFrequency: "monthly",
     priority: 0.7,
   }));
