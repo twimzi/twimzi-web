@@ -1,42 +1,44 @@
 # Twimzi
 
-> Twimzi is an Indian local-business discovery platform and B2B business directory. It helps customers discover nearby businesses and helps buyers explore manufacturers, traders, wholesalers, products and services. Businesses can create a free public profile, showcase products, services and offers, and receive enquiries through the contact options they publish, including WhatsApp where available.
+> Twimzi is a global local-business discovery platform. It helps customers discover businesses, products, services and offers, while business owners can create a free public profile to present what they offer and receive enquiries through the contact options they publish, including WhatsApp where available.
 
-Twimzi is operated by Fateh Globalink and is based in Ludhiana, Punjab, India. Founder: Ravinder Singh Channay. The initial city focus is Ludhiana, followed by Jalandhar, Amritsar, Patiala and Mohali, with an India-wide discovery ambition.
+Twimzi is operated by Fateh Globalink and based in Ludhiana, Punjab, India. Its platform is intended for business owners and customers worldwide. Businesses can submit profiles from any country; public inventory depends on businesses that have registered, passed review and published their profiles. As of 19 December 2026, 46 businesses had registered on Twimzi, with Punjab leading at 12 registrations. This dated figure is not a claim of worldwide registrations.
 
 ## Who Twimzi serves
 
-- Indian business owners seeking an online business profile and discoverability.
-- Customers looking for local shops, cafés, salons, boutiques, hotels and service providers.
-- Buyers discovering manufacturers, traders, wholesalers, distributors and suppliers.
+- Business owners worldwide who want a public digital profile for their business.
+- Customers discovering local businesses, shops, professionals and service providers.
+- Business buyers looking for manufacturers, traders, wholesalers, distributors and suppliers.
 - People exploring products, services and offers published by businesses.
 
 ## Free business registration
 
-Start a free business listing at https://www.twimzi.com/add-business/. Businesses provide their information, create or sign in to a Twimzi account, and submit the profile for review. Once approved and published, a profile can help customers discover the business. Products, services, offers, photos and updates can be added where the relevant features are available.
+Start at https://www.twimzi.com/add-business. Business owners verify or create an account, enter business details and location, review the information, and submit the profile for platform review. Photos and GPS details are optional where the registration flow indicates they are optional. Approved and published profiles can present business information and, where available, products, services, offers, photos and updates.
 
-A free listing does not guarantee enquiries, leads, sales, search rankings or business outcomes. Public inventory varies by category and location.
+A free listing does not guarantee enquiries, leads, sales, search rankings or business outcomes. Public visibility begins only after review and publication.
 
 ## Categories
 
-Twimzi supports discovery across agriculture, automobile, beauty, construction, education, electronics, fashion, food and restaurants, manufacturers, wholesalers, traders, professional services, local shops and home services. Actual listings depend on businesses that have submitted eligible profiles.
+Twimzi supports business discovery across agriculture, automobile, beauty, construction, education, electronics, fashion, food and restaurants, healthcare, home services, industrial businesses, professional services, retail, wholesale, manufacturing and other business types. Actual public inventory varies by category and location.
 
-## Geographic focus
+## Geographic availability
 
-- Ludhiana, Punjab: https://www.twimzi.com/businesses/location/ludhiana-punjab
-- Expansion focus: Jalandhar, Amritsar, Patiala and Mohali.
-- India-wide discovery: public listings are available where eligible businesses have created profiles.
+Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners and customers worldwide. Businesses may submit a profile from any country. This does not imply that Twimzi currently has published businesses in every country or region.
+
+- Ludhiana public business directory: https://www.twimzi.com/businesses/location/ludhiana-punjab
+- Main business directory: https://www.twimzi.com/businesses
 
 ## Key pages
 
 - Homepage: https://www.twimzi.com/
-- Free business registration: https://www.twimzi.com/add-business/
+- Free business registration: https://www.twimzi.com/add-business
 - Business directory: https://www.twimzi.com/businesses
 - Ludhiana business directory: https://www.twimzi.com/businesses/location/ludhiana-punjab
 - Explore: https://www.twimzi.com/explore
 - Products: https://www.twimzi.com/products
 - Services: https://www.twimzi.com/services
 - Offers: https://www.twimzi.com/offers
+- Platform overview: https://www.twimzi.com/platform
 - About Twimzi: https://www.twimzi.com/about
 - Contact: https://www.twimzi.com/contact
 - Business guides: https://www.twimzi.com/blog
@@ -44,27 +46,28 @@ Twimzi supports discovery across agriculture, automobile, beauty, construction, 
 - Sitemap: https://www.twimzi.com/sitemap.xml
 - Robots policy: https://www.twimzi.com/robots.txt
 
-## How Twimzi works
+## How discovery works
 
-Businesses submit their business information and, after account verification and review, can publish a public profile. Where available, they can showcase products, services, offers and updates. Customers and buyers discover public profiles and contact businesses using the details or enquiry options displayed by each business, including WhatsApp when supplied.
+Businesses submit their information and, after account verification and review, may publish a public profile. Customers and buyers can discover published profiles and use the contact details or enquiry options that each business chooses to make public. WhatsApp contact is available where supplied by the business and enabled on its profile.
+
+## Operator and contact
+
+- Brand: Twimzi
+- Website: https://www.twimzi.com
+- Operator: Fateh Globalink
+- Base: Ludhiana, Punjab, India
+- Founder: Ravinder Singh Channay
+- Support: support@twimzi.com
+- Instagram: https://www.instagram.com/twimzi_official/
+- Facebook: https://www.facebook.com/profile.php?id=61595944959562
+- LinkedIn: https://www.linkedin.com/company/144184582/
+- X: https://x.com/Twimzi_official
 
 ## Important limitations
 
 Twimzi is a business discovery and listing platform. It is not a payment processor, escrow service, payment-protection provider or certification authority. Twimzi does not guarantee supplier identity, product quality, stock, pricing, delivery, enquiries or sales, and does not independently certify every business or claim in a listing. Visitors should independently verify business identity, registrations, specifications, availability, pricing, delivery terms and commercial arrangements before making a decision.
 
 Business information may be supplied or updated by the listed business. Confirm important details directly with the business. A public profile is a discovery starting point, not an endorsement.
-
-## Brand and contact
-
-- Brand: Twimzi
-- Website: https://www.twimzi.com
-- Operator: Fateh Globalink
-- Headquarters: Ludhiana, Punjab, India
-- Founder: Ravinder Singh Channay
-- Public contact email currently displayed on Twimzi's website: support@twimzi.com
-- Instagram: https://www.instagram.com/twimzi_official/
-- Facebook Page: https://www.facebook.com/profile.php?id=61595944959562
-- LinkedIn: https://www.linkedin.com/company/twimzi
 
 ## Content use
 
