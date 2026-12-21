@@ -309,10 +309,16 @@ export default async function AdminUsers({
 
                   <tbody>
                     {users.map((user) => {
-                      const displayName =
-                        user.full_name ||
-                        user.username ||
-                        "Unnamed user";
+                      const storedName = user.full_name?.trim();
+                      const hasRealName =
+                        storedName && storedName.toLowerCase() !== "new user";
+                      const emailName = (user.email || user.username || "")
+                        .split("@")[0]
+                        .replace(/[._-]+/g, " ")
+                        .trim();
+                      const displayName = hasRealName
+                        ? storedName
+                        : emailName || user.username || "Unnamed user";
 
                       return (
                         <tr
