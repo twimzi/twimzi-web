@@ -530,6 +530,9 @@ export async function generateMetadata({
     "Explore its products, services, offers and contact information on Twimzi.",
   ].filter(Boolean);
   const description = fitSeoDescription(`${business.business_name} — ${descriptionParts.join(" ")}`);
+  const pageTitle = fitSeoTitle(
+    `${business.business_name}${locationLabel ? ` | ${locationLabel}` : ""} | Twimzi`,
+  );
 
   const businessPath = `/businesses/${business.slug || business.id}`;
   const canonicalUrl = new URL(businessPath, siteConfig.url).toString();
@@ -539,19 +542,19 @@ export async function generateMetadata({
   const socialImage = coverImage || logoImage || "/twimzi-logo.png";
 
   return {
-    title: fitSeoTitle(`${business.business_name} | Twimzi`),
+    title: pageTitle,
     description,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: fitSeoTitle(`${business.business_name} | Twimzi`),
+      title: pageTitle,
       description,
       url: canonicalUrl,
       type: "website",
       images: [{ url: socialImage, alt: `${business.business_name} business profile` }],
     },
-    twitter: { card: "summary_large_image", title: fitSeoTitle(`${business.business_name} | Twimzi`), description, images: [socialImage] },
+    twitter: { card: "summary_large_image", title: pageTitle, description, images: [socialImage] },
   };
 }
 
@@ -660,6 +663,16 @@ export default async function BusinessDetailPage({
     description:
       business.description?.trim() ||
       `${business.business_name} on Twimzi — discover products, services, offers and business information.`,
+    ...(businessLocation?.city || businessLocation?.state
+      ? {
+          areaServed: {
+            "@type": "Place",
+            name: [businessLocation.city, businessLocation.state, businessLocation.country]
+              .filter(Boolean)
+              .join(", "),
+          },
+        }
+      : {}),
   };
 
   if (logoUrl) {
@@ -818,6 +831,14 @@ export default async function BusinessDetailPage({
                   <p className="mt-1 text-sm text-[var(--color-text-light)]">
                     {business.business_code}
                   </p>
+                  {businessLocation && (
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-muted)]">
+                      <span aria-hidden="true">📍</span>
+                      {[businessLocation.city, businessLocation.state, businessLocation.country]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </p>
+                  )}
 
                   {businessLocation &&
                     businessLocation.latitude !== null &&
