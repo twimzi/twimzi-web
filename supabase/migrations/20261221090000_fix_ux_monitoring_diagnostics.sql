@@ -17,8 +17,7 @@ begin
       (select count(*) from public.analytics_events where event_name in ('ux_js_error','ux_resource_error','ux_form_error') and created_at >= now()-interval '24 hours')
       + (select count(*) from public.registration_audit_events
          where created_at >= now()-interval '24 hours'
-           and (coalesce(http_status, 0) >= 400)
-           and (error_code is not null or error_message is not null or event_name like '%failed%')),
+           and (event_name like '%failed%' or (coalesce(http_status, 0) >= 400 and (error_code is not null or error_message is not null)))),
     'events_7d',(select count(*) from public.analytics_events where created_at >= now()-interval '7 days'),
     'top_pages',coalesce((select jsonb_agg(x) from (
       select jsonb_build_object('path',coalesce(metadata->>'path','/'),'views',count(*)) x
@@ -43,8 +42,8 @@ begin
         'session_id',session_id::text,'created_at',created_at
       ) x, created_at
       from public.registration_audit_events
-      where coalesce(http_status, 0) >= 400
-        and (error_code is not null or error_message is not null or event_name like '%failed%')
+      where event_name like '%failed%'
+        or (coalesce(http_status, 0) >= 400 and (error_code is not null or error_message is not null))
     ) q limit 30),'[]'::jsonb),
     'recent_activity',coalesce((select jsonb_agg(x order by created_at desc) from (
       select jsonb_build_object('event_name',event_name,'path',metadata->>'path',
