@@ -54,43 +54,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Community | Twimzi", description: "Discover the latest updates, announcements, offers and posts from local businesses on Twimzi. Learn more about business updates and discover businesses across…" },
 };
 
-async function getBusinesses(search: string): Promise<Business[]> {
-  const supabase = await createSupabaseServerClient();
-
-  const { data, error } = await supabase.rpc("get_public_businesses", {
-    p_search: search || null,
-    p_limit: 24,
-    p_offset: 0,
-  });
-
-  if (error || !data) {
-    return [];
-  }
-
-  return data as Business[];
-}
-
-async function getBusinessPosts(
-  businessId: string,
-): Promise<BusinessPost[]> {
-  const supabase = await createSupabaseServerClient();
-
-  const { data, error } = await supabase.rpc(
-    "get_public_business_posts",
-    {
-      p_business_id: businessId,
-      p_limit: 8,
-      p_offset: 0,
-    },
-  );
-
-  if (error || !data) {
-    return [];
-  }
-
-  return data as BusinessPost[];
-}
-
 async function getCommunityStories(): Promise<CommunityStory[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("get_public_business_stories", {
@@ -130,33 +93,25 @@ async function getCommunityPosts(
   search: string,
 ): Promise<BusinessPost[]> {
   const supabase = await createSupabaseServerClient();
-  const businesses = await getBusinesses(search);
+  const { data, error } = await supabase.rpc("get_public_community_posts", {
+    p_search: search || null,
+    p_limit: 48,
+    p_offset: 0,
+  });
 
-  if (businesses.length === 0) {
+  if (error || !data) {
+    console.error("[community] Unable to load business posts:", error?.message);
     return [];
   }
 
-  const results = await Promise.all(
-    businesses.map(async (business) => {
-      const posts = await getBusinessPosts(business.id);
+  const posts = data as Array<BusinessPost & {
+    business_name: string;
+    business_slug: string | null;
+    business_public_handle: string | null;
+    business_type: string | null;
+  }>;
 
-      return posts.map((post) => ({
-        ...post,
-        business_name: business.business_name,
-        business_slug: business.slug,
-        business_public_handle: business.public_handle,
-        business_type: business.business_type,
-      }));
-    }),
-  );
-
-  const posts = results.flat() as BusinessPost[];
-
-  const uniquePosts = Array.from(
-    new Map(posts.map((post) => [post.id, post])).values(),
-  );
-
-  const postIds = uniquePosts.map((post) => post.id);
+  const postIds = posts.map((post) => post.id);
   const { data: mediaLinks } = postIds.length
     ? await supabase
         .from("business_post_media")
@@ -188,28 +143,10 @@ async function getCommunityPosts(
     );
   }
 
-  return uniquePosts
-    .map((post) => ({ ...post, imageUrl: firstImageByPost.get(post.id) ?? null }))
-    .sort((a, b) => {
-      if (a.is_pinned !== b.is_pinned) {
-        return a.is_pinned ? -1 : 1;
-      }
-
-      if (a.is_featured !== b.is_featured) {
-        return a.is_featured ? -1 : 1;
-      }
-
-      const dateA = new Date(
-        a.published_at || a.created_at,
-      ).getTime();
-
-      const dateB = new Date(
-        b.published_at || b.created_at,
-      ).getTime();
-
-      return dateB - dateA;
-    })
-    .slice(0, 48);
+  return posts.map((post) => ({
+    ...post,
+    imageUrl: firstImageByPost.get(post.id) ?? null,
+  }));
 }
 
 export default async function CommunityPage({
