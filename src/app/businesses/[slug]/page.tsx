@@ -510,6 +510,7 @@ export async function generateMetadata({
   if (!business) {
     return {
       title: "Business Not Found | Twimzi",
+      robots: { index: false, follow: true },
     };
   }
 
