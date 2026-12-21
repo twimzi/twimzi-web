@@ -216,7 +216,7 @@ export default function Register() {
             <div className="h-px flex-1 bg-[var(--color-border)]" />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form id="user-registration-form" onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label
                 htmlFor="fullName"

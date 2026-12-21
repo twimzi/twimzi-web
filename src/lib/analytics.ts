@@ -216,9 +216,8 @@ export async function trackAnalyticsEvent(
       ...(typeof extras.status_code === "number" ? { status_code: extras.status_code } : {}),
     };
     const supabase = createSupabaseBrowserClient();
-    const { data: { user } } = await supabase.auth.getUser();
     await supabase.from("analytics_events").insert({
-      profile_id: user?.id ?? null,
+      profile_id: null,
       event_name: eventName,
       platform: "web",
       device_type: window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop",
@@ -240,7 +239,6 @@ export async function trackRegistrationDiagnostic(input: {
   if (typeof window === "undefined") return;
   try {
     const supabase = createSupabaseBrowserClient();
-    const { data: { user } } = await supabase.auth.getUser();
     const safeMessage = input.errorMessage
       ?.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, "[email]")
       .replace(/(password|token|authorization|access_token|refresh_token)\s*[:=]\s*[^\s,;]+/gi, "$1=[redacted]")
@@ -248,7 +246,7 @@ export async function trackRegistrationDiagnostic(input: {
     const metadata = Object.fromEntries(Object.entries(input.metadata ?? {}).slice(0, 20));
     await supabase.from("registration_audit_events").insert({
       session_id: getAnalyticsSessionId(),
-      profile_id: user?.id ?? null,
+      profile_id: null,
       event_name: input.eventName.slice(0, 80),
       stage: input.stage.slice(0, 80),
       path: window.location.pathname.slice(0, 200),
