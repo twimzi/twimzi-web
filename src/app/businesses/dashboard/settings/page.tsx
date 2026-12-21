@@ -337,7 +337,7 @@ export default function BusinessSettingsPage() {
         throw new Error("Your session has expired. Please sign in again.");
       }
 
-      const normalizedHandle = form.public_handle.trim().toLowerCase().replace(/\\s+/g, "-");
+      const normalizedHandle = form.public_handle.trim().toLowerCase().replace(/\s+/g, "-");
       if (normalizedHandle && !/^[a-z0-9_-]{3,30}$/.test(normalizedHandle)) {
         throw new Error("Public handle must be 3–30 characters using lowercase letters, numbers, hyphens or underscores.");
       }
