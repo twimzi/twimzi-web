@@ -39,6 +39,27 @@ function downloadCsv(rows: Row[], filename: string) {
   URL.revokeObjectURL(url);
 }
 
+function expandRelatedReportFields(rows: Row[]): Row[] {
+  return rows.map((row) => {
+    const branches = Array.isArray(row.branches)
+      ? row.branches as Row[]
+      : Array.isArray(row.business_branches)
+        ? row.business_branches as Row[]
+        : [];
+    const primary = branches.find((branch) => branch.is_head_office === true) ?? branches[0] ?? {};
+    const expanded: Row = { ...row };
+    for (const [key, value] of Object.entries(primary)) {
+      expanded[`branch_${key}`] = value;
+    }
+    if (Array.isArray(row.owned_businesses)) {
+      const owned = row.owned_businesses as Row[];
+      expanded.owned_business_count = owned.length;
+      expanded.owned_business_names = owned.map((business) => business.business_name).filter(Boolean).join("; ");
+    }
+    return expanded;
+  });
+}
+
 function flattenRegistrationPayload(payload: unknown): Row[] {
   if (!payload || typeof payload !== "object") return [];
   const data = payload as { users?: Row[]; anonymous_sessions?: Row[] };
@@ -106,16 +127,17 @@ export default function AdminDataReportsPage() {
       } else {
         const result: Row[] = [];
         for (let offset = 0; offset < MAX_ROWS; offset += PAGE_SIZE) {
-          const args: Record<string, unknown> = { p_search: null, p_limit: PAGE_SIZE, p_offset: offset };
-          if (type === "businesses") args.p_status = null;
-          if (type === "products" || type === "services") args.p_business_id = null;
-          const { data, error: rpcError } = await supabase.rpc(selected.rpc, args);
+          const { data, error: rpcError } = await supabase.rpc("admin_get_full_data_report", {
+            p_report_type: type,
+            p_limit: PAGE_SIZE,
+            p_offset: offset,
+          });
           if (rpcError) throw rpcError;
           const batch = (Array.isArray(data) ? data : []) as Row[];
           result.push(...batch);
           if (batch.length < PAGE_SIZE) break;
         }
-        setRows(result);
+        setRows(expandRelatedReportFields(result));
       }
       setLoaded(true);
     } catch (cause) {
@@ -168,7 +190,7 @@ export default function AdminDataReportsPage() {
             <Download size={16} /> Export Excel-compatible CSV
           </button>
         </div>
-        <p className="mt-3 text-xs text-[var(--color-text-muted)]">Exports include all returned fields. CSV files open directly in Microsoft Excel. Up to 10,000 rows are loaded per report; registration CRM exports include linked businesses and activity details.</p>
+        <p className="mt-3 text-xs text-[var(--color-text-muted)]">Exports include all returned fields. CSV files open directly in Microsoft Excel. Up to 10,000 rows are loaded per report. Business exports include owner and branch contacts/locations; product and service exports include their business and branch details.</p>
       </section>
 
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
