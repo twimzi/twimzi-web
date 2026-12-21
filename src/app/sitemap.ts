@@ -182,12 +182,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     } else {
       for (const post of blogPosts ?? []) {
         if (!post.slug) continue;
-        const modifiedValue = post.updated_at ?? post.published_at;
+        const modifiedValue = post.updated_at;
         const modified = modifiedValue ? new Date(modifiedValue) : now;
         const imageUrl = getSitemapImageUrl(post.featured_image_url);
         blogPages.push({
           url: `${siteConfig.url}/blog/${encodeURIComponent(post.slug)}`,
-          ...(business.updated_at && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
+          ...(modifiedValue && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
           changeFrequency: "monthly",
           priority: 0.65,
           ...(imageUrl ? { images: [imageUrl] } : {}),
@@ -267,7 +267,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           const modified = business.updated_at ? new Date(business.updated_at) : now;
           businessPages.push({
             url: `${siteConfig.url}/businesses/${encodeURIComponent(identifier)}`,
-            lastModified: Number.isNaN(modified.getTime()) ? now : modified,
+            ...(business.updated_at && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
             changeFrequency: "weekly",
             priority: 0.7,
           });
@@ -371,7 +371,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((item) => item.count >= 5)
     .map((item) => ({
       url: `${siteConfig.url}/city/${encodeURIComponent(item.city)}/${encodeURIComponent(item.category)}`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.65,
     }));
@@ -380,8 +379,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter(([, count]) => count >= 5)
     .map(([slug]) => ({
       url: `${siteConfig.url}/businesses/location/${encodeURIComponent(slug)}`,
-      lastModified: now,
-      changeFrequency: "weekly",
+        changeFrequency: "weekly",
       priority: 0.6,
     }));
 
