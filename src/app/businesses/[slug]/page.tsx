@@ -38,6 +38,8 @@ type Business = {
   priority_score: number;
   created_at: string;
   updated_at: string;
+  review_submitted_at?: string | null;
+  review_reason?: string | null;
 };
 
 type BusinessLocation = {
