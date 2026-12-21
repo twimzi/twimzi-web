@@ -39,8 +39,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Business Directory India: Find Local Businesses | Twimzi",
-    description: "Find manufacturers, traders, wholesalers and local service providers across India. Explore business profiles and connect directly on Twimzi.",
+    title: "Global Business Directory: Find Local Businesses | Twimzi",
+    description: "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.",
   },
 };
 
