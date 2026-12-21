@@ -6,16 +6,6 @@ import CommunityStories, { type CommunityStory } from "@/components/community/co
 import CommunityCreateAction from "@/components/community/community-create-action";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-type Business = {
-  id: string;
-  business_name: string;
-  slug: string | null;
-  public_handle: string | null;
-  business_type: string | null;
-  is_featured: boolean;
-  priority_score: number;
-};
-
 type BusinessPost = {
   id: string;
   business_id: string;
