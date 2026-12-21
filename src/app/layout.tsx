@@ -38,7 +38,8 @@ const organizationSchema = {
     addressRegion: "Punjab",
     addressCountry: "IN",
   },
-  founder: { "@type": "Person", name: "Ravinder Singh Channay" },\n  parentOrganization: { "@type": "Organization", name: "Fateh Globalink" },
+  founder: { "@type": "Person", name: "Ravinder Singh Channay" },
+  parentOrganization: { "@type": "Organization", name: "Fateh Globalink" },
   sameAs: [
     "https://www.instagram.com/twimzi_official/",
     "https://www.facebook.com/profile.php?id=61595944959562",
