@@ -2250,3 +2250,53 @@ a.twimzi-city-ticker-item:focus-visible {
   .twimzi-city-ticker-track { animation: none; }
   .twimzi-city-ticker-group[aria-hidden="true"] { display: none; }
 }
+
+
+/* Mobile viewport width guard: keep the app shell and homepage backgrounds
+   aligned to the device viewport without changing page-level functionality. */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 320px;
+}
+
+body {
+  margin-inline: 0;
+}
+
+body > div,
+body > main,
+#__next {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.twimzi-home {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: 0;
+  overflow-x: clip;
+}
+
+.twimzi-home-hero {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 639px) {
+  .twimzi-home,
+  .twimzi-home-hero {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .twimzi-home-hero .twimzi-home-hero-inner {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+}
