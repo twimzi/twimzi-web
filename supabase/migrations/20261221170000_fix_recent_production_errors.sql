@@ -68,3 +68,43 @@ WITH CHECK (
   AND (metadata->>'session_id') ~ '^[0-9a-fA-F-]{36}$'
   AND length(metadata->>'path') BETWEEN 1 AND 200
 );
+
+-- The Super Admin Data Reports page requests this paginated RPC, but it was
+-- missing from production. Keep it read-only and restricted to Super Admins.
+CREATE OR REPLACE FUNCTION public.admin_get_businesses(
+  p_search text DEFAULT NULL,
+  p_status text DEFAULT NULL,
+  p_limit integer DEFAULT 500,
+  p_offset integer DEFAULT 0
+)
+RETURNS SETOF public.businesses
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+BEGIN
+  IF NOT public.is_super_admin() THEN
+    RAISE EXCEPTION 'Unauthorized';
+  END IF;
+
+  RETURN QUERY
+  SELECT b.*
+  FROM public.businesses AS b
+  WHERE b.deleted_at IS NULL
+    AND (p_status IS NULL OR b.business_status::text = p_status)
+    AND (
+      NULLIF(trim(p_search), '') IS NULL
+      OR b.business_name ILIKE '%' || trim(p_search) || '%'
+      OR COALESCE(b.legal_name, '') ILIKE '%' || trim(p_search) || '%'
+      OR COALESCE(b.email::text, '') ILIKE '%' || trim(p_search) || '%'
+      OR COALESCE(b.phone, '') ILIKE '%' || trim(p_search) || '%'
+    )
+  ORDER BY b.created_at DESC
+  LIMIT LEAST(GREATEST(COALESCE(p_limit, 500), 1), 1000)
+  OFFSET GREATEST(COALESCE(p_offset, 0), 0);
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.admin_get_businesses(text, text, integer, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_get_businesses(text, text, integer, integer) TO authenticated;
