@@ -9,7 +9,7 @@ import { MessageBusinessButton } from "@/components/messaging/message-business-b
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
-import { BadgeCheck, MessageCircle, Sparkles } from "lucide-react";
+import { BadgeCheck, MessageCircle, Sparkles, Store } from "lucide-react";
 
 type Business = {
   id: string;
@@ -38,6 +38,8 @@ type Business = {
   priority_score: number;
   created_at: string;
   updated_at: string;
+  review_submitted_at?: string | null;
+  review_reason?: string | null;
 };
 
 type BusinessLocation = {
@@ -313,6 +315,46 @@ function getStoragePublicUrl(
   return `${siteConfig.media.publicUrl.replace(/\/$/, "")}/media/${encodedPath}`;
 }
 
+type OwnerBusinessStatus = Pick<Business, "id" | "business_name" | "business_status" | "review_reason" | "review_submitted_at">;
+
+async function getOwnedBusinessBySlug(slug: string): Promise<OwnerBusinessStatus | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const normalized = slug.trim().toLowerCase();
+  if (!normalized) return null;
+
+  const columns = "id,business_name,business_status,review_reason,review_submitted_at";
+  const findBy = async (column: "slug" | "public_handle") => {
+    const { data, error } = await supabase
+      .from("businesses")
+      .select(columns)
+      .eq("owner_profile_id", user.id)
+      .eq(column, normalized)
+      .is("deleted_at", null)
+      .maybeSingle();
+    return error ? null : data as OwnerBusinessStatus | null;
+  };
+
+  const bySlug = await findBy("slug");
+  if (bySlug) return bySlug;
+  const byHandle = await findBy("public_handle");
+  if (byHandle) return byHandle;
+
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(normalized)) {
+    const { data, error } = await supabase
+      .from("businesses")
+      .select(columns)
+      .eq("owner_profile_id", user.id)
+      .eq("id", normalized)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (!error && data) return data as OwnerBusinessStatus;
+  }
+  return null;
+}
+
 async function getBusiness(slug: string): Promise<Business | null> {
   const supabase = await createSupabaseServerClient();
   const normalizedSlug = slug.trim().toLowerCase();
@@ -575,6 +617,48 @@ export default async function BusinessDetailPage({
   const business = await getBusiness(slug);
 
   if (!business) {
+    const ownedBusiness = await getOwnedBusinessBySlug(slug);
+
+    if (ownedBusiness) {
+      const status = (ownedBusiness.business_status ?? "draft").toLowerCase();
+      const isPending = status === "pending";
+      const isRejected = status === "rejected";
+      const title = isPending
+        ? "Your business is under review"
+        : isRejected
+          ? "Your business needs changes"
+          : "Your business profile is not published yet";
+      const message = isPending
+        ? "Your business has been submitted successfully. Our team is reviewing it, and approval may take up to 24 hours. You’ll be notified when the review is complete."
+        : isRejected
+          ? "Your business listing was not approved yet. Please review the feedback, update your existing profile and submit it again."
+          : "Your business profile is saved as a draft. Complete the details and submit it for approval before it becomes publicly visible.";
+
+      return (
+        <main className="min-h-[70vh] bg-[var(--color-background)] px-4 py-16 sm:px-6">
+          <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--color-border)] bg-white p-8 text-center shadow-sm sm:p-10">
+            <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${isPending ? "bg-amber-50 text-amber-600" : isRejected ? "bg-red-50 text-red-600" : "bg-[var(--color-primary-light)] text-[var(--color-primary)]"}`}>
+              <Store className="h-8 w-8" />
+            </div>
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-secondary)]">Twimzi business listing</p>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl">{title}</h1>
+            <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">{message}</p>
+            <div className="mt-6 rounded-2xl bg-[var(--color-background)] p-4 text-left">
+              <p className="font-semibold text-[var(--color-text)]">{ownedBusiness.business_name}</p>
+              <p className="mt-1 text-sm capitalize text-[var(--color-text-secondary)]">Status: {status.replace(/_/g, " ")}</p>
+              {ownedBusiness.review_submitted_at ? <p className="mt-1 text-xs text-[var(--color-text-secondary)]">Submitted: {new Date(ownedBusiness.review_submitted_at).toLocaleString("en-IN")}</p> : null}
+              {isRejected && ownedBusiness.review_reason ? <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800"><strong>Review feedback:</strong> {ownedBusiness.review_reason}</p> : null}
+            </div>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link href="/businesses/dashboard" className="inline-flex items-center justify-center rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90">Manage my business</Link>
+              {isRejected || status === "draft" ? <Link href="/businesses/dashboard/settings" className="inline-flex items-center justify-center rounded-xl border border-[var(--color-border)] px-5 py-3 text-sm font-semibold text-[var(--color-text)]">Edit business profile</Link> : null}
+              <Link href="/businesses" className="inline-flex items-center justify-center rounded-xl border border-[var(--color-border)] px-5 py-3 text-sm font-semibold text-[var(--color-text)]">Browse businesses</Link>
+            </div>
+          </div>
+        </main>
+      );
+    }
+
     notFound();
   }
 
