@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "/businesses",
     title: "Global Business Directory | Twimzi",
-    description: "Find manufacturers, traders, wholesalers and local service providers across India. Explore business profiles and connect directly on Twimzi.",
+    description: "Find manufacturers, traders, wholesalers and local service providers worldwide. Explore business profiles and connect directly on Twimzi.",
   },
   twitter: {
     card: "summary_large_image",
