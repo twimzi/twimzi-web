@@ -100,12 +100,17 @@ export default async function CityCategoryPage({ params }: PageProps) {
   };
   const collectionSchema = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
+    "@type": "ItemList",
     name: `${categoryName} in ${city} on Twimzi`,
     description: `Public ${categoryName.toLowerCase()} business listings in ${location}.`,
     url: canonical,
     numberOfItems: businesses.length,
-    isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
+    itemListElement: businesses.map((business, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: business.business_name,
+      item: `${siteConfig.url}/businesses/${encodeURIComponent(business.slug?.trim() || business.id)}`,
+    })),
   };
 
   return (
