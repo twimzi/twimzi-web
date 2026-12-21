@@ -846,6 +846,35 @@ export default function AddBusiness() {
 
       if (!user) throw new Error("Please sign in with Google or verify your email before submitting your business.");
 
+      // One Twimzi business profile is allowed per authenticated account.
+      // Check before updating profile data or attempting business creation;
+      // the database RPC independently enforces the same rule against races.
+      if (!createdBusinessId) {
+        const { data: existingBusiness, error: existingBusinessError } = await supabase
+          .from("businesses")
+          .select("id,business_name,business_status")
+          .eq("owner_profile_id", user.id)
+          .is("deleted_at", null)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (existingBusinessError) throw existingBusinessError;
+        if (existingBusiness) {
+          const status = String(existingBusiness.business_status ?? "").toLowerCase();
+          if (status === "pending") {
+            throw new Error("Your business has already been submitted and is pending approval. Please wait for the admin decision. You cannot create another business while this listing is under review.");
+          }
+          if (status === "approved") {
+            throw new Error("Your account already has an approved business listing. You can manage your existing business from the Business Dashboard; a second listing cannot be created with the same account.");
+          }
+          if (status === "rejected") {
+            throw new Error("Your previous business listing was not approved. Please edit and resubmit the existing business from your Business Dashboard instead of creating a new one.");
+          }
+          throw new Error("Your account already has a business profile. Please continue with that existing profile from your Business Dashboard; one account can register only one business.");
+        }
+      }
+
       const profileDisplayName = contactName.trim() || user.email?.trim().toLowerCase();
       if (!profileDisplayName) throw new Error("Your account email is unavailable. Please sign in again.");
       const { error: profileUpdateError } = await supabase
