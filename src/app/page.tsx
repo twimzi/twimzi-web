@@ -16,12 +16,12 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://www.twimzi.com",
     title: "Global Business Discovery & Directory | Twimzi",
-    description: "Discover Indian manufacturers, suppliers, wholesalers and local businesses. Explore company profiles, products and services, and connect directly on Twimzi.",
+    description: "Discover manufacturers, suppliers, wholesalers and local businesses worldwide. Explore company profiles, products and services, and connect directly on Twimzi.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "B2B Marketplace India & Business Directory | Twimzi",
-    description: "Discover Indian manufacturers, suppliers, wholesalers and local businesses. Explore company profiles, products and services, and connect directly on Twimzi.",
+    title: "Global Business Discovery & Directory | Twimzi",
+    description: "Discover manufacturers, suppliers, wholesalers and local businesses worldwide. Explore company profiles, products and services, and connect directly on Twimzi.",
   },
 };
 
