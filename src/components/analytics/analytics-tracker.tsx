@@ -154,7 +154,7 @@ export function AnalyticsTracker() {
     const handleError = (event: ErrorEvent) => {
       void trackAnalyticsEvent("ux_js_error", {
         error_name: event.error?.name || "JavaScriptError",
-        error_message: (event.message || "Unhandled browser error").slice(0, 300),
+        error_message: [event.message || "Unhandled browser error", event.error instanceof Error ? event.error.stack : ""].filter(Boolean).join(" | ").slice(0, 300),
         target_path: event.filename ? (() => {
           try { return new URL(event.filename).pathname.slice(0, 200); } catch { return undefined; }
         })() : undefined,
