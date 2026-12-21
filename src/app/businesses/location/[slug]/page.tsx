@@ -12,7 +12,6 @@ type Business = {
   slug: string | null;
   description: string | null;
   business_type: string | null;
-  updated_at?: string | null;
 };
 
 type BusinessLocation = {
@@ -24,19 +23,21 @@ type BusinessLocation = {
 type PageProps = { params: Promise<{ slug: string }> };
 
 function slugPart(value: string) {
-  return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  return value.trim().toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
 function getLocationSlug(location: BusinessLocation) {
   return `${slugPart(location.city)}-${slugPart(location.state)}`;
 }
 
+function getPluralCategorySlug(value: string) {
+  const slug = slugPart(value);
+  return slug.endsWith("s") ? slug : `${slug}s`;
+}
+
 function fitLocationDescription(value: string): string {
-  const expanded = value.length < 140
-    ? `${value.replace(/[.!?]$/, "")}. Explore public profiles and contact local businesses directly through Twimzi.`
-    : value;
-  if (expanded.length <= 160) return expanded;
-  const clipped = expanded.slice(0, 159);
+  if (value.length <= 160) return value;
+  const clipped = value.slice(0, 159);
   const boundary = clipped.lastIndexOf(" ");
   return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trimEnd()}…`;
 }
@@ -45,31 +46,42 @@ async function getLocationBusinesses(slug: string) {
   const supabase = await createSupabaseServerClient();
   const normalizedSlug = slugPart(slug);
 
-  const [{ data: locationData, error: locationError }, { data: businessData, error: businessError }] =
-    await Promise.all([
-      supabase.rpc("get_public_business_locations"),
-      supabase.rpc("get_public_businesses", {
-        p_search: null,
-        p_limit: 100,
-        p_offset: 0,
-      }),
-    ]);
+  const [{ data: locationData, error: locationError }] = await Promise.all([
+    supabase.rpc("get_public_business_locations"),
+  ]);
 
   if (locationError) console.error("Failed to load public business locations:", locationError);
-  if (businessError) console.error("Failed to load public businesses for location page:", businessError);
 
   const locations = (locationData ?? []) as BusinessLocation[];
-  const businesses = (businessData ?? []) as Business[];
-  const locationByBusinessId = new Map(locations.map((item) => [item.business_id, item]));
   const matchingLocations = locations.filter((item) => getLocationSlug(item) === normalizedSlug);
   const matchingIds = new Set(matchingLocations.map((item) => item.business_id));
-  const matchedBusinesses = businesses.filter((business) => matchingIds.has(business.id));
-  const firstLocation = matchingLocations[0];
+  if (matchingIds.size === 0) return { businesses: [] as Business[], location: "" };
 
+  // Read the public directory in pages so a growing city is not silently
+  // truncated at the first 100 profiles.
+  const businesses: Business[] = [];
+  const pageSize = 100;
+  let offset = 0;
+  while (true) {
+    const { data, error } = await supabase.rpc("get_public_businesses", {
+      p_search: null,
+      p_limit: pageSize,
+      p_offset: offset,
+    });
+    if (error || !data) {
+      console.error("Failed to load public businesses for location page:", error);
+      break;
+    }
+    const batch = data as Business[];
+    businesses.push(...batch.filter((business) => matchingIds.has(business.id)));
+    if (batch.length < pageSize) break;
+    offset += pageSize;
+  }
+
+  const firstLocation = matchingLocations[0];
   return {
-    businesses: matchedBusinesses,
+    businesses,
     location: firstLocation ? `${firstLocation.city}, ${firstLocation.state}` : "",
-    locationByBusinessId,
   };
 }
 
@@ -83,26 +95,55 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const canonical = `${siteConfig.url}/businesses/location/${encodeURIComponent(slugPart(slug))}`;
   const title = `Businesses in ${location} | Twimzi`;
-  const description = `Discover local businesses, shops, manufacturers, traders, professionals and service providers in ${location} on Twimzi.`;
+  const description = fitLocationDescription(
+    `Discover ${businesses.length} public business listings in ${location}. Explore local companies, services, shops and suppliers, review their profiles and connect through Twimzi.`,
+  );
 
-  const metaTitle = title.length <= 60 ? title : `${title.slice(0, 59).trimEnd()}…`;
-  const metaDescription = fitLocationDescription(description);
   return {
-    title: metaTitle,
-    description: metaDescription,
+    title: title.length <= 60 ? title : `${title.slice(0, 59).trimEnd()}…`,
+    description,
     alternates: { canonical },
-    openGraph: { title: metaTitle, description: metaDescription, url: canonical, type: "website" },
-    twitter: { card: "summary_large_image", title: metaTitle, description: metaDescription },
+    openGraph: { title, description, url: canonical, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
 export default async function BusinessLocationPage({ params }: PageProps) {
   const { slug } = await params;
   const { businesses, location } = await getLocationBusinesses(slug);
-
   if (businesses.length < 5 || !location) notFound();
 
   const canonical = `${siteConfig.url}/businesses/location/${encodeURIComponent(slugPart(slug))}`;
+  const city = location.split(",")[0]?.trim() || location;
+  const categoryCounts = new Map<string, { label: string; slug: string; count: number }>();
+
+  for (const business of businesses) {
+    const type = business.business_type?.trim();
+    if (!type || slugPart(type) === "other") continue;
+    const categorySlug = getPluralCategorySlug(type);
+    const existing = categoryCounts.get(categorySlug);
+    if (existing) existing.count += 1;
+    else categoryCounts.set(categorySlug, { label: type, slug: categorySlug, count: 1 });
+  }
+
+  const categoryLinks = [...categoryCounts.values()]
+    .filter((category) => category.count >= 5)
+    .sort((a, b) => b.count - a.count);
+
+  const locationFaqs = [
+    {
+      question: `What businesses can I discover in ${city}?`,
+      answer: `This page brings together ${businesses.length} public business profiles currently listed on Twimzi for ${location}. The directory may include different business types, and the available profiles determine which companies appear.`,
+    },
+    {
+      question: `How can I contact a business in ${city}?`,
+      answer: "Open an individual business profile and use the contact details or enquiry options the business has made public. Confirm current availability, pricing, location and terms directly with the business.",
+    },
+    {
+      question: `Can a business in ${city} join Twimzi?`,
+      answer: "Yes. A business can submit its profile through the Add Your Business page. Submitted profiles are reviewed before they become publicly discoverable in the directory.",
+    },
+  ];
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -113,7 +154,6 @@ export default async function BusinessLocationPage({ params }: PageProps) {
       { "@type": "ListItem", position: 3, name: location, item: canonical },
     ],
   };
-
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -130,32 +170,12 @@ export default async function BusinessLocationPage({ params }: PageProps) {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `Businesses in ${location} on Twimzi`,
-    description: `Discover public business profiles in ${location} on Twimzi.`,
+    description: `Discover ${businesses.length} public business profiles in ${location} on Twimzi.`,
     url: canonical,
     numberOfItems: businesses.length,
     mainEntity: { "@type": "ItemList", itemListElement: itemListSchema.itemListElement },
     isPartOf: { "@type": "WebSite", name: "Twimzi", url: siteConfig.url },
   };
-  const categoryLinks = [
-    { label: "Manufacturers", href: "/manufacturers-in-ludhiana", types: ["manufacturer"] },
-    { label: "Traders", href: "/traders-in-ludhiana", types: ["trader", "wholesaler", "distributor"] },
-    { label: "Shops", href: "/shops-in-ludhiana", types: ["shop", "retailer", "retail store", "store"] },
-    { label: "Salons", href: "/salons-in-ludhiana", terms: ["salon", "beauty parlour", "hair studio"] },
-    { label: "Cafés", href: "/cafes-in-ludhiana", terms: ["cafe", "coffee shop", "coffee"] },
-    { label: "Boutiques", href: "/boutiques-in-ludhiana", terms: ["boutique", "fashion", "apparel"] },
-    { label: "Hotels", href: "/hotels-in-ludhiana", terms: ["hotel", "guest house", "accommodation"] },
-    { label: "Hosiery manufacturers", href: "/hosiery-manufacturers-in-ludhiana", terms: ["hosiery", "knitwear"] },
-    { label: "Bicycle-parts manufacturers", href: "/bicycle-parts-manufacturers-in-ludhiana", terms: ["bicycle", "cycle parts", "bike parts"] },
-  ].filter((category) => businesses.some((business) => {
-    const type = (business.business_type ?? "").toLowerCase();
-    const text = `${business.business_name} ${business.description ?? ""}`.toLowerCase();
-    return ("types" in category && category.types?.includes(type)) || ("terms" in category && category.terms?.some((term) => text.includes(term)));
-  }));
-  const locationFaqs = [
-    { question: "What kinds of businesses can I discover in Ludhiana?", answer: "This page lists public business profiles in Ludhiana that are available on Twimzi. Categories and listing availability depend on businesses that have submitted eligible profiles." },
-    { question: "How can I contact a business in Ludhiana?", answer: "Open a business profile and use the contact details or enquiry options the business has published. Confirm current availability, pricing and terms directly with the business." },
-    { question: "Can a Ludhiana business create a free Twimzi listing?", answer: "Yes. Businesses can submit a free profile through the Add Your Business page. Submitted profiles are subject to review before public listing." },
-  ];
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -177,18 +197,18 @@ export default async function BusinessLocationPage({ params }: PageProps) {
       </nav>
 
       <header className="mb-10 max-w-3xl">
-        <p className="text-sm font-bold uppercase tracking-widest text-[var(--color-primary)]">Explore by location</p>
+        <p className="text-sm font-bold uppercase tracking-widest text-[var(--color-primary)]">Explore businesses by location</p>
         <h1 className="twimzi-gradient-heading mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
           Businesses in {location}
         </h1>
         <p className="mt-4 text-base leading-7 text-[var(--color-text-secondary)]">
-          Discover public business profiles in {location}, including local shops, manufacturers, traders, professionals and service providers listed on Twimzi.
+          Discover local companies and service providers in {location}. Explore real public Twimzi profiles, review each business's description and connect using the contact options it provides.
         </p>
-        <p className="mt-3 text-sm text-[var(--color-text-muted)]">{businesses.length} public listings</p>
+        <p className="mt-3 text-sm text-[var(--color-text-muted)]">{businesses.length} public business listings</p>
       </header>
 
       <section aria-labelledby="location-listings-heading">
-        <h2 id="location-listings-heading" className="mb-5 text-2xl font-bold">Explore local businesses</h2>
+        <h2 id="location-listings-heading" className="mb-5 text-2xl font-bold">Explore businesses in {city}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {businesses.map((business) => {
             const href = `/businesses/${encodeURIComponent(business.slug?.trim() || business.id)}`;
@@ -204,19 +224,23 @@ export default async function BusinessLocationPage({ params }: PageProps) {
       </section>
 
       {categoryLinks.length > 0 ? (
-        <section className="mt-12" aria-labelledby="ludhiana-category-links">
-          <h2 id="ludhiana-category-links" className="text-2xl font-bold">Explore Ludhiana business categories</h2>
-          <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">Browse category directories where matching public profiles are already available. Some category pages may remain out of search indexes until they have enough useful listings.</p>
+        <section className="mt-12" aria-labelledby="location-category-links">
+          <h2 id="location-category-links" className="text-2xl font-bold">Explore business categories in {city}</h2>
+          <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">Browse categories with at least five matching public listings in this location.</p>
           <ul className="mt-4 flex flex-wrap gap-3">
             {categoryLinks.map((category) => (
-              <li key={category.href}><Link href={category.href} className="inline-flex rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-secondary)]">{category.label}</Link></li>
+              <li key={category.slug}>
+                <Link href={`/city/${encodeURIComponent(slugPart(city))}/${encodeURIComponent(category.slug)}`} className="inline-flex rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-secondary)]">
+                  {category.label} ({category.count})
+                </Link>
+              </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <section className="mt-12 max-w-4xl" aria-labelledby="ludhiana-faq">
-        <h2 id="ludhiana-faq" className="text-2xl font-bold">Frequently asked questions about businesses in Ludhiana</h2>
+      <section className="mt-12 max-w-4xl" aria-labelledby="location-faq">
+        <h2 id="location-faq" className="text-2xl font-bold">Frequently asked questions about businesses in {city}</h2>
         <div className="mt-4 divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-white px-5">
           {locationFaqs.map((item) => (
             <article key={item.question} className="py-5">
@@ -225,7 +249,7 @@ export default async function BusinessLocationPage({ params }: PageProps) {
             </article>
           ))}
         </div>
-        <Link href="/add-business" className="mt-5 inline-flex font-semibold text-[var(--color-primary)] underline">Create a free business listing</Link>
+        <Link href="/add-business" className="mt-5 inline-flex font-semibold text-[var(--color-primary)] underline">Add your business in {city}</Link>
       </section>
 
       <p className="mt-8 text-sm text-[var(--color-text-muted)]">
