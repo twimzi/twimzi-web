@@ -76,7 +76,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical },
-    openGraph: { type: "website", url: canonical, title, description },
+    openGraph: { type: "website", url: canonical, title, description },\n    twitter: { card: "summary_large_image", title, description },\n    robots: { index: true, follow: true },
   };
 }
 
