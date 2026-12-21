@@ -218,11 +218,11 @@ export function Header() {
   if (pathname === "/homepage-preview") {
     return (
       <header className="sticky top-0 z-50 border-b border-[#EAE7E1] bg-[#FAF9F6]/95 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-[68px] max-w-7xl items-center gap-3 px-4 sm:px-8 lg:px-10">
+        <div className="mx-auto flex min-h-[68px] w-full max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <Link href="/homepage-preview" aria-label="Twimzi preview home" onClick={closeMenus} className="shrink-0">
             <Image src="/twimzi-logo.png" alt="Twimzi" width={160} height={140} priority className="h-12 w-auto object-contain sm:h-14" />
           </Link>
-          <button type="button" onClick={() => setIsMobileMenuOpen((open) => !open)} aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E5E0D8] text-[#17233F] hover:bg-white xl:hidden">
+          <button type="button" onClick={() => setIsMobileMenuOpen((open) => !open)} aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5E0D8] text-[#17233F] hover:bg-white xl:hidden">
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
           <nav aria-label="Main navigation" className="ml-auto hidden min-w-0 items-center justify-end gap-1 xl:flex">
@@ -236,22 +236,19 @@ export function Header() {
               <Link href="/blog" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Blog</Link>
               <Link href="/news" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Business News</Link>
           </nav>
-          <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-3">
-            {!isSessionLoading && (
-              isAuthenticated ? profileMenu : (
-                <Link href="/login" onClick={closeMenus} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[#D8D3CB] bg-white px-4 text-xs font-semibold text-[#17233F] transition hover:border-[#6D28D9] hover:text-[#6D28D9] sm:px-5 sm:text-sm">
-                  Log in
-                </Link>
-              )
-            )}
-            <Link href="/add-business/" onClick={closeMenus} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#6D28D9] to-[#06B6D4] px-4 text-xs font-semibold text-white sm:px-5 sm:text-sm">
-              <span className="hidden sm:inline">Register your business free</span><span className="sm:hidden">Register free</span>
-            </Link>
-          </div>
 
-          {searchAction}
-          {messagesAction}
-          {!isSessionLoading && (isAuthenticated ? listingAction : profileMenu)}
+          <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
+            {searchAction}
+            {messagesAction}
+            {!isSessionLoading && (isAuthenticated ? <>{listingAction}{profileMenu}</> : (
+              <>
+                <Link href="/login" onClick={closeMenus} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full border border-[#D8D3CB] bg-white px-3 text-xs font-semibold text-[#17233F] sm:px-4 sm:text-sm">Log in</Link>
+                <Link href="/add-business/" onClick={closeMenus} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#0D9488] to-[#F97316] px-3 text-xs font-semibold text-white sm:px-4 sm:text-sm">
+                  <span className="sm:hidden">Register</span><span className="hidden sm:inline">Register free</span>
+                </Link>
+              </>
+            ))}
+          </div>
         </div>
         {isMobileMenuOpen && (
           <nav aria-label="Mobile main navigation" className="border-t border-[#EAE7E1] bg-[#FAF9F6] px-4 py-3 shadow-lg xl:hidden">
