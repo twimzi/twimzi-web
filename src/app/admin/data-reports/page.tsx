@@ -92,7 +92,7 @@ export default function AdminDataReportsPage() {
       } else {
         const result: Row[] = [];
         for (let offset = 0; offset < MAX_ROWS; offset += PAGE_SIZE) {
-          const args: Record<string, unknown> = { p_search: null, p_limit: PAGE_SIZE, p_offset: offset };
+          const args: Record<string, unknown> = { p_search: null, p_limit: PAGE_SIZE, p_offset: offset };\n          if (type === "businesses") args.p_status = null;
           if (type === "products" || type === "services") args.p_business_id = null;
           const { data, error: rpcError } = await supabase.rpc(selected.rpc, args);
           if (rpcError) throw rpcError;
