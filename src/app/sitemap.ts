@@ -155,7 +155,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const imageUrl = getSitemapImageUrl(post.featured_image_url);
         blogPages.push({
           url: `${siteConfig.url}/news/${encodeURIComponent(post.slug)}`,
-          lastModified: Number.isNaN(modified.getTime()) ? now : modified,
+          ...(modifiedValue && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
           changeFrequency: "daily",
           priority: 0.7,
           ...(imageUrl ? { images: [imageUrl] } : {}),
@@ -228,7 +228,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           const modified = modifiedValue ? new Date(modifiedValue) : now;
           catalog.destination.push({
             url: `${siteConfig.url}${catalog.route}${encodeURIComponent(slug)}`,
-            lastModified: Number.isNaN(modified.getTime()) ? now : modified,
+            ...(modifiedValue && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
             changeFrequency: "weekly",
             priority: 0.65,
           });
