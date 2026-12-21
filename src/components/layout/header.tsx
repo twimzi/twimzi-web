@@ -248,6 +248,9 @@ export function Header() {
           <button type="button" onClick={() => setIsMobileMenuOpen((open) => !open)} aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E5E0D8] text-[#17233F] hover:bg-white xl:hidden">
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
+          {searchAction}
+          {messagesAction}
+          {!isSessionLoading && (isAuthenticated ? listingAction : profileMenu)}
         </div>
         {isMobileMenuOpen && (
           <nav aria-label="Mobile main navigation" className="border-t border-[#EAE7E1] bg-[#FAF9F6] px-4 py-3 shadow-lg xl:hidden">
@@ -299,9 +302,6 @@ export function Header() {
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 xl:hidden">
-          {searchAction}
-          {messagesAction}
-          {!isSessionLoading && (isAuthenticated ? listingAction : profileMenu)}
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen((open) => !open)}
