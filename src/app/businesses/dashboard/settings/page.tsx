@@ -337,6 +337,11 @@ export default function BusinessSettingsPage() {
         throw new Error("Your session has expired. Please sign in again.");
       }
 
+      const normalizedHandle = form.public_handle.trim().toLowerCase().replace(/\\s+/g, "-");
+      if (normalizedHandle && !/^[a-z0-9_-]{3,30}$/.test(normalizedHandle)) {
+        throw new Error("Public handle must be 3–30 characters using lowercase letters, numbers, hyphens or underscores.");
+      }
+
       const establishedYear = form.established_year.trim()
         ? Number(form.established_year.trim())
         : null;
@@ -366,7 +371,7 @@ export default function BusinessSettingsPage() {
           established_year: establishedYear,
           gst_number: form.gst_number.trim() || null,
           pan_number: form.pan_number.trim() || null,
-          public_handle: form.public_handle.trim() || null,
+          public_handle: normalizedHandle || null,
           keywords: parseList(form.keywords),
           hashtags: parseHashtags(form.hashtags),
           updated_by: user.id,
