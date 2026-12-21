@@ -15,7 +15,7 @@ const REPORTS: { value: ReportType; label: string; description: string; rpc: str
   { value: "registrations", label: "Registration & acquisition", description: "Registration CRM records with source, medium, campaign, pipeline and recorded activity.", rpc: "admin_registration_intelligence" },
 ];
 
-const PAGE_SIZE = 500;
+const PAGE_SIZE = 100; // Matches the strictest catalogue RPC page cap.
 const MAX_ROWS = 10000;
 
 function csvCell(value: unknown): string {
@@ -41,16 +41,30 @@ function downloadCsv(rows: Row[], filename: string) {
 
 function flattenRegistrationPayload(payload: unknown): Row[] {
   if (!payload || typeof payload !== "object") return [];
-  const data = payload as { users?: Row[] };
-  return (data.users ?? []).map((user) => ({
+  const data = payload as { users?: Row[]; anonymous_sessions?: Row[] };
+  const users = (data.users ?? []).map((user) => ({
     ...user,
+    report_record_type: "registered_user",
+    registration_activity_at: user.first_registration_at ?? user.created_at ?? null,
     businesses: user.businesses ?? [],
     recent_events: user.recent_events ?? [],
   }));
+  const anonymousSessions = (data.anonymous_sessions ?? []).map((session) => ({
+    ...session,
+    report_record_type: "anonymous_registration_session",
+    profile_id: null,
+    full_name: "Anonymous visitor",
+    created_at: session.first_seen ?? null,
+    registration_activity_at: session.first_seen ?? null,
+    registered_at: null,
+    businesses: [],
+    recent_events: session.event_history ?? [],
+  }));
+  return [...users, ...anonymousSessions];
 }
 
 function dateInRange(row: Row, from: string, to: string) {
-  const raw = row.created_at ?? row.registered_at ?? row.first_registration_at;
+  const raw = row.registration_activity_at ?? row.first_registration_at ?? row.first_seen ?? row.created_at ?? row.registered_at;
   if (!raw) return !from && !to;
   const timestamp = new Date(String(raw)).getTime();
   if (!Number.isFinite(timestamp)) return !from && !to;
