@@ -202,7 +202,7 @@ export default async function BusinessLocationPage({ params }: PageProps) {
           Businesses in {location}
         </h1>
         <p className="mt-4 text-base leading-7 text-[var(--color-text-secondary)]">
-          Discover local companies and service providers in {location}. Explore real public Twimzi profiles, review each business's description and connect using the contact options it provides.
+          Discover local companies and service providers in {location}. Explore real public Twimzi profiles, review each business&apos;s description and connect using the contact options it provides.
         </p>
         <p className="mt-3 text-sm text-[var(--color-text-muted)]">{businesses.length} public business listings</p>
       </header>
