@@ -222,6 +222,9 @@ export function Header() {
           <Link href="/homepage-preview" aria-label="Twimzi preview home" onClick={closeMenus} className="shrink-0">
             <Image src="/twimzi-logo.png" alt="Twimzi" width={160} height={140} priority className="h-12 w-auto object-contain sm:h-14" />
           </Link>
+          <button type="button" onClick={() => setIsMobileMenuOpen((open) => !open)} aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E5E0D8] text-[#17233F] hover:bg-white xl:hidden">
+            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
           <nav aria-label="Main navigation" className="ml-auto hidden min-w-0 items-center justify-end gap-1 xl:flex">
               <Link href="/explore" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Discover</Link>
               <Link href="/businesses" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Businesses</Link>
@@ -245,9 +248,7 @@ export function Header() {
               <span className="hidden sm:inline">Register your business free</span><span className="sm:hidden">Register free</span>
             </Link>
           </div>
-          <button type="button" onClick={() => setIsMobileMenuOpen((open) => !open)} aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E5E0D8] text-[#17233F] hover:bg-white xl:hidden">
-            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+
           {searchAction}
           {messagesAction}
           {!isSessionLoading && (isAuthenticated ? listingAction : profileMenu)}
