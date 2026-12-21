@@ -10,7 +10,7 @@ const sections = [
   ["Overview", [["Dashboard", "/admin/dashboard"]]],
   ["Business", [["Businesses", "/admin/businesses"], ["Products", "/admin/products"], ["Services", "/admin/services"], ["Categories", "/admin/categories"]]],
   ["Community", [["Posts", "/admin/posts"], ["Community", "/admin/community"], ["Reports", "/admin/reports"], ["Moderation", "/admin/moderation"]]],
-  ["Growth", [["Analytics", "/admin/analytics"], ["User Experience Monitor", "/admin/user-experience"], ["Analytics Integrations", "/admin/integrations"], ["SEO", "/admin/seo"], ["Growth Dashboard", "/admin/growth"], ["Registration CRM", "/admin/registrations"], ["Featured", "/admin/featured"], ["Offers", "/admin/offers"], ["Blog", "/admin/blog"], ["Business News", "/admin/news"]]],
+  ["Growth", [["Analytics", "/admin/analytics"], ["User Experience Monitor", "/admin/user-experience"], ["Analytics Integrations", "/admin/integrations"], ["SEO", "/admin/seo"], ["Growth Dashboard", "/admin/growth"], ["Registration CRM", "/admin/registrations"], ["Data Reports", "/admin/data-reports"], ["Featured", "/admin/featured"], ["Offers", "/admin/offers"], ["Blog", "/admin/blog"], ["Business News", "/admin/news"]]],
   ["Users", [["Users", "/admin/users"], ["Roles & Permissions", "/admin/roles"]]],
   ["System", [["Notifications", "/admin/notifications"], ["Contact Data Bank", "/admin/contacts"], ["Contact & Support Inbox", "/admin/support-inbox"], ["Lead Generator", "/admin/lead-generator"], ["WhatsApp Messages", "/admin/whatsapp-messages"], ["Email Marketing", "/admin/email-messages"], ["Media", "/admin/media"], ["Settings", "/admin/settings"], ["Audit Logs", "/admin/audit-logs"]]],
 ] as const;

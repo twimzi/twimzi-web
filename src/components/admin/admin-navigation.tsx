@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity, BarChart3, Bell, BookOpen, BriefcaseBusiness, Building2, ChartNoAxesCombined,
-  CircleHelp, ClipboardList, FileText, Flag, FolderKanban, Gauge, Image, LayoutDashboard,
+  CircleHelp, ClipboardList, FileText, FileSpreadsheet, Flag, FolderKanban, Gauge, Image, LayoutDashboard,
   Mail, MessageCircle, MessageSquare, Package, Search, Settings, ShieldCheck, Sparkles,
   Tag, Users, Wrench, Zap
 } from "lucide-react";
@@ -18,7 +18,7 @@ const iconByPath: Record<string, ComponentType<{ size?: number; strokeWidth?: nu
   "/admin/services": Wrench, "/admin/categories": FolderKanban, "/admin/posts": MessageSquare,
   "/admin/community": MessageCircle, "/admin/reports": Flag, "/admin/moderation": ShieldCheck,
   "/admin/analytics": BarChart3, "/admin/user-experience": Activity, "/admin/integrations": Zap,
-  "/admin/seo": Search, "/admin/growth": ChartNoAxesCombined, "/admin/registrations": ClipboardList,
+  "/admin/seo": Search, "/admin/growth": ChartNoAxesCombined, "/admin/registrations": ClipboardList, "/admin/data-reports": FileSpreadsheet,
   "/admin/featured": Sparkles, "/admin/offers": Tag, "/admin/blog": BookOpen, "/admin/news": FileText,
   "/admin/users": Users, "/admin/roles": ShieldCheck, "/admin/notifications": Bell,
   "/admin/contacts": BriefcaseBusiness, "/admin/support-inbox": CircleHelp,
