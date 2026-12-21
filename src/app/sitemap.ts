@@ -79,12 +79,19 @@ function slugPart(value: string): string {
   return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
+function canonicalCity(value: string): string {
+  const normalized = value.trim().toLowerCase().replace(/\s+/g, " ");
+  if (normalized === "bengaluru") return "Bangalore";
+  if (normalized === "ludhiana") return "Ludhiana";
+  return value.trim().replace(/\s+/g, " ");
+}
+
 function getCategorySlug(category: PublicCategory): string {
   return slugPart(category.slug?.trim() || category.category_name);
 }
 
 function getLocationSlug(location: BusinessLocation): string {
-  return `${slugPart(location.city)}-${slugPart(location.state)}`;
+  return `${slugPart(canonicalCity(location.city))}-${slugPart(location.state)}`;
 }
 
 function getPluralCategorySlug(value: string): string {
@@ -293,7 +300,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       for (const item of candidates) {
         if (!item.city?.trim() || !item.business_type?.trim()) continue;
         if (slugPart(item.business_type) === "other") continue;
-        const city = slugPart(item.city);
+        const city = slugPart(canonicalCity(item.city));
         const category = getPluralCategorySlug(item.business_type);
         const key = `${city}/${category}`;
         const existing = cityCategoryCounts.get(key);
