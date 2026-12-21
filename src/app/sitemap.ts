@@ -119,7 +119,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   };
   const staticPages: MetadataRoute.Sitemap = [...new Set(routes)].map((route) => ({
     url: `${siteConfig.url}${route}`,
-    lastModified: now,
     changeFrequency: highPriorityRoutes.has(route) ? "daily" : "monthly",
     priority: route === "/" ? 1 : route === "/hi" || route === "/pa" ? 0.8 : highPriorityRoutes.has(route) ? 0.8 : 0.5,
     ...(route === "/" || route === "/hi" || route === "/pa" ? { alternates: { languages: languageAlternates } } : {}),
@@ -181,7 +180,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const imageUrl = getSitemapImageUrl(post.featured_image_url);
         blogPages.push({
           url: `${siteConfig.url}/blog/${encodeURIComponent(post.slug)}`,
-          lastModified: Number.isNaN(modified.getTime()) ? now : modified,
+          ...(modifiedValue && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
           changeFrequency: "monthly",
           priority: 0.65,
           ...(imageUrl ? { images: [imageUrl] } : {}),
@@ -258,10 +257,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       for (const business of businesses) {
         const identifier = business.slug?.trim() || business.id;
         if (identifier) {
-          const modified = business.updated_at ? new Date(business.updated_at) : now;
+          const modified = business.updated_at ? new Date(business.updated_at) : null;
           businessPages.push({
             url: `${siteConfig.url}/businesses/${encodeURIComponent(identifier)}`,
-            lastModified: Number.isNaN(modified.getTime()) ? now : modified,
+            ...(modified && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
             changeFrequency: "weekly",
             priority: 0.7,
           });
@@ -340,7 +339,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (!error && data && data.length >= 5) {
           categoryPages.push({
             url: `${siteConfig.url}/businesses/category/${encodeURIComponent(slug)}`,
-            lastModified: now,
             changeFrequency: "weekly",
             priority: 0.6,
           });
@@ -356,7 +354,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (isSeoDirectoryIndexable(page, listingCount)) {
       seoLandingPages.push({
         url: `${siteConfig.url}/${page.slug}`,
-        lastModified: now,
         changeFrequency: "weekly",
         priority: 0.65,
       });
@@ -367,7 +364,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((item) => item.count >= 5)
     .map((item) => ({
       url: `${siteConfig.url}/city/${encodeURIComponent(item.city)}/${encodeURIComponent(item.category)}`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.65,
     }));
@@ -376,14 +372,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter(([, count]) => count >= 5)
     .map(([slug]) => ({
       url: `${siteConfig.url}/businesses/location/${encodeURIComponent(slug)}`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.6,
     }));
 
   const platformPages: MetadataRoute.Sitemap = platformCapabilities.map((capability) => ({
     url: `${siteConfig.url}/platform/${encodeURIComponent(capability.slug)}`,
-    lastModified: now,
     changeFrequency: "monthly",
     priority: 0.7,
   }));
