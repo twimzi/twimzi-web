@@ -596,7 +596,7 @@ export default async function BusinessesPage({
                 if (existing) existing.count += 1;
                 else locations.set(slug, { label: `${city}, ${state}`, slug, count: 1 });
               }
-              const populatedLocations = [...locations.values()].filter((location) => location.count >= 2).slice(0, 8);
+              const populatedLocations = [...locations.values()].filter((location) => location.count >= 5).sort((a, b) => b.count - a.count).slice(0, 12);
               return populatedLocations.length > 0 ? (
                 <div className="mt-5">
                   <h3 className="text-sm font-semibold text-[var(--color-text-secondary)]">Locations with public listings</h3>
