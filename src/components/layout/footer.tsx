@@ -12,6 +12,7 @@ const discoverLinks = [
   { label: "Explore", href: "/explore" },
   { label: "Twimzi Platform", href: "/platform" },
   { label: "Businesses", href: "/businesses" },
+  { label: "Global B2B Directory", href: "/b2b" },
   { label: "Products", href: "/products" },
   { label: "Business Calculators", href: "/tools/calculators" },
   { label: "Services", href: "/services" },
@@ -97,7 +98,7 @@ export function Footer() {
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:px-10">
           <div>
             <Link href="/homepage-preview" aria-label="Twimzi preview home" className="inline-flex"><Image src="/twimzi-logo.png" alt="Twimzi" width={180} height={156} className="h-14 w-auto object-contain" /></Link>
-            <p className="mt-4 max-w-xs text-sm leading-6 text-[#657084]">Discover local businesses and help customers find what they need worldwide.</p>
+            <p className="mt-4 max-w-xs text-sm leading-6 text-[#657084]">Global B2B and local-business discovery for manufacturers, traders, wholesalers, distributors, shops and service providers.</p>
             <a href="mailto:support@twimzi.com" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#6D28D9]"><Mail className="h-4 w-4"/>support@twimzi.com</a>
           </div>
           <div><h2 className="text-sm font-bold">Discover</h2><ul className="mt-4 space-y-3 text-sm text-[#657084]">{discoverLinks.map((item)=><li key={item.href}><Link href={item.href} className="hover:text-[#6D28D9]">{item.label}</Link></li>)}</ul></div>
@@ -127,7 +128,7 @@ export function Footer() {
             </Link>
 
             <p className="mt-4 max-w-xs text-sm leading-7 text-slate-300">
-              Global local-business discovery platform and B2B directory. Discover businesses, manufacturers, suppliers and services worldwide.
+              Global B2B and local-business discovery platform for manufacturers, traders, wholesalers, distributors, shops and service providers worldwide.
             </p>
 
             <a
