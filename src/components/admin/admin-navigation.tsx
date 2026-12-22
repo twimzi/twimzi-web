@@ -2,7 +2,7 @@
 
 import type { ComponentType } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Activity, BarChart3, Bell, BookOpen, BriefcaseBusiness, Building2, ChartNoAxesCombined,
   CircleHelp, ClipboardList, FileText, FileSpreadsheet, Flag, FolderKanban, Gauge, Image, LayoutDashboard,
@@ -14,7 +14,7 @@ type AdminSection = readonly [string, readonly (readonly [string, string])[]];
 type Props = { sections: readonly AdminSection[]; mobile?: boolean };
 
 const iconByPath: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
-  "/admin/dashboard": LayoutDashboard, "/admin/businesses": Building2, "/admin/businesses/pending": ClipboardList, "/admin/products": Package,
+  "/admin/dashboard": LayoutDashboard, "/admin/businesses": Building2, "/admin/products": Package,
   "/admin/services": Wrench, "/admin/categories": FolderKanban, "/admin/posts": MessageSquare,
   "/admin/community": MessageCircle, "/admin/reports": Flag, "/admin/moderation": ShieldCheck,
   "/admin/analytics": BarChart3, "/admin/user-experience": Activity, "/admin/integrations": Zap,
@@ -29,17 +29,21 @@ const iconByPath: Record<string, ComponentType<{ size?: number; strokeWidth?: nu
 
 export default function AdminNavigation({ sections, mobile = false }: Props) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const content = sections.map(([title, items]) => (
     <section className="twimzi-admin-nav-section" key={title}>
       <p className="twimzi-admin-nav-heading">{title}</p>
       <div className="mt-2 space-y-1">
         {items.map(([label, href]) => {
-          const active = pathname === href || (
-            href !== "/admin/dashboard" &&
-            href !== "/admin/businesses" &&
-            pathname.startsWith(href + "/")
+          const [hrefPath, hrefQuery] = href.split("?");
+          const expectedStatus = hrefQuery ? new URLSearchParams(hrefQuery).get("status") : null;
+          const isBusinessList = hrefPath === "/admin/businesses";
+          const active = pathname === hrefPath && (
+            expectedStatus
+              ? searchParams.get("status") === expectedStatus
+              : !isBusinessList || searchParams.get("status") !== "pending"
           );
-          const Icon = iconByPath[href] ?? LayoutDashboard;
+          const Icon = iconByPath[hrefPath] ?? LayoutDashboard;
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined}
               className={`twimzi-admin-nav-link ${active ? "is-active" : ""}`}>
