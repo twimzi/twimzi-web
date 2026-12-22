@@ -26,23 +26,37 @@ import { PageHero } from "@/components/ui/page-hero";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
-  title: "Global Business Directory: Find Local Businesses | Twimzi",
-  description:
-    "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.",
-  alternates: { canonical: "/businesses" },
-  openGraph: {
-    type: "website",
-    url: "/businesses",
-    title: "Global Business Directory | Twimzi",
-    description: "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.",
-  },
-  twitter: {
-    card: "summary_large_image",
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const isUnfilteredArchive = !params.q?.trim() && !params.category && !params.city;
+  const canonical = page > 1 && isUnfilteredArchive
+    ? `/businesses?page=${page}`
+    : "/businesses";
+  const description =
+    "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.";
+
+  return {
     title: "Global Business Directory: Find Local Businesses | Twimzi",
-    description: "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.",
-  },
-};
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      url: canonical,
+      title: "Global Business Directory | Twimzi",
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Global Business Directory: Find Local Businesses | Twimzi",
+      description,
+    },
+  };
+}
 
 type SearchParams = {
   q?: string;
