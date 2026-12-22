@@ -42,6 +42,8 @@ type Business = {
   review_reason?: string | null;
 };
 
+type BusinessSeoTags = { keywords: string[]; hashtags: string[] };
+
 type BusinessLocation = {
   address_line_1: string;
   address_line_2: string | null;
@@ -663,7 +665,7 @@ export default async function BusinessDetailPage({
     notFound();
   }
 
-  const [media, gallery, products, services, offers, posts, locationResult, relatedResult] = await Promise.all([
+  const [media, gallery, products, services, offers, posts, locationResult, relatedResult, seoTagsResult] = await Promise.all([
     getBusinessMedia(business.id),
     getBusinessGallery(business.id),
     getProducts(business.id),
@@ -681,8 +683,15 @@ export default async function BusinessDetailPage({
         p_offset: 0,
       }),
     ),
+    createSupabaseServerClient().then((client) =>
+      client.rpc("get_public_business_seo_tags", { p_business_id: business.id }),
+    ),
   ]);
 
+  const seoTags = (seoTagsResult.data?.[0] ?? { keywords: [], hashtags: [] }) as BusinessSeoTags;
+  const businessKeywords = Array.isArray(seoTags.keywords)
+    ? [...new Set(seoTags.keywords.map((value) => value.trim()).filter(Boolean))].slice(0, 20)
+    : [];
   const businessLocation = (locationResult.data?.[0] ?? null) as BusinessLocation | null;
   const relatedBusinesses = ((relatedResult.data ?? []) as RelatedBusiness[])
     .filter((item) => {
@@ -1099,6 +1108,18 @@ export default async function BusinessDetailPage({
                   {business.description ||
                     "This business has not added a description yet."}
                 </p>
+                {businessKeywords.length > 0 ? (
+                  <div className="mt-6 border-t border-[var(--color-border)] pt-5">
+                    <h3 className="text-sm font-semibold text-[var(--color-text)]">Products, services &amp; specialties</h3>
+                    <ul className="mt-3 flex flex-wrap gap-2" aria-label={`Products, services and specialties offered by ${business.business_name}`}>
+                      {businessKeywords.map((keyword) => (
+                        <li key={keyword} className="rounded-full border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-secondary)]">
+                          {keyword}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </section>
             )}
 
