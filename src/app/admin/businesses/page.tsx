@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { BusinessActions } from "@/components/admin/business-actions";
 import { BusinessReviewActions } from "@/components/admin/business-review-actions";
+import { BusinessSpamActions } from "@/components/admin/business-spam-actions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type PageProps = {
@@ -46,6 +47,7 @@ const STATUSES = [
   "approved",
   "rejected",
   "suspended",
+  "spam",
 ] as const;
 
 function statusClass(status: string | null) {
@@ -58,6 +60,8 @@ function statusClass(status: string | null) {
       return "border-red-200 bg-red-50 text-red-700";
     case "suspended":
       return "border-slate-300 bg-slate-100 text-slate-700";
+    case "spam":
+      return "border-rose-300 bg-rose-50 text-rose-700";
     default:
       return "border-[var(--color-border)] bg-[var(--color-surface-soft)] text-[var(--color-text-secondary)]";
   }
@@ -363,12 +367,20 @@ export default async function AdminBusinesses({
               )}
             </div>
 
+            <div className="flex flex-wrap gap-2">
+            <Link
+              href="/admin/businesses?status=spam"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-bold text-rose-700 hover:bg-rose-100"
+            >
+              Spam Folder
+            </Link>
             <Link
               href="/admin/businesses?status=pending"
               className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-700 hover:bg-amber-100"
             >
               Review Pending
             </Link>
+            </div>
           </div>
 
           <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white shadow-[var(--shadow-sm)]">
@@ -471,12 +483,15 @@ export default async function AdminBusinesses({
                             >
                               Manage
                             </Link>
-                            <BusinessActions
-                              business={business}
-                              onUpdate={updateBusiness}
-                              onDelete={deleteBusiness}
-                            />
+                            {business.business_status !== "spam" ? (
+                              <BusinessActions
+                                business={business}
+                                onUpdate={updateBusiness}
+                                onDelete={deleteBusiness}
+                              />
+                            ) : null}
                             <BusinessReviewActions businessId={business.id} status={business.business_status} />
+                            <BusinessSpamActions businessId={business.id} isSpam={business.business_status === "spam"} />
                           </div>
                         </td>
                       </tr>
