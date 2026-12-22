@@ -160,6 +160,7 @@ export default function AddBusiness() {
 
   async function sendEmailOtp() {
     const email = authEmail.trim().toLowerCase();
+    if (isBlockedFyiEmail(email)) { setErrorMessage(BLOCKED_FYI_EMAIL_MESSAGE); return; }
     if (!termsAccepted) { setErrorMessage("Please accept the Terms & Conditions and Privacy Policy before continuing."); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErrorMessage("Enter a valid email address."); return; }
     setOtpLoading(true); setErrorMessage(""); setMessage("");
@@ -1739,6 +1740,7 @@ export default function AddBusiness() {
                     setErrorMessage(""); setMessage("");
                     if (currentStep === 2) {
                       if (!businessName.trim() || !businessType.trim() || !phone.trim() || !contactEmail.trim()) { setErrorMessage("Please complete the required business details before continuing."); return; }
+                      if (isBlockedFyiEmail(contactEmail) || isBlockedFyiEmail(authUser?.email ?? "")) { setErrorMessage(BLOCKED_FYI_EMAIL_MESSAGE); return; }
                       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) { setErrorMessage("Enter a valid contact email address."); return; }
                       const digits = phone.replace(/\D/g, "");
                       if (digits.length < 7 || digits.length > 15) { setErrorMessage("Enter a valid business phone number."); return; }
