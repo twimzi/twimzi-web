@@ -130,6 +130,11 @@ function getBusinessHref(business: Business) {
     : `/businesses/${business.id}`;
 }
 
+function isFeaturedPlacementActive(business: Business): boolean {
+  return business.is_featured &&
+    (!business.featured_until || Date.parse(business.featured_until) > Date.now());
+}
+
 function getLocation(business: Business) {
   return [business.city, business.state]
     .filter((value) => value?.trim())
@@ -295,7 +300,7 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
             )}
           </div>
 
-          {business.is_featured && (!business.featured_until || new Date(business.featured_until).getTime() > Date.now()) ? (
+          {isFeaturedPlacementActive(business) ? (
             <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent)] px-3 py-1.5 text-xs font-bold text-white shadow-[var(--shadow-accent)]">
               <Sparkles className="h-3.5 w-3.5" />
               Featured
@@ -395,6 +400,12 @@ export default async function BusinessesPage({
   ]);
 
   const categories = (categoriesResult.data ?? []) as Category[];
+  const sortedCategories = [...categories].sort(
+    (a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999),
+  );
+  const selectedCategory = sortedCategories.find(
+    (category) => category.id === categoryId,
+  );
   const categoryError = Boolean(categoryId && businessesResult.error);
   const businesses = (businessesResult.data ?? []) as Business[];
   const hasNextPage = businesses.length > pageSize;
