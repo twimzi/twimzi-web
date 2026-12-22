@@ -14,11 +14,11 @@ export const metadata: Metadata = {
     type: "website",
     url: "/about",
     title: "About Twimzi | Global Business Discovery Platform",
-    description: "Meet Twimzi, an Indian local-business discovery platform and B2B directory operated by Fateh Globalink in Ludhiana, Punjab. Explore how it works.",
+    description: "Meet Twimzi, a global local-business discovery platform operated by Fateh Globalink from Ludhiana, Punjab, India. Explore how businesses and customers connect.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Twimzi | Indian Business Directory",
+    title: "About Twimzi | Global Business Discovery Platform",
     description:
       "Learn about Twimzi, its global business-discovery mission, Ludhiana base, founder and how the platform works.",
   },
