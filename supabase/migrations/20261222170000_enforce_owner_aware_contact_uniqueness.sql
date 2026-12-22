@@ -21,21 +21,28 @@ begin
     v_email := nullif(lower(btrim(coalesce(new.email, ''))), '');
     v_phone := nullif(regexp_replace(coalesce(new.phone, ''), '[^0-9]', '', 'g'), '');
 
-    if tg_op = 'UPDATE'
-       and v_email is not distinct from nullif(lower(btrim(coalesce(old.email, ''))), '')
-       and v_phone is not distinct from nullif(regexp_replace(coalesce(old.phone, ''), '[^0-9]', '', 'g'), '') then
-      return new;
+    if tg_op = 'UPDATE' then
+      if v_email is not distinct from nullif(lower(btrim(coalesce(old.email, ''))), '') then
+        v_email := null;
+      end if;
+      if v_phone is not distinct from nullif(regexp_replace(coalesce(old.phone, ''), '[^0-9]', '', 'g'), '') then
+        v_phone := null;
+      end if;
+      if v_email is null and v_phone is null then return new; end if;
     end if;
   elsif tg_table_name = 'businesses' then
     v_owner_id := new.owner_profile_id;
     v_email := nullif(lower(btrim(coalesce(new.email, ''))), '');
     v_phone := nullif(regexp_replace(coalesce(new.phone, ''), '[^0-9]', '', 'g'), '');
 
-    if tg_op = 'UPDATE'
-       and v_owner_id is not distinct from old.owner_profile_id
-       and v_email is not distinct from nullif(lower(btrim(coalesce(old.email, ''))), '')
-       and v_phone is not distinct from nullif(regexp_replace(coalesce(old.phone, ''), '[^0-9]', '', 'g'), '') then
-      return new;
+    if tg_op = 'UPDATE' and v_owner_id is not distinct from old.owner_profile_id then
+      if v_email is not distinct from nullif(lower(btrim(coalesce(old.email, ''))), '') then
+        v_email := null;
+      end if;
+      if v_phone is not distinct from nullif(regexp_replace(coalesce(old.phone, ''), '[^0-9]', '', 'g'), '') then
+        v_phone := null;
+      end if;
+      if v_email is null and v_phone is null then return new; end if;
     end if;
   else
     raise exception 'Contact uniqueness trigger attached to unsupported table %', tg_table_name;
