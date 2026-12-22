@@ -356,66 +356,48 @@ export default async function BusinessesPage({
   const pageSize = 24;
   const pageNumber = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
   const offset = (pageNumber - 1) * pageSize;
-  const queryLimit = city ? 1000 : pageSize + 1;
-
+  const queryLimit = pageSize + 1;
+  const citySearch = city.split(",")[0]?.trim() || city;
   const supabase = await createSupabaseServerClient();
+
+  const businessQuery = categoryId && city
+    ? supabase.rpc("get_public_businesses_by_category_and_location", {
+        p_category_id: categoryId,
+        p_search: search || null,
+        p_location: citySearch,
+        p_limit: queryLimit,
+        p_offset: offset,
+      })
+    : categoryId
+      ? supabase.rpc("get_public_businesses_by_category", {
+          p_category_id: categoryId,
+          p_search: search || null,
+          p_limit: queryLimit,
+          p_offset: offset,
+        })
+      : city
+        ? supabase.rpc("get_public_businesses_with_location", {
+            p_search: search || null,
+            p_location: citySearch,
+            p_limit: queryLimit,
+            p_offset: offset,
+          })
+        : supabase.rpc("get_public_businesses", {
+            p_search: search || null,
+            p_limit: queryLimit,
+            p_offset: offset,
+          });
 
   const [categoriesResult, businessesResult] = await Promise.all([
     supabase.rpc("get_public_categories"),
-    supabase.rpc("get_public_businesses", {
-      p_search: search || null,
-      p_limit: queryLimit,
-      p_offset: city ? 0 : offset,
-    }),
+    businessQuery,
   ]);
 
   const categories = (categoriesResult.data ?? []) as Category[];
-  let businesses = (businessesResult.data ?? []) as Business[];
-  let hasNextPage = businesses.length > pageSize;
-  let categoryError = false;
-
-  const sortedCategories = [...categories].sort(
-    (a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999),
-  );
-
-  const selectedCategory = sortedCategories.find(
-    (category) => category.id === categoryId,
-  );
-
-  if (categoryId) {
-    const categoryResult = await supabase.rpc(
-      "get_public_businesses_by_category",
-      {
-        p_category_id: categoryId,
-        p_search: search || null,
-        p_limit: queryLimit,
-        p_offset: city ? 0 : offset,
-      },
-    );
-
-    if (categoryResult.error) {
-      categoryError = true;
-      businesses = [];
-    } else if (categoryResult.data) {
-      businesses = categoryResult.data as Business[];
-      hasNextPage = businesses.length > pageSize;
-    }
-  }
-
-  if (city) {
-    const { data: locationRows } = await supabase.rpc("get_public_business_locations");
-    const matchingBusinessIds = new Set(
-      ((locationRows ?? []) as Array<{ business_id: string; city: string; state: string }>)
-        .filter((location) => `${location.city} ${location.state}`.toLowerCase().includes(city.toLowerCase()))
-        .map((location) => location.business_id),
-    );
-    businesses = businesses.filter((business) => matchingBusinessIds.has(business.id));
-    hasNextPage = businesses.length > offset + pageSize;
-    businesses = businesses.slice(offset, offset + pageSize);
-  } else {
-    hasNextPage = businesses.length > pageSize;
-    businesses = businesses.slice(0, pageSize);
-  }
+  const categoryError = Boolean(categoryId && businessesResult.error);
+  const businesses = (businessesResult.data ?? []) as Business[];
+  const hasNextPage = businesses.length > pageSize;
+  const displayedBusinesses = businesses.slice(0, pageSize);
 
   const buildDirectoryPageHref = (nextPage: number) => {
     const queryParams = new URLSearchParams();
@@ -430,7 +412,7 @@ export default async function BusinessesPage({
   // Resolve public logo and cover media through the same RPC used by public profiles.
   // Keep media lookup scoped to businesses currently displayed in this directory.
   const businessesWithMedia: BusinessCardData[] = await Promise.all(
-    businesses.map(async (business) => {
+    displayedBusinesses.map(async (business) => {
       const { data, error } = await supabase.rpc("get_public_business_media", {
         p_business_id: business.id,
       });
@@ -524,9 +506,13 @@ export default async function BusinessesPage({
               <div className="flex min-w-max items-center gap-2">
                 <Link
                   href={
-                    search
-                      ? `/businesses?q=${encodeURIComponent(search)}`
-                      : "/businesses"
+                    `/businesses${new URLSearchParams({
+                    ...(search ? { q: search } : {}),
+                    ...(city ? { city } : {}),
+                  }).toString() ? `?${new URLSearchParams({
+                    ...(search ? { q: search } : {}),
+                    ...(city ? { city } : {}),
+                  }).toString()}` : ""}`
                   }
                   className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
                     !categoryId
@@ -548,13 +534,12 @@ export default async function BusinessesPage({
                   const CategoryIcon = getCategoryIcon(category);
                   const isSelected = category.id === categoryId;
 
-                  const href = search
-                    ? `/businesses?category=${encodeURIComponent(
-                        category.id,
-                      )}&q=${encodeURIComponent(search)}`
-                    : `/businesses?category=${encodeURIComponent(
-                        category.id,
-                      )}`;
+                  const categoryParams = new URLSearchParams({
+                    category: category.id,
+                    ...(search ? { q: search } : {}),
+                    ...(city ? { city } : {}),
+                  });
+                  const href = `/businesses?${categoryParams.toString()}`;
 
                   return (
                     <Link
@@ -671,7 +656,7 @@ export default async function BusinessesPage({
 
             {!categoryError ? (
               <p className="text-sm text-[var(--color-text-muted)]">
-                {businesses.length > 0 ? `Showing ${offset + 1}–${offset + businesses.length} businesses` : "No businesses on this page"}
+                {displayedBusinesses.length > 0 ? `Showing ${offset + 1}–${offset + displayedBusinesses.length} businesses` : "No businesses on this page"}
               </p>
             ) : null}
           </div>
@@ -735,9 +720,9 @@ export default async function BusinessesPage({
               ))}
             </div>
           )}
-          {businesses.length > 0 && (hasNextPage || pageNumber > 1) ? (
+          {displayedBusinesses.length > 0 && (hasNextPage || pageNumber > 1) ? (
             <nav aria-label="Business directory pagination" className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-6">
-              <p className="text-sm text-[var(--color-text-muted)]">Page {pageNumber} · Showing {offset + 1}–{offset + businesses.length}</p>
+              <p className="text-sm text-[var(--color-text-muted)]">Page {pageNumber} · Showing {offset + 1}–{offset + displayedBusinesses.length}</p>
               <div className="flex items-center gap-2">
                 {pageNumber > 1 ? (
                   <Link href={buildDirectoryPageHref(pageNumber - 1)} rel="prev" className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]">Previous</Link>
