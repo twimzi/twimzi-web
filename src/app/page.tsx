@@ -155,7 +155,7 @@ export default async function HomePage() {
       <AndroidAppSection />
       <footer className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-8 text-center text-sm text-[#64748B]">
         <span>Twimzi · Discover Businesses. Find Suppliers. Grow Together.</span>
-        <span className="mt-2 block"><Link href="/free-business-listing-india" className="font-semibold text-[#0D9488] hover:text-[#F97316]">Global free business profile</Link></span>
+        <span className="mt-2 block"><Link href="/b2b" className="font-semibold text-[#0D9488] hover:text-[#F97316]">Explore the global B2B directory</Link></span>
       </footer>
     </main>
   );
