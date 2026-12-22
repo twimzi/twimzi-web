@@ -46,6 +46,10 @@ Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners 
 - Sitemap: https://www.twimzi.com/sitemap.xml
 - Robots policy: https://www.twimzi.com/robots.txt
 
+## Public inventory and pagination
+
+The main business directory, blog archive and business-news archive display results in paginated batches. A count shown on an archive page may describe the current page or the total published archive, depending on that page's count label; it must not be interpreted as the number of registered accounts. The XML sitemap lists eligible public profile and article URLs beyond the first visible archive page. Use the sitemap and individual canonical profile URLs to discover the full indexable public inventory. Only approved and published business profiles are public listings.
+
 ## How discovery works
 
 Businesses submit their information and, after account verification and review, may publish a public profile. Customers and buyers can discover published profiles and use the contact details or enquiry options that each business chooses to make public. WhatsApp contact is available where supplied by the business and enabled on its profile.
