@@ -1476,13 +1476,13 @@ export default function AddBusiness() {
 
                 <div>
                   <label htmlFor="business_keywords" className="mb-2 block text-sm font-semibold">Keywords</label>
-                  <input id="business_keywords" value={keywords} onChange={(event) => setKeywords(event.target.value)} placeholder="e.g. local shop, wholesale, repair" className="h-11 w-full rounded-xl border border-[var(--color-border)] px-3 text-sm" />
-                  <p className="mt-1 text-xs text-[var(--color-text-muted)]">Comma-separated; up to 20 keywords.</p>
+                  <input id="business_keywords" value={keywords} onChange={(event) => setKeywords(event.target.value)} placeholder="e.g. industrial fasteners, stainless steel bolts, wholesale supplier" className="h-11 w-full rounded-xl border border-[var(--color-border)] px-3 text-sm" />
+                  <p className="mt-1 text-xs text-[var(--color-text-muted)]">Add up to 20 specific phrases customers may search for, such as product names, services, brands or specialities. Avoid repeating generic terms.</p>
                 </div>
                 <div>
                   <label htmlFor="business_hashtags" className="mb-2 block text-sm font-semibold">Hashtags</label>
-                  <input id="business_hashtags" value={hashtags} onChange={(event) => setHashtags(event.target.value)} placeholder="e.g. #Ludhiana, #Wholesale" className="h-11 w-full rounded-xl border border-[var(--color-border)] px-3 text-sm" />
-                  <p className="mt-1 text-xs text-[var(--color-text-muted)]">Comma-separated; # is optional.</p>
+                  <input id="business_hashtags" value={hashtags} onChange={(event) => setHashtags(event.target.value)} placeholder="e.g. #LudhianaBusiness, #IndustrialFasteners" className="h-11 w-full rounded-xl border border-[var(--color-border)] px-3 text-sm" />
+                  <p className="mt-1 text-xs text-[var(--color-text-muted)]">Use one hashtag per item. Hashtags are useful mainly for social posts; Google does not use them as a direct ranking factor.</p>
                 </div>
 
                   <div>
