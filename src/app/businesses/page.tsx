@@ -505,15 +505,13 @@ export default async function BusinessesPage({
             <div className="twimzi-horizontal-scroll -mx-1 px-1 pb-3">
               <div className="flex min-w-max items-center gap-2">
                 <Link
-                  href={
-                    `/businesses${new URLSearchParams({
-                    ...(search ? { q: search } : {}),
-                    ...(city ? { city } : {}),
-                  }).toString() ? `?${new URLSearchParams({
-                    ...(search ? { q: search } : {}),
-                    ...(city ? { city } : {}),
-                  }).toString()}` : ""}`
-                  }
+                  href={(() => {
+                    const params = new URLSearchParams();
+                    if (search) params.set("q", search);
+                    if (city) params.set("city", city);
+                    const query = params.toString();
+                    return query ? `/businesses?${query}` : "/businesses";
+                  })()}
                   className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
                     !categoryId
                       ? "border border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-[var(--shadow-primary)]"
