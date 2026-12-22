@@ -222,7 +222,7 @@ function CityTicker({ locations }: { locations: PublicLocation[] }) {
   });
 
   return (
-    <div className="twimzi-city-ticker" aria-label="Explore major cities across India">
+    <div className="twimzi-city-ticker" aria-label="Explore cities represented in the Twimzi directory">
       <div className="twimzi-city-ticker-track">
         <div className="twimzi-city-ticker-group">{renderCities(false)}</div>
         <div className="twimzi-city-ticker-group" aria-hidden="true">{renderCities(true)}</div>
