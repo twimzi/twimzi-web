@@ -250,38 +250,19 @@ export default async function AdminBusinesses({
 
   const fetchedBusinesses = (data ?? []) as BusinessRow[];
 
-  // Resolve the account email separately so the admin list can show the
-  // business owner's login email without confusing it with the public
-  // business contact email.
+  // Use a narrowly scoped SECURITY DEFINER RPC because direct table reads
+  // are subject to owner-only RLS and cannot reliably resolve other owners.
   const ownerEmailByBusinessId = new Map<string, string>();
   if (fetchedBusinesses.length > 0) {
-    const { data: ownerLinks } = await supabase
-      .from("businesses")
-      .select("id,owner_profile_id")
-      .in("id", fetchedBusinesses.map((business) => business.id));
-
-    const ownerProfileIds = Array.from(
-      new Set(
-        (ownerLinks ?? [])
-          .map((row) => row.owner_profile_id)
-          .filter((value): value is string => Boolean(value)),
-      ),
+    const { data: ownerEmails, error: ownerEmailsError } = await supabase.rpc(
+      "admin_get_business_owner_emails",
+      { p_business_ids: fetchedBusinesses.map((business) => business.id) },
     );
 
-    if (ownerProfileIds.length > 0) {
-      const { data: ownerProfiles } = await supabase
-        .from("profiles")
-        .select("id,email")
-        .in("id", ownerProfileIds);
-
-      const emailByProfileId = new Map(
-        (ownerProfiles ?? []).map((profile) => [profile.id, profile.email]),
-      );
-
-      for (const link of ownerLinks ?? []) {
-        if (link.owner_profile_id) {
-          const email = emailByProfileId.get(link.owner_profile_id);
-          if (email) ownerEmailByBusinessId.set(link.id, email);
+    if (!ownerEmailsError) {
+      for (const row of ownerEmails ?? []) {
+        if (row.business_id && row.owner_email) {
+          ownerEmailByBusinessId.set(row.business_id, row.owner_email);
         }
       }
     }
