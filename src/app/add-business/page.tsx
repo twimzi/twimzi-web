@@ -41,7 +41,7 @@ function parseTagList(value: string, hashtags = false): string[] {
 const registrationFaqs = [
   {
     "question": "What is Twimzi?",
-    "answer": "Twimzi is an Indian local-business discovery platform and B2B directory. Customers can discover public business profiles, while businesses can present their products, services and offers and share contact options."
+    "answer": "Twimzi is a global local-business discovery platform and B2B directory operated from Ludhiana, India. Businesses worldwide can submit a profile, while customers can discover published businesses, products, services and offers in the locations represented on the platform."
   },
   {
     "question": "Is a business listing on Twimzi free?",
