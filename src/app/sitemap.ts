@@ -136,6 +136,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const categoryPages: MetadataRoute.Sitemap = [];
   const productPages: MetadataRoute.Sitemap = [];
   const servicePages: MetadataRoute.Sitemap = [];
+  const offerPages: MetadataRoute.Sitemap = [];
   const seoLandingPages: MetadataRoute.Sitemap = [];
   const directoryBusinesses: PublicCityCategoryBusiness[] = [];
   const locationCounts = new Map<string, number>();
@@ -191,6 +192,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           changeFrequency: "monthly",
           priority: 0.65,
           ...(imageUrl ? { images: [imageUrl] } : {}),
+        });
+      }
+    }
+
+    // Index only offers that are explicitly public and currently published.
+    // The community feed has no individual public post-detail route, so it is
+    // intentionally represented by the /community landing page only.
+    const { data: publicOffers, error: offersError } = await supabase
+      .from("offers")
+      .select("slug, updated_at")
+      .eq("visibility", "public")
+      .eq("status", "active")
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .not("slug", "is", null)
+      .order("updated_at", { ascending: false })
+      .limit(1000);
+
+    if (offersError) {
+      console.error("Failed to load public offers for sitemap:", offersError);
+    } else {
+      for (const offer of publicOffers ?? []) {
+        const slug = offer.slug?.trim();
+        if (!slug) continue;
+        const modifiedValue = offer.updated_at;
+        const modified = modifiedValue ? new Date(modifiedValue) : now;
+        offerPages.push({
+          url: `${siteConfig.url}/offers/${encodeURIComponent(slug)}`,
+          ...(modifiedValue && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
+          changeFrequency: "weekly",
+          priority: 0.6,
         });
       }
     }
@@ -396,6 +428,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...businessPages,
     ...productPages,
     ...servicePages,
+    ...offerPages,
     ...categoryPages,
     ...locationPages,
     ...seoLandingPages,

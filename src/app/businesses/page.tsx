@@ -86,21 +86,22 @@ type Business = {
   description: string | null;
   business_type: string | null;
   business_type_id: string | null;
+  logo_media_id: string | null;
+  cover_media_id: string | null;
   verification_status: string;
   business_status: string;
   city: string | null;
   state: string | null;
   is_featured: boolean;
+  featured_until: string | null;
   created_at: string;
 };
 
-type BusinessMedia = {
-  logo_bucket_name: string | null;
-  logo_object_path: string | null;
-  logo_is_public: boolean | null;
-  cover_bucket_name: string | null;
-  cover_object_path: string | null;
-  cover_is_public: boolean | null;
+type PublicMedia = {
+  id: string;
+  bucket_name: string | null;
+  object_path: string | null;
+  is_public: boolean | null;
 };
 
 type BusinessCardData = Business & {
@@ -127,6 +128,11 @@ function getBusinessHref(business: Business) {
   return business.slug?.trim()
     ? `/businesses/${business.slug}`
     : `/businesses/${business.id}`;
+}
+
+function isFeaturedPlacementActive(business: Business): boolean {
+  return business.is_featured &&
+    (!business.featured_until || Date.parse(business.featured_until) > Date.now());
 }
 
 function getLocation(business: Business) {
@@ -294,7 +300,7 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
             )}
           </div>
 
-          {business.is_featured ? (
+          {isFeaturedPlacementActive(business) ? (
             <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent)] px-3 py-1.5 text-xs font-bold text-white shadow-[var(--shadow-accent)]">
               <Sparkles className="h-3.5 w-3.5" />
               Featured
@@ -356,66 +362,54 @@ export default async function BusinessesPage({
   const pageSize = 24;
   const pageNumber = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
   const offset = (pageNumber - 1) * pageSize;
-  const queryLimit = city ? 1000 : pageSize + 1;
-
+  const queryLimit = pageSize + 1;
+  const citySearch = city.split(",")[0]?.trim() || city;
   const supabase = await createSupabaseServerClient();
+
+  const businessQuery = categoryId && city
+    ? supabase.rpc("get_public_businesses_by_category_and_location", {
+        p_category_id: categoryId,
+        p_search: search || null,
+        p_location: citySearch,
+        p_limit: queryLimit,
+        p_offset: offset,
+      })
+    : categoryId
+      ? supabase.rpc("get_public_businesses_by_category", {
+          p_category_id: categoryId,
+          p_search: search || null,
+          p_limit: queryLimit,
+          p_offset: offset,
+        })
+      : city
+        ? supabase.rpc("get_public_businesses_with_location", {
+            p_search: search || null,
+            p_location: citySearch,
+            p_limit: queryLimit,
+            p_offset: offset,
+          })
+        : supabase.rpc("get_public_businesses", {
+            p_search: search || null,
+            p_limit: queryLimit,
+            p_offset: offset,
+          });
 
   const [categoriesResult, businessesResult] = await Promise.all([
     supabase.rpc("get_public_categories"),
-    supabase.rpc("get_public_businesses", {
-      p_search: search || null,
-      p_limit: queryLimit,
-      p_offset: city ? 0 : offset,
-    }),
+    businessQuery,
   ]);
 
   const categories = (categoriesResult.data ?? []) as Category[];
-  let businesses = (businessesResult.data ?? []) as Business[];
-  let hasNextPage = businesses.length > pageSize;
-  let categoryError = false;
-
   const sortedCategories = [...categories].sort(
     (a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999),
   );
-
   const selectedCategory = sortedCategories.find(
     (category) => category.id === categoryId,
   );
-
-  if (categoryId) {
-    const categoryResult = await supabase.rpc(
-      "get_public_businesses_by_category",
-      {
-        p_category_id: categoryId,
-        p_search: search || null,
-        p_limit: queryLimit,
-        p_offset: city ? 0 : offset,
-      },
-    );
-
-    if (categoryResult.error) {
-      categoryError = true;
-      businesses = [];
-    } else if (categoryResult.data) {
-      businesses = categoryResult.data as Business[];
-      hasNextPage = businesses.length > pageSize;
-    }
-  }
-
-  if (city) {
-    const { data: locationRows } = await supabase.rpc("get_public_business_locations");
-    const matchingBusinessIds = new Set(
-      ((locationRows ?? []) as Array<{ business_id: string; city: string; state: string }>)
-        .filter((location) => `${location.city} ${location.state}`.toLowerCase().includes(city.toLowerCase()))
-        .map((location) => location.business_id),
-    );
-    businesses = businesses.filter((business) => matchingBusinessIds.has(business.id));
-    hasNextPage = businesses.length > offset + pageSize;
-    businesses = businesses.slice(offset, offset + pageSize);
-  } else {
-    hasNextPage = businesses.length > pageSize;
-    businesses = businesses.slice(0, pageSize);
-  }
+  const categoryError = Boolean(categoryId && businessesResult.error);
+  const businesses = (businessesResult.data ?? []) as Business[];
+  const hasNextPage = businesses.length > pageSize;
+  const displayedBusinesses = businesses.slice(0, pageSize);
 
   const buildDirectoryPageHref = (nextPage: number) => {
     const queryParams = new URLSearchParams();
@@ -427,34 +421,35 @@ export default async function BusinessesPage({
     return queryString ? `/businesses?${queryString}` : "/businesses";
   };
 
-  // Resolve public logo and cover media through the same RPC used by public profiles.
-  // Keep media lookup scoped to businesses currently displayed in this directory.
-  const businessesWithMedia: BusinessCardData[] = await Promise.all(
-    businesses.map(async (business) => {
-      const { data, error } = await supabase.rpc("get_public_business_media", {
-        p_business_id: business.id,
-      });
+  // Fetch all visible card media in one request instead of issuing two dozen
+  // per-business RPC calls. The media RLS policy exposes only explicitly public files.
+  const mediaIds = [...new Set(
+    displayedBusinesses.flatMap((business) =>
+      [business.logo_media_id, business.cover_media_id].filter(
+        (id): id is string => Boolean(id),
+      ),
+    ),
+  )];
+  const { data: mediaRows } = mediaIds.length
+    ? await supabase
+        .from("media")
+        .select("id, bucket_name, object_path, is_public")
+        .in("id", mediaIds)
+        .eq("is_public", true)
+    : { data: [] };
 
-      const media =
-        !error && Array.isArray(data) && data.length > 0
-          ? (data[0] as BusinessMedia)
-          : null;
-
-      return {
-        ...business,
-        logoUrl: getStoragePublicUrl(
-          media?.logo_bucket_name ?? null,
-          media?.logo_object_path ?? null,
-          media?.logo_is_public ?? null,
-        ),
-        coverUrl: getStoragePublicUrl(
-          media?.cover_bucket_name ?? null,
-          media?.cover_object_path ?? null,
-          media?.cover_is_public ?? null,
-        ),
-      };
-    }),
+  const mediaById = new Map(
+    ((mediaRows ?? []) as PublicMedia[]).map((media) => [media.id, media]),
   );
+  const businessesWithMedia: BusinessCardData[] = displayedBusinesses.map((business) => {
+    const logo = business.logo_media_id ? mediaById.get(business.logo_media_id) : null;
+    const cover = business.cover_media_id ? mediaById.get(business.cover_media_id) : null;
+    return {
+      ...business,
+      logoUrl: getStoragePublicUrl(logo?.bucket_name ?? null, logo?.object_path ?? null, logo?.is_public ?? null),
+      coverUrl: getStoragePublicUrl(cover?.bucket_name ?? null, cover?.object_path ?? null, cover?.is_public ?? null),
+    };
+  });
 
   const title = selectedCategory
     ? selectedCategory.category_name
@@ -523,11 +518,13 @@ export default async function BusinessesPage({
             <div className="twimzi-horizontal-scroll -mx-1 px-1 pb-3">
               <div className="flex min-w-max items-center gap-2">
                 <Link
-                  href={
-                    search
-                      ? `/businesses?q=${encodeURIComponent(search)}`
-                      : "/businesses"
-                  }
+                  href={(() => {
+                    const params = new URLSearchParams();
+                    if (search) params.set("q", search);
+                    if (city) params.set("city", city);
+                    const query = params.toString();
+                    return query ? `/businesses?${query}` : "/businesses";
+                  })()}
                   className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
                     !categoryId
                       ? "border border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-[var(--shadow-primary)]"
@@ -548,13 +545,12 @@ export default async function BusinessesPage({
                   const CategoryIcon = getCategoryIcon(category);
                   const isSelected = category.id === categoryId;
 
-                  const href = search
-                    ? `/businesses?category=${encodeURIComponent(
-                        category.id,
-                      )}&q=${encodeURIComponent(search)}`
-                    : `/businesses?category=${encodeURIComponent(
-                        category.id,
-                      )}`;
+                  const categoryParams = new URLSearchParams({
+                    category: category.id,
+                    ...(search ? { q: search } : {}),
+                    ...(city ? { city } : {}),
+                  });
+                  const href = `/businesses?${categoryParams.toString()}`;
 
                   return (
                     <Link
@@ -671,7 +667,7 @@ export default async function BusinessesPage({
 
             {!categoryError ? (
               <p className="text-sm text-[var(--color-text-muted)]">
-                {businesses.length > 0 ? `Showing ${offset + 1}–${offset + businesses.length} businesses` : "No businesses on this page"}
+                {displayedBusinesses.length > 0 ? `Showing ${offset + 1}–${offset + displayedBusinesses.length} businesses` : "No businesses on this page"}
               </p>
             ) : null}
           </div>
@@ -735,9 +731,9 @@ export default async function BusinessesPage({
               ))}
             </div>
           )}
-          {businesses.length > 0 && (hasNextPage || pageNumber > 1) ? (
+          {displayedBusinesses.length > 0 && (hasNextPage || pageNumber > 1) ? (
             <nav aria-label="Business directory pagination" className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-6">
-              <p className="text-sm text-[var(--color-text-muted)]">Page {pageNumber} · Showing {offset + 1}–{offset + businesses.length}</p>
+              <p className="text-sm text-[var(--color-text-muted)]">Page {pageNumber} · Showing {offset + 1}–{offset + displayedBusinesses.length}</p>
               <div className="flex items-center gap-2">
                 {pageNumber > 1 ? (
                   <Link href={buildDirectoryPageHref(pageNumber - 1)} rel="prev" className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]">Previous</Link>
