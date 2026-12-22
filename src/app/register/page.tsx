@@ -48,7 +48,7 @@ export default function Register() {
 
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim();
-    if (/@[^@]+\\.fyi$/i.test(trimmedEmail)) {
+    if (/@[^@]+\.fyi$/i.test(trimmedEmail)) {
       setErrorMessage("Email addresses ending in .fyi are not accepted on Twimzi. Please use another email address.");
       return;
     }
