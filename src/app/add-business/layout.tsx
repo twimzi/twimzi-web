@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
 
+const description =
+  "Create a free business profile on Twimzi, a global B2B and local-business discovery platform for manufacturers, traders, wholesalers, distributors, shops and service providers worldwide.";
+
 export const metadata: Metadata = {
-  title: "Free Business Listing Worldwide | Register on Twimzi",
-  description:
-    "Create a free business listing on Twimzi. Showcase your products and services, help customers find your business and receive direct enquiries online.",
-  alternates: { canonical: "/add-business" },
+  title: "Create a Free Global Business Profile | Twimzi",
+  description,
+  alternates: { canonical: "https://www.twimzi.com/add-business" },
   openGraph: {
     type: "website",
-    url: "/add-business",
-    title: "Free Global Business Listing | Twimzi",
-    description: "Create a free business listing on Twimzi. Showcase your products and services, help customers find your business and receive direct enquiries online.",
+    url: "https://www.twimzi.com/add-business",
+    title: "Create a Free Global Business Profile | Twimzi",
+    description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Global Business Listing | Twimzi",
-    description:
-      "Create a free Twimzi business profile, showcase your products and services, and help customers discover and contact your business.",
+    title: "Create a Free Global Business Profile | Twimzi",
+    description,
   },
 };
 
-export default function AddBusinessLayout({ children }: { children: React.ReactNode }) {
+export default function AddBusinessLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return children;
 }
