@@ -38,7 +38,11 @@ function revokePreview(preview: string) {
 }
 
 function parseTagList(value: string, hashtags = false): string[] {
-  return Array.from(new Set(value.split(",").map((item) => {
+  const items = hashtags
+    ? value.split(/[,;\\n]+|(?=#)/g)
+    : value.split(/[,;\\n]+/g);
+
+  return Array.from(new Set(items.map((item) => {
     const trimmed = item.trim().replace(/^#+/, "");
     return hashtags ? trimmed.toLowerCase() : trimmed;
   }).filter(Boolean))).slice(0, 20);
