@@ -14,7 +14,7 @@ type AdminSection = readonly [string, readonly (readonly [string, string])[]];
 type Props = { sections: readonly AdminSection[]; mobile?: boolean };
 
 const iconByPath: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
-  "/admin/dashboard": LayoutDashboard, "/admin/businesses": Building2, "/admin/products": Package,
+  "/admin/dashboard": LayoutDashboard, "/admin/businesses": Building2, "/admin/businesses/pending": ClipboardList, "/admin/products": Package,
   "/admin/services": Wrench, "/admin/categories": FolderKanban, "/admin/posts": MessageSquare,
   "/admin/community": MessageCircle, "/admin/reports": Flag, "/admin/moderation": ShieldCheck,
   "/admin/analytics": BarChart3, "/admin/user-experience": Activity, "/admin/integrations": Zap,
@@ -34,7 +34,11 @@ export default function AdminNavigation({ sections, mobile = false }: Props) {
       <p className="twimzi-admin-nav-heading">{title}</p>
       <div className="mt-2 space-y-1">
         {items.map(([label, href]) => {
-          const active = pathname === href || (href !== "/admin/dashboard" && pathname.startsWith(href + "/"));
+          const active = pathname === href || (
+            href !== "/admin/dashboard" &&
+            href !== "/admin/businesses" &&
+            pathname.startsWith(href + "/")
+          );
           const Icon = iconByPath[href] ?? LayoutDashboard;
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined}
