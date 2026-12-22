@@ -176,45 +176,32 @@ type PublicLocation = {
   count: number;
 };
 
-const INDIA_CITIES = [
-  "Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai", "Kolkata",
-  "Pune", "Ahmedabad", "Jaipur", "Surat", "Lucknow", "Kanpur",
-  "Nagpur", "Indore", "Bhopal", "Patna", "Vadodara", "Ludhiana",
-  "Coimbatore", "Kochi", "Chandigarh", "Amritsar", "Jalandhar",
-  "Visakhapatnam", "Nashik", "Rajkot", "Gurugram", "Noida",
-];
-
 function slugPart(value: string) {
-  return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
-}
-
-function getCityLocation(city: string, locations: PublicLocation[]) {
-  const aliases: Record<string, string[]> = {
-    Bengaluru: ["bengaluru", "bangalore"],
-    Delhi: ["delhi", "new delhi"],
-    Gurugram: ["gurugram", "gurgaon"],
-  };
-  const candidates = (aliases[city] ?? [city]).map((value) => value.toLowerCase());
-  return locations.find((location) => candidates.includes(location.city.trim().toLowerCase()));
+  return value.trim().toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
 function CityTicker({ locations }: { locations: PublicLocation[] }) {
-  const cities = INDIA_CITIES.map((city) => {
-    const location = getCityLocation(city, locations);
-    const href = location && location.count >= 5
-      ? `/businesses/location/${encodeURIComponent(`${slugPart(location.city)}-${slugPart(location.state)}`)}`
-      : null;
-    return { city, href };
-  });
+  const cities = [...locations]
+    .filter((location) => location.city.trim() && location.state.trim() && location.count > 0)
+    .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city))
+    .slice(0, 24)
+    .map((location) => ({
+      label: `${location.city}, ${location.state}`,
+      href: location.count >= 5
+        ? `/businesses/location/${encodeURIComponent(`${slugPart(location.city)}-${slugPart(location.state)}`)}`
+        : null,
+    }));
 
-  const renderCities = (copy: boolean) => cities.map(({ city, href }, index) => {
+  if (cities.length === 0) return null;
+
+  const renderCities = (copy: boolean) => cities.map(({ label, href }, index) => {
     const className = "twimzi-city-ticker-item";
     const content = href
-      ? <Link className={className} href={href} tabIndex={copy ? -1 : undefined}>{city}</Link>
-      : <span className={className} title="More business listings coming soon">{city}</span>;
+      ? <Link className={className} href={href} tabIndex={copy ? -1 : undefined}>{label}</Link>
+      : <span className={className} title="More public listings are needed to open this city directory">{label}</span>;
 
     return (
-      <span className="twimzi-city-ticker-entry" key={`${copy ? "copy" : "primary"}-${city}`}>
+      <span className="twimzi-city-ticker-entry" key={`${copy ? "copy" : "primary"}-${label}`}>
         {content}
         <span aria-hidden="true" className="twimzi-city-ticker-separator">{index === cities.length - 1 ? "✦" : "•"}</span>
       </span>
@@ -222,7 +209,7 @@ function CityTicker({ locations }: { locations: PublicLocation[] }) {
   });
 
   return (
-    <div className="twimzi-city-ticker" aria-label="Explore cities represented in the Twimzi directory">
+    <div className="twimzi-city-ticker" aria-label="Explore cities with public Twimzi business listings">
       <div className="twimzi-city-ticker-track">
         <div className="twimzi-city-ticker-group">{renderCities(false)}</div>
         <div className="twimzi-city-ticker-group" aria-hidden="true">{renderCities(true)}</div>
