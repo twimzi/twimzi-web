@@ -919,7 +919,7 @@ export default function AddBusiness() {
 
       const { error: tagsError } = await supabase
         .from("businesses")
-        .update({ keywords: parseTagList(keywords), hashtags: parseTagList(hashtags, true) })
+        .update({ email: normalizedContactEmail.toLowerCase(), keywords: parseTagList(keywords), hashtags: parseTagList(hashtags, true) })
         .eq("id", businessId);
 
       if (tagsError) throw tagsError;
