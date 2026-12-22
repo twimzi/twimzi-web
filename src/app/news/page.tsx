@@ -10,19 +10,41 @@ import NewsCoverImage from "@/components/news/news-cover-image";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata: Metadata = {
-  title: "India Business News: MSME, Trade & Industry | Twimzi",
-  description: "Business news that matters to Indian businesses. Explore trade, exports, manufacturing and policy updates with clear summaries and original sources.",
-  alternates: { canonical: "/news" },
-  openGraph: {
-    type: "website",
-    url: "/news",
-    title: "Twimzi Business News & Insights",
-    description: "Business news that matters to Indian businesses. Explore trade, exports, manufacturing and policy updates with clear summaries and original sources.",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Twimzi business news and insights" }],
-  },
-  twitter: { card: "summary_large_image", title: "India Business News: MSME, Trade & Industry | Twimzi", description: "Business news that matters to Indian businesses. Explore trade, exports, manufacturing and policy updates with clear summaries and original sources." },
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; q?: string; page?: string }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const category = params.category?.trim() || "All";
+  const query = params.q?.trim() || "";
+  const canonicalParams = new URLSearchParams();
+  if (category !== "All" && !query) canonicalParams.set("category", category);
+  if (page > 1 && !query) canonicalParams.set("page", String(page));
+  const canonicalQuery = canonicalParams.toString();
+  const canonical = canonicalQuery ? `/news?${canonicalQuery}` : "/news";
+  const description =
+    "Business news for companies and entrepreneurs. Explore trade, exports, manufacturing and policy updates with clear summaries and original sources.";
+
+  return {
+    title: "Business News: Trade, Manufacturing & Policy | Twimzi",
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      url: canonical,
+      title: "Twimzi Business News & Insights",
+      description,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Twimzi business news and insights" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Business News: Trade, Manufacturing & Policy | Twimzi",
+      description,
+    },
+  };
+}
 
 type NewsItem = {
   id: string;
