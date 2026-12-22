@@ -13,7 +13,7 @@ SECURITY DEFINER
 SET search_path TO ''
 AS $function$
 BEGIN
-  IF NOT public.is_super_admin() THEN
+  IF auth.uid() IS NULL OR NOT public.is_super_admin() THEN
     RAISE EXCEPTION 'forbidden' USING errcode = '42501';
   END IF;
 
