@@ -249,6 +249,43 @@ export default async function AdminBusinesses({
   });
 
   const fetchedBusinesses = (data ?? []) as BusinessRow[];
+
+  // Resolve the account email separately so the admin list can show the
+  // business owner's login email without confusing it with the public
+  // business contact email.
+  const ownerEmailByBusinessId = new Map<string, string>();
+  if (fetchedBusinesses.length > 0) {
+    const { data: ownerLinks } = await supabase
+      .from("businesses")
+      .select("id,owner_profile_id")
+      .in("id", fetchedBusinesses.map((business) => business.id));
+
+    const ownerProfileIds = Array.from(
+      new Set(
+        (ownerLinks ?? [])
+          .map((row) => row.owner_profile_id)
+          .filter((value): value is string => Boolean(value)),
+      ),
+    );
+
+    if (ownerProfileIds.length > 0) {
+      const { data: ownerProfiles } = await supabase
+        .from("profiles")
+        .select("id,email")
+        .in("id", ownerProfileIds);
+
+      const emailByProfileId = new Map(
+        (ownerProfiles ?? []).map((profile) => [profile.id, profile.email]),
+      );
+
+      for (const link of ownerLinks ?? []) {
+        if (link.owner_profile_id) {
+          const email = emailByProfileId.get(link.owner_profile_id);
+          if (email) ownerEmailByBusinessId.set(link.id, email);
+        }
+      }
+    }
+  }
   const hasNextPage = fetchedBusinesses.length > BUSINESSES_PER_PAGE;
   const businesses = hasNextPage ? fetchedBusinesses.slice(0, BUSINESSES_PER_PAGE) : fetchedBusinesses;
 
@@ -426,6 +463,12 @@ export default async function AdminBusinesses({
 
                           <div className="mt-1 text-xs text-[var(--color-text-muted)]">
                             {business.business_code ?? "No business code"}
+                          </div>
+                          <div className="mt-1 text-xs">
+                            <span className="font-semibold text-[var(--color-text-secondary)]">Owner login:</span>{" "}
+                            <span className="break-all text-[var(--color-text-muted)]">
+                              {ownerEmailByBusinessId.get(business.id) ?? "Email unavailable"}
+                            </span>
                           </div>
                         </td>
 
