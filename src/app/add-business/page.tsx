@@ -28,7 +28,7 @@ type SelectedImage = {
 const MAX_GALLERY_IMAGES = 6;
 
 function isBlockedFyiEmail(value: string): boolean {
-  return /@[^@]+\\.fyi$/i.test(value.trim());
+  return /@[^@]+\.fyi$/i.test(value.trim());
 }
 
 const BLOCKED_FYI_EMAIL_MESSAGE = "Email addresses ending in .fyi are not accepted on Twimzi. Please use another email address.";
