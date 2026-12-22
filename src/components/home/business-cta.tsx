@@ -18,7 +18,7 @@ export function BusinessCta() {
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
             <div className="max-w-3xl">
               <p className="inline-flex items-center gap-2 rounded-full border border-[#BDE5DF] bg-white px-3 py-1.5 text-xs font-extrabold uppercase tracking-[0.15em] text-[#087F75]">
-                <Store className="h-4 w-4 text-[#F97316]" /> For Indian business owners
+                <Store className="h-4 w-4 text-[#F97316]" /> For business owners worldwide
               </p>
               <h2 className="mt-4 text-3xl font-black leading-tight tracking-[-0.04em] text-[#14243D] sm:text-4xl">
                 Get your business discovered.
