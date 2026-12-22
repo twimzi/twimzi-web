@@ -15,15 +15,15 @@ type Business = {
   is_featured: boolean | null;
   featured_until: string | null;
   total_followers: number | null;
+  logo_media_id: string | null;
+  cover_media_id: string | null;
 };
 
-type BusinessMedia = {
-  logo_bucket_name: string | null;
-  logo_object_path: string | null;
-  logo_is_public: boolean | null;
-  cover_bucket_name: string | null;
-  cover_object_path: string | null;
-  cover_is_public: boolean | null;
+type PublicMedia = {
+  id: string;
+  bucket_name: string | null;
+  object_path: string | null;
+  is_public: boolean | null;
 };
 
 type BusinessCardData = Business & {
@@ -135,32 +135,34 @@ async function addPublicMedia(
   businesses: Business[],
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
 ): Promise<BusinessCardData[]> {
-  return Promise.all(
-    businesses.map(async (business) => {
-      const { data, error } = await supabase.rpc("get_public_business_media", {
-        p_business_id: business.id,
-      });
+  const mediaIds = [...new Set(
+    businesses.flatMap((business) =>
+      [business.logo_media_id, business.cover_media_id].filter(
+        (id): id is string => Boolean(id),
+      ),
+    ),
+  )];
+  const { data } = mediaIds.length
+    ? await supabase
+        .from("media")
+        .select("id, bucket_name, object_path, is_public")
+        .in("id", mediaIds)
+        .eq("is_public", true)
+    : { data: [] };
 
-      const media =
-        !error && Array.isArray(data) && data.length > 0
-          ? (data[0] as BusinessMedia)
-          : null;
-
-      return {
-        ...business,
-        logoUrl: getStoragePublicUrl(
-          media?.logo_bucket_name ?? null,
-          media?.logo_object_path ?? null,
-          media?.logo_is_public ?? null,
-        ),
-        coverUrl: getStoragePublicUrl(
-          media?.cover_bucket_name ?? null,
-          media?.cover_object_path ?? null,
-          media?.cover_is_public ?? null,
-        ),
-      };
-    }),
+  const mediaById = new Map(
+    ((data ?? []) as PublicMedia[]).map((media) => [media.id, media]),
   );
+
+  return businesses.map((business) => {
+    const logo = business.logo_media_id ? mediaById.get(business.logo_media_id) : null;
+    const cover = business.cover_media_id ? mediaById.get(business.cover_media_id) : null;
+    return {
+      ...business,
+      logoUrl: getStoragePublicUrl(logo?.bucket_name ?? null, logo?.object_path ?? null, logo?.is_public ?? null),
+      coverUrl: getStoragePublicUrl(cover?.bucket_name ?? null, cover?.object_path ?? null, cover?.is_public ?? null),
+    };
+  });
 }
 
 export async function BusinessSections({
