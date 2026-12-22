@@ -48,7 +48,7 @@ Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners 
 
 ## Public inventory and pagination
 
-The main business directory, blog archive and business-news archive display results in paginated batches. A count shown on an archive page may describe the current page or the total published archive, depending on that page's count label; it must not be interpreted as the number of registered accounts. The XML sitemap lists eligible public profile and article URLs beyond the first visible archive page. Use the sitemap and individual canonical profile URLs to discover the full indexable public inventory. Only approved and published business profiles are public listings.
+The business directory displays 24 listings per page, with pagination linking to additional approved profiles. The blog and business-news archives display 12 entries per page; their archive badges report the total published article or story count. These counts are not registered-account totals. The XML sitemap lists all eligible public profile and article URLs beyond the first visible archive page. Use the sitemap and individual canonical profile URLs to discover the full indexable public inventory. Only approved and published business profiles are public listings.
 
 ## How discovery works
 
