@@ -68,6 +68,7 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
         <div className="relative h-32 overflow-hidden bg-[#e8edf2]" style={{ position: "relative", height: "8rem", minHeight: "8rem", maxHeight: "8rem", overflow: "hidden" }}>
           {business.coverUrl ? (
             <Image
+              unoptimized
               src={business.coverUrl}
               alt={`${business.business_name} cover`}
               fill
@@ -82,6 +83,7 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
           <div className="-mt-9 flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-2xl border-2 border-[var(--color-surface)] bg-[#e8edf2] text-lg font-bold text-[var(--color-primary)]">
             {business.logoUrl ? (
               <Image
+              unoptimized
                 src={business.logoUrl}
                 alt={`${business.business_name} logo`}
                 width={64}
