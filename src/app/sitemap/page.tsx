@@ -109,13 +109,14 @@ export default async function HtmlSitemapPage() {
   ]);
 
   const groups: Array<{ title: string; matches: (href: string) => boolean }> = [
-    { title: "Main Pages", matches: (href) => !/^\/(businesses|products|services|offers|blog|city)\//.test(href) && !seoLandingSlugs.has(href) },
+    { title: "Main Pages", matches: (href) => !/^\/(businesses|products|services|offers|blog|news|city)\//.test(href) && href !== "/news" && !seoLandingSlugs.has(href) },
     { title: "Business Categories & Locations", matches: (href) => href.startsWith("/businesses/category/") || href.startsWith("/businesses/location/") || href.startsWith("/city/") },
     { title: "SEO Landing Pages", matches: (href) => seoLandingSlugs.has(href) },
     { title: "Business Profiles", matches: (href) => /^\/businesses\/[^/]+$/.test(href) },
     { title: "Products", matches: (href) => href.startsWith("/products/") },
     { title: "Services", matches: (href) => href.startsWith("/services/") },
     { title: "Articles & Guides", matches: (href) => href.startsWith("/blog/") },
+    { title: "Business News", matches: (href) => href === "/news" || href.startsWith("/news/") },
   ];
 
   const assigned = new Set<string>();

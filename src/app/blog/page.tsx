@@ -7,19 +7,35 @@ import BlogImage from "@/components/blog/blog-image";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata: Metadata = {
-  title: "Small Business Tips, Local Guides & Insights | Twimzi",
-  description: "Practical guides to help Indian businesses grow online and help people discover trusted local businesses with Twimzi. Learn more about using Twimzi and…",
-  alternates: { canonical: "/blog" },
-  openGraph: {
-    type: "website",
-    url: "/blog",
-    title: "Twimzi Blog — Small Business Tips & Local Guides",
-    description: "Practical guides to help Indian businesses grow online and help people discover trusted local businesses with Twimzi. Learn more about using Twimzi and…",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Twimzi business guides and local discovery" }],
-  },
-  twitter: { card: "summary_large_image", title: "Small Business Tips, Local Guides & Insights | Twimzi", description: "Practical guides to help Indian businesses grow online and help people discover trusted local businesses with Twimzi. Learn more about using Twimzi and…" },
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const canonical = page > 1 ? `/blog?page=${page}` : "/blog";
+  const description =
+    "Practical guides to help businesses grow online and help people discover trusted local businesses with Twimzi. Learn more about using Twimzi and building a stronger business presence.";
+
+  return {
+    title: "Small Business Tips, Local Guides & Insights | Twimzi",
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      url: canonical,
+      title: "Twimzi Blog — Small Business Tips & Local Guides",
+      description,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Twimzi business guides and local discovery" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Small Business Tips, Local Guides & Insights | Twimzi",
+      description,
+    },
+  };
+}
 
 type BlogPost = {
   id: string;
@@ -45,22 +61,33 @@ function formatDate(value: string | null) {
   return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 }
 
-export default async function BlogPage() {
+export default async function BlogPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const params = await searchParams;
+  const pageSize = 12;
+  const pageNumber = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const offset = (pageNumber - 1) * pageSize;
   const supabase = getPublicClient();
   let posts: BlogPost[] = [];
+  let totalPosts = 0;
   if (supabase) {
-    const { data, error } = await supabase
+    const { data, error, count } = await supabase
       .from("blog_posts")
-      .select("id,title,slug,excerpt,featured_image_url,published_at,created_at")
+      .select("id,title,slug,excerpt,featured_image_url,published_at,created_at", { count: "exact" })
       .eq("status", "published")
+      .lte("published_at", new Date().toISOString())
       .order("published_at", { ascending: false })
-      .limit(24);
+      .range(offset, offset + pageSize - 1);
     if (error) console.error("Blog listing could not be loaded:", error.message);
-    else posts = (data ?? []) as BlogPost[];
+    else {
+      posts = (data ?? []) as BlogPost[];
+      totalPosts = count ?? posts.length;
+    }
   }
 
   const featured = posts[0];
   const remaining = posts.slice(1);
+  const totalPages = Math.ceil(totalPosts / pageSize);
+  const blogPageHref = (nextPage: number) => nextPage > 1 ? `/blog?page=${nextPage}` : "/blog";
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -86,7 +113,7 @@ export default async function BlogPage() {
       <section id="latest-articles" className="mx-auto max-w-7xl scroll-mt-6 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-teal-700">Fresh perspectives</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Latest articles</h2><p className="mt-2 text-sm leading-6 text-slate-600">Actionable information, thoughtfully explained.</p></div>
-          <span className="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">{posts.length} {posts.length === 1 ? "article" : "articles"}</span>
+          <span className="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">{totalPosts} {totalPosts === 1 ? "article" : "articles"}</span>
         </div>
 
         {featured ? (
@@ -112,6 +139,8 @@ export default async function BlogPage() {
         )}
 
         {remaining.length > 0 && <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{remaining.map((post) => <article key={post.id} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg"><Link href={`/blog/${post.slug}`} className="block h-full"><div className="relative aspect-[16/10] overflow-hidden bg-slate-100"><BlogImage src={post.featured_image_url || DEFAULT_COVER} alt={post.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" /></div><div className="p-6"><p className="text-xs font-bold text-teal-800">{formatDate(post.published_at ?? post.created_at)}</p><h3 className="mt-3 text-xl font-extrabold leading-snug text-slate-950 transition group-hover:text-teal-700">{post.title}</h3><p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-700">{post.excerpt}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-teal-700">Read article <span aria-hidden="true">→</span></span></div></Link></article>)}</div>}
+
+        {totalPages > 1 && <nav aria-label="Blog pagination" className="mt-10 flex items-center justify-between gap-4 border-t border-slate-200 pt-6"><p className="text-sm text-slate-500">Page {pageNumber} of {totalPages}</p><div className="flex gap-2">{pageNumber > 1 && <Link href={blogPageHref(pageNumber - 1)} rel="prev" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Previous</Link>}{pageNumber < totalPages && <Link href={blogPageHref(pageNumber + 1)} rel="next" className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">Next articles →</Link>}</div></nav>}
       </section>
 
       <section className="border-y border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8"><div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-teal-700">Your next step</p><h2 className="mt-2 text-xl font-black text-slate-950 sm:text-2xl">Make your business easier to discover.</h2><p className="mt-2 text-sm leading-6 text-slate-700">Create your free Twimzi listing and help customers find what you offer.</p></div><Link href="/add-business" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-300">Get started free <span aria-hidden="true">→</span></Link>

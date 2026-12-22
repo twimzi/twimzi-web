@@ -86,7 +86,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = fitMetaTitle(`${category.category_name} Businesses | Twimzi`);
   const description = fitMetaDescription(
     category.description?.trim() ||
-    `Discover ${category.category_name.toLowerCase()} businesses and service providers in India. Review public profiles, explore business details and contact listed companies directly on Twimzi.`,
+    `Discover ${category.category_name.toLowerCase()} businesses and service providers worldwide. Review public profiles, explore business details and contact listed companies directly on Twimzi. Public listings vary by location.`,
   );
 
   return {

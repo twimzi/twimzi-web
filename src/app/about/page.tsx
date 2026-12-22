@@ -6,21 +6,21 @@ import { StructuredData } from "@/components/seo/structured-data";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "About Twimzi | Indian Business Directory",
+  title: "About Twimzi | Global Business Discovery Platform",
   description:
-    "Meet Twimzi, an Indian local-business discovery platform and B2B directory operated by Fateh Globalink in Ludhiana, Punjab. Explore how it works.",
+    "Meet Twimzi, a global local-business discovery platform operated by Fateh Globalink from Ludhiana, Punjab, India. Explore how businesses and customers connect.",
   alternates: { canonical: "/about" },
   openGraph: {
     type: "website",
     url: "/about",
-    title: "About Twimzi | Indian Business Directory",
-    description: "Meet Twimzi, an Indian local-business discovery platform and B2B directory operated by Fateh Globalink in Ludhiana, Punjab. Explore how it works.",
+    title: "About Twimzi | Global Business Discovery Platform",
+    description: "Meet Twimzi, a global local-business discovery platform operated by Fateh Globalink from Ludhiana, Punjab, India. Explore how businesses and customers connect.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Twimzi | Indian Business Directory",
+    title: "About Twimzi | Global Business Discovery Platform",
     description:
-      "Learn about Twimzi, its Ludhiana roots, founder, mission and local-business discovery platform.",
+      "Learn about Twimzi, its global business-discovery mission, Ludhiana base, founder and how the platform works.",
   },
 };
 
@@ -56,15 +56,15 @@ export default function About() {
       <StructuredData data={aboutSchema} />
       <PageHero
         eyebrow="About Twimzi"
-        title="An Indian business directory built around local discovery."
-        description="Twimzi helps people discover local businesses and helps Indian businesses present their products, services and offers through a public digital profile."
+        title="A global business directory built around local discovery."
+        description="Twimzi helps people discover local businesses worldwide and gives businesses a public profile to present their products, services and offers."
       />
       <Container>
         <section className="grid gap-10 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
           <div>
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">What is Twimzi?</h2>
             <p className="mt-5 leading-8 text-[var(--color-text-secondary)]">
-              Twimzi is an Indian local-business discovery platform and B2B directory. Customers can explore public business profiles, while buyers can discover manufacturers, traders, wholesalers, suppliers and service providers. Businesses can create a free profile and, where the relevant features are available, showcase products, services, offers, photos and updates.
+              Twimzi is a global local-business discovery platform and B2B directory operated from Ludhiana, Punjab, India. Customers can explore public business profiles, while buyers can discover manufacturers, traders, wholesalers, suppliers and service providers across available markets. Businesses worldwide can submit a free profile and, after review and publication, showcase products, services, offers, photos and updates.
             </p>
             <p className="mt-4 leading-8 text-[var(--color-text-secondary)]">
               The platform is designed to make business information easier to discover and to give businesses a straightforward way to share how customers can contact them, including WhatsApp when that contact option is provided.
@@ -122,9 +122,9 @@ export default function About() {
         </section>
 
         <section className="border-t border-[var(--color-border)] py-14">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Ludhiana roots, wider Indian reach</h2>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Ludhiana roots, global business discovery</h2>
           <p className="mt-4 max-w-4xl leading-8 text-[var(--color-text-secondary)]">
-            Twimzi&apos;s initial focus is Ludhiana, Punjab, with planned geographic expansion towards Jalandhar, Amritsar, Patiala and Mohali. The longer-term goal is to make business discovery useful across India as eligible businesses create public profiles in more cities and categories.
+            Twimzi is operated from Ludhiana, Punjab, India, and is designed for businesses and customers worldwide. Public inventory grows as eligible businesses from more countries, cities and categories submit profiles and complete the platform review process.
           </p>
           <div className="mt-6 flex flex-wrap gap-4">
             <Link href="/businesses/location/ludhiana-punjab" className="font-semibold text-[var(--color-primary)] underline">Explore businesses in Ludhiana</Link>

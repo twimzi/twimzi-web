@@ -389,7 +389,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [
+  const allEntries: MetadataRoute.Sitemap = [
     ...staticPages,
     ...platformPages,
     ...blogPages,
@@ -401,4 +401,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...seoLandingPages,
     ...cityCategoryPages,
   ];
+
+  // Keep the XML inventory deterministic and avoid duplicate canonical URLs
+  // when a landing page is represented in both the static and data-driven sets.
+  return [...new Map(allEntries.map((entry) => [entry.url, entry])).values()];
 }

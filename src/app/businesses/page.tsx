@@ -26,28 +26,43 @@ import { PageHero } from "@/components/ui/page-hero";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
-  title: "Global Business Directory: Find Local Businesses | Twimzi",
-  description:
-    "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.",
-  alternates: { canonical: "/businesses" },
-  openGraph: {
-    type: "website",
-    url: "/businesses",
-    title: "Global Business Directory | Twimzi",
-    description: "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.",
-  },
-  twitter: {
-    card: "summary_large_image",
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const isUnfilteredArchive = !params.q?.trim() && !params.category && !params.city;
+  const canonical = page > 1 && isUnfilteredArchive
+    ? `/businesses?page=${page}`
+    : "/businesses";
+  const description =
+    "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.";
+
+  return {
     title: "Global Business Directory: Find Local Businesses | Twimzi",
-    description: "Discover manufacturers, traders, wholesalers and local service providers worldwide. Explore public business profiles and connect directly on Twimzi.",
-  },
-};
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      url: canonical,
+      title: "Global Business Directory | Twimzi",
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Global Business Directory: Find Local Businesses | Twimzi",
+      description,
+    },
+  };
+}
 
 type SearchParams = {
   q?: string;
   category?: string;
   city?: string;
+  page?: string;
 };
 
 type Category = {
@@ -338,6 +353,10 @@ export default async function BusinessesPage({
   const search = params.q?.trim() ?? "";
   const categoryId = params.category?.trim() ?? "";
   const city = params.city?.trim() ?? "";
+  const pageSize = 24;
+  const pageNumber = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const offset = (pageNumber - 1) * pageSize;
+  const queryLimit = city ? 1000 : pageSize + 1;
 
   const supabase = await createSupabaseServerClient();
 
@@ -345,13 +364,14 @@ export default async function BusinessesPage({
     supabase.rpc("get_public_categories"),
     supabase.rpc("get_public_businesses", {
       p_search: search || null,
-      p_limit: 60,
-      p_offset: 0,
+      p_limit: queryLimit,
+      p_offset: city ? 0 : offset,
     }),
   ]);
 
   const categories = (categoriesResult.data ?? []) as Category[];
   let businesses = (businessesResult.data ?? []) as Business[];
+  let hasNextPage = businesses.length > pageSize;
   let categoryError = false;
 
   const sortedCategories = [...categories].sort(
@@ -368,8 +388,8 @@ export default async function BusinessesPage({
       {
         p_category_id: categoryId,
         p_search: search || null,
-        p_limit: 60,
-        p_offset: 0,
+        p_limit: queryLimit,
+        p_offset: city ? 0 : offset,
       },
     );
 
@@ -378,6 +398,7 @@ export default async function BusinessesPage({
       businesses = [];
     } else if (categoryResult.data) {
       businesses = categoryResult.data as Business[];
+      hasNextPage = businesses.length > pageSize;
     }
   }
 
@@ -389,7 +410,22 @@ export default async function BusinessesPage({
         .map((location) => location.business_id),
     );
     businesses = businesses.filter((business) => matchingBusinessIds.has(business.id));
+    hasNextPage = businesses.length > offset + pageSize;
+    businesses = businesses.slice(offset, offset + pageSize);
+  } else {
+    hasNextPage = businesses.length > pageSize;
+    businesses = businesses.slice(0, pageSize);
   }
+
+  const buildDirectoryPageHref = (nextPage: number) => {
+    const queryParams = new URLSearchParams();
+    if (search) queryParams.set("q", search);
+    if (categoryId) queryParams.set("category", categoryId);
+    if (city) queryParams.set("city", city);
+    if (nextPage > 1) queryParams.set("page", String(nextPage));
+    const queryString = queryParams.toString();
+    return queryString ? `/businesses?${queryString}` : "/businesses";
+  };
 
   // Resolve public logo and cover media through the same RPC used by public profiles.
   // Keep media lookup scoped to businesses currently displayed in this directory.
@@ -635,8 +671,7 @@ export default async function BusinessesPage({
 
             {!categoryError ? (
               <p className="text-sm text-[var(--color-text-muted)]">
-                {businesses.length}{" "}
-                {businesses.length === 1 ? "business" : "businesses"}
+                {businesses.length > 0 ? `Showing ${offset + 1}–${offset + businesses.length} businesses` : "No businesses on this page"}
               </p>
             ) : null}
           </div>
@@ -700,6 +735,19 @@ export default async function BusinessesPage({
               ))}
             </div>
           )}
+          {businesses.length > 0 && (hasNextPage || pageNumber > 1) ? (
+            <nav aria-label="Business directory pagination" className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-6">
+              <p className="text-sm text-[var(--color-text-muted)]">Page {pageNumber} · Showing {offset + 1}–{offset + businesses.length}</p>
+              <div className="flex items-center gap-2">
+                {pageNumber > 1 ? (
+                  <Link href={buildDirectoryPageHref(pageNumber - 1)} rel="prev" className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]">Previous</Link>
+                ) : null}
+                {hasNextPage ? (
+                  <Link href={buildDirectoryPageHref(pageNumber + 1)} rel="next" className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-primary-dark)]">Next businesses <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                ) : null}
+              </div>
+            </nav>
+          ) : null}
         </section>
         <section className="mb-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-6 sm:p-8">
           <h2 className="text-xl font-bold text-[var(--color-text)]">Add your business to the directory</h2>
