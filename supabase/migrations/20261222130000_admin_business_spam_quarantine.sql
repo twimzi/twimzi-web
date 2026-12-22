@@ -228,3 +228,34 @@ $function$;
 REVOKE ALL ON FUNCTION public.admin_set_business_spam(uuid, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.admin_set_business_spam(uuid, text, text) FROM anon;
 GRANT EXECUTE ON FUNCTION public.admin_set_business_spam(uuid, text, text) TO authenticated;
+
+
+-- A quarantined business must never be republished through another admin RPC
+-- or a future status-editing path. Only the spam moderation RPC may clear is_spam.
+CREATE OR REPLACE FUNCTION public.prevent_spam_business_publication()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO ''
+AS $function$
+BEGIN
+  IF NEW.is_spam IS TRUE
+     AND (
+       NEW.business_status = 'approved'::public.business_status
+       OR NEW.is_active IS TRUE
+     ) THEN
+    RAISE EXCEPTION 'This business is quarantined as spam. Restore or approve it from the Spam folder.';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS businesses_prevent_spam_publication ON public.businesses;
+CREATE TRIGGER businesses_prevent_spam_publication
+  BEFORE INSERT OR UPDATE OF is_spam, business_status, is_active
+  ON public.businesses
+  FOR EACH ROW
+  EXECUTE FUNCTION public.prevent_spam_business_publication();
+
+REVOKE ALL ON FUNCTION public.prevent_spam_business_publication() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.prevent_spam_business_publication() FROM anon;
+REVOKE ALL ON FUNCTION public.prevent_spam_business_publication() FROM authenticated;
