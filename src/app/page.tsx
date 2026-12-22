@@ -36,6 +36,8 @@ type Business = {
   total_views: number | null;
   is_featured: boolean | null;
   featured_until: string | null;
+  logo_media_id: string | null;
+  cover_media_id: string | null;
   created_at: string;
 };
 
@@ -51,6 +53,11 @@ type Category = {
   sort_order: number | null;
   is_featured: boolean;
 };
+
+function isFeaturedPlacementActive(business: Business): boolean {
+  return business.is_featured === true &&
+    (!business.featured_until || Date.parse(business.featured_until) > Date.now());
+}
 
 async function getPreviewStories(): Promise<CommunityStory[]> {
   const supabase = await createSupabaseServerClient();
@@ -104,12 +111,8 @@ export default async function HomePage() {
     else locationCounts.set(key, { city: item.city.trim(), state: item.state.trim(), count: 1 });
   }
   const publicLocations = [...locationCounts.values()];
-  const now = Date.now();
   const featured = businesses
-    .filter((business) =>
-      business.is_featured === true &&
-      (!business.featured_until || new Date(business.featured_until).getTime() > now),
-    )
+    .filter(isFeaturedPlacementActive)
     .slice(0, 6);
   const featuredIds = new Set(featured.map((business) => business.id));
   const latest = [...businesses]
