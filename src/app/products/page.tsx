@@ -3,22 +3,23 @@ import Link from "next/link";
 import { ArrowRight, Package, Search, Store, Tag } from "lucide-react";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
 
 export const metadata: Metadata = {
-  title: "Products from Indian Manufacturers & Wholesalers | Twimzi",
+  title: "Products from Global Suppliers & Manufacturers | Twimzi",
   description:
-    "Browse products from Indian manufacturers, traders, wholesalers and local sellers. Discover product ranges, supplier profiles and contact options on Twimzi.",
+    "Explore products published by manufacturers, traders, wholesalers and local businesses. Review product details and contact the listed supplier directly through Twimzi.",
   alternates: { canonical: "/products" },
   openGraph: {
     type: "website",
     url: "/products",
-    title: "Products from Indian Manufacturers & Wholesalers | Twimzi",
-    description: "Browse products from Indian manufacturers, traders, wholesalers and local sellers. Discover product ranges, supplier profiles and contact options on Twimzi.",
+    title: "Products from Global Suppliers & Manufacturers | Twimzi",
+    description: "Explore products published by manufacturers, traders, wholesalers and local businesses. Review product details and contact the listed supplier directly through Twimzi.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Products from Indian Manufacturers & Wholesalers | Twimzi",
-    description: "Browse products from Indian manufacturers, traders, wholesalers and local sellers. Discover product ranges, supplier profiles and contact options on Twimzi.",
+    title: "Products from Global Suppliers & Manufacturers | Twimzi",
+    description: "Explore products published by manufacturers, traders, wholesalers and local businesses. Review product details and contact the listed supplier directly through Twimzi.",
   },
 };
 
@@ -375,6 +376,7 @@ export default async function ProductsPage({
           </>
         )}
       </section>
+      <DiscoveryHubLinks />
     </main>
   );
 }

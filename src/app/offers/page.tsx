@@ -10,13 +10,14 @@ import {
 } from "lucide-react";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
 
 export const metadata: Metadata = {
-  title: "Local Business Offers & Deals in India | Twimzi",
-  description: "Explore current offers, discounts and promotions shared by local businesses on Twimzi. Discover deals from nearby sellers and service providers.",
+  title: "Business Offers, Deals & Promotions | Twimzi",
+  description: "Explore current promotions published by businesses on Twimzi. Review discounts, validity and terms, then contact the seller to confirm availability before purchase.",
   alternates: { canonical: "/offers" },
-  openGraph: { type: "website", url: "/offers", title: "Local Business Offers & Deals in India | Twimzi", description: "Explore current offers, discounts and promotions shared by local businesses on Twimzi. Discover deals from nearby sellers and service providers." },
-  twitter: { card: "summary_large_image", title: "Local Business Offers & Deals in India | Twimzi", description: "Explore current offers, discounts and promotions shared by local businesses on Twimzi. Discover deals from nearby sellers and service providers." },
+  openGraph: { type: "website", url: "/offers", title: "Business Offers, Deals & Promotions | Twimzi", description: "Explore current promotions published by businesses on Twimzi. Review discounts, validity and terms, then contact the seller to confirm availability before purchase." },
+  twitter: { card: "summary_large_image", title: "Business Offers, Deals & Promotions | Twimzi", description: "Explore current promotions published by businesses on Twimzi. Review discounts, validity and terms, then contact the seller to confirm availability before purchase." },
 };
 
 type Offer = {
@@ -565,6 +566,7 @@ export default async function OffersPage({
           </div>
         </div>
       </section>
+      <DiscoveryHubLinks />
     </main>
   );
 }

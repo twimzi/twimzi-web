@@ -4,22 +4,23 @@ import Link from "next/link";
 import { ArrowRight, Clock3, Search, Store, Wrench } from "lucide-react";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
 
 export const metadata: Metadata = {
-  title: "Find Local Professionals & Services in India | Twimzi",
+  title: "Business Services & Local Professionals | Twimzi",
   description:
-    "Find local professionals and service providers across India. Explore service descriptions, compare business profiles and contact providers directly on Twimzi.",
+    "Discover services published by local professionals and businesses. Review service descriptions, availability details and contact providers directly through Twimzi.",
   alternates: { canonical: "/services" },
   openGraph: {
     type: "website",
     url: "/services",
-    title: "Find Local Professionals & Services in India | Twimzi",
-    description: "Find local professionals and service providers across India. Explore service descriptions, compare business profiles and contact providers directly on Twimzi.",
+    title: "Business Services & Local Professionals | Twimzi",
+    description: "Discover services published by local professionals and businesses. Review service descriptions, availability details and contact providers directly through Twimzi.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Find Local Professionals & Services in India | Twimzi",
-    description: "Find local professionals and service providers across India. Explore service descriptions, compare business profiles and contact providers directly on Twimzi.",
+    title: "Business Services & Local Professionals | Twimzi",
+    description: "Discover services published by local professionals and businesses. Review service descriptions, availability details and contact providers directly through Twimzi.",
   },
 };
 
@@ -424,6 +425,7 @@ export default async function ServicesPage({
           </div>
         </div>
       </section>
+      <DiscoveryHubLinks />
     </main>
   );
 }
