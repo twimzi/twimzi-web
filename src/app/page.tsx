@@ -104,8 +104,16 @@ export default async function HomePage() {
     else locationCounts.set(key, { city: item.city.trim(), state: item.state.trim(), count: 1 });
   }
   const publicLocations = [...locationCounts.values()];
-  const featured = businesses.filter((business) => business.is_featured === true).slice(0, 6);
+  const now = Date.now();
+  const featured = businesses
+    .filter((business) =>
+      business.is_featured === true &&
+      (!business.featured_until || new Date(business.featured_until).getTime() > now),
+    )
+    .slice(0, 6);
+  const featuredIds = new Set(featured.map((business) => business.id));
   const latest = [...businesses]
+    .filter((business) => !featuredIds.has(business.id))
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .slice(0, 6);
 
