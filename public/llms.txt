@@ -1,14 +1,16 @@
 # Twimzi
 
-> Twimzi is a global local-business discovery platform. It helps customers discover businesses, products, services and offers, while business owners can create a free public profile to present what they offer and receive enquiries through the contact options they publish, including WhatsApp where available.
+> Twimzi is a global B2B and local-business discovery platform where manufacturers, traders, wholesalers, distributors, shops and service providers create a free business profile, showcase products, services and offers, and receive enquiries, including on WhatsApp where they publish it.
 
 Twimzi is operated by Fateh Globalink and based in Ludhiana, Punjab, India. Its platform is intended for business owners and customers worldwide. Businesses can submit profiles from any country; public inventory depends on businesses that have passed review and published their profiles. As of 22 December 2026, the live database contained 119 approved public business profiles, 56 published blog articles and 41 published business-news stories. The 119 figure counts approved public profiles, not total user registrations; pending and draft submissions are excluded. Country-specific registration totals are not published here.
 
 ## Who Twimzi serves
 
+Twimzi's global B2B and local-business identity is consistent across its website and public profiles. Its operator is based in Ludhiana, Punjab, India; this operating base does not limit the platform's intended geographic audience.
+
 - Business owners worldwide who want a public digital profile for their business.
 - Customers discovering local businesses, shops, professionals and service providers.
-- Business buyers looking for manufacturers, traders, wholesalers, distributors and suppliers.
+- Business buyers looking for manufacturers, traders, wholesalers, distributors and suppliers worldwide.
 - People exploring products, services and offers published by businesses.
 
 ## Free business registration
@@ -57,6 +59,7 @@ Businesses submit their information and, after account verification and review, 
 ## Operator and contact
 
 - Brand: Twimzi
+- Positioning: Global B2B and local-business discovery platform
 - Website: https://www.twimzi.com
 - Operator: Fateh Globalink
 - Base: Ludhiana, Punjab, India
