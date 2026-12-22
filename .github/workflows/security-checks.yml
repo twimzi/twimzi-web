@@ -92,3 +92,5 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: build-placeholder
         run: npm run build
+      - name: Scan public production bundles for exposed secrets and source maps
+        run: node scripts/scan-public-build.mjs
