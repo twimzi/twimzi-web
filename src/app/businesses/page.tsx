@@ -86,6 +86,8 @@ type Business = {
   description: string | null;
   business_type: string | null;
   business_type_id: string | null;
+  logo_media_id: string | null;
+  cover_media_id: string | null;
   verification_status: string;
   business_status: string;
   city: string | null;
@@ -94,13 +96,11 @@ type Business = {
   created_at: string;
 };
 
-type BusinessMedia = {
-  logo_bucket_name: string | null;
-  logo_object_path: string | null;
-  logo_is_public: boolean | null;
-  cover_bucket_name: string | null;
-  cover_object_path: string | null;
-  cover_is_public: boolean | null;
+type PublicMedia = {
+  id: string;
+  bucket_name: string | null;
+  object_path: string | null;
+  is_public: boolean | null;
 };
 
 type BusinessCardData = Business & {
@@ -409,34 +409,35 @@ export default async function BusinessesPage({
     return queryString ? `/businesses?${queryString}` : "/businesses";
   };
 
-  // Resolve public logo and cover media through the same RPC used by public profiles.
-  // Keep media lookup scoped to businesses currently displayed in this directory.
-  const businessesWithMedia: BusinessCardData[] = await Promise.all(
-    displayedBusinesses.map(async (business) => {
-      const { data, error } = await supabase.rpc("get_public_business_media", {
-        p_business_id: business.id,
-      });
+  // Fetch all visible card media in one request instead of issuing two dozen
+  // per-business RPC calls. The media RLS policy exposes only explicitly public files.
+  const mediaIds = [...new Set(
+    displayedBusinesses.flatMap((business) =>
+      [business.logo_media_id, business.cover_media_id].filter(
+        (id): id is string => Boolean(id),
+      ),
+    ),
+  )];
+  const { data: mediaRows } = mediaIds.length
+    ? await supabase
+        .from("media")
+        .select("id, bucket_name, object_path, is_public")
+        .in("id", mediaIds)
+        .eq("is_public", true)
+    : { data: [] };
 
-      const media =
-        !error && Array.isArray(data) && data.length > 0
-          ? (data[0] as BusinessMedia)
-          : null;
-
-      return {
-        ...business,
-        logoUrl: getStoragePublicUrl(
-          media?.logo_bucket_name ?? null,
-          media?.logo_object_path ?? null,
-          media?.logo_is_public ?? null,
-        ),
-        coverUrl: getStoragePublicUrl(
-          media?.cover_bucket_name ?? null,
-          media?.cover_object_path ?? null,
-          media?.cover_is_public ?? null,
-        ),
-      };
-    }),
+  const mediaById = new Map(
+    ((mediaRows ?? []) as PublicMedia[]).map((media) => [media.id, media]),
   );
+  const businessesWithMedia: BusinessCardData[] = displayedBusinesses.map((business) => {
+    const logo = business.logo_media_id ? mediaById.get(business.logo_media_id) : null;
+    const cover = business.cover_media_id ? mediaById.get(business.cover_media_id) : null;
+    return {
+      ...business,
+      logoUrl: getStoragePublicUrl(logo?.bucket_name ?? null, logo?.object_path ?? null, logo?.is_public ?? null),
+      coverUrl: getStoragePublicUrl(cover?.bucket_name ?? null, cover?.object_path ?? null, cover?.is_public ?? null),
+    };
+  });
 
   const title = selectedCategory
     ? selectedCategory.category_name
