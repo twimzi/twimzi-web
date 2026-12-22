@@ -34,6 +34,7 @@ Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners 
 
 - Homepage: https://www.twimzi.com/
 - Free business registration: https://www.twimzi.com/add-business
+- Global B2B discovery: https://www.twimzi.com/b2b
 - Business directory: https://www.twimzi.com/businesses
 - Ludhiana business directory: https://www.twimzi.com/businesses/location/ludhiana-punjab
 - Explore: https://www.twimzi.com/explore
