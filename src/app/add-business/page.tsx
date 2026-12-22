@@ -27,6 +27,12 @@ type SelectedImage = {
 
 const MAX_GALLERY_IMAGES = 6;
 
+function isBlockedFyiEmail(value: string): boolean {
+  return /@[^@]+\.fyi$/i.test(value.trim());
+}
+
+const BLOCKED_FYI_EMAIL_MESSAGE = "Email addresses ending in .fyi are not accepted on Twimzi. Please use another email address.";
+
 function revokePreview(preview: string) {
   URL.revokeObjectURL(preview);
 }
@@ -154,6 +160,7 @@ export default function AddBusiness() {
 
   async function sendEmailOtp() {
     const email = authEmail.trim().toLowerCase();
+    if (isBlockedFyiEmail(email)) { setErrorMessage(BLOCKED_FYI_EMAIL_MESSAGE); return; }
     if (!termsAccepted) { setErrorMessage("Please accept the Terms & Conditions and Privacy Policy before continuing."); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErrorMessage("Enter a valid email address."); return; }
     setOtpLoading(true); setErrorMessage(""); setMessage("");
@@ -201,6 +208,7 @@ export default function AddBusiness() {
       if (consentError || !updated.user) throw consentError || new Error("Unable to save your legal acceptance. Please try again.");
       const accountEmail = updated.user.email?.trim().toLowerCase();
       if (!accountEmail) throw new Error("Your verified account email is unavailable.");
+      if (isBlockedFyiEmail(accountEmail)) throw new Error(BLOCKED_FYI_EMAIL_MESSAGE);
       const { error: profileError } = await supabase.from("profiles").update({ username: accountEmail }).eq("id", updated.user.id);
       if (profileError) throw new Error("Your account was verified, but we could not save your email as the account username. Please retry.");
       setAuthUser({ id: updated.user.id, email: updated.user.email });
@@ -228,6 +236,7 @@ export default function AddBusiness() {
       if (error || !data.user) throw error || new Error("Unable to save your acceptance. Please try again.");
       const accountEmail = data.user.email?.trim().toLowerCase();
       if (!accountEmail) throw new Error("Your verified account email is unavailable.");
+      if (isBlockedFyiEmail(accountEmail)) throw new Error(BLOCKED_FYI_EMAIL_MESSAGE);
       const { error: profileError } = await supabase.from("profiles").update({ username: accountEmail }).eq("id", data.user.id);
       if (profileError) throw new Error("Your acceptance was saved, but we could not save your email as the account username. Please retry.");
       setAuthUser({ id: data.user.id, email: data.user.email });
@@ -781,6 +790,10 @@ export default function AddBusiness() {
       return;
     }
     const normalizedContactEmail = contactEmail.trim();
+    if (isBlockedFyiEmail(normalizedContactEmail) || isBlockedFyiEmail(authUser?.email ?? "")) {
+      setErrorMessage(BLOCKED_FYI_EMAIL_MESSAGE);
+      return;
+    }
     if (!normalizedContactEmail) {
       setErrorMessage("Contact email is required.");
       return;
@@ -1727,6 +1740,7 @@ export default function AddBusiness() {
                     setErrorMessage(""); setMessage("");
                     if (currentStep === 2) {
                       if (!businessName.trim() || !businessType.trim() || !phone.trim() || !contactEmail.trim()) { setErrorMessage("Please complete the required business details before continuing."); return; }
+                      if (isBlockedFyiEmail(contactEmail) || isBlockedFyiEmail(authUser?.email ?? "")) { setErrorMessage(BLOCKED_FYI_EMAIL_MESSAGE); return; }
                       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) { setErrorMessage("Enter a valid contact email address."); return; }
                       const digits = phone.replace(/\D/g, "");
                       if (digits.length < 7 || digits.length > 15) { setErrorMessage("Enter a valid business phone number."); return; }
