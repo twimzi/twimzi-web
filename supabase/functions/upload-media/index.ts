@@ -53,26 +53,17 @@ function safeName(name: string) {
   return name.replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-").slice(0, 80) || "image";
 }
 
-function matchesSignature(bytes: Uint8Array, mimeType: string) {
+function detectImageMime(bytes: Uint8Array): string | null {
   const starts = (...values: number[]) => values.every((value, index) => bytes[index] === value);
-  switch (mimeType) {
-    case "image/jpeg":
-      return starts(0xff, 0xd8, 0xff);
-    case "image/png":
-      return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
-    case "image/gif":
-      return new TextDecoder().decode(bytes.slice(0, 6)) === "GIF87a" ||
-        new TextDecoder().decode(bytes.slice(0, 6)) === "GIF89a";
-    case "image/webp":
-      return new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF" &&
-        new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP";
-    case "image/avif": {
-      const boxType = new TextDecoder().decode(bytes.slice(4, 12));
-      return boxType.startsWith("ftypavif") || boxType.startsWith("ftypavis");
-    }
-    default:
-      return false;
-  }
+  const ascii = (start: number, end: number) => new TextDecoder().decode(bytes.slice(start, end));
+
+  if (starts(0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
+  if (ascii(0, 6) === "GIF87a" || ascii(0, 6) === "GIF89a") return "image/gif";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (ascii(4, 12).startsWith("ftypavif") || ascii(4, 12).startsWith("ftypavis")) return "image/avif";
+
+  return null;
 }
 
 function extensionFromMime(mimeType: string) {
@@ -137,13 +128,13 @@ Deno.serve(async (request) => {
     if (file.size <= 0 || file.size > maxBytes) {
       return json({ success: false, error: "Image exceeds the allowed file size." }, 400, origin);
     }
-    if (!Object.hasOwn(MIME_EXTENSIONS, file.type)) {
-      return json({ success: false, error: "Use a JPEG, PNG, WebP, GIF, or AVIF image." }, 400, origin);
-    }
-
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!matchesSignature(bytes, file.type)) {
-      return json({ success: false, error: "The file content does not match its declared image type." }, 400, origin);
+    // Browsers and image editors sometimes provide an empty or incorrect File.type.
+    // Determine the real format from the file signature and use that canonical MIME
+    // type for storage metadata, extension, and the R2 Content-Type header.
+    const mimeType = detectImageMime(bytes);
+    if (!mimeType || !Object.hasOwn(MIME_EXTENSIONS, mimeType)) {
+      return json({ success: false, error: "The selected file is not a supported JPEG, PNG, WebP, GIF, or AVIF image." }, 400, origin);
     }
 
     const admin = createClient(supabaseUrl, secretKey, {
@@ -199,7 +190,7 @@ Deno.serve(async (request) => {
       return json({ success: false, error: "Upload limit reached. Please try again later." }, 429, origin);
     }
 
-    const fileExtension = extensionFromMime(file.type);
+    const fileExtension = extensionFromMime(mimeType);
     const cleanName = safeName(file.name.replace(/\.[^.]+$/, ""));
     const objectPath = kind === "product"
       ? ["businesses", businessId, "products", productId, crypto.randomUUID() + "-" + cleanName + "." + fileExtension].join("/")
@@ -222,7 +213,7 @@ Deno.serve(async (request) => {
       uploaded = await r2.fetch(uploadUrl, {
         method: "PUT",
         headers: {
-          "Content-Type": file.type,
+          "Content-Type": mimeType,
           "Cache-Control": "public, max-age=31536000, immutable",
           "X-Content-Type-Options": "nosniff",
         },
@@ -239,7 +230,7 @@ Deno.serve(async (request) => {
       object_path: objectPath,
       file_name: safeName(file.name),
       original_name: file.name.slice(0, 255),
-      mime_type: file.type,
+      mime_type: mimeType,
       extension: fileExtension,
       file_size: file.size,
       alt_text: altText || null,
