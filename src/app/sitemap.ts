@@ -8,7 +8,7 @@ import { isSeoDirectoryIndexable, matchesSeoDirectoryPage, seoDirectoryPages } f
 export const revalidate = 3600;
 
 const routes = [
-  "/", "/about", "/contact", "/explore", "/businesses", "/products",
+  "/", "/about", "/contact", "/explore", "/businesses", "/b2b", "/products",
   "/services", "/platform", "/offers", "/community", "/blog", "/news", "/privacy-policy",
   "/terms-and-conditions", "/acceptable-use", "/community-guidelines",
   "/business-terms", "/marketplace-policy", "/user-content-policy",
@@ -18,7 +18,7 @@ const routes = [
 ];
 
 const highPriorityRoutes = new Set([
-  "/", "/businesses", "/products", "/services", "/platform", "/offers", "/community", "/blog", "/news", "/add-business", "/free-business-listing-india", "/b2b-supplier-directory-india", "/register-business-online-ludhiana", "/free-business-listing-ludhiana",
+  "/", "/businesses", "/b2b", "/products", "/services", "/platform", "/offers", "/community", "/blog", "/news", "/add-business", "/free-business-listing-india", "/b2b-supplier-directory-india", "/register-business-online-ludhiana", "/free-business-listing-ludhiana",
 ]);
 
 type PublicBusiness = {
