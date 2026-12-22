@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ArrowRight, Search, MapPin, Store, Factory, Package, BriefcaseBusiness, ShoppingBag } from "lucide-react";
 
 const discovery = [
-  { label: "Manufacturers", detail: "Find factories and producers", href: "/businesses?type=manufacturer", icon: Factory },
-  { label: "Wholesalers", detail: "Explore suppliers and traders", href: "/businesses?type=wholesaler", icon: Package },
-  { label: "Local businesses", detail: "Discover shops and services", href: "/businesses", icon: Store },
+  { label: "Manufacturers", detail: "Discover manufacturers worldwide", href: "/businesses?type=manufacturer", icon: Factory },
+  { label: "Wholesalers", detail: "Discover wholesalers and traders", href: "/businesses?type=wholesaler", icon: Package },
+  { label: "Local businesses", detail: "Find nearby shops and providers", href: "/businesses", icon: Store },
   { label: "Products & services", detail: "Browse what businesses offer", href: "/products", icon: ShoppingBag },
 ];
 
@@ -14,7 +14,7 @@ export function HomePreviewHero() {
       <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-16 sm:px-6 sm:pb-20 sm:pt-20 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:px-8 lg:py-24">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#BDE5DF] bg-white/90 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#087F75] shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-[#F97316]" /> Global business discovery network
+            <span className="h-2 w-2 rounded-full bg-[#F97316]" /> Global B2B + local-business discovery
           </div>
           <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-[3.75rem]">
             <span className="twimzi-brand-heading block">Discover businesses.</span>
@@ -22,7 +22,7 @@ export function HomePreviewHero() {
             <span className="block text-[#F97316]">Grow together.</span>
           </h1>
           <p className="mt-6 max-w-xl text-base leading-8 text-[#526176] sm:text-lg">
-            Explore manufacturers, wholesalers, local businesses, products and services — all in one place.
+            Find manufacturers, traders, wholesalers, distributors, shops and service providers worldwide. Create a free business profile, showcase what you offer and receive enquiries through the contact options you publish.
           </p>
           <form action="/explore" method="get" className="mt-8 rounded-2xl border border-[#DDE9E7] bg-white p-2 shadow-[0_18px_55px_rgba(20,70,65,0.10)]">
             <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(180px,.7fr)_auto]">
