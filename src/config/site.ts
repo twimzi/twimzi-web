@@ -1,8 +1,8 @@
 export const siteConfig = {
   name: "Twimzi",
-  tagline: "Global Local-Business Discovery Platform",
+  tagline: "Global B2B + Local-Business Discovery Platform",
   description:
-    "Discover businesses, manufacturers, traders, wholesalers, products and services worldwide with Twimzi.",
+    "Twimzi is a global B2B and local-business discovery platform where manufacturers, traders, wholesalers, distributors, shops and service providers create a free business profile, showcase products, services and offers, and receive enquiries, including on WhatsApp where they publish it.",
   url: "https://www.twimzi.com",
 
   media: {
@@ -16,9 +16,9 @@ export const siteConfig = {
   },
 
   seo: {
-    title: "Twimzi — Global Local-Business Discovery Platform",
+    title: "Twimzi — Global B2B & Local-Business Discovery Platform",
     description:
-      "Discover local businesses, manufacturers, suppliers, products and services worldwide. Create a free business profile and connect with customers on Twimzi.",
+      "Discover manufacturers, traders, wholesalers, distributors, shops and service providers worldwide. Create a free business profile, showcase products and services, and receive enquiries on Twimzi.",
     keywords: [
       "Twimzi",
       "Twimzi.com",
