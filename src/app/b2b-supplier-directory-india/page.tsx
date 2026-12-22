@@ -9,7 +9,7 @@ const pageUrl = `${siteConfig.url}/b2b-supplier-directory-india`;
 export const metadata: Metadata = {
   title: "B2B Supplier Directory India | Twimzi",
   description:
-    "Discover Indian manufacturers, wholesalers, distributors and suppliers on Twimzi. Explore business profiles, products and services, then contact businesses directly.",
+    "Discover manufacturers, wholesalers, distributors and suppliers in India on Twimzi, part of a global B2B and local-business discovery platform. Explore business profiles, products and services, then contact businesses directly.",
   alternates: { canonical: "/b2b-supplier-directory-india" },
   openGraph: {
     type: "website",
@@ -28,7 +28,7 @@ const faqs = [
   {
     question: "What is Twimzi?",
     answer:
-      "Twimzi is an Indian business discovery platform where people can explore public business profiles, products, services, offers and business updates. It helps buyers discover businesses and contact them directly.",
+      "Twimzi is a global B2B and local-business discovery platform. This page focuses on manufacturers, traders, wholesalers, distributors and suppliers in India; buyers can explore published business profiles and contact businesses directly.",
   },
   {
     question: "Can I find manufacturers and wholesalers on Twimzi?",
@@ -48,7 +48,7 @@ const faqs = [
   {
     question: "Can a business list itself on Twimzi?",
     answer:
-      "Yes. Indian businesses can start a public business profile through Twimzi's business registration page. Submitted profiles are subject to review before public publication.",
+      "Yes. Businesses in India can start a public business profile through Twimzi's business registration page. Submitted profiles are subject to review before public publication.",
   },
   {
     question: "Is Twimzi an online payment or quotation marketplace?",
@@ -65,7 +65,7 @@ const schema = {
       "@id": `${pageUrl}#webpage`,
       name: "B2B Supplier Directory India",
       description:
-        "Discover Indian manufacturers, wholesalers, distributors and suppliers through public business profiles on Twimzi.",
+        "Discover manufacturers, wholesalers, distributors and suppliers in India through public business profiles on Twimzi, a global B2B and local-business discovery platform.",
       url: pageUrl,
       inLanguage: "en-IN",
       isPartOf: { "@id": `${siteConfig.url}/#website` },
