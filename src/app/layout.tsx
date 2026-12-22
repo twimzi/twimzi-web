@@ -22,15 +22,14 @@ const organizationSchema = {
   "@type": "Organization",
   "@id": `${siteConfig.url}/#organization`,
   name: siteConfig.name,
-  alternateName: ["Twimzi.com", "Twimzi Local Business Platform", "Twimzi Business Platform"],
+  alternateName: ["Twimzi.com", "Twimzi Global B2B Platform", "Twimzi Local Business Platform", "Twimzi Business Platform"],
   identifier: [
     { "@type": "PropertyValue", name: "Primary domain", value: "twimzi.com" },
     { "@type": "PropertyValue", name: "Canonical website", value: siteConfig.url },
   ],
   url: siteConfig.url,
   logo: new URL(siteConfig.brand.logo, siteConfig.url).toString(),
-  description:
-    "Twimzi is a global local-business discovery platform for discovering businesses, manufacturers, traders, wholesalers, products and services. Business owners worldwide can submit a free profile and receive enquiries through the contact options they publish.",
+  description: "Twimzi is a global B2B and local-business discovery platform where manufacturers, traders, wholesalers, distributors, shops and service providers create a free business profile, showcase products, services and offers, and receive enquiries, including on WhatsApp where they publish it.",
   email: "support@twimzi.com",
   address: {
     "@type": "PostalAddress",
@@ -59,7 +58,7 @@ const websiteSchema = {
   "@type": "WebSite",
   "@id": `${siteConfig.url}/#website`,
   name: siteConfig.name,
-  alternateName: ["Twimzi.com", "Twimzi Global Business Directory"],
+  alternateName: ["Twimzi.com", "Twimzi Global B2B and Local-Business Discovery Platform"],
   url: siteConfig.url,
   publisher: { "@id": `${siteConfig.url}/#organization` },
   potentialAction: {
@@ -131,7 +130,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Twimzi — discover local businesses, products and services",
+        alt: "Twimzi — global B2B and local-business discovery platform",
       },
     ],
   },
