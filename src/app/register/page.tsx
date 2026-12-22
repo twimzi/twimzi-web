@@ -108,7 +108,14 @@ export default function Register() {
     });
 
     if (error) {
-      setErrorMessage(error.message);
+      const normalizedError = error.message.toLowerCase();
+      setErrorMessage(
+        normalizedError.includes("already registered") ||
+        normalizedError.includes("already been registered") ||
+        normalizedError.includes("user already exists")
+          ? "This email address is already registered. Please log in instead."
+          : error.message,
+      );
       setIsLoading(false);
       return;
     }
