@@ -9,19 +9,19 @@ import { HomePreviewHero } from "@/components/home/home-preview-hero";
 import CommunityStories, { type CommunityStory } from "@/components/community/community-stories";
 
 export const metadata: Metadata = {
-  title: "Global Local Business Directory | Twimzi",
-  description: "Discover businesses, manufacturers, suppliers, wholesalers, products and services worldwide. Explore company profiles and connect directly on Twimzi.",
+  title: "Global B2B & Local-Business Discovery Platform | Twimzi",
+  description: "Discover manufacturers, traders, wholesalers, distributors, shops and service providers worldwide. Create a free business profile and connect through the contact options each business publishes.",
   alternates: { canonical: "https://www.twimzi.com" },
   openGraph: {
     type: "website",
     url: "https://www.twimzi.com",
-    title: "Global Local Business Directory | Twimzi",
-    description: "Discover businesses, manufacturers, suppliers, wholesalers, products and services worldwide. Explore company profiles and connect directly on Twimzi.",
+    title: "Global B2B & Local-Business Discovery Platform | Twimzi",
+    description: "Discover manufacturers, traders, wholesalers, distributors, shops and service providers worldwide. Create a free business profile and connect through the contact options each business publishes.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Global Local Business Directory | Twimzi",
-    description: "Discover businesses, manufacturers, suppliers, wholesalers, products and services worldwide. Explore company profiles and connect directly on Twimzi.",
+    title: "Global B2B & Local-Business Discovery Platform | Twimzi",
+    description: "Discover manufacturers, traders, wholesalers, distributors, shops and service providers worldwide. Create a free business profile and connect through the contact options each business publishes.",
   },
 };
 
@@ -155,7 +155,7 @@ export default async function HomePage() {
       <AndroidAppSection />
       <footer className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-8 text-center text-sm text-[#64748B]">
         <span>Twimzi · Discover Businesses. Find Suppliers. Grow Together.</span>
-        <span className="mt-2 block"><Link href="/free-business-listing-india" className="font-semibold text-[#0D9488] hover:text-[#F97316]">Free business listing in India</Link></span>
+        <span className="mt-2 block"><Link href="/free-business-listing-india" className="font-semibold text-[#0D9488] hover:text-[#F97316]">Global free business profile</Link></span>
       </footer>
     </main>
   );
