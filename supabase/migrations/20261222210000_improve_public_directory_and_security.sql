@@ -34,7 +34,9 @@ RETURNS TABLE(
   boost_until timestamp with time zone,
   priority_score integer,
   created_at timestamp with time zone,
-  updated_at timestamp with time zone
+  updated_at timestamp with time zone,
+  city text,
+  state text
 )
 LANGUAGE sql
 STABLE
@@ -47,7 +49,8 @@ AS $function$
     b.website, b.established_year, b.verification_status, b.business_status,
     b.average_rating, b.total_reviews, b.total_followers, b.total_views,
     b.public_handle, b.share_url, b.profile_completion, b.is_featured,
-    b.featured_until, b.boost_until, b.priority_score, b.created_at, b.updated_at
+    b.featured_until, b.boost_until, b.priority_score, b.created_at, b.updated_at,
+    br.city, br.state
   FROM public.businesses b
   JOIN public.categories c
     ON c.id = p_category_id
