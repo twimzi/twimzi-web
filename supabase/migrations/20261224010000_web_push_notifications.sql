@@ -47,3 +47,17 @@ comment on table public.web_push_subscriptions is
   'Browser push endpoints saved only after explicit notification permission and consent.';
 comment on table public.web_push_campaigns is
   'Super Admin browser push campaigns and aggregate delivery/click counters.';
+
+-- Only the server-side click endpoint can update aggregate campaign analytics.
+create or replace function public.increment_web_push_campaign_click(p_campaign_id uuid)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  update public.web_push_campaigns
+  set clicked_count = clicked_count + 1
+  where id = p_campaign_id and status = 'sent';
+$$;
+revoke all on function public.increment_web_push_campaign_click(uuid) from public, anon, authenticated;
+grant execute on function public.increment_web_push_campaign_click(uuid) to service_role;
