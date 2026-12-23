@@ -19,6 +19,16 @@ declare
   v_id uuid;
 begin
   v_code := case
+    -- Specific profile signals that were previously missed.
+    when v_text ~ '(truck yard security|security solutions|security surveillance|cctv|video analytics security)' then 'SECURITY'
+    when v_text ~ '(fertility clinic|fertility specialist|fertility doctor|reproductive medicine)' then 'HOSPITALS_CLINICS'
+    when v_text ~ '(touch and intimacy expert|relationship coach|intimacy coach|couples coaching|personal development)' then 'WELLNESS_COACHING'
+    when v_text ~ '(shared inbox software|workflow software|request management platform|team inbox|accountable requests|inquiry management platform)' then 'IT_SOFTWARE'
+    when v_text ~ '(non.?banking financial company|nbfc|capital services|consumer finance|vehicle finance|fixed deposits)' then 'FINANCE_ADVISORY'
+    when v_text ~ '(ai.?powered seo platform|seo platform|seo tools|keyword research tool|rank tracking tool|website audit tool)' then 'IT_SOFTWARE'
+    when v_text ~ '(self.?drive rental|rental cars|car rental)' then 'CAR_RENTAL'
+    when v_text ~ '(car services|car servicing|car repair|automotive repair|vehicle maintenance)' then 'AUTO_REPAIR'
+    when v_text ~ '(veterans of america|veterans organisation|veterans organization|non.?profit|charity|community organisation|community organization)' then 'NONPROFIT_COMMUNITY'
     -- Prioritize explicit training institutes over topics mentioned in course catalogues.
     when v_text ~ '(training institute|professional training|coaching institute|skill development|vocational training|chess academy|tuition|tutoring)' then 'TRAINING'
     when v_text ~ '(hospitality consultancy|hospitality consultant|hospitality businesses|hotel operations consultant)' then 'RESEARCH_CONSULTING'
