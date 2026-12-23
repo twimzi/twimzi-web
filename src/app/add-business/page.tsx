@@ -668,9 +668,9 @@ export default function AddBusiness() {
 
   useEffect(() => {
     const query = addressLine1.trim();
-    if (selectedAddressValueRef.current === query) { selectedAddressValueRef.current = null; setAddressSuggestions([]); return; }
+    if (selectedAddressValueRef.current === query) { selectedAddressValueRef.current = null; return; }
     const requestId = ++addressSearchRequestRef.current;
-    if (query.length < 3) { setAddressSuggestions([]); setAddressSearchLoading(false); return; }
+    if (query.length < 3) return;
     const timeoutId = window.setTimeout(async () => {
       setAddressSearchLoading(true);
       try {
@@ -1327,7 +1327,7 @@ export default function AddBusiness() {
                       Business address *
                     </label>
                     <div className="relative">
-                      <input id="address-line-1" value={addressLine1} onChange={(event) => setAddressLine1(event.target.value)} placeholder="Start typing street, area, city or postal code" autoComplete="street-address" required className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10" />
+                      <input id="address-line-1" value={addressLine1} onChange={(event) => { selectedAddressValueRef.current = null; setAddressLine1(event.target.value); setAddressSuggestions([]); setAddressSearchLoading(false); }} placeholder="Start typing street, area, city or postal code" autoComplete="street-address" required className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10" />
                       {addressSuggestions.length > 0 && <div role="listbox" aria-label="Address suggestions" className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-[var(--color-border)] bg-white shadow-xl">
                         {addressSuggestions.map((suggestion, index) => <button key={`${suggestion.label}-${index}`} type="button" role="option" aria-selected="false" onClick={() => selectAddressSuggestion(suggestion)} className="block w-full border-b border-[var(--color-border)] px-4 py-3 text-left text-sm last:border-b-0 hover:bg-[var(--color-secondary)]">
                           <span className="block font-semibold">{suggestion.label}</span><span className="mt-1 block text-xs text-[var(--color-text-muted)]">{[suggestion.city, suggestion.state, suggestion.country, suggestion.postcode].filter(Boolean).join(", ")}</span>
@@ -1526,10 +1526,6 @@ export default function AddBusiness() {
                       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) { setErrorMessage("Enter a valid contact email address."); return; }
                       const digits = phone.replace(/\D/g, "");
                       if (digits.length < 7 || digits.length > 15) { setErrorMessage("Enter a valid business phone number."); return; }
-                    }
-                    if (currentStep === 3) {
-                      if (!addressLine1.trim() || !city.trim() || !state.trim() || !country.trim() || !postalCode.trim()) { setErrorMessage("Please complete the required business address fields."); return; }
-                      if (country.trim().toLowerCase() === "india" && !/^\d{6}$/.test(postalCode.trim())) { setErrorMessage("Enter a valid 6-digit PIN code."); return; }
                     }
                     setCurrentStep(currentStep + 1);
                   }}>Next</Button>
