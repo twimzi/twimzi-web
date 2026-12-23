@@ -20,6 +20,8 @@ declare
 begin
   v_code := case
     -- Specific profile signals that were previously missed.
+    when v_text ~ '(cosmetics|cosmetic products|beauty products brand)' then 'BEAUTY'
+    when v_text ~ '(fertility clinic|fertility specialist|fertility doctor|fertility centre|fertility center|fertility)' then 'HOSPITALS_CLINICS'
     when v_text ~ '(truck yard security|security solutions|security surveillance|cctv|video analytics security)' then 'SECURITY'
     when v_text ~ '(fertility clinic|fertility specialist|fertility doctor|reproductive medicine)' then 'HOSPITALS_CLINICS'
     when v_text ~ '(touch and intimacy expert|relationship coach|intimacy coach|couples coaching|personal development)' then 'WELLNESS_COACHING'
