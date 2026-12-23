@@ -95,11 +95,11 @@ Deno.serve(async (request) => {
           .update({ is_active: false, updated_at: new Date().toISOString() })
           .in("id", expiredIds);
       }
-      const failedIds = outcomes.filter((item) => !item.ok && !item.expired).map((item) => item.id);
-      if (failedIds.length) {
+      const failedRows = batch.filter((row) => outcomes.some((item) => item.id === row.id && !item.ok && !item.expired));
+      for (const failedRow of failedRows) {
         await admin.from("web_push_subscriptions")
-          .update({ failure_count: row.failure_count + 1, updated_at: new Date().toISOString() })
-          .in("id", failedIds);
+          .update({ failure_count: failedRow.failure_count + 1, updated_at: new Date().toISOString() })
+          .eq("id", failedRow.id);
       }
     }
 
