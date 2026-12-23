@@ -8,6 +8,7 @@ import { AnalyticsTracker } from "@/components/analytics/analytics-tracker";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { StructuredData } from "@/components/seo/structured-data";
 import { WebMcpRegistration } from "@/components/seo/webmcp-registration";
+import { PushNotificationPrompt } from "@/components/notifications/push-notification-prompt";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -159,6 +160,7 @@ export default function RootLayout({
         <StructuredData data={organizationSchema} />
         <StructuredData data={websiteSchema} />
         <WebMcpRegistration />
+        <PushNotificationPrompt />
         <a
           href="#main-content"
           className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-white px-4 py-3 font-semibold text-slate-950 shadow-lg focus:not-sr-only"
