@@ -6,6 +6,28 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const PRODUCTION_ORIGINS = new Set([
+  "https://www.twimzi.com",
+  "https://twimzi.com",
+]);
+
+function hasValidRequestOrigin(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+
+  // Hostinger may terminate HTTPS at its reverse proxy, so request.url can
+  // contain an internal origin. Validate the browser Origin against Twimzi's
+  // canonical HTTPS origins instead of comparing it to that internal URL.
+  if (PRODUCTION_ORIGINS.has(origin)) return true;
+
+  // Keep same-origin local development working without allowing arbitrary
+  // production or preview hosts.
+  const requestUrl = new URL(request.url);
+  return process.env.NODE_ENV !== "production" &&
+    ["localhost", "127.0.0.1"].includes(requestUrl.hostname) &&
+    origin === requestUrl.origin;
+}
+
 function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -18,8 +40,9 @@ function tokenHash(token: string) {
 }
 
 export async function POST(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  if (!hasValidRequestOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
   try {
     const body = await request.json();
     const endpoint = typeof body?.endpoint === "string" ? body.endpoint : "";
@@ -56,8 +79,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  if (!hasValidRequestOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
   try {
     const token = request.cookies.get("twimzi_push_consent")?.value;
     const body = await request.json().catch(() => ({}));
