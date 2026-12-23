@@ -85,6 +85,8 @@ export default function AddBusiness() {
 
   const [businessName, setBusinessName] = useState("");
   const [businessType, setBusinessType] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState("");
+  const [availableCategories, setAvailableCategories] = useState<Array<{ id: string; category_name: string }>>([]);
   const [addressLine1, setAddressLine1] = useState("");
   const [addressLine2, setAddressLine2] = useState("");
   const [landmark, setLandmark] = useState("");
@@ -127,6 +129,16 @@ export default function AddBusiness() {
   const [uploadProgress, setUploadProgress] = useState("");
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    const supabase = createSupabaseBrowserClient();
+    void supabase.rpc("get_public_categories").then(({ data, error }) => {
+      if (!active || error || !Array.isArray(data)) return;
+      setAvailableCategories(data as Array<{ id: string; category_name: string }>);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
@@ -930,6 +942,14 @@ export default function AddBusiness() {
         });
       }
 
+      if (selectedCategoryId) {
+        const { error: categoryError } = await supabase.rpc("set_my_business_primary_category", {
+          p_business_id: businessId,
+          p_category_id: selectedCategoryId,
+        });
+        if (categoryError) throw new Error(`Unable to save business category: ${categoryError.message}`);
+      }
+
       const { error: tagsError } = await supabase
         .from("businesses")
         .update({ email: normalizedContactEmail.toLowerCase(), keywords: parseTagList(keywords), hashtags: parseTagList(hashtags, true) })
@@ -1237,6 +1257,26 @@ export default function AddBusiness() {
                   <option value="Other">Other</option>
                 </select>
               </div>
+
+              <div>
+                <label htmlFor="business-category" className="mb-2 block text-sm font-semibold">
+                  Business category <span className="font-normal text-[var(--color-text-muted)]">(Optional)</span>
+                </label>
+                <select
+                  id="business-category"
+                  value={selectedCategoryId}
+                  onChange={(event) => setSelectedCategoryId(event.target.value)}
+                  className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
+                >
+                  <option value="">Choose a category (optional)</option>
+                  {availableCategories.map((category) => (
+                    <option key={category.id} value={category.id}>{category.category_name}</option>
+                  ))}
+                </select>
+                <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
+                  Select the closest match so customers can find your business in the right directory.
+                </p>
+              </div>
               </>)}
 
               {currentStep === 3 && (<>
@@ -1434,6 +1474,7 @@ export default function AddBusiness() {
                 <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                   <div><dt className="text-[var(--color-text-muted)]">Business name</dt><dd className="font-semibold">{businessName || "Not entered"}</dd></div>
                   <div><dt className="text-[var(--color-text-muted)]">Business type</dt><dd className="font-semibold">{businessType || "Not selected"}</dd></div>
+                  <div><dt className="text-[var(--color-text-muted)]">Business category</dt><dd className="font-semibold">{availableCategories.find((category) => category.id === selectedCategoryId)?.category_name || "Not selected (optional)"}</dd></div>
                   <div><dt className="text-[var(--color-text-muted)]">Contact number</dt><dd className="font-semibold">{phone || "Not entered"}</dd></div>
                   <div><dt className="text-[var(--color-text-muted)]">Contact email</dt><dd className="font-semibold">{contactEmail || authUser?.email || "Not entered"}</dd></div>
                   <div className="sm:col-span-2"><dt className="text-[var(--color-text-muted)]">Business address</dt><dd className="font-semibold">{[addressLine1, addressLine2, landmark, city, state, postalCode, country].filter(Boolean).join(", ") || "Not entered"}</dd></div>
