@@ -48,7 +48,7 @@ Deno.serve(async (request) => {
   webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
   let accepted = 0;
   let failed = 0;
-  let offset = 0;
+  let lastId: string | null = null;
   const pageSize = 400;
 
   while (true) {
@@ -56,7 +56,8 @@ Deno.serve(async (request) => {
       .select("id,endpoint,p256dh,auth,failure_count")
       .eq("is_active", true)
       .order("id")
-      .range(offset, offset + pageSize - 1);
+      .limit(pageSize);
+    if (lastId) query = query.gt("id", lastId);
     if (campaign.audience === "registered") query = query.not("user_id", "is", null);
     const { data: rows, error } = await query;
     if (error) {
@@ -102,8 +103,8 @@ Deno.serve(async (request) => {
       }
     }
 
+    lastId = rows[rows.length - 1].id;
     if (rows.length < pageSize) break;
-    offset += pageSize;
   }
 
   const { error: updateError } = await admin.from("web_push_campaigns").update({
