@@ -942,13 +942,11 @@ export default function AddBusiness() {
         });
       }
 
-      if (selectedCategoryId) {
-        const { error: categoryError } = await supabase.rpc("set_my_business_primary_category", {
-          p_business_id: businessId,
-          p_category_id: selectedCategoryId,
-        });
-        if (categoryError) throw new Error(`Unable to save business category: ${categoryError.message}`);
-      }
+      const { error: categoryError } = await supabase.rpc("set_my_business_primary_category", {
+        p_business_id: businessId,
+        p_category_id: selectedCategoryId || null,
+      });
+      if (categoryError) throw new Error(`Unable to save business category: ${categoryError.message}`);
 
       const { error: tagsError } = await supabase
         .from("businesses")
