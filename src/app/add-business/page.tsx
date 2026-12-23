@@ -357,7 +357,7 @@ export default function AddBusiness() {
         p_medium: attribution.utm_medium ?? null,
         p_campaign: attribution.utm_campaign ?? null,
         p_payload: {
-          business_name: businessName, business_type: businessType,
+          business_name: businessName, business_type: availableCategories.find((category) => category.id === selectedCategoryId)?.category_name ?? "",
           contact_name: contactName, contact_email: contactEmail, phone,
           website, address_line_1: addressLine1, address_line_2: addressLine2,
           landmark, city, state, country, postal_code: postalCode,
@@ -805,10 +805,7 @@ export default function AddBusiness() {
       setErrorMessage("Enter only the business name here. Move sentences and promotional details into About your business.");
       return;
     }
-    if (!businessType.trim()) {
-      setErrorMessage("Business type is required.");
-      return;
-    }
+    if (!selectedCategoryId) { setErrorMessage("Please select your business category."); return; }
     if (!addressLine1.trim()) {
       setErrorMessage("Business address is required.");
       return;
@@ -970,7 +967,7 @@ export default function AddBusiness() {
       if (!businessId) {
         const { data, error } = await supabase.rpc("create_business", {
           p_business_name: normalizedBusinessName,
-          p_business_type: businessType.trim(),
+          p_business_type: availableCategories.find((category) => category.id === selectedCategoryId)?.category_name ?? "Business",
           p_city: city.trim(),
           p_description: description.trim() || null,
           p_phone: phone.trim() || null,
@@ -1001,7 +998,7 @@ export default function AddBusiness() {
 
       const { error: categoryError } = await supabase.rpc("set_my_business_primary_category", {
         p_business_id: businessId,
-        p_category_id: selectedCategoryId || null,
+        p_category_id: selectedCategoryId,
       });
       if (categoryError) throw new Error(`Unable to save business category: ${categoryError.message}`);
 
@@ -1075,7 +1072,7 @@ export default function AddBusiness() {
           p_session_id: getAnalyticsSessionId(), p_consent: true, p_submitted: true,
           p_source: attribution.utm_source ?? null, p_medium: attribution.utm_medium ?? null,
           p_campaign: attribution.utm_campaign ?? null,
-          p_payload: { business_name: businessName, business_type: businessType,
+          p_payload: { business_name: businessName, business_type: availableCategories.find((category) => category.id === selectedCategoryId)?.category_name ?? "",
             contact_name: contactName, contact_email: contactEmail, phone, website,
             address_line_1: addressLine1, address_line_2: addressLine2, landmark,
             city, state, country, postal_code: postalCode, description, keywords, hashtags },
@@ -1168,8 +1165,8 @@ export default function AddBusiness() {
 
         <div className="mx-auto w-full max-w-6xl py-8">
           <div className="mb-5 rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5 p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
-            <strong className="text-[var(--color-text)]">Simple 4-step registration.</strong>{" "}
-            Verify your account first, then add business details, address and optional photos. GPS and photo uploads are optional.
+            <strong className="text-[var(--color-text)]">Simple 3-step registration.</strong>{" "}
+            Verify your account, add business details and category, then enter your address and submit. Photos can be added later from your dashboard.
           </div>
           <form
             ref={formRef}
@@ -1222,9 +1219,9 @@ export default function AddBusiness() {
             ) : (
             <>
             <div className="mb-6">
-              <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[var(--color-text-muted)]"><span>Step {currentStep} of 4</span><span>{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</span></div>
+              <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[var(--color-text-muted)]"><span>Step {currentStep - 1} of 2</span><span>{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</span></div>
               <div className="grid grid-cols-2 gap-2">{[2,3].map((step) => <div key={step} className={`h-1.5 rounded-full ${step <= currentStep ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]"}`} />)}</div>
-              <div className="mt-4 flex items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">{currentStep === 2 ? "Tell customers about your business." : currentStep === 3 ? "Where can customers find your business?" : "Add optional photos and review your information before submitting."}</p></div><span className="rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">Step {currentStep}/4</span></div>
+              <div className="mt-4 flex items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">{currentStep === 2 ? "Tell customers about your business." : currentStep === 3 ? "Where can customers find your business?" : "Add optional photos and review your information before submitting."}</p></div><span className="rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">Step {currentStep - 1}/2</span></div>
             </div>
             <div className="grid gap-5">
               {currentStep === 2 && (<>
@@ -1280,42 +1277,8 @@ export default function AddBusiness() {
               </div>
 
               <div>
-                <label
-                  htmlFor="business-type"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Business type *
-                </label>
-
-                <select
-                  id="business-type"
-                  value={businessType}
-                  onChange={(event) =>
-                    setBusinessType(event.target.value)
-                  }
-                  required
-                  className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
-                >
-                  <option value="">Select business type</option>
-                  <option value="Manufacturer">Manufacturer</option>
-                  <option value="Trader">Trader / Wholesaler</option>
-                  <option value="Professional">Professional</option>
-                  <option value="Home Service">
-                    Home Service Provider
-                  </option>
-                  <option value="Shop">Local Shop</option>
-                  <option value="Restaurant">Restaurant</option>
-                  <option value="Dealer">Dealer</option>
-                  <option value="Service Provider">
-                    Service Provider
-                  </option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-
-              <div>
                 <label htmlFor="business-category" className="mb-2 block text-sm font-semibold">
-                  Business category <span className="font-normal text-[var(--color-text-muted)]">(Optional)</span>
+                  Business category *
                 </label>
                 <select
                   id="business-category"
@@ -1323,13 +1286,13 @@ export default function AddBusiness() {
                   onChange={(event) => setSelectedCategoryId(event.target.value)}
                   className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
                 >
-                  <option value="">Choose a category (optional)</option>
+                  <option value="">Select your business category</option>
                   {availableCategories.map((category) => (
                     <option key={category.id} value={category.id}>{category.category_name}</option>
                   ))}
                 </select>
                 <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
-                  Select the closest match so customers can find your business in the right directory.
+                  Choose the closest category for your business.
                 </p>
               </div>
               </>)}
@@ -1830,13 +1793,13 @@ export default function AddBusiness() {
                 <span>I agree that Twimzi may securely save the business and contact details I enter here if I do not complete registration, so the Twimzi team can contact me to help finish setup. I can continue registration without opting in.</span>
               </label>
 
-              {currentStep > 1 && currentStep < 4 ? (
+              {currentStep === 2 ? (
                 <div className="flex items-center justify-between gap-3 pt-3">
                   <Button type="button" variant="outline" onClick={() => { setErrorMessage(""); setMessage(""); setCurrentStep(currentStep - 1); }}>Back</Button>
                   <Button type="button" onClick={() => {
                     setErrorMessage(""); setMessage("");
                     if (currentStep === 2) {
-                      if (!businessName.trim() || !businessType.trim() || !phone.trim() || !contactEmail.trim()) { setErrorMessage("Please complete the required business details before continuing."); return; }
+                      if (!businessName.trim() || !selectedCategoryId || !phone.trim() || !contactEmail.trim()) { setErrorMessage("Please complete the required business details before continuing."); return; }
                       if (isBlockedFyiEmail(contactEmail) || isBlockedFyiEmail(authUser?.email ?? "")) { setErrorMessage(BLOCKED_FYI_EMAIL_MESSAGE); return; }
                       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) { setErrorMessage("Enter a valid contact email address."); return; }
                       const digits = phone.replace(/\D/g, "");
@@ -1849,10 +1812,10 @@ export default function AddBusiness() {
                     setCurrentStep(currentStep + 1);
                   }}>Next</Button>
                 </div>
-              ) : currentStep === 4 ? (
+              ) : currentStep === 3 ? (
                 <div className="flex items-center justify-between gap-3 pt-3">
-                  <Button type="button" variant="outline" onClick={() => { setErrorMessage(""); setMessage(""); setCurrentStep(3); }}>Back</Button>
-                  <Button type="submit" disabled={loading}>{loading ? uploadProgress || "Submitting..." : "Submit business for review"}</Button>
+                  <Button type="button" variant="outline" onClick={() => { setErrorMessage(""); setMessage(""); setCurrentStep(2); }}>Back</Button>
+                  <Button type="submit" disabled={loading}>{loading ? "Submitting..." : "Submit business for review"}</Button>
                 </div>
               ) : null}
             </div>
