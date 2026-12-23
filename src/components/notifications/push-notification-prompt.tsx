@@ -12,6 +12,21 @@ function decodeVapidKey(value: string) {
   return Uint8Array.from(raw, (character) => character.charCodeAt(0));
 }
 
+/**
+ * Registration can resolve while the worker is still installing. PushManager
+ * requires an active worker, so always wait for the browser's ready registration.
+ */
+async function getActivePushRegistration(): Promise<ServiceWorkerRegistration> {
+  await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+  const registration = await navigator.serviceWorker.ready;
+
+  if (!registration.active || new URL(registration.active.scriptURL).pathname !== "/sw.js") {
+    throw new Error("Twimzi's notification service worker is not active yet. Please refresh and try again.");
+  }
+
+  return registration;
+}
+
 export function PushNotificationPrompt() {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -25,7 +40,7 @@ export function PushNotificationPrompt() {
         window.location.pathname.startsWith("/add-business")) return;
 
     if (Notification.permission === "granted") {
-      void navigator.serviceWorker.register("/sw.js").then(async (registration) => {
+      void getActivePushRegistration().then(async (registration) => {
         const subscription = await registration.pushManager.getSubscription();
         if (subscription) {
           await fetch("/api/push/subscriptions", {
@@ -57,7 +72,8 @@ export function PushNotificationPrompt() {
         setVisible(false);
         return;
       }
-      const registration = await navigator.serviceWorker.register("/sw.js");
+
+      const registration = await getActivePushRegistration();
       const subscription = await registration.pushManager.getSubscription()
         ?? await registration.pushManager.subscribe({
           userVisibleOnly: true,
