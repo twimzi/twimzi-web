@@ -61,3 +61,15 @@ as $$
 $$;
 revoke all on function public.increment_web_push_campaign_click(uuid) from public, anon, authenticated;
 grant execute on function public.increment_web_push_campaign_click(uuid) to service_role;
+
+-- Deduplicate click analytics per consenting browser and campaign.
+create table if not exists public.web_push_campaign_clicks (
+  id uuid primary key default gen_random_uuid(),
+  campaign_id uuid not null references public.web_push_campaigns(id) on delete cascade,
+  visitor_token_hash text not null,
+  clicked_at timestamptz not null default now(),
+  unique (campaign_id, visitor_token_hash)
+);
+alter table public.web_push_campaign_clicks enable row level security;
+revoke all on public.web_push_campaign_clicks from anon, authenticated;
+grant select, insert, delete on public.web_push_campaign_clicks to service_role;
