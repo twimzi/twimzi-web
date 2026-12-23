@@ -110,7 +110,7 @@ export const metadata: Metadata = {
         url: "/icon.png?v=20261223-twimzi",
         type: "image/png",
       },
-      {
+      },
     ],
     apple: "/apple-icon.png?v=20261103-transparent",
   },
