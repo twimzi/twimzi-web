@@ -871,6 +871,28 @@ export default function AddBusiness() {
 
       if (!user) throw new Error("Please sign in with Google or verify your email before submitting your business.");
 
+      // Check contacts before creating/updating a business. Database triggers
+      // remain the final protection against concurrent submissions.
+      const { data: contactAvailability, error: contactCheckError } = await supabase.rpc(
+        "check_business_contact_availability",
+        { p_email: normalizedContactEmail.toLowerCase(), p_phone: normalizedPhone },
+      );
+      if (contactCheckError) throw contactCheckError;
+      const availability = contactAvailability as {
+        email_available?: boolean;
+        phone_available?: boolean;
+      } | null;
+      const duplicateFields: string[] = [];
+      if (availability?.email_available === false) duplicateFields.push("email");
+      if (availability?.phone_available === false) duplicateFields.push("phone number");
+      if (duplicateFields.length > 0) {
+        const fields = duplicateFields.join(" and ");
+        setErrorMessage(
+          `This business ${fields} is already associated with another Twimzi account. Change the ${fields} below and submit again. Your other business details have been kept.`,
+        );
+        return;
+      }
+
       // One Twimzi business profile is allowed per authenticated account.
       // Check before updating profile data or attempting business creation;
       // the database RPC independently enforces the same rule against races.
@@ -1436,7 +1458,7 @@ export default function AddBusiness() {
                 </div>
                 <div>
                   <label htmlFor="contact-email" className="mb-2 block text-sm font-semibold">Contact email *</label>
-                  <input id="contact-email" type="email" value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" required aria-required="true" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)]" />
+                  <input id="contact-email" type="email" value={contactEmail} onChange={(event) => { setContactEmail(event.target.value); setErrorMessage(""); }} placeholder="you@example.com" autoComplete="email" required aria-required="true" className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)]" />
                 </div>
               </div>
 
@@ -1452,9 +1474,10 @@ export default function AddBusiness() {
                   id="phone"
                   type="tel"
                   value={phone}
-                  onChange={(event) =>
-                    setPhone(event.target.value)
-                  }
+                  onChange={(event) => {
+                    setPhone(event.target.value);
+                    setErrorMessage("");
+                  }}
                   placeholder="+91 XXXXX XXXXX"
                   autoComplete="tel"
                   inputMode="tel"
