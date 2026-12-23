@@ -18,6 +18,8 @@ function tokenHash(token: string) {
 }
 
 export async function POST(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   try {
     const body = await request.json();
     const endpoint = typeof body?.endpoint === "string" ? body.endpoint : "";
@@ -54,6 +56,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   try {
     const token = request.cookies.get("twimzi_push_consent")?.value;
     const body = await request.json().catch(() => ({}));
