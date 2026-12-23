@@ -53,7 +53,7 @@ Deno.serve(async (request) => {
 
   while (true) {
     let query = admin.from("web_push_subscriptions")
-      .select("id,endpoint,p256dh,auth")
+      .select("id,endpoint,p256dh,auth,failure_count")
       .eq("is_active", true)
       .order("id")
       .range(offset, offset + pageSize - 1);
@@ -97,7 +97,7 @@ Deno.serve(async (request) => {
       const failedIds = outcomes.filter((item) => !item.ok && !item.expired).map((item) => item.id);
       if (failedIds.length) {
         await admin.from("web_push_subscriptions")
-          .update({ failure_count: 1, updated_at: new Date().toISOString() })
+          .update({ failure_count: row.failure_count + 1, updated_at: new Date().toISOString() })
           .in("id", failedIds);
       }
     }
