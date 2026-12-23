@@ -19,6 +19,10 @@ declare
   v_id uuid;
 begin
   v_code := case
+    -- Prioritize business service models and concrete supply/contractor intent.
+    when v_text ~ '(directory submission|directory listing service|submits?.{0,50}director|product listing distribution|startup launch service|digital marketing|seo services|ppc services|social media marketing)' then 'DIGITAL_MARKETING'
+    when v_text ~ '(cleaning supplies|janitorial supplies|hygiene products|washroom supplies|paper products|bulk cleaning products|commercial cleaning products)' then 'B2B_DISTRIBUTION'
+    when v_text ~ '(concrete cutting|core drilling|ready mix concrete|concrete pumping|civil contractor|building contractor|infrastructure contractor|land clearing|forestry mulching|excavating|demolition contractor|tree removal)' then 'CONSTRUCTION'
     -- Digital products and platforms
     when v_text ~ '(saas|software as a service|software development|website development|web design|web hosting|cloud hosting|domain registration|mobile app development|app development|software testing|app testing|closed testing|beta testing|it solutions|cyber.?security|crm platform|hrms software|human resource management system|learning management system|lms software|api integration|technology platform|online utility|image.{0,12}(resize|compress|convert)|seo tools platform)' then 'IT_SOFTWARE'
     when v_text ~ '(digital marketing agency|marketing agency|seo agency|social media marketing agency|advertising agency|performance marketing|google ads|meta ads|ppc services|branding agency|marketing services|local seo|media buying)' then 'DIGITAL_MARKETING'
@@ -33,7 +37,7 @@ begin
     when v_text ~ '(veterinar|animal health|cattle feed|poultry feed|pet health|animal feed supplement|livestock)' then 'VETERINARY'
     when v_text ~ '(medical equipment|medical device|surgical instrument|hospital equipment|patient.?care equipment)' then 'MEDICAL_DEVICES'
     when v_text ~ '(beauty salon|salon|spa|beauty clinic|makeup artist|make.?up artist|laser hair removal|aesthetic treatment|skin care clinic|hair studio|cosmetolog)' then 'SALON_BEAUTY'
-    when v_text ~ '(hospital|medical clinic|doctor|physician|gynecolog|surgeon|fertility clinic|healthcare provider|telehealth|medical practice|neurolog|spine care|cardiology|dermatolog)' then 'HOSPITALS_CLINICS'
+    when v_text ~ '(\\mhospitals?\\M|medical clinic|doctor|physician|gynecolog|surgeon|fertility clinic|healthcare provider|telehealth|medical practice|neurolog|spine care|cardiology|dermatolog)' then 'HOSPITALS_CLINICS'
     when v_text ~ '(pharmaceutical manufacturer|pharma manufacturer|drug manufacturer|medicine manufacturer|active pharmaceutical ingredient|\mapi\M intermediates|bulk drug|drug formulation)' then 'PHARMA'
 
     -- Education and professional services
@@ -55,7 +59,7 @@ begin
     when v_text ~ '(taxi|cab service|car rental|self.?drive rental|airport transfer|chauffeur|outstation cab|travel transport)' then 'CAR_RENTAL'
     when v_text ~ '(chemical manufacturer|specialty chemicals|industrial chemicals|chemical supplier|engineering plastics|polymer compounds|nylon plastic|paint manufacturer|coating manufacturer|cleaning chemical manufacturer)' then 'CHEMICALS'
     when v_text ~ '(packaging|printing press|label printing|carton manufacturer|flexible film)' then 'PACKAGING'
-    when v_text ~ '(industrial fastener|engineering works|machine shop|precision machining|metal fabrication|industrial manufacturing|nuts and bolts|moulding dies|sheet metal dies|pump manufacturer|motor manufacturer|industrial equipment|machinery manufacturer|ready mix concrete|concrete pumping)' then 'ENGINEERING'
+    when v_text ~ '(industrial fastener|engineering works|machine shop|precision machining|metal fabrication|industrial manufacturing|nuts and bolts|moulding dies|sheet metal dies|pump manufacturer|motor manufacturer|industrial equipment|machinery manufacturer)' then 'ENGINEERING'
     when v_text ~ '(textile|fabric|silk pillow|home furnishing|garment manufacturing|hosiery|knitwear|carpet manufacturer|rug manufacturer)' then 'TEXTILES'
     when v_text ~ '(handicraft|handmade gifts|resin art|home decor|home décor|gift shop|decorative items|handcrafted rugs|carpets|area rugs)' then 'HANDICRAFTS_GIFTS'
     when v_text ~ '(food manufacturer|food products manufacturer|food processing|snack manufacturer|beverage manufacturer|juice manufacturer|juice pulp|dairy products manufacturer|ghee|peanut butter|almond butter|cold.?pressed oil|dehydrated onion|spice manufacturer|whisky|distillery|packaged food|sea buckthorn)' then 'FOOD_MANUFACTURING'
