@@ -21,7 +21,7 @@ const iconByPath: Record<string, ComponentType<{ size?: number; strokeWidth?: nu
   "/admin/seo": Search, "/admin/growth": ChartNoAxesCombined, "/admin/registrations": ClipboardList, "/admin/data-reports": FileSpreadsheet,
   "/admin/featured": Sparkles, "/admin/offers": Tag, "/admin/blog": BookOpen, "/admin/news": FileText,
   "/admin/users": Users, "/admin/roles": ShieldCheck, "/admin/notifications": Bell,
-  "/admin/contacts": BriefcaseBusiness, "/admin/support-inbox": CircleHelp,
+  "/admin/push-notifications": Bell, "/admin/contacts": BriefcaseBusiness, "/admin/support-inbox": CircleHelp,
   "/admin/lead-generator": Gauge, "/admin/whatsapp-messages": MessageCircle,
   "/admin/email-messages": Mail, "/admin/media": Image, "/admin/settings": Settings,
   "/admin/audit-logs": ClipboardList,
