@@ -1664,6 +1664,18 @@ export default async function BusinessDetailPage({
           ) : null}
         </div>
       </section>
+      {website ? (
+        <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-[var(--color-text)]">Show customers your Twimzi business profile</h2>
+            <p className="mt-2 max-w-3xl text-sm leading-7 text-[var(--color-text-muted)]">
+              If you manage this business website, you can optionally add the HTML link below to help visitors find your verified public profile on Twimzi. This is optional and does not affect listing approval or ranking.
+            </p>
+            <pre className="mt-5 overflow-x-auto rounded-xl bg-[var(--color-background)] p-4 text-xs leading-6 text-[var(--color-text-secondary)]"><code>{`<a href="${canonicalUrl}" target="_blank" rel="noopener noreferrer">Find ${business.business_name.replace(/[&<>"']/g, "")} on Twimzi</a>`}</code></pre>
+            <p className="mt-3 text-xs leading-5 text-[var(--color-text-muted)]">Only publish this link on a website you own or are authorised to edit. Do not add it to unrelated pages, paid link schemes or bulk directory submissions.</p>
+          </div>
+        </section>
+      ) : null}
       </main>
     </>
   );
