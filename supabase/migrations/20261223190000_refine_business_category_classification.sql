@@ -19,6 +19,9 @@ declare
   v_id uuid;
 begin
   v_code := case
+    -- Prioritize explicit training institutes over topics mentioned in course catalogues.
+    when v_text ~ '(training institute|professional training|coaching institute|skill development|vocational training|chess academy|tuition|tutoring)' then 'TRAINING'
+    when v_text ~ '(hospitality consultancy|hospitality consultant|hotel operations consultant)' then 'RESEARCH_CONSULTING'
     -- Prioritize business service models and concrete supply/contractor intent.
     when v_text ~ '(directory submission|directory listing service|submits?.{0,50}director|product listing distribution|startup launch service|digital marketing|seo services|ppc services|social media marketing)' then 'DIGITAL_MARKETING'
     when v_text ~ '(cleaning supplies|janitorial supplies|hygiene products|washroom supplies|paper products|bulk cleaning products|commercial cleaning products)' then 'B2B_DISTRIBUTION'
@@ -59,7 +62,7 @@ begin
     when v_text ~ '(taxi|cab service|car rental|self.?drive rental|airport transfer|chauffeur|outstation cab|travel transport)' then 'CAR_RENTAL'
     when v_text ~ '(chemical manufacturer|specialty chemicals|industrial chemicals|chemical supplier|engineering plastics|polymer compounds|nylon plastic|paint manufacturer|coating manufacturer|cleaning chemical manufacturer)' then 'CHEMICALS'
     when v_text ~ '(packaging|printing press|label printing|carton manufacturer|flexible film)' then 'PACKAGING'
-    when v_text ~ '(industrial fastener|engineering works|machine shop|precision machining|metal fabrication|industrial manufacturing|nuts and bolts|moulding dies|sheet metal dies|pump manufacturer|motor manufacturer|industrial equipment|machinery manufacturer)' then 'ENGINEERING'
+    when v_text ~ '(industrial fastener|engineering works|machine shop|precision machining|metal fabrication|industrial manufacturing|nuts and bolts|moulding dies|sheet metal dies|pump manufacturer|motor manufacturer|industrial equipment|machinery manufacturer|inflatable tent manufacturer|inflatable structures|event structures)' then 'ENGINEERING'
     when v_text ~ '(textile|fabric|silk pillow|home furnishing|garment manufacturing|hosiery|knitwear|carpet manufacturer|rug manufacturer)' then 'TEXTILES'
     when v_text ~ '(handicraft|handmade gifts|resin art|home decor|home décor|gift shop|decorative items|handcrafted rugs|carpets|area rugs)' then 'HANDICRAFTS_GIFTS'
     when v_text ~ '(food manufacturer|food products manufacturer|food processing|snack manufacturer|beverage manufacturer|juice manufacturer|juice pulp|dairy products manufacturer|ghee|peanut butter|almond butter|cold.?pressed oil|dehydrated onion|spice manufacturer|whisky|distillery|packaged food|sea buckthorn)' then 'FOOD_MANUFACTURING'
@@ -72,7 +75,7 @@ begin
     when v_text ~ '(interior design|home renovation|plumbing|electrical repair|window installation|door installation|impact windows|impact doors|home improvement|hvac|landscape maintenance|lawn care|mowing|edging|weeding|yard cleanup|packers and movers|household shifting|relocation service|home nursing|in.?home care|senior care|caregiver)' then 'HOME_REPAIR'
     when v_text ~ '(restaurant|cafe|food outlet|dine.?in|cloud kitchen|eatery|catering)' then 'RESTAURANTS'
     when v_text ~ '(grocery|supermarket|provision store|food retail|kirana)' then 'GROCERY'
-    when v_text ~ '(hotel|resort|guest house|hospitality|homestay|villa rental|holiday accommodation)' then 'HOSPITALITY'
+    when v_text ~ '(\\mhotel\\M|\\mhotels\\M|resort|guest house|homestay|villa rental|holiday accommodation)' then 'HOSPITALITY'
     when v_text ~ '(wholesale|distributor|distribution company|bulk supplier|trading company|exporter|importer|commercial supplier|product supplier|supply company)' then 'B2B_DISTRIBUTION'
     when v_text ~ '(retail store|online store|ecommerce store|e-commerce store|shop|retailer|home appliance|cookware|kitchen appliance)' then 'GENERAL_RETAIL'
     when v_text ~ '(jeweller|jewellery|jewelry|diamond|gold ornaments|lab-grown diamond)' then 'JEWELLERY'
