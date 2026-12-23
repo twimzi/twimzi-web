@@ -101,6 +101,7 @@ export default function AddBusiness() {
   const [addressSuggestions, setAddressSuggestions] = useState<Array<{ label: string; street: string; city: string; state: string; country: string; postcode: string; latitude: number; longitude: number }>>([]);
   const [addressSearchLoading, setAddressSearchLoading] = useState(false);
   const addressSearchRequestRef = useRef(0);
+  const selectedAddressValueRef = useRef<string | null>(null);
   const pincodeRequestRef = useRef(0);
   const [description, setDescription] = useState("");
   const [keywords, setKeywords] = useState("");
@@ -667,6 +668,7 @@ export default function AddBusiness() {
 
   useEffect(() => {
     const query = addressLine1.trim();
+    if (selectedAddressValueRef.current === query) { selectedAddressValueRef.current = null; setAddressSuggestions([]); return; }
     const requestId = ++addressSearchRequestRef.current;
     if (query.length < 3) { setAddressSuggestions([]); setAddressSearchLoading(false); return; }
     const timeoutId = window.setTimeout(async () => {
@@ -685,7 +687,9 @@ export default function AddBusiness() {
   }, [addressLine1]);
 
   function selectAddressSuggestion(suggestion: { label: string; street: string; city: string; state: string; country: string; postcode: string; latitude: number; longitude: number }) {
-    setAddressLine1(suggestion.street || suggestion.label);
+    const selectedAddress = suggestion.street || suggestion.label;
+    selectedAddressValueRef.current = selectedAddress;
+    setAddressLine1(selectedAddress);
     if (suggestion.city) setCity(suggestion.city);
     if (suggestion.state) setState(suggestion.state);
     if (suggestion.country) setCountry(suggestion.country);
