@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { BusinessActions } from "@/components/admin/business-actions";
 import { BusinessReviewActions } from "@/components/admin/business-review-actions";
 import { BusinessSpamActions } from "@/components/admin/business-spam-actions";
+import { BusinessCategoryEditor } from "@/components/admin/business-category-editor";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type PageProps = {
@@ -24,6 +25,7 @@ type BusinessRow = {
   public_handle: string | null;
   description: string | null;
   business_type: string | null;
+  business_type_id?: string | null;
   email: string | null;
   phone: string | null;
   whatsapp_number: string | null;
@@ -179,6 +181,25 @@ async function updateBusiness(formData: FormData) {
   revalidatePath("/admin/businesses");
 }
 
+async function updatePrimaryCategory(formData: FormData) {
+  "use server";
+
+  const businessId = String(formData.get("business_id") ?? "").trim();
+  const categoryId = String(formData.get("category_id") ?? "").trim();
+  if (!businessId) throw new Error("Business ID is required.");
+
+  const supabase = await requireSuperAdmin();
+  const { error } = await supabase.rpc("admin_set_business_primary_category", {
+    p_business_id: businessId,
+    p_category_id: categoryId || null,
+  });
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/businesses");
+  revalidatePath("/businesses");
+  revalidatePath("/sitemap.xml");
+}
+
 async function deleteBusiness(formData: FormData) {
   "use server";
 
@@ -267,6 +288,24 @@ export default async function AdminBusinesses({
       }
     }
   }
+  const categoryOptionsResult = await supabase.rpc("get_public_categories");
+  const categoryOptions = (categoryOptionsResult.data ?? []).map((category: { id: string; category_name: string }) => ({
+    id: category.id,
+    name: category.category_name,
+  }));
+
+  const primaryCategoryByBusinessId = new Map<string, { id: string; name: string }>();
+  if (fetchedBusinesses.length) {
+    const { data: primaryCategories } = await supabase.rpc("admin_get_business_primary_categories", {
+      p_business_ids: fetchedBusinesses.map((business) => business.id),
+    });
+    for (const item of primaryCategories ?? []) {
+      if (item.business_id && item.category_id) {
+        primaryCategoryByBusinessId.set(item.business_id, { id: item.category_id, name: item.category_name });
+      }
+    }
+  }
+
   const hasNextPage = fetchedBusinesses.length > BUSINESSES_PER_PAGE;
   const businesses = hasNextPage ? fetchedBusinesses.slice(0, BUSINESSES_PER_PAGE) : fetchedBusinesses;
 
@@ -410,6 +449,7 @@ export default async function AdminBusinesses({
                     <tr>
                       {[
                         "Business",
+                        "Category",
                         "Status",
                         "Verification",
                         "Active",
@@ -451,6 +491,16 @@ export default async function AdminBusinesses({
                               {ownerEmailByBusinessId.get(business.id) ?? "Email unavailable"}
                             </span>
                           </div>
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <BusinessCategoryEditor
+                            businessId={business.id}
+                            currentCategoryId={primaryCategoryByBusinessId.get(business.id)?.id ?? ""}
+                            currentCategoryName={primaryCategoryByBusinessId.get(business.id)?.name ?? null}
+                            categories={categoryOptions}
+                            onSave={updatePrimaryCategory}
+                          />
                         </td>
 
                         <td className="px-5 py-4">
