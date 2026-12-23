@@ -147,6 +147,59 @@ async function updateCategory(formData: FormData) {
   revalidatePath("/admin/categories");
 }
 
+async function createCategory(formData: FormData) {
+  "use server";
+
+  const categoryCode = String(formData.get("category_code") ?? "").trim();
+  const categoryName = String(formData.get("category_name") ?? "").trim();
+  const parentId = String(formData.get("parent_id") ?? "").trim();
+  const suppliedSlug = String(formData.get("slug") ?? "").trim();
+  const slug = (suppliedSlug || categoryName)
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const sortOrder = Number(String(formData.get("sort_order") ?? "0"));
+  const description = String(formData.get("description") ?? "").trim();
+  const iconName = String(formData.get("icon_name") ?? "").trim();
+  const seoTitle = String(formData.get("seo_title") ?? "").trim();
+  const seoDescription = String(formData.get("seo_description") ?? "").trim();
+  const isFeatured = formData.get("is_featured") === "on";
+  const isSearchable = formData.get("is_searchable") === "on";
+  const isActive = formData.get("is_active") === "on";
+
+  if (!categoryName || !categoryCode) {
+    throw new Error("Category name and category code are required.");
+  }
+  if (!Number.isSafeInteger(sortOrder) || sortOrder < 0) {
+    throw new Error("Sort order must be a valid non-negative integer.");
+  }
+
+  const supabase = await requireSuperAdmin();
+  const { error } = await supabase.rpc("admin_create_category", {
+    p_parent_id: parentId || null,
+    p_category_code: categoryCode,
+    p_category_name: categoryName,
+    p_slug: slug || null,
+    p_description: description || null,
+    p_icon_name: iconName || null,
+    p_sort_order: sortOrder,
+    p_is_featured: isFeatured,
+    p_is_searchable: isSearchable,
+    p_seo_title: seoTitle || null,
+    p_seo_description: seoDescription || null,
+    p_is_active: isActive,
+  });
+
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/categories");
+  revalidatePath("/admin/businesses");
+  revalidatePath("/businesses");
+  revalidatePath("/sitemap.xml");
+}
+
 async function deleteCategory(formData: FormData) {
   "use server";
 
@@ -231,6 +284,15 @@ export default async function AdminCategories({
   const categories = hasNextPage
     ? fetchedCategories.slice(0, CATEGORIES_PER_PAGE)
     : fetchedCategories;
+
+  const { data: parentRows } = await supabase.rpc("admin_get_categories", {
+    p_search: null,
+    p_limit: 1000,
+    p_offset: 0,
+  });
+  const parentCategories = ((parentRows ?? []) as Category[])
+    .filter((category) => category.is_active)
+    .sort((a, b) => (a.category_name ?? "").localeCompare(b.category_name ?? ""));
 
   const activeCount = categories.filter((c) => c.is_active).length;
   const inactiveCount = categories.filter((c) => !c.is_active).length;
@@ -329,6 +391,63 @@ export default async function AdminCategories({
               value={`${rootCount} / ${childCount}`}
             />
           </div>
+
+          <section className="mt-8 rounded-2xl border border-[var(--color-border)] bg-white p-6">
+            <div>
+              <h2 className="text-lg font-extrabold">Create New Category</h2>
+              <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+                Add a root category or place it under an existing parent. New searchable categories become available in business registration and category assignment.
+              </p>
+            </div>
+
+            <form action={createCategory} className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div>
+                <label htmlFor="new_category_name" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Category Name *</label>
+                <input id="new_category_name" name="category_name" required maxLength={120} placeholder="e.g. Veterinary Clinics" className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
+              </div>
+              <div>
+                <label htmlFor="new_category_code" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Category Code *</label>
+                <input id="new_category_code" name="category_code" required maxLength={60} placeholder="e.g. VETERINARY_CLINICS" className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
+              </div>
+              <div>
+                <label htmlFor="new_category_parent" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Parent Category</label>
+                <select id="new_category_parent" name="parent_id" defaultValue="" className="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]">
+                  <option value="">Root category</option>
+                  {parentCategories.map((parent) => <option key={parent.id} value={parent.id}>{parent.category_name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="new_category_slug" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">URL Slug (optional)</label>
+                <input id="new_category_slug" name="slug" placeholder="Auto-generated from category name" className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
+              </div>
+              <div>
+                <label htmlFor="new_category_icon" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Icon Name (optional)</label>
+                <input id="new_category_icon" name="icon_name" placeholder="e.g. stethoscope" className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
+              </div>
+              <div>
+                <label htmlFor="new_category_sort" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Sort Order</label>
+                <input id="new_category_sort" name="sort_order" type="number" min="0" step="1" defaultValue="0" className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
+              </div>
+              <div className="md:col-span-2 xl:col-span-3">
+                <label htmlFor="new_category_description" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Description</label>
+                <textarea id="new_category_description" name="description" rows={3} placeholder="Describe the businesses that belong in this category." className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
+              </div>
+              <div>
+                <label htmlFor="new_category_seo_title" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">SEO Title</label>
+                <input id="new_category_seo_title" name="seo_title" maxLength={70} placeholder="Search result title" className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
+              </div>
+              <div className="md:col-span-2">
+                <label htmlFor="new_category_seo_description" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">SEO Description</label>
+                <textarea id="new_category_seo_description" name="seo_description" rows={2} maxLength={170} placeholder="Short search engine description" className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
+              </div>
+              <div className="flex flex-wrap items-center gap-5 md:col-span-2 xl:col-span-3">
+                <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="is_active" defaultChecked className="h-4 w-4 rounded" /> Active</label>
+                <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="is_searchable" defaultChecked className="h-4 w-4 rounded" /> Searchable</label>
+                <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="is_featured" className="h-4 w-4 rounded" /> Featured</label>
+                <button type="submit" className="rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white hover:opacity-90">Create Category</button>
+              </div>
+            </form>
+          </section>
 
           <div className="mt-8 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white">
             <div className="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
