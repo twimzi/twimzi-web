@@ -88,7 +88,7 @@ export function PushNotificationPrompt() {
   if (!visible) return null;
 
   return (
-    <aside className="fixed bottom-4 right-4 z-[90] w-[min( calc(100vw - 2rem), 390px)] rounded-2xl border border-teal-100 bg-white p-5 shadow-2xl shadow-slate-900/15" aria-label="Twimzi notification invitation">
+    <aside className="fixed bottom-4 right-4 z-[90] w-[min(390px,calc(100vw-2rem))] rounded-2xl border border-teal-100 bg-white p-5 shadow-2xl shadow-slate-900/15" aria-label="Twimzi notification invitation">
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-xl" aria-hidden="true">🔔</div>
         <div className="min-w-0">
