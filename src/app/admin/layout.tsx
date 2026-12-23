@@ -12,7 +12,7 @@ const sections = [
   ["Community", [["Posts", "/admin/posts"], ["Community", "/admin/community"], ["Reports", "/admin/reports"], ["Moderation", "/admin/moderation"]]],
   ["Growth", [["Analytics", "/admin/analytics"], ["User Experience Monitor", "/admin/user-experience"], ["Analytics Integrations", "/admin/integrations"], ["SEO", "/admin/seo"], ["Growth Dashboard", "/admin/growth"], ["Registration CRM", "/admin/registrations"], ["Data Reports", "/admin/data-reports"], ["Featured", "/admin/featured"], ["Offers", "/admin/offers"], ["Blog", "/admin/blog"], ["Business News", "/admin/news"]]],
   ["Users", [["Users", "/admin/users"], ["Roles & Permissions", "/admin/roles"]]],
-  ["System", [["Notifications", "/admin/notifications"], ["Contact Data Bank", "/admin/contacts"], ["Contact & Support Inbox", "/admin/support-inbox"], ["Lead Generator", "/admin/lead-generator"], ["WhatsApp Messages", "/admin/whatsapp-messages"], ["Email Marketing", "/admin/email-messages"], ["Media", "/admin/media"], ["Settings", "/admin/settings"], ["Audit Logs", "/admin/audit-logs"]]],
+  ["System", [["Notifications", "/admin/notifications"], ["Push Campaigns", "/admin/push-notifications"], ["Contact Data Bank", "/admin/contacts"], ["Contact & Support Inbox", "/admin/support-inbox"], ["Lead Generator", "/admin/lead-generator"], ["WhatsApp Messages", "/admin/whatsapp-messages"], ["Email Marketing", "/admin/email-messages"], ["Media", "/admin/media"], ["Settings", "/admin/settings"], ["Audit Logs", "/admin/audit-logs"]]],
 ] as const;
 
 export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
