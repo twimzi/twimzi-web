@@ -98,6 +98,9 @@ export default function AddBusiness() {
   const [longitude, setLongitude] = useState<number | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [pincodeLoading, setPincodeLoading] = useState(false);
+  const [addressSuggestions, setAddressSuggestions] = useState<Array<{ label: string; street: string; city: string; state: string; country: string; postcode: string; latitude: number; longitude: number }>>([]);
+  const [addressSearchLoading, setAddressSearchLoading] = useState(false);
+  const addressSearchRequestRef = useRef(0);
   const pincodeRequestRef = useRef(0);
   const [description, setDescription] = useState("");
   const [keywords, setKeywords] = useState("");
@@ -662,6 +665,38 @@ export default function AddBusiness() {
     }
   }
 
+  useEffect(() => {
+    const query = addressLine1.trim();
+    const requestId = ++addressSearchRequestRef.current;
+    if (query.length < 3) { setAddressSuggestions([]); setAddressSearchLoading(false); return; }
+    const timeoutId = window.setTimeout(async () => {
+      setAddressSearchLoading(true);
+      try {
+        const response = await fetch(`/api/location/search?q=${encodeURIComponent(query)}`, { headers: { Accept: "application/json" }, cache: "no-store" });
+        const result = await response.json() as { suggestions?: Array<{ label: string; street: string; city: string; state: string; country: string; postcode: string; latitude: number; longitude: number }> };
+        if (requestId === addressSearchRequestRef.current) setAddressSuggestions(Array.isArray(result.suggestions) ? result.suggestions : []);
+      } catch {
+        if (requestId === addressSearchRequestRef.current) setAddressSuggestions([]);
+      } finally {
+        if (requestId === addressSearchRequestRef.current) setAddressSearchLoading(false);
+      }
+    }, 350);
+    return () => window.clearTimeout(timeoutId);
+  }, [addressLine1]);
+
+  function selectAddressSuggestion(suggestion: { label: string; street: string; city: string; state: string; country: string; postcode: string; latitude: number; longitude: number }) {
+    setAddressLine1(suggestion.street || suggestion.label);
+    if (suggestion.city) setCity(suggestion.city);
+    if (suggestion.state) setState(suggestion.state);
+    if (suggestion.country) setCountry(suggestion.country);
+    if (suggestion.postcode) setPostalCode(suggestion.postcode);
+    setLatitude(suggestion.latitude);
+    setLongitude(suggestion.longitude);
+    setAddressSuggestions([]);
+    setMessage("Address selected. Please verify the suggested city, state and country.");
+    setErrorMessage("");
+  }
+
   async function lookupPincode(value: string) {
     const pin = value.replace(/\D/g, "").slice(0, 6);
     setPostalCode(pin);
@@ -1188,7 +1223,7 @@ export default function AddBusiness() {
             <>
             <div className="mb-6">
               <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[var(--color-text-muted)]"><span>Step {currentStep} of 4</span><span>{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</span></div>
-              <div className="grid grid-cols-4 gap-2">{[1,2,3,4].map((step) => <div key={step} className={`h-1.5 rounded-full ${step <= currentStep ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]"}`} />)}</div>
+              <div className="grid grid-cols-2 gap-2">{[2,3].map((step) => <div key={step} className={`h-1.5 rounded-full ${step <= currentStep ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]"}`} />)}</div>
               <div className="mt-4 flex items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">{currentStep === 2 ? "Tell customers about your business." : currentStep === 3 ? "Where can customers find your business?" : "Add optional photos and review your information before submitting."}</p></div><span className="rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">Step {currentStep}/4</span></div>
             </div>
             <div className="grid gap-5">
@@ -1324,15 +1359,15 @@ export default function AddBusiness() {
                     <label htmlFor="address-line-1" className="mb-2 block text-sm font-semibold">
                       Business address *
                     </label>
-                    <textarea
-                      id="address-line-1"
-                      value={addressLine1}
-                      onChange={(event) => setAddressLine1(event.target.value)}
-                      placeholder="House / shop no., street, area"
-                      rows={3}
-                      required
-                      className="w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
-                    />
+                    <div className="relative">
+                      <input id="address-line-1" value={addressLine1} onChange={(event) => setAddressLine1(event.target.value)} placeholder="Start typing street, area, city or postal code" autoComplete="street-address" required className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10" />
+                      {addressSuggestions.length > 0 && <div role="listbox" aria-label="Address suggestions" className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-[var(--color-border)] bg-white shadow-xl">
+                        {addressSuggestions.map((suggestion, index) => <button key={`${suggestion.label}-${index}`} type="button" role="option" aria-selected="false" onClick={() => selectAddressSuggestion(suggestion)} className="block w-full border-b border-[var(--color-border)] px-4 py-3 text-left text-sm last:border-b-0 hover:bg-[var(--color-secondary)]">
+                          <span className="block font-semibold">{suggestion.label}</span><span className="mt-1 block text-xs text-[var(--color-text-muted)]">{[suggestion.city, suggestion.state, suggestion.country, suggestion.postcode].filter(Boolean).join(", ")}</span>
+                        </button>)}
+                      </div>}
+                      {addressSearchLoading && <span className="absolute right-3 top-3 text-xs text-[var(--color-text-muted)]">Searching…</span>}
+                    </div>
                   </div>
 
                   <div className="grid gap-5 sm:grid-cols-2">
