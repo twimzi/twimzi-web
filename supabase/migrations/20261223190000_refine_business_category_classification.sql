@@ -21,7 +21,7 @@ begin
   v_code := case
     -- Prioritize explicit training institutes over topics mentioned in course catalogues.
     when v_text ~ '(training institute|professional training|coaching institute|skill development|vocational training|chess academy|tuition|tutoring)' then 'TRAINING'
-    when v_text ~ '(hospitality consultancy|hospitality consultant|hotel operations consultant)' then 'RESEARCH_CONSULTING'
+    when v_text ~ '(hospitality consultancy|hospitality consultant|hospitality businesses|hotel operations consultant)' then 'RESEARCH_CONSULTING'
     -- Prioritize business service models and concrete supply/contractor intent.
     when v_text ~ '(directory submission|directory listing service|submits?.{0,50}director|product listing distribution|startup launch service|digital marketing|seo services|ppc services|social media marketing)' then 'DIGITAL_MARKETING'
     when v_text ~ '(cleaning supplies|janitorial supplies|hygiene products|washroom supplies|paper products|bulk cleaning products|commercial cleaning products)' then 'B2B_DISTRIBUTION'
@@ -148,10 +148,6 @@ insert into public.business_categories (
 )
 select v.id, v.category_id, true, true, true, v.created_by, v.updated_by
 from valid v
-where not exists (
-  select 1 from public.business_categories bc
-  where bc.business_id = v.id and bc.category_id = v.category_id
-)
 on conflict (business_id, category_id) do update
 set is_primary = true,
     is_active = true,
