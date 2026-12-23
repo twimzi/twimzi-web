@@ -98,6 +98,10 @@ export default function AddBusiness() {
   const [longitude, setLongitude] = useState<number | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [pincodeLoading, setPincodeLoading] = useState(false);
+  const [addressSuggestions, setAddressSuggestions] = useState<Array<{ label: string; street: string; city: string; state: string; country: string; postcode: string; latitude: number; longitude: number }>>([]);
+  const [addressSearchLoading, setAddressSearchLoading] = useState(false);
+  const addressSearchRequestRef = useRef(0);
+  const selectedAddressValueRef = useRef<string | null>(null);
   const pincodeRequestRef = useRef(0);
   const [description, setDescription] = useState("");
   const [keywords, setKeywords] = useState("");
@@ -354,7 +358,7 @@ export default function AddBusiness() {
         p_medium: attribution.utm_medium ?? null,
         p_campaign: attribution.utm_campaign ?? null,
         p_payload: {
-          business_name: businessName, business_type: businessType,
+          business_name: businessName, business_type: availableCategories.find((category) => category.id === selectedCategoryId)?.category_name ?? "",
           contact_name: contactName, contact_email: contactEmail, phone,
           website, address_line_1: addressLine1, address_line_2: addressLine2,
           landmark, city, state, country, postal_code: postalCode,
@@ -662,6 +666,41 @@ export default function AddBusiness() {
     }
   }
 
+  useEffect(() => {
+    const query = addressLine1.trim();
+    if (selectedAddressValueRef.current === query) { selectedAddressValueRef.current = null; setAddressSuggestions([]); return; }
+    const requestId = ++addressSearchRequestRef.current;
+    if (query.length < 3) { setAddressSuggestions([]); setAddressSearchLoading(false); return; }
+    const timeoutId = window.setTimeout(async () => {
+      setAddressSearchLoading(true);
+      try {
+        const response = await fetch(`/api/location/search?q=${encodeURIComponent(query)}`, { headers: { Accept: "application/json" }, cache: "no-store" });
+        const result = await response.json() as { suggestions?: Array<{ label: string; street: string; city: string; state: string; country: string; postcode: string; latitude: number; longitude: number }> };
+        if (requestId === addressSearchRequestRef.current) setAddressSuggestions(Array.isArray(result.suggestions) ? result.suggestions : []);
+      } catch {
+        if (requestId === addressSearchRequestRef.current) setAddressSuggestions([]);
+      } finally {
+        if (requestId === addressSearchRequestRef.current) setAddressSearchLoading(false);
+      }
+    }, 350);
+    return () => window.clearTimeout(timeoutId);
+  }, [addressLine1]);
+
+  function selectAddressSuggestion(suggestion: { label: string; street: string; city: string; state: string; country: string; postcode: string; latitude: number; longitude: number }) {
+    const selectedAddress = suggestion.street || suggestion.label;
+    selectedAddressValueRef.current = selectedAddress;
+    setAddressLine1(selectedAddress);
+    if (suggestion.city) setCity(suggestion.city);
+    if (suggestion.state) setState(suggestion.state);
+    if (suggestion.country) setCountry(suggestion.country);
+    if (suggestion.postcode) setPostalCode(suggestion.postcode);
+    setLatitude(suggestion.latitude);
+    setLongitude(suggestion.longitude);
+    setAddressSuggestions([]);
+    setMessage("Address selected. Please verify the suggested city, state and country.");
+    setErrorMessage("");
+  }
+
   async function lookupPincode(value: string) {
     const pin = value.replace(/\D/g, "").slice(0, 6);
     setPostalCode(pin);
@@ -770,10 +809,7 @@ export default function AddBusiness() {
       setErrorMessage("Enter only the business name here. Move sentences and promotional details into About your business.");
       return;
     }
-    if (!businessType.trim()) {
-      setErrorMessage("Business type is required.");
-      return;
-    }
+    if (!selectedCategoryId) { setErrorMessage("Please select your business category."); return; }
     if (!addressLine1.trim()) {
       setErrorMessage("Business address is required.");
       return;
@@ -935,7 +971,7 @@ export default function AddBusiness() {
       if (!businessId) {
         const { data, error } = await supabase.rpc("create_business", {
           p_business_name: normalizedBusinessName,
-          p_business_type: businessType.trim(),
+          p_business_type: availableCategories.find((category) => category.id === selectedCategoryId)?.category_name ?? "Business",
           p_city: city.trim(),
           p_description: description.trim() || null,
           p_phone: phone.trim() || null,
@@ -966,7 +1002,7 @@ export default function AddBusiness() {
 
       const { error: categoryError } = await supabase.rpc("set_my_business_primary_category", {
         p_business_id: businessId,
-        p_category_id: selectedCategoryId || null,
+        p_category_id: selectedCategoryId,
       });
       if (categoryError) throw new Error(`Unable to save business category: ${categoryError.message}`);
 
@@ -1040,7 +1076,7 @@ export default function AddBusiness() {
           p_session_id: getAnalyticsSessionId(), p_consent: true, p_submitted: true,
           p_source: attribution.utm_source ?? null, p_medium: attribution.utm_medium ?? null,
           p_campaign: attribution.utm_campaign ?? null,
-          p_payload: { business_name: businessName, business_type: businessType,
+          p_payload: { business_name: businessName, business_type: availableCategories.find((category) => category.id === selectedCategoryId)?.category_name ?? "",
             contact_name: contactName, contact_email: contactEmail, phone, website,
             address_line_1: addressLine1, address_line_2: addressLine2, landmark,
             city, state, country, postal_code: postalCode, description, keywords, hashtags },
@@ -1133,8 +1169,8 @@ export default function AddBusiness() {
 
         <div className="mx-auto w-full max-w-6xl py-8">
           <div className="mb-5 rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5 p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
-            <strong className="text-[var(--color-text)]">Simple 4-step registration.</strong>{" "}
-            Verify your account first, then add business details, address and optional photos. GPS and photo uploads are optional.
+            <strong className="text-[var(--color-text)]">Simple 3-step registration.</strong>{" "}
+            Verify your account, add business details and category, then enter your address and submit. Photos can be added later from your dashboard.
           </div>
           <form
             ref={formRef}
@@ -1187,9 +1223,9 @@ export default function AddBusiness() {
             ) : (
             <>
             <div className="mb-6">
-              <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[var(--color-text-muted)]"><span>Step {currentStep} of 4</span><span>{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</span></div>
-              <div className="grid grid-cols-4 gap-2">{[1,2,3,4].map((step) => <div key={step} className={`h-1.5 rounded-full ${step <= currentStep ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]"}`} />)}</div>
-              <div className="mt-4 flex items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">{currentStep === 2 ? "Tell customers about your business." : currentStep === 3 ? "Where can customers find your business?" : "Add optional photos and review your information before submitting."}</p></div><span className="rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">Step {currentStep}/4</span></div>
+              <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[var(--color-text-muted)]"><span>Step {currentStep - 1} of 2</span><span>{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</span></div>
+              <div className="grid grid-cols-2 gap-2">{[2,3].map((step) => <div key={step} className={`h-1.5 rounded-full ${step <= currentStep ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]"}`} />)}</div>
+              <div className="mt-4 flex items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">{currentStep === 2 ? "Business details" : currentStep === 3 ? "Business address" : "Photos & review"}</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">{currentStep === 2 ? "Tell customers about your business." : currentStep === 3 ? "Where can customers find your business?" : "Add optional photos and review your information before submitting."}</p></div><span className="rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">Step {currentStep - 1}/2</span></div>
             </div>
             <div className="grid gap-5">
               {currentStep === 2 && (<>
@@ -1245,42 +1281,8 @@ export default function AddBusiness() {
               </div>
 
               <div>
-                <label
-                  htmlFor="business-type"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Business type *
-                </label>
-
-                <select
-                  id="business-type"
-                  value={businessType}
-                  onChange={(event) =>
-                    setBusinessType(event.target.value)
-                  }
-                  required
-                  className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
-                >
-                  <option value="">Select business type</option>
-                  <option value="Manufacturer">Manufacturer</option>
-                  <option value="Trader">Trader / Wholesaler</option>
-                  <option value="Professional">Professional</option>
-                  <option value="Home Service">
-                    Home Service Provider
-                  </option>
-                  <option value="Shop">Local Shop</option>
-                  <option value="Restaurant">Restaurant</option>
-                  <option value="Dealer">Dealer</option>
-                  <option value="Service Provider">
-                    Service Provider
-                  </option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-
-              <div>
                 <label htmlFor="business-category" className="mb-2 block text-sm font-semibold">
-                  Business category <span className="font-normal text-[var(--color-text-muted)]">(Optional)</span>
+                  Business category *
                 </label>
                 <select
                   id="business-category"
@@ -1288,13 +1290,13 @@ export default function AddBusiness() {
                   onChange={(event) => setSelectedCategoryId(event.target.value)}
                   className="min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
                 >
-                  <option value="">Choose a category (optional)</option>
+                  <option value="">Select your business category</option>
                   {availableCategories.map((category) => (
                     <option key={category.id} value={category.id}>{category.category_name}</option>
                   ))}
                 </select>
                 <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
-                  Select the closest match so customers can find your business in the right directory.
+                  Choose the closest category for your business.
                 </p>
               </div>
               </>)}
@@ -1324,15 +1326,15 @@ export default function AddBusiness() {
                     <label htmlFor="address-line-1" className="mb-2 block text-sm font-semibold">
                       Business address *
                     </label>
-                    <textarea
-                      id="address-line-1"
-                      value={addressLine1}
-                      onChange={(event) => setAddressLine1(event.target.value)}
-                      placeholder="House / shop no., street, area"
-                      rows={3}
-                      required
-                      className="w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
-                    />
+                    <div className="relative">
+                      <input id="address-line-1" value={addressLine1} onChange={(event) => setAddressLine1(event.target.value)} placeholder="Start typing street, area, city or postal code" autoComplete="street-address" required className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10" />
+                      {addressSuggestions.length > 0 && <div role="listbox" aria-label="Address suggestions" className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-[var(--color-border)] bg-white shadow-xl">
+                        {addressSuggestions.map((suggestion, index) => <button key={`${suggestion.label}-${index}`} type="button" role="option" aria-selected="false" onClick={() => selectAddressSuggestion(suggestion)} className="block w-full border-b border-[var(--color-border)] px-4 py-3 text-left text-sm last:border-b-0 hover:bg-[var(--color-secondary)]">
+                          <span className="block font-semibold">{suggestion.label}</span><span className="mt-1 block text-xs text-[var(--color-text-muted)]">{[suggestion.city, suggestion.state, suggestion.country, suggestion.postcode].filter(Boolean).join(", ")}</span>
+                        </button>)}
+                      </div>}
+                      {addressSearchLoading && <span className="absolute right-3 top-3 text-xs text-[var(--color-text-muted)]">Searching…</span>}
+                    </div>
                   </div>
 
                   <div className="grid gap-5 sm:grid-cols-2">
@@ -1489,288 +1491,6 @@ export default function AddBusiness() {
 
               </>)}
 
-              {currentStep === 4 && (<>
-              <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
-                <h3 className="font-bold">Review your business details</h3>
-                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-                  <div><dt className="text-[var(--color-text-muted)]">Business name</dt><dd className="font-semibold">{businessName || "Not entered"}</dd></div>
-                  <div><dt className="text-[var(--color-text-muted)]">Business type</dt><dd className="font-semibold">{businessType || "Not selected"}</dd></div>
-                  <div><dt className="text-[var(--color-text-muted)]">Business category</dt><dd className="font-semibold">{availableCategories.find((category) => category.id === selectedCategoryId)?.category_name || "Not selected (optional)"}</dd></div>
-                  <div><dt className="text-[var(--color-text-muted)]">Contact number</dt><dd className="font-semibold">{phone || "Not entered"}</dd></div>
-                  <div><dt className="text-[var(--color-text-muted)]">Contact email</dt><dd className="font-semibold">{contactEmail || authUser?.email || "Not entered"}</dd></div>
-                  <div className="sm:col-span-2"><dt className="text-[var(--color-text-muted)]">Business address</dt><dd className="font-semibold">{[addressLine1, addressLine2, landmark, city, state, postalCode, country].filter(Boolean).join(", ") || "Not entered"}</dd></div>
-                </dl>
-                <p className="mt-3 text-xs text-[var(--color-text-muted)]">You can go Back to edit any details. Photos and GPS location are optional.</p>
-              </section>
-              <details open className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
-                <summary className="cursor-pointer text-sm font-bold text-[var(--color-text)]">
-                  Optional profile enhancements — add now or later
-                </summary>
-                <div className="mt-5 grid gap-5">
-              <div>
-                <label
-                  htmlFor="website"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Website
-                </label>
-
-                <input
-                  id="website"
-                  type="text"
-                  inputMode="url"
-                  value={website}
-                  onChange={(event) =>
-                    setWebsite(event.target.value)
-                  }
-                  placeholder="https://example.com"
-                  className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
-                />
-              </div>
-
-
-
-              <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] p-5">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary)]">
-                    <ImagePlus className="h-5 w-5" />
-                  </div>
-
-                <div>
-                  <label htmlFor="business_keywords" className="mb-2 block text-sm font-semibold">Keywords</label>
-                  <input id="business_keywords" value={keywords} onChange={(event) => setKeywords(event.target.value)} placeholder="e.g. local shop, wholesale, repair" className="h-11 w-full rounded-xl border border-[var(--color-border)] px-3 text-sm" />
-                  <p className="mt-1 text-xs text-[var(--color-text-muted)]">Comma-separated; up to 20 keywords.</p>
-                </div>
-                <div>
-                  <label htmlFor="business_hashtags" className="mb-2 block text-sm font-semibold">Hashtags</label>
-                  <input id="business_hashtags" value={hashtags} onChange={(event) => setHashtags(event.target.value)} placeholder="e.g. #Ludhiana, #Wholesale" className="h-11 w-full rounded-xl border border-[var(--color-border)] px-3 text-sm" />
-                  <p className="mt-1 text-xs text-[var(--color-text-muted)]">Comma-separated; # is optional.</p>
-                </div>
-
-                  <div>
-                    <h3 className="font-bold">
-                      Business media
-                    </h3>
-
-                    <p className="mt-1 text-sm leading-6 text-[var(--color-text-muted)]">
-                      Add a logo, cover image and up to{" "}
-                      {MAX_GALLERY_IMAGES} gallery images.
-                      Logo and cover images can be up to 5 MB;
-                      gallery images can be up to 10 MB.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <div className="mb-2 flex items-center justify-between">
-                      <label
-                        htmlFor="business-logo"
-                        className="text-sm font-semibold"
-                      >
-                        Logo
-                      </label>
-
-                      {logo ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            clearSingleImage("logo")
-                          }
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:text-red-700"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                          Remove
-                        </button>
-                      ) : null}
-                    </div>
-
-                    <label
-                      htmlFor="business-logo"
-                      className="group relative flex min-h-44 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[var(--color-border)] bg-white transition hover:border-[var(--color-primary)]"
-                    >
-                      {logo ? (
-                        <img
-                          src={logo.preview}
-                          alt="Selected business logo"
-                          className="absolute inset-0 h-full w-full object-contain p-4"
-                        />
-                      ) : (
-                        <div className="text-center">
-                          <UploadCloud className="mx-auto h-8 w-8 text-[var(--color-primary)]" />
-
-                          <p className="mt-2 text-sm font-semibold">
-                            Upload logo
-                          </p>
-
-                          <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                            PNG, JPG, WEBP · 5 MB max
-                          </p>
-                        </div>
-                      )}
-
-                      <input
-                        id="business-logo"
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        onChange={(event) =>
-                          selectSingleImage(
-                            event.target.files?.[0],
-                            "logo",
-                          )
-                        }
-                      />
-                    </label>
-                  </div>
-
-                  <div>
-                    <div className="mb-2 flex items-center justify-between">
-                      <label
-                        htmlFor="business-cover"
-                        className="text-sm font-semibold"
-                      >
-                        Cover image
-                      </label>
-
-                      {cover ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            clearSingleImage("cover")
-                          }
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:text-red-700"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                          Remove
-                        </button>
-                      ) : null}
-                    </div>
-
-                    <label
-                      htmlFor="business-cover"
-                      className="group relative flex min-h-44 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[var(--color-border)] bg-white transition hover:border-[var(--color-primary)]"
-                    >
-                      {cover ? (
-                        <img
-                          src={cover.preview}
-                          alt="Selected business cover"
-                          className="absolute inset-0 h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="text-center">
-                          <UploadCloud className="mx-auto h-8 w-8 text-[var(--color-primary)]" />
-
-                          <p className="mt-2 text-sm font-semibold">
-                            Upload cover
-                          </p>
-
-                          <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                            PNG, JPG, WEBP · 5 MB max
-                          </p>
-                        </div>
-                      )}
-
-                      <input
-                        id="business-cover"
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        onChange={(event) =>
-                          selectSingleImage(
-                            event.target.files?.[0],
-                            "cover",
-                          )
-                        }
-                      />
-                    </label>
-                  </div>
-                </div>
-
-                <div className="mt-5">
-                  <div className="mb-2 flex items-center justify-between gap-3">
-                    <label
-                      htmlFor="business-gallery"
-                      className="text-sm font-semibold"
-                    >
-                      Gallery images
-                    </label>
-
-                    <span className="text-xs text-[var(--color-text-muted)]">
-                      {gallery.length}/{MAX_GALLERY_IMAGES}
-                    </span>
-                  </div>
-
-                  <label
-                    htmlFor="business-gallery"
-                    className="flex min-h-28 cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed border-[var(--color-border)] bg-white transition hover:border-[var(--color-primary)]"
-                  >
-                    <div className="text-center">
-                      <UploadCloud className="mx-auto h-7 w-7 text-[var(--color-primary)]" />
-
-                      <p className="mt-2 text-sm font-semibold">
-                        Add gallery images
-                      </p>
-
-                      <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                        Select multiple images · 10 MB max each
-                      </p>
-                    </div>
-
-                    <input
-                      id="business-gallery"
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      className="sr-only"
-                      onChange={(event) => {
-                        selectGalleryImages(event.target.files);
-                        event.currentTarget.value = "";
-                      }}
-                    />
-                  </label>
-
-                  {gallery.length > 0 ? (
-                    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                      {gallery.map((item, index) => (
-                        <div
-                          key={item.preview}
-                          className="group relative aspect-square overflow-hidden rounded-xl border border-[var(--color-border)] bg-white"
-                        >
-                          <img
-                            src={item.preview}
-                            alt={`Gallery image ${index + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              removeGalleryImage(index)
-                            }
-                            className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-red-600"
-                            aria-label={`Remove gallery image ${index + 1}`}
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-
-                <p className="mt-4 text-xs text-[var(--color-text-muted)]">
-                  {totalSelectedImages === 0
-                    ? "Images are optional."
-                    : `${totalSelectedImages} image${
-                        totalSelectedImages === 1 ? "" : "s"
-                      } selected.`}
-                </p>
-              </section>
-                </div>
-              </details>
-              </>)}
-
               {errorMessage && (
                 <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700">
                   {errorMessage}
@@ -1795,13 +1515,13 @@ export default function AddBusiness() {
                 <span>I agree that Twimzi may securely save the business and contact details I enter here if I do not complete registration, so the Twimzi team can contact me to help finish setup. I can continue registration without opting in.</span>
               </label>
 
-              {currentStep > 1 && currentStep < 4 ? (
+              {currentStep === 2 ? (
                 <div className="flex items-center justify-between gap-3 pt-3">
                   <Button type="button" variant="outline" onClick={() => { setErrorMessage(""); setMessage(""); setCurrentStep(currentStep - 1); }}>Back</Button>
                   <Button type="button" onClick={() => {
                     setErrorMessage(""); setMessage("");
                     if (currentStep === 2) {
-                      if (!businessName.trim() || !businessType.trim() || !phone.trim() || !contactEmail.trim()) { setErrorMessage("Please complete the required business details before continuing."); return; }
+                      if (!businessName.trim() || !selectedCategoryId || !phone.trim() || !contactEmail.trim()) { setErrorMessage("Please complete the required business details before continuing."); return; }
                       if (isBlockedFyiEmail(contactEmail) || isBlockedFyiEmail(authUser?.email ?? "")) { setErrorMessage(BLOCKED_FYI_EMAIL_MESSAGE); return; }
                       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) { setErrorMessage("Enter a valid contact email address."); return; }
                       const digits = phone.replace(/\D/g, "");
@@ -1814,10 +1534,10 @@ export default function AddBusiness() {
                     setCurrentStep(currentStep + 1);
                   }}>Next</Button>
                 </div>
-              ) : currentStep === 4 ? (
+              ) : currentStep === 3 ? (
                 <div className="flex items-center justify-between gap-3 pt-3">
-                  <Button type="button" variant="outline" onClick={() => { setErrorMessage(""); setMessage(""); setCurrentStep(3); }}>Back</Button>
-                  <Button type="submit" disabled={loading}>{loading ? uploadProgress || "Submitting..." : "Submit business for review"}</Button>
+                  <Button type="button" variant="outline" onClick={() => { setErrorMessage(""); setMessage(""); setCurrentStep(2); }}>Back</Button>
+                  <Button type="submit" disabled={loading}>{loading ? "Submitting..." : "Submit business for review"}</Button>
                 </div>
               ) : null}
             </div>
