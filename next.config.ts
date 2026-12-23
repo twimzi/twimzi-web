@@ -93,6 +93,23 @@ const nextConfig: NextConfig = {
         destination: "/platform/digital-business-identity",
         permanent: true,
       },
+      // Legacy WordPress URLs surfaced in backlink reports. Preserve visitors
+      // and consolidate any remaining link signals into relevant live pages.
+      {
+        source: "/hello-world",
+        destination: "/blog",
+        permanent: true,
+      },
+      {
+        source: "/feed",
+        destination: "/news",
+        permanent: true,
+      },
+      {
+        source: "/comments/feed",
+        destination: "/community",
+        permanent: true,
+      },
     ];
   },
 
