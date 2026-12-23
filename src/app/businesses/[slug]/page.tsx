@@ -384,8 +384,19 @@ async function getBusiness(slug: string): Promise<Business | null> {
     );
   };
 
-  // First search using the URL value. This avoids missing businesses that
-  // are outside the first 100 globally ranked public businesses.
+  // Resolve the exact public identifier first (slug, handle, or UUID).
+  // Directory search is ranked and paginated, so relying on its first 100
+  // results can incorrectly hide an otherwise approved public listing.
+  const { data: exactBusiness, error: exactBusinessError } = await supabase.rpc(
+    "get_public_business_by_identifier",
+    { p_identifier: normalizedSlug },
+  );
+
+  if (!exactBusinessError && Array.isArray(exactBusiness) && exactBusiness.length > 0) {
+    return exactBusiness[0] as Business;
+  }
+
+  // Keep the existing text-search fallback for legacy URLs and compatibility.
   const { data: searchedData, error: searchedError } = await supabase.rpc(
     "get_public_businesses",
     {
@@ -403,8 +414,8 @@ async function getBusiness(slug: string): Promise<Business | null> {
     }
   }
 
-  // Preserve support for direct business IDs/handles when the URL value does
-  // not match the business search fields.
+  // Preserve support for direct business IDs/handles when a legacy text
+  // search does not match the business name, type, or description.
   const { data, error } = await supabase.rpc("get_public_businesses", {
     p_search: null,
     p_limit: 100,
