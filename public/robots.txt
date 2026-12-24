@@ -1,5 +1,12 @@
+# Twimzi crawl policy
+# Public business listings, products, services, categories and editorial pages are crawlable.
+# Private account and application endpoints are excluded from crawling.
+
 User-agent: *
 Allow: /
+Allow: /register-business-online-ludhiana
+
+# Private and non-search application routes
 Disallow: /admin/
 Disallow: /api/
 Disallow: /auth/
@@ -10,139 +17,7 @@ Disallow: /register
 Disallow: /forgot-password
 Disallow: /update-password
 
-User-agent: Googlebot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: Bingbot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: GPTBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: Claude-SearchBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: Claude-User
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: Perplexity-User
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: Google-Extended
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /update-password
-
+# AI crawler usage signals: permit search discovery, disallow model training.
 Content-Signal: search=yes, ai-train=no
 
 Sitemap: https://www.twimzi.com/sitemap.xml
-Host: https://www.twimzi.com
