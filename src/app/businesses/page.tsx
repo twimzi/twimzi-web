@@ -625,7 +625,8 @@ export default async function BusinessesPage({
                 const city = item.city?.trim();
                 const state = item.state?.trim();
                 if (!city || !state) continue;
-                const slug = `${slugPart(city)}-${slugPart(state)}`;
+                const canonicalCity = city.trim().toLowerCase() === "bengaluru" ? "Bangalore" : city;
+                const slug = `${slugPart(canonicalCity)}-${slugPart(state)}`;
                 const existing = locations.get(slug);
                 if (existing) existing.businessIds.add(item.business_id);
                 else locations.set(slug, { label: `${city}, ${state}`, slug, businessIds: new Set([item.business_id]) });
