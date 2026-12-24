@@ -8,7 +8,7 @@ import "./admin.css";
 
 const sections = [
   ["Overview", [["Dashboard", "/admin/dashboard"]]],
-  ["Business", [["Businesses", "/admin/businesses"], ["Pending to Review", "/admin/businesses?status=pending"], ["Products", "/admin/products"], ["Services", "/admin/services"], ["Categories", "/admin/categories"]]],
+  ["Business", [["Businesses", "/admin/businesses"], ["Pending to Review", "/admin/businesses?status=pending"], ["Products", "/admin/products"], ["Services", "/admin/services"], ["Categories", "/admin/categories"], ["Category Requests", "/admin/category-requests"]]],
   ["Community", [["Posts", "/admin/posts"], ["Community", "/admin/community"], ["Reports", "/admin/reports"], ["Moderation", "/admin/moderation"]]],
   ["Growth", [["Analytics", "/admin/analytics"], ["User Experience Monitor", "/admin/user-experience"], ["Analytics Integrations", "/admin/integrations"], ["SEO", "/admin/seo"], ["Growth Dashboard", "/admin/growth"], ["Registration CRM", "/admin/registrations"], ["Data Reports", "/admin/data-reports"], ["Featured", "/admin/featured"], ["Offers", "/admin/offers"], ["Blog", "/admin/blog"], ["Business News", "/admin/news"]]],
   ["Users", [["Users", "/admin/users"], ["Roles & Permissions", "/admin/roles"]]],
