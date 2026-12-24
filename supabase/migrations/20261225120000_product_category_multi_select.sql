@@ -1,3 +1,10 @@
+-- Product taxonomy metadata from the approved CSV catalogue.
+ALTER TABLE public.product_categories
+  ADD COLUMN IF NOT EXISTS keywords text[] NOT NULL DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS example_products text,
+  ADD COLUMN IF NOT EXISTS buyer_type text,
+  ADD COLUMN IF NOT EXISTS typical_sellers text;
+
 -- Allow each product to belong to multiple product categories.
 -- Keep products.product_category_id as the backward-compatible primary category.
 CREATE TABLE IF NOT EXISTS public.product_category_assignments (
