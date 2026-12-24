@@ -68,8 +68,15 @@ function getDiscountPercent(product: Product) {
 async function getProduct(slug: string): Promise<Product | null> {
   const supabase = await createSupabaseServerClient();
 
+  // UUIDs are case-insensitive identifiers in PostgreSQL. Normalize their
+  // URL representation before the public lookup so uppercase UUID URLs also
+  // resolve and redirect to the canonical lowercase product ID.
+  const searchValue = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug)
+    ? slug.toLowerCase()
+    : slug;
+
   const { data, error } = await supabase.rpc("get_public_products", {
-    p_search: slug,
+    p_search: searchValue,
     p_limit: 60,
     p_offset: 0,
   });
@@ -84,8 +91,8 @@ async function getProduct(slug: string): Promise<Product | null> {
     products.find(
       (product) =>
         (typeof product.slug === "string" &&
-          product.slug.toLowerCase() === slug.toLowerCase()) ||
-        product.id.toLowerCase() === slug.toLowerCase(),
+          product.slug.toLowerCase() === searchValue.toLowerCase()) ||
+        product.id.toLowerCase() === searchValue.toLowerCase(),
     ) ?? null
   );
 }
