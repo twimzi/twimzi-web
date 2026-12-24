@@ -139,7 +139,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const offerPages: MetadataRoute.Sitemap = [];
   const seoLandingPages: MetadataRoute.Sitemap = [];
   const directoryBusinesses: PublicCityCategoryBusiness[] = [];
-  const locationCounts = new Map<string, number>();
+  const locationBusinessIds = new Map<string, Set<string>>();
   const cityCategoryCounts = new Map<string, { city: string; category: string; count: number }>();
 
   try {
@@ -353,8 +353,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       console.error("Failed to load public locations for sitemap:", locationError);
     } else {
       for (const location of (locationData ?? []) as BusinessLocation[]) {
+        if (!location.business_id) continue;
         const slug = getLocationSlug(location);
-        locationCounts.set(slug, (locationCounts.get(slug) ?? 0) + 1);
+        const businessIds = locationBusinessIds.get(slug) ?? new Set<string>();
+        businessIds.add(location.business_id);
+        locationBusinessIds.set(slug, businessIds);
       }
     }
 
@@ -407,8 +410,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.65,
     }));
 
-  const locationPages: MetadataRoute.Sitemap = [...locationCounts.entries()]
-    .filter(([, count]) => count >= 5)
+  const locationPages: MetadataRoute.Sitemap = [...locationBusinessIds.entries()]
+    .filter(([, businessIds]) => businessIds.size >= 5)
     .map(([slug]) => ({
       url: `${siteConfig.url}/businesses/location/${encodeURIComponent(slug)}`,
         changeFrequency: "weekly",
