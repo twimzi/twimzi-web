@@ -37,18 +37,6 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
     return { businesses: [] as Business[], city: "", state: "" };
   }
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_businesses_with_location", {
-    p_search: null,
-    p_location: citySlug.replace(/-/g, " "),
-    p_limit: 100,
-    p_offset: 0,
-  });
-
-  if (error) {
-    console.error("Unable to load city/category business listings:", error);
-    return { businesses: [] as Business[], city: "", state: "" };
-  }
-
   const all: Business[] = [];
   const pageSize = 100;
   let offset = 0;
