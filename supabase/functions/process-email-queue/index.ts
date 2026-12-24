@@ -12,7 +12,12 @@ async function createBusinessCardPdf(m: Mail) {
   const dark = rgb(15 / 255, 23 / 255, 42 / 255);
   const muted = rgb(71 / 255, 85 / 255, 105 / 255);
   const name = String(m.payload.business_name || "Your Business").slice(0, 90);
-  const slug = String(m.payload.business_slug || m.payload.slug || m.payload.business_id || "");
+  let slug = String(m.payload.business_slug || m.payload.slug || "");
+  const businessId = String(m.payload.business_id || "");
+  if (!slug && businessId) {
+    const lookup = await fetch(url + "/rest/v1/businesses?id=eq." + encodeURIComponent(businessId) + "&select=slug&limit=1", { headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey } });
+    if (lookup.ok) { const rows = await lookup.json(); slug = String(rows?.[0]?.slug || ""); }
+  }
   const profileUrl = slug ? site + "/businesses/" + encodeURIComponent(slug) : site + "/businesses";
   page.drawRectangle({ x: 0, y: 0, width: 612, height: 360, color: rgb(0.97, 0.99, 0.99) });
   page.drawRectangle({ x: 0, y: 260, width: 612, height: 100, color: teal });
