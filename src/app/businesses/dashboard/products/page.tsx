@@ -23,7 +23,7 @@ type Business = {
   business_name: string;
 };
 
-type ProductCategory = { id: string; parent_category_id: string | null; category_name: string; slug: string; display_order: number; };
+type ProductCategory = { id: string; parent_category_id: string | null; category_name: string; slug: string; display_order: number; keywords: string[]; example_products: string | null; buyer_type: string | null; typical_sellers: string | null; };
 
 type Product = {
   id: string;
@@ -199,7 +199,7 @@ export default function BusinessProductsDashboardPage() {
 
         const { data: categoryData, error: categoryError } = await supabase
           .from("product_categories")
-          .select("id, parent_category_id, category_name, slug, display_order")
+          .select("id, parent_category_id, category_name, slug, display_order, keywords, example_products, buyer_type, typical_sellers")
           .eq("is_active", true)
           .is("deleted_at", null)
           .order("display_order", { ascending: true })
@@ -299,6 +299,7 @@ export default function BusinessProductsDashboardPage() {
     const children = new Set(
       productCategories.map((category) => category.parent_category_id).filter(Boolean) as string[],
     );
+    const query = categorySearch.trim().toLowerCase();
     return productCategories
       .filter((category) => !children.has(category.id))
       .map((category) => {
@@ -310,12 +311,36 @@ export default function BusinessProductsDashboardPage() {
           parts.unshift(parent.category_name);
           parentId = parent.parent_category_id;
         }
-        return { id: category.id, label: parts.join(" › ") };
+        const searchable = [...parts, ...(category.keywords ?? []), category.example_products ?? "", category.typical_sellers ?? "", category.buyer_type ?? ""].join(" ").toLowerCase();
+        return { id: category.id, label: parts.join(" › "), searchable };
       })
-      .filter((category) =>
-        category.label.toLowerCase().includes(categorySearch.trim().toLowerCase()),
-      );
+      .filter((category) => !query || category.searchable.includes(query));
   }, [productCategories, categorySearch]);
+
+  function getCategoryLabel(categoryId: string) {
+    const category = productCategories.find((item) => item.id === categoryId);
+    if (!category) return "";
+    const parts = [category.category_name];
+    let parentId = category.parent_category_id;
+    while (parentId) {
+      const parent = productCategories.find((item) => item.id === parentId);
+      if (!parent || parts.length > 8) break;
+      parts.unshift(parent.category_name);
+      parentId = parent.parent_category_id;
+    }
+    return parts.join(" › ");
+  }
+
+  function generateProductKeywords(): string[] {
+    if (form.keywords.trim()) return parseTagList(form.keywords);
+    const selectedCategories = selectedProductCategoryIds
+      .map((id) => productCategories.find((category) => category.id === id))
+      .filter((category): category is ProductCategory => Boolean(category));
+    const candidates = [form.product_name, form.brand, form.model, form.short_description,
+      ...selectedCategories.flatMap((category) => [category.category_name, ...(category.keywords ?? []), category.example_products ?? ""])];
+    return Array.from(new Set(candidates.flatMap((value) => value.split(/[;,|]/).map((item) => item.trim()))
+      .filter((value) => value.length >= 2).map((value) => value.toLowerCase()))).slice(0, 20);
+  }
 
   function toggleProductCategory(categoryId: string) {
     setSelectedProductCategoryIds((current) =>
@@ -539,7 +564,7 @@ export default function BusinessProductsDashboardPage() {
         thumbnail_url: form.thumbnail_url.trim() || null,
         short_description: form.short_description.trim() || null,
         description: form.description.trim() || null,
-        keywords: parseTagList(form.keywords),
+        keywords: generateProductKeywords(),
         hashtags: parseTagList(form.hashtags, true),
         is_active: form.is_active,
         is_featured: form.is_featured,
@@ -1116,7 +1141,7 @@ export default function BusinessProductsDashboardPage() {
                       {selectedProductCategoryIds.map((categoryId) => {
                         const category = productCategories.find((item) => item.id === categoryId);
                         if (!category) return null;
-                        const label = categoryOptions.find((item) => item.id === categoryId)?.label ?? category.category_name;
+                        const label = getCategoryLabel(categoryId) || category.category_name;
                         return (
                           <span key={categoryId} className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-white px-2.5 py-1 text-xs font-medium text-teal-800">
                             {label}
@@ -1422,7 +1447,7 @@ export default function BusinessProductsDashboardPage() {
                 <div>
                   <label htmlFor="product_keywords" className="mb-1.5 block text-sm font-semibold text-slate-700">Keywords</label>
                   <input id="product_keywords" value={form.keywords} onChange={(event) => updateForm("keywords", event.target.value)} placeholder="e.g. local shop, wholesale, repair" className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100" />
-                  <p className="mt-1 text-xs text-slate-500">Comma-separated; up to 20 keywords.</p>
+                  <p className="mt-1 text-xs text-slate-500">Comma-separated; up to 20 keywords. Leave blank and Twimzi will generate keywords from the product name and selected categories.</p>
                 </div>
                 <div>
                   <label htmlFor="product_hashtags" className="mb-1.5 block text-sm font-semibold text-slate-700">Hashtags</label>
