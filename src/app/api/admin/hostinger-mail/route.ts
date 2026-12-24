@@ -39,6 +39,9 @@ function addressLabel(value: unknown): string {
 }
 
 function normalizeMessage(message: ApiRecord): ApiRecord {
+  const headers = asRecord(message.headers);
+  const messageId = message.messageId || message.message_id || message["message-id"] || headers["message-id"] || headers["Message-ID"] || "";
+  const references = message.references || headers.references || headers.References || "";
   return {
     ...message,
     uid: message.uid ?? message.id,
@@ -47,6 +50,8 @@ function normalizeMessage(message: ApiRecord): ApiRecord {
     to: addressLabel(message.to),
     date: message.date || message.internalDate || "",
     snippet: message.snippet || message.preview || "",
+    messageId: typeof messageId === "string" ? messageId : "",
+    references: typeof references === "string" ? references : "",
   };
 }
 
