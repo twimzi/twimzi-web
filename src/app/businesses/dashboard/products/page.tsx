@@ -238,7 +238,7 @@ export default function BusinessProductsDashboardPage() {
     const { data, error: productsError } = await supabase
       .from("products")
       .select(
-        "id, business_id, product_code, product_name, sku, brand, model, short_description, description, keywords, hashtags, selling_price, mrp, cost_price, stock_quantity, minimum_stock, thumbnail_url, is_active, is_featured, created_at, updated_at, deleted_at",
+        "id, business_id, product_category_id, product_code, product_name, sku, brand, model, short_description, description, keywords, hashtags, selling_price, mrp, cost_price, stock_quantity, minimum_stock, thumbnail_url, is_active, is_featured, created_at, updated_at, deleted_at",
       )
       .eq("business_id", businessId)
       .is("deleted_at", null)
@@ -1036,7 +1036,7 @@ export default function BusinessProductsDashboardPage() {
                         parentId = parent.parent_category_id;
                       }
                       return { id: category.id, label: parts.join(" › ") };
-                    }).filter((category) => category.label.toLowerCase().includes(categorySearch.trim().toLowerCase())).map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
+                    }).filter((category) => category.id === form.product_category_id || category.label.toLowerCase().includes(categorySearch.trim().toLowerCase())).map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
                   </select>
                   {productCategories.length === 0 ? <p className="mt-2 text-xs text-amber-700">Product categories are being prepared. You can save this product without a category.</p> : null}
                 </div>
