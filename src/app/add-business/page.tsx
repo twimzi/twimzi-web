@@ -1299,7 +1299,7 @@ export default function AddBusiness() {
                   Choose the closest category for your business.
                 </p>
                 <p className="mt-2 text-sm">
-                  <Link href="/request-category" className="font-semibold text-[var(--color-primary)] underline underline-offset-2">Can't find your business category? Suggest a new one.</Link>
+                  <Link href="/request-category" className="font-semibold text-[var(--color-primary)] underline underline-offset-2">Can&apos;t find your business category? Suggest a new one.</Link>
                 </p>
               </div>
               </>)}
