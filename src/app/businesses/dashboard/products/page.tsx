@@ -23,9 +23,12 @@ type Business = {
   business_name: string;
 };
 
+type ProductCategory = { id: string; parent_category_id: string | null; category_name: string; slug: string; display_order: number; };
+
 type Product = {
   id: string;
   business_id: string;
+  product_category_id: string | null;
   product_code: string;
   product_name: string;
   sku: string | null;
@@ -49,6 +52,7 @@ type Product = {
 };
 
 type ProductForm = {
+  product_category_id: string;
   product_name: string;
   product_code: string;
   sku: string;
@@ -69,6 +73,7 @@ type ProductForm = {
 };
 
 const emptyForm: ProductForm = {
+  product_category_id: "",
   product_name: "",
   product_code: "",
   sku: "",
@@ -121,6 +126,8 @@ function formatPrice(value: number | null) {
 export default function BusinessProductsDashboardPage() {
   const [business, setBusiness] = useState<Business | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [productCategories, setProductCategories] = useState<ProductCategory[]>([]);
+  const [categorySearch, setCategorySearch] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -178,7 +185,7 @@ export default function BusinessProductsDashboardPage() {
         const { data: productData, error: productsError } = await supabase
           .from("products")
           .select(
-            "id, business_id, product_code, product_name, sku, brand, model, short_description, description, keywords, hashtags, selling_price, mrp, cost_price, stock_quantity, minimum_stock, thumbnail_url, is_active, is_featured, created_at, updated_at, deleted_at",
+            "id, business_id, product_category_id, product_code, product_name, sku, brand, model, short_description, description, keywords, hashtags, selling_price, mrp, cost_price, stock_quantity, minimum_stock, thumbnail_url, is_active, is_featured, created_at, updated_at, deleted_at",
           )
           .eq("business_id", businessData.id)
           .is("deleted_at", null)
@@ -188,12 +195,19 @@ export default function BusinessProductsDashboardPage() {
           throw productsError;
         }
 
-        if (cancelled) {
-          return;
-        }
+        const { data: categoryData, error: categoryError } = await supabase
+          .from("product_categories")
+          .select("id, parent_category_id, category_name, slug, display_order")
+          .eq("is_active", true)
+          .is("deleted_at", null)
+          .order("display_order", { ascending: true })
+          .order("category_name", { ascending: true });
 
+        if (categoryError) throw categoryError;
+        if (cancelled) return;
         setBusiness(businessData);
         setProducts(productData ?? []);
+        setProductCategories(categoryData ?? []);
       } catch (caughtError) {
         if (cancelled) {
           return;
@@ -262,6 +276,7 @@ export default function BusinessProductsDashboardPage() {
   function openCreateModal() {
     setEditingProduct(null);
     setForm(emptyForm);
+    setCategorySearch("");
     setProductImage(null);
     setProductImagePreview("");
     setError(null);
@@ -271,9 +286,11 @@ export default function BusinessProductsDashboardPage() {
 
   function openEditModal(product: Product) {
     setEditingProduct(product);
+    setCategorySearch("");
     setProductImage(null);
     setProductImagePreview(product.thumbnail_url ?? "");
     setForm({
+      product_category_id: product.product_category_id ?? "",
       product_name: product.product_name ?? "",
       product_code: product.product_code ?? "",
       sku: product.sku ?? "",
@@ -448,6 +465,7 @@ export default function BusinessProductsDashboardPage() {
 
       const payload = {
         business_id: business.id,
+        product_category_id: form.product_category_id || null,
         product_name: form.product_name.trim(),
         product_code: form.product_code.trim(),
         sku: form.sku.trim() || null,
@@ -1002,6 +1020,26 @@ export default function BusinessProductsDashboardPage() {
               className="overflow-y-auto px-5 py-5 sm:px-6"
             >
               <div className="grid gap-5 sm:grid-cols-2">
+                <div className="sm:col-span-2 rounded-2xl border border-teal-100 bg-teal-50/50 p-4">
+                  <label htmlFor="product_category_search" className="block text-sm font-semibold text-slate-800">Product Category</label>
+                  <p className="mt-1 text-xs text-slate-600">Choose the most specific category so buyers can find this product.</p>
+                  <input id="product_category_search" type="search" value={categorySearch} onChange={(event) => setCategorySearch(event.target.value)} placeholder="Search categories (e.g. rotavator blades, bearings, cotton fabric)" className="my-3 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+                  <select value={form.product_category_id} onChange={(event) => updateForm("product_category_id", event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100">
+                    <option value="">Select a product category (optional)</option>
+                    {productCategories.filter((category) => !productCategories.some((child) => child.parent_category_id === category.id)).map((category) => {
+                      const parts = [category.category_name];
+                      let parentId = category.parent_category_id;
+                      while (parentId) {
+                        const parent = productCategories.find((item) => item.id === parentId);
+                        if (!parent || parts.length > 8) break;
+                        parts.unshift(parent.category_name);
+                        parentId = parent.parent_category_id;
+                      }
+                      return { id: category.id, label: parts.join(" › ") };
+                    }).filter((category) => category.label.toLowerCase().includes(categorySearch.trim().toLowerCase())).map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
+                  </select>
+                  {productCategories.length === 0 ? <p className="mt-2 text-xs text-amber-700">Product categories are being prepared. You can save this product without a category.</p> : null}
+                </div>
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="product_name"
