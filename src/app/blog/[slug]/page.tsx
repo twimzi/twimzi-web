@@ -361,7 +361,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
       <header className="twimzi-blog-article-header relative isolate overflow-hidden bg-slate-950">
         <div className="absolute inset-0 -z-20">
-          <BlogImage src={cover} alt={`${post.title} featured image`} className="h-full w-full object-cover opacity-25" loading="eager" />
+          <BlogImage src={cover} alt="" className="h-full w-full object-cover opacity-25" loading="eager" />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950 via-slate-950/90 to-blue-950/70" />
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
