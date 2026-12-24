@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import OptimizedImage from "@/components/media/optimized-image";
 import Link from "next/link";
 import { ArrowLeft, Package, Store, Tag } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -130,7 +130,8 @@ export async function generateMetadata({
     `${name}${business ? ` from ${business}` : ""} on Twimzi.`,
   );
 
-  const canonicalUrl = new URL(`/products/${product.slug}`, siteConfig.url).toString();
+  const canonicalSlug = product.slug?.trim() || product.id;
+  const canonicalUrl = new URL(`/products/${encodeURIComponent(canonicalSlug)}`, siteConfig.url).toString();
 
   return {
     title: fitSeoTitle(`${name} | Twimzi`),
@@ -160,6 +161,11 @@ export default async function ProductDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const canonicalSlug = product.slug?.trim() || product.id;
+  if (slug !== canonicalSlug) {
+    permanentRedirect(`/products/${encodeURIComponent(canonicalSlug)}`);
+  }
+
   const name = product.product_name?.trim() || "Unnamed Product";
   const description =
     product.description?.trim() ||
@@ -176,7 +182,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
     ? `/businesses/${product.business_slug}`
     : "/businesses";
 
-  const productUrl = `https://www.twimzi.com/products/${product.slug}`;
+  const productUrl = new URL(`/products/${encodeURIComponent(canonicalSlug)}`, siteConfig.url).toString();
 
   const productSchema: Record<string, unknown> = {
     "@context": "https://schema.org",
