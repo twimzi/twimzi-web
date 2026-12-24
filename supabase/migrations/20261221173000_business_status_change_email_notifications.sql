@@ -35,6 +35,7 @@ begin
       jsonb_build_object(
         'business_name', new.business_name,
         'business_id', new.id,
+        'business_slug', new.slug,
         'old_status', old.business_status::text,
         'new_status', new.business_status::text,
         'reason', new.review_reason
