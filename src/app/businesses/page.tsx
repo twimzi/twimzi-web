@@ -394,9 +394,10 @@ export default async function BusinessesPage({
             p_offset: offset,
           });
 
-  const [categoriesResult, businessesResult] = await Promise.all([
+  const [categoriesResult, businessesResult, locationsResult] = await Promise.all([
     supabase.rpc("get_public_categories"),
     businessQuery,
+    supabase.rpc("get_public_business_locations"),
   ]);
 
   const categories = (categoriesResult.data ?? []) as Category[];
@@ -617,18 +618,23 @@ export default async function BusinessesPage({
               </div>
             ) : null}
             {(() => {
-              const locations = new Map<string, { label: string; slug: string; count: number }>();
-              for (const business of businesses) {
-                const city = business.city?.trim();
-                const state = business.state?.trim();
+              type PublicLocation = { business_id: string; city: string; state: string };
+              const locations = new Map<string, { label: string; slug: string; businessIds: Set<string> }>();
+              const slugPart = (value: string) => value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+              for (const item of (locationsResult.data ?? []) as PublicLocation[]) {
+                const city = item.city?.trim();
+                const state = item.state?.trim();
                 if (!city || !state) continue;
-                const slugPart = (value: string) => value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
-                const slug = `${slugPart(city)}-${slugPart(state)}`;
+                const canonicalCity = city.trim().toLowerCase() === "bengaluru" ? "Bangalore" : city;
+                const slug = `${slugPart(canonicalCity)}-${slugPart(state)}`;
                 const existing = locations.get(slug);
-                if (existing) existing.count += 1;
-                else locations.set(slug, { label: `${city}, ${state}`, slug, count: 1 });
+                if (existing) existing.businessIds.add(item.business_id);
+                else locations.set(slug, { label: `${city}, ${state}`, slug, businessIds: new Set([item.business_id]) });
               }
-              const populatedLocations = [...locations.values()].filter((location) => location.count >= 5).sort((a, b) => b.count - a.count).slice(0, 12);
+              const populatedLocations = [...locations.values()]
+                .map((location) => ({ ...location, count: location.businessIds.size }))
+                .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+                .slice(0, 12);
               return populatedLocations.length > 0 ? (
                 <div className="mt-5">
                   <h3 className="text-sm font-semibold text-[var(--color-text-secondary)]">Locations with public listings</h3>

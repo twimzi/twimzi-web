@@ -118,7 +118,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function BusinessLocationPage({ params }: PageProps) {
   const { slug } = await params;
   const { businesses, location } = await getLocationBusinesses(slug);
-  if (businesses.length < 5 || !location) notFound();
+  if (businesses.length < 1 || !location) notFound();
 
   const canonical = `${siteConfig.url}/businesses/location/${encodeURIComponent(slugPart(slug))}`;
   const city = location.split(",")[0]?.trim() || location;

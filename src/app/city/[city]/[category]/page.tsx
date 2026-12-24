@@ -37,19 +37,25 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
     return { businesses: [] as Business[], city: "", state: "" };
   }
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_businesses_with_location", {
-    p_search: null,
-    p_location: citySlug.replace(/-/g, " "),
-    p_limit: 100,
-    p_offset: 0,
-  });
-
-  if (error) {
-    console.error("Unable to load city/category business listings:", error);
-    return { businesses: [] as Business[], city: "", state: "" };
+  const all: Business[] = [];
+  const pageSize = 100;
+  let offset = 0;
+  while (true) {
+    const { data: batchData, error: pageError } = await supabase.rpc("get_public_businesses_with_location", {
+      p_search: null,
+      p_location: citySlug.replace(/-/g, " "),
+      p_limit: pageSize,
+      p_offset: offset,
+    });
+    if (pageError || !batchData) {
+      console.error("Unable to load all city/category business pages:", pageError);
+      break;
+    }
+    const batch = batchData as Business[];
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+    offset += pageSize;
   }
-
-  const all = (data ?? []) as Business[];
   const businesses = all.filter((business) => categorySlug(business.business_type || "") === categorySlug(category));
   const matchedCity = businesses.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.city
     || all.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.city
@@ -83,7 +89,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function CityCategoryPage({ params }: PageProps) {
   const { city: citySlug, category } = await params;
   const { businesses, city, state } = await getCityCategoryBusinesses(citySlug, category);
-  if (businesses.length < 5 || !city) notFound();
+  if (businesses.length < 1 || !city) notFound();
 
   const categoryName = titleCase(category);
   const location = [city, state].filter(Boolean).join(", ");
