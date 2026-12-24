@@ -167,8 +167,8 @@ export default function BusinessProductsDashboardPage() {
           .from("businesses")
           .select("id, business_name")
           .eq("owner_profile_id", user.id)
-          .eq("is_active", true)
           .is("deleted_at", null)
+          .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
 
@@ -213,11 +213,16 @@ export default function BusinessProductsDashboardPage() {
           return;
         }
 
-        setError(
+        const message =
           caughtError instanceof Error
             ? caughtError.message
-            : "Unable to load your products.",
-        );
+            : caughtError &&
+                typeof caughtError === "object" &&
+                "message" in caughtError &&
+                typeof caughtError.message === "string"
+              ? caughtError.message
+              : "Unable to load your products.";
+        setError(message);
       } finally {
         if (!cancelled) {
           setLoading(false);
