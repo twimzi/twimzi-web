@@ -49,7 +49,25 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
     return { businesses: [] as Business[], city: "", state: "" };
   }
 
-  const all = (data ?? []) as Business[];
+  const all: Business[] = [];
+  const pageSize = 100;
+  let offset = 0;
+  while (true) {
+    const { data: batchData, error: pageError } = await supabase.rpc("get_public_businesses_with_location", {
+      p_search: null,
+      p_location: citySlug.replace(/-/g, " "),
+      p_limit: pageSize,
+      p_offset: offset,
+    });
+    if (pageError || !batchData) {
+      console.error("Unable to load all city/category business pages:", pageError);
+      break;
+    }
+    const batch = batchData as Business[];
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+    offset += pageSize;
+  }
   const businesses = all.filter((business) => categorySlug(business.business_type || "") === categorySlug(category));
   const matchedCity = businesses.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.city
     || all.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.city
@@ -62,7 +80,7 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { city: citySlug, category } = await params;
   const { businesses, city, state } = await getCityCategoryBusinesses(citySlug, category);
-  if (businesses.length < 5 || !city) {
+  if (businesses.length < 1 || !city) {
     return { title: "Business listings not found | Twimzi", robots: { index: false, follow: true } };
   }
 
@@ -83,7 +101,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function CityCategoryPage({ params }: PageProps) {
   const { city: citySlug, category } = await params;
   const { businesses, city, state } = await getCityCategoryBusinesses(citySlug, category);
-  if (businesses.length < 5 || !city) notFound();
+  if (businesses.length < 1 || !city) notFound();
 
   const categoryName = titleCase(category);
   const location = [city, state].filter(Boolean).join(", ");
