@@ -278,7 +278,7 @@ export default function AdminEmailMessagesPage() {
   async function sendMailboxReply() {
     if (!selectedMessage || !replyBody.trim()) return;
     const sender = selectedMessage.from || selectedMessage.sender || "";
-    const match = sender.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);
+    const match = sender.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
     if (!match) {
       setReplyStatus({ kind: "error", text: "The sender email address could not be identified from this message." });
       return;
