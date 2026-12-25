@@ -72,6 +72,7 @@ async function updateOfferState(formData: FormData) {
   const { data, error } = await supabase.rpc("admin_set_offer_state", {
     p_offer_id: offerId,
     p_status: status,
+    p_is_active: status === "active",
     p_is_featured: isFeatured,
   });
 
