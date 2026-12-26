@@ -195,6 +195,10 @@ export default function AddBusiness() {
         },
       });
       if (error) throw error;
+      if (window.sessionStorage.getItem("twimzi:funnel:otp_request") !== "1") {
+        window.sessionStorage.setItem("twimzi:funnel:otp_request", "1");
+        await trackAnalyticsEvent("otp_request", { step_name: "email_otp" });
+      }
       setAuthEmail(email); setContactEmail((current) => current || email); setSignupOtpSent(true); setSignupOtp("");
       setMessage("A 6-digit verification code has been sent to your email.");
       void trackAnalyticsEvent("business_registration_auth_required", { step_name: "email_otp" });
@@ -231,6 +235,10 @@ export default function AddBusiness() {
       setContactEmail((current) => current || data.user?.email || authEmail.trim());
       setCurrentStep(2); setSignupOtpSent(false); setSignupOtp("");
       setMessage("Email verified. Continue with your business details.");
+      if (window.sessionStorage.getItem("twimzi:funnel:verification_complete") !== "1") {
+        window.sessionStorage.setItem("twimzi:funnel:verification_complete", "1");
+        await trackAnalyticsEvent("verification_complete", { step_name: "email_otp" });
+      }
       void trackAnalyticsEvent("business_registration_step_completed", { step_name: "account_verified" });
     } catch (error) { setErrorMessage(extractSupabaseError(error)); }
     finally { setOtpLoading(false); }
@@ -995,6 +1003,10 @@ export default function AddBusiness() {
 
         businessId = business.id as string;
         setCreatedBusinessId(businessId);
+        if (window.sessionStorage.getItem("twimzi:funnel:business_created") !== "1") {
+          window.sessionStorage.setItem("twimzi:funnel:business_created", "1");
+          await trackAnalyticsEvent("business_created", { step_name: "business_record_created" });
+        }
         await trackAnalyticsEvent("business_registration_step_completed", {
           step_name: "business_profile_created",
         });
@@ -1078,7 +1090,10 @@ export default function AddBusiness() {
         });
         if (submissionError) throw new Error(`Your business profile was saved, but submission for review failed: ${submissionError.message}`);
       }
-
+      if (window.sessionStorage.getItem("twimzi:funnel:business_submitted") !== "1") {
+        window.sessionStorage.setItem("twimzi:funnel:business_submitted", "1");
+        await trackAnalyticsEvent("business_submitted", { step_name: "submitted_for_review" });
+      }
       const successText =
         uploads.length > 0
           ? "Your business and selected images have been submitted successfully. The profile will appear publicly after approval."
