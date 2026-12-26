@@ -8,6 +8,7 @@ type Report = { first_touch: Row[]; last_touch: Row[] };
 const stages: Array<[keyof Row, string]> = [["registration_start","Registration start"],["otp_request","OTP requested"],["verification_complete","Verification complete"],["business_submitted","Business submitted"],["business_created","Business created"],["whatsapp_click","WhatsApp clicks"]];
 
 function csvCell(value: string | number) { return `"${String(value).replace(/"/g, '""')}"`; }
+function conversionRate(row: Row, index: number) { if (index === 0) return "100%"; if (index >= 5) return ""; const previous = row[stages[index - 1][0]]; return previous ? `${Math.round(row[stages[index][0]] / previous * 100)}%` : ""; }
 
 export default function AdminReferralsPage() {
   const [startDate, setStartDate] = useState("");
@@ -38,9 +39,9 @@ export default function AdminReferralsPage() {
   useEffect(() => { void load(); }, [load]);
   const exportCsv = () => {
     if (!report) return;
-    const header = ["touch_type","source",...stages.map(([, label]) => label)];
+    const header = ["touch_type","source",...stages.flatMap(([, label], index) => index < 5 ? [`${label} count`, `${label} conversion`] : [`${label} count`])];
     const rows = [
-      ...report.first_touch.map((row) => ["first_touch", row.source, ...stages.map(([key]) => row[key])]),
+      ...report.first_touch.map((row) => ["first_touch", row.source, ...stages.flatMap(([key], index) => index < 5 ? [row[key], conversionRate(row, index)] : [row[key]])]),
       ...report.last_touch.map((row) => ["last_touch", row.source, ...stages.map(([key]) => row[key])]),
     ];
     const csv = [header, ...rows].map((row) => row.map((value) => csvCell(value as string | number)).join(",")).join("\r\n");
@@ -50,7 +51,7 @@ export default function AdminReferralsPage() {
   const renderTable = (title: string, rows: Row[]) => (
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold text-slate-900">{title}</h2><p className="mt-1 text-xs text-slate-500">Distinct anonymous sessions grouped by acquisition source.</p></div>
-      <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-4 py-3">Source</th>{stages.map(([, label]) => <th key={label} className="whitespace-nowrap px-4 py-3">{label}</th>)}<th className="px-4 py-3">Start → created</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.length ? rows.map((row) => <tr key={row.source}><td className="px-4 py-3 font-medium text-slate-800">{row.source}</td>{stages.map(([key]) => <td key={key} className="px-4 py-3 tabular-nums text-slate-600">{row[key].toLocaleString("en-IN")}</td>)}<td className="px-4 py-3 tabular-nums text-slate-600">{row.registration_start ? `${Math.round(row.business_created / row.registration_start * 100)}%` : "—"}</td></tr>) : <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-400">No referral funnel data for this date range.</td></tr>}</tbody></table></div>
+      <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-4 py-3">Source</th>{stages.map(([, label]) => <th key={label} className="whitespace-nowrap px-4 py-3">{label}</th>)}<th className="px-4 py-3">Start → created</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.length ? rows.map((row) => <tr key={row.source}><td className="px-4 py-3 font-medium text-slate-800">{row.source}</td>{stages.map(([key], index) => <td key={key} className="px-4 py-3 tabular-nums text-slate-600"><span>{row[key].toLocaleString("en-IN")}</span>{index < 5 && <span className="block text-[10px] text-slate-400">{conversionRate(row, index)} of previous</span>}</td>)}<td className="px-4 py-3 tabular-nums text-slate-600">{row.registration_start ? `${Math.round(row.business_created / row.registration_start * 100)}%` : "—"}</td></tr>) : <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-400">No referral funnel data for this date range.</td></tr>}</tbody></table></div>
     </section>
   );
   return <div className="space-y-6">
@@ -58,6 +59,6 @@ export default function AdminReferralsPage() {
     <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4"><label className="text-xs font-medium text-slate-600">From<input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="mt-1 block rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label><label className="text-xs font-medium text-slate-600">To<input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="mt-1 block rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label><button type="button" onClick={() => void load()} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">Apply range</button></div>
     {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {loading ? <p className="py-12 text-center text-sm text-slate-500">Loading referral funnel…</p> : report && <div className="space-y-5">{renderTable("First-touch attribution", report.first_touch)}{renderTable("Last-touch attribution", report.last_touch)}</div>}
-    <p className="text-xs text-slate-400">Conversion percentages show business-created sessions divided by registration-start sessions. Existing historic events may use legacy event names; counts include compatible registration aliases.</p>
+    <p className="text-xs text-slate-400">Each sequential stage shows its count and conversion from the previous stage. WhatsApp clicks are reported separately. Existing historic events may use legacy event names; counts include compatible registration aliases.</p>
   </div>;
 }
