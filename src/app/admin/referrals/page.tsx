@@ -17,8 +17,9 @@ export default function AdminReferralsPage() {
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setLoading(true); setError("");
+  const load = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
+    setError("");
     try {
       const supabase = createSupabaseBrowserClient();
       const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -35,10 +36,10 @@ export default function AdminReferralsPage() {
       }) : [];
       setReport({ first_touch: normalize(data?.first_touch), last_touch: normalize(data?.last_touch) });
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to load referral analytics."); setReport(null); }
-    finally { setLoading(false); }
+    finally { if (showLoading) setLoading(false); }
   }, [startDate, endDate]);
   useEffect(() => {
-    const timer = window.setTimeout(() => { void load(); }, 0);
+    const timer = window.setTimeout(() => { void load(true); }, 0);
     return () => window.clearTimeout(timer);
   }, [load]);
   const exportCsv = () => {
@@ -60,7 +61,7 @@ export default function AdminReferralsPage() {
   );
   return <div className="space-y-6">
     <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-teal-700">Growth / Analytics</p><h1 className="mt-2 text-2xl font-semibold text-slate-900">Referral source funnel</h1><p className="mt-1 text-sm text-slate-500">Compare registration progress by first-touch and last-touch source.</p></div><button type="button" onClick={exportCsv} disabled={!report} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50">Export CSV</button></div>
-    <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4"><label className="text-xs font-medium text-slate-600">From<input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="mt-1 block rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label><label className="text-xs font-medium text-slate-600">To<input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="mt-1 block rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label><button type="button" onClick={() => void load()} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">Apply range</button></div>
+    <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4"><label className="text-xs font-medium text-slate-600">From<input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="mt-1 block rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label><label className="text-xs font-medium text-slate-600">To<input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="mt-1 block rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label><button type="button" onClick={() => void load(true)} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">Apply range</button></div>
     {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {loading ? <p className="py-12 text-center text-sm text-slate-500">Loading referral funnel…</p> : report && <div className="space-y-5">{renderTable("First-touch attribution", report.first_touch)}{renderTable("Last-touch attribution", report.last_touch)}</div>}
     <p className="text-xs text-slate-400">Each sequential stage shows its count and conversion from the previous stage. WhatsApp clicks are reported separately. Existing historic events may use legacy event names; counts include compatible registration aliases.</p>
