@@ -130,7 +130,7 @@ function classifyAcquisitionSource(utmSource: string | undefined, referrerHost: 
   if (host === "whatsapp.com" || host.endsWith(".whatsapp.com") || host === "wa.me") return "whatsapp";
   if (host === "reddit.com" || host.endsWith(".reddit.com")) return "reddit";
   if (host === window.location.hostname || host.endsWith(".twimzi.com")) return "internal";
-  return "other_referral";
+  return `other_referral:${host}`;
 }
 function isExternalAcquisitionReferrer(host: string | undefined): boolean {
   if (!host) return false;
