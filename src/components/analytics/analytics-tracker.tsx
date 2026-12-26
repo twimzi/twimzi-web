@@ -92,8 +92,14 @@ export function AnalyticsTracker() {
       if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return;
       const form = target.form;
       const formId = form?.id || form?.getAttribute("name") || "unnamed-form";
+      const associatedLabel = target.id
+        ? document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(target.id)}"]`)
+        : target.closest("label");
+      const fieldLabel = target.getAttribute("aria-label") || associatedLabel?.textContent?.replace(/\\s+/g, " ").trim() || target.id || target.name || target.tagName.toLowerCase();
       void trackAnalyticsEvent("ux_form_error", {
         form_id: formId,
+        field_id: target.id || target.name || undefined,
+        field_label: fieldLabel,
         input_type: target.type || target.tagName.toLowerCase(),
         error_code: target.validity.valueMissing ? "value_missing" :
           target.validity.typeMismatch ? "type_mismatch" :
@@ -152,9 +158,17 @@ export function AnalyticsTracker() {
     };
 
     const handleError = (event: ErrorEvent) => {
+      const errorName = event.error?.name || "JavaScriptError";
+      const errorMessage = event.message || "Unhandled browser error";
+      if (wasTracked(`twimzi:js-error:${pathname}:${errorName}:${errorMessage.slice(0, 120)}`)) return;
+      let errorHost: string | undefined;
+      if (event.filename) {
+        try { errorHost = new URL(event.filename, window.location.origin).hostname; } catch { errorHost = undefined; }
+      }
       void trackAnalyticsEvent("ux_js_error", {
-        error_name: event.error?.name || "JavaScriptError",
-        error_message: [event.message || "Unhandled browser error", event.error instanceof Error ? event.error.stack : ""].filter(Boolean).join(" | ").slice(0, 300),
+        error_name: errorName,
+        error_message: [errorMessage, event.error instanceof Error ? event.error.stack : ""].filter(Boolean).join(" | ").slice(0, 300),
+        destination_host: errorHost,
         target_path: event.filename ? (() => {
           try { return new URL(event.filename).pathname.slice(0, 200); } catch { return undefined; }
         })() : undefined,
@@ -164,8 +178,10 @@ export function AnalyticsTracker() {
     const handleRejection = (event: PromiseRejectionEvent) => {
       const reason = event.reason;
       const message = reason instanceof Error ? reason.message : "Unhandled promise rejection";
+      const errorName = reason instanceof Error ? reason.name : "UnhandledRejection";
+      if (wasTracked(`twimzi:js-rejection:${pathname}:${errorName}:${message.slice(0, 120)}`)) return;
       void trackAnalyticsEvent("ux_js_error", {
-        error_name: reason instanceof Error ? reason.name : "UnhandledRejection",
+        error_name: errorName,
         error_message: message.slice(0, 300),
       });
     };
