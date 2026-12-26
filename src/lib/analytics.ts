@@ -42,6 +42,16 @@ type Attribution = {
   last_touch_landing_path?: string;
   first_touch_timestamp?: string;
   last_touch_timestamp?: string;
+  first_touch_utm_source?: string;
+  first_touch_utm_medium?: string;
+  first_touch_utm_campaign?: string;
+  first_touch_utm_term?: string;
+  first_touch_utm_content?: string;
+  last_touch_utm_source?: string;
+  last_touch_utm_medium?: string;
+  last_touch_utm_campaign?: string;
+  last_touch_utm_term?: string;
+  last_touch_utm_content?: string;
 };
 
 type EventExtras = {
@@ -132,11 +142,11 @@ export function captureAnalyticsAttribution(): void {
   try {
     const params = new URLSearchParams(window.location.search);
     const utm: Attribution = {
-      utm_source: clean(params.get("utm_source"), 100),
-      utm_medium: clean(params.get("utm_medium"), 100),
-      utm_campaign: clean(params.get("utm_campaign"), 120),
-      utm_content: clean(params.get("utm_content"), 120),
-      utm_term: clean(params.get("utm_term"), 120),
+      utm_source: clean(params.get("utm_source"), 100)?.toLowerCase(),
+      utm_medium: clean(params.get("utm_medium"), 100)?.toLowerCase(),
+      utm_campaign: clean(params.get("utm_campaign"), 120)?.toLowerCase(),
+      utm_content: clean(params.get("utm_content"), 120)?.toLowerCase(),
+      utm_term: clean(params.get("utm_term"), 120)?.toLowerCase(),
     };
     const referrerHost = getReferrerHost();
     const explicitCampaign = Object.values(utm).some(Boolean);
@@ -165,12 +175,22 @@ export function captureAnalyticsAttribution(): void {
         ...(externalReferrer && referrerHost ? { first_touch_referrer_host: referrerHost } : {}),
         first_touch_landing_path: landingPath,
         first_touch_timestamp: new Date().toISOString(),
+        first_touch_utm_source: utm.utm_source,
+        first_touch_utm_medium: utm.utm_medium,
+        first_touch_utm_campaign: utm.utm_campaign,
+        first_touch_utm_term: utm.utm_term,
+        first_touch_utm_content: utm.utm_content,
       }),
       ...(explicitCampaign || externalReferrer ? {
         last_touch_source: incomingSource,
         ...(externalReferrer && referrerHost ? { last_touch_referrer_host: referrerHost } : {}),
         last_touch_landing_path: landingPath,
         last_touch_timestamp: new Date().toISOString(),
+        last_touch_utm_source: utm.utm_source,
+        last_touch_utm_medium: utm.utm_medium,
+        last_touch_utm_campaign: utm.utm_campaign,
+        last_touch_utm_term: utm.utm_term,
+        last_touch_utm_content: utm.utm_content,
       } : {}),
       ...(explicitCampaign ? utm : {}),
     };
