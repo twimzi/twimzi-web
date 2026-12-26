@@ -268,6 +268,21 @@ export async function trackAnalyticsEvent(
       ...(extras.field_label ? { field_label: clean(extras.field_label, 100) } : {}),
       ...(typeof extras.status_code === "number" ? { status_code: extras.status_code } : {}),
     };
+    const funnelEvents = ["registration_start", "otp_request", "verification_complete", "business_submitted", "business_created", "whatsapp_click"];
+    if (funnelEvents.includes(eventName)) {
+      const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+      gtag?.("event", eventName, {
+        source: metadata.last_touch_source ?? metadata.first_touch_source ?? "unknown",
+        first_touch_source: metadata.first_touch_source ?? "unknown",
+        last_touch_source: metadata.last_touch_source ?? "unknown",
+        utm_source: metadata.utm_source,
+        utm_medium: metadata.utm_medium,
+        utm_campaign: metadata.utm_campaign,
+        landing_page: metadata.last_touch_landing_path ?? metadata.first_touch_landing_path,
+        page_path: metadata.path,
+        ...(extras.step_name ? { step_name: clean(extras.step_name, 80) } : {}),
+      });
+    }
     const supabase = createSupabaseBrowserClient();
     await supabase.from("analytics_events").insert({
       profile_id: null,
