@@ -35,6 +35,8 @@ type Attribution = {
   last_touch_source?: string;
   last_touch_referrer_host?: string;
   last_touch_landing_path?: string;
+  first_touch_timestamp?: string;
+  last_touch_timestamp?: string;
 };
 
 type EventExtras = {
@@ -157,11 +159,13 @@ export function captureAnalyticsAttribution(): void {
         first_touch_source: incomingSource,
         ...(externalReferrer && referrerHost ? { first_touch_referrer_host: referrerHost } : {}),
         first_touch_landing_path: landingPath,
+        first_touch_timestamp: new Date().toISOString(),
       }),
       ...(explicitCampaign || externalReferrer ? {
         last_touch_source: incomingSource,
         ...(externalReferrer && referrerHost ? { last_touch_referrer_host: referrerHost } : {}),
         last_touch_landing_path: landingPath,
+        last_touch_timestamp: new Date().toISOString(),
       } : {}),
       ...(explicitCampaign ? utm : {}),
     };
