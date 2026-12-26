@@ -2,6 +2,11 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type AnalyticsEventName =
   | "page_view"
+  | "registration_start"
+  | "otp_request"
+  | "verification_complete"
+  | "business_submitted"
+  | "business_created"
   | "business_registration_viewed"
   | "business_registration_started"
   | "business_registration_auth_required"
