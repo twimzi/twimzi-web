@@ -2,6 +2,11 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type AnalyticsEventName =
   | "page_view"
+  | "registration_start"
+  | "otp_request"
+  | "verification_complete"
+  | "business_submitted"
+  | "business_created"
   | "business_registration_viewed"
   | "business_registration_started"
   | "business_registration_auth_required"
@@ -35,6 +40,22 @@ type Attribution = {
   last_touch_source?: string;
   last_touch_referrer_host?: string;
   last_touch_landing_path?: string;
+  first_touch_timestamp?: string;
+  first_touch_landing_page?: string;
+  first_touch_referrer_url?: string;
+  last_touch_timestamp?: string;
+  last_touch_landing_page?: string;
+  last_touch_referrer_url?: string;
+  first_touch_utm_source?: string;
+  first_touch_utm_medium?: string;
+  first_touch_utm_campaign?: string;
+  first_touch_utm_term?: string;
+  first_touch_utm_content?: string;
+  last_touch_utm_source?: string;
+  last_touch_utm_medium?: string;
+  last_touch_utm_campaign?: string;
+  last_touch_utm_term?: string;
+  last_touch_utm_content?: string;
 };
 
 type EventExtras = {
@@ -60,7 +81,7 @@ type EventExtras = {
 
 const SESSION_KEY = "twimzi:analytics-session:v1";
 const ATTRIBUTION_KEY = "twimzi:analytics-attribution:v2";
-const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const ATTRIBUTION_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 
 type StoredAttribution = Attribution & { captured_at: number };
 
@@ -88,23 +109,29 @@ export function getAnalyticsSessionId(): string {
   return sessionId;
 }
 
-function classifyAcquisitionSource(
-  utmSource: string | undefined,
-  referrerHost: string | undefined,
-): string {
-  if (utmSource) return utmSource.toLowerCase();
-  const host = referrerHost?.toLowerCase();
-  if (!host) return "direct_or_unknown";
-  if (host === "chatgpt.com" || host.endsWith(".chatgpt.com")) return "chatgpt";
-  if (host === "openai.com" || host.endsWith(".openai.com")) return "openai";
-  if (/^(www\.)?google\.[a-z.]+$/.test(host)) return "google";
+function classifyAcquisitionSource(utmSource: string | undefined, referrerHost: string | undefined): string {
+  const source = utmSource?.trim().toLowerCase();
+  if (source) {
+    const aliases: Record<string, string> = { chatgpt: "chatgpt", openai: "chatgpt", quora: "quora", google: "google", bing: "bing", duckduckgo: "duckduckgo", facebook: "facebook", instagram: "instagram", linkedin: "linkedin", x: "x_twitter", twitter: "x_twitter", youtube: "youtube", whatsapp: "whatsapp", reddit: "reddit" };
+    return aliases[source] ?? source;
+  }
+  const host = referrerHost?.toLowerCase().replace(/^www\./, "");
+  if (!host) return "direct_none";
+  if (host === "chatgpt.com" || host.endsWith(".chatgpt.com") || host === "chat.openai.com" || host.endsWith(".openai.com")) return "chatgpt";
+  if (host === "quora.com" || host.endsWith(".quora.com")) return "quora";
+  if (host === "google.com" || /^google\.[a-z.]+$/.test(host)) return "google";
   if (host === "bing.com" || host.endsWith(".bing.com")) return "bing";
-  if (host === "yahoo.com" || host.endsWith(".yahoo.com")) return "yahoo";
-  if (host === "accounts.google.com" || host.endsWith(".accounts.google.com")) return "authentication_referral";
+  if (host === "duckduckgo.com" || host.endsWith(".duckduckgo.com")) return "duckduckgo";
+  if (host === "facebook.com" || host.endsWith(".facebook.com") || host === "fb.com") return "facebook";
+  if (host === "instagram.com" || host.endsWith(".instagram.com")) return "instagram";
+  if (host === "linkedin.com" || host.endsWith(".linkedin.com")) return "linkedin";
+  if (host === "x.com" || host.endsWith(".x.com") || host === "twitter.com" || host.endsWith(".twitter.com")) return "x_twitter";
+  if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be") return "youtube";
+  if (host === "whatsapp.com" || host.endsWith(".whatsapp.com") || host === "wa.me") return "whatsapp";
+  if (host === "reddit.com" || host.endsWith(".reddit.com")) return "reddit";
   if (host === window.location.hostname || host.endsWith(".twimzi.com")) return "internal";
-  return "referral";
+  return `other_referral:${host}`;
 }
-
 function isExternalAcquisitionReferrer(host: string | undefined): boolean {
   if (!host) return false;
   const normalized = host.toLowerCase();
@@ -119,11 +146,11 @@ export function captureAnalyticsAttribution(): void {
   try {
     const params = new URLSearchParams(window.location.search);
     const utm: Attribution = {
-      utm_source: clean(params.get("utm_source"), 100),
-      utm_medium: clean(params.get("utm_medium"), 100),
-      utm_campaign: clean(params.get("utm_campaign"), 120),
-      utm_content: clean(params.get("utm_content"), 120),
-      utm_term: clean(params.get("utm_term"), 120),
+      utm_source: clean(params.get("utm_source"), 100)?.toLowerCase(),
+      utm_medium: clean(params.get("utm_medium"), 100)?.toLowerCase(),
+      utm_campaign: clean(params.get("utm_campaign"), 120)?.toLowerCase(),
+      utm_content: clean(params.get("utm_content"), 120)?.toLowerCase(),
+      utm_term: clean(params.get("utm_term"), 120)?.toLowerCase(),
     };
     const referrerHost = getReferrerHost();
     const explicitCampaign = Object.values(utm).some(Boolean);
@@ -151,11 +178,27 @@ export function captureAnalyticsAttribution(): void {
         first_touch_source: incomingSource,
         ...(externalReferrer && referrerHost ? { first_touch_referrer_host: referrerHost } : {}),
         first_touch_landing_path: landingPath,
+        first_touch_timestamp: new Date().toISOString(),
+        first_touch_landing_page: `${window.location.origin}${landingPath}`.slice(0, 500),
+        first_touch_referrer_url: getReferrerUrl(),
+        first_touch_utm_source: utm.utm_source,
+        first_touch_utm_medium: utm.utm_medium,
+        first_touch_utm_campaign: utm.utm_campaign,
+        first_touch_utm_term: utm.utm_term,
+        first_touch_utm_content: utm.utm_content,
       }),
       ...(explicitCampaign || externalReferrer ? {
         last_touch_source: incomingSource,
         ...(externalReferrer && referrerHost ? { last_touch_referrer_host: referrerHost } : {}),
         last_touch_landing_path: landingPath,
+        last_touch_timestamp: new Date().toISOString(),
+        last_touch_landing_page: `${window.location.origin}${landingPath}`.slice(0, 500),
+        last_touch_referrer_url: getReferrerUrl(),
+        last_touch_utm_source: utm.utm_source,
+        last_touch_utm_medium: utm.utm_medium,
+        last_touch_utm_campaign: utm.utm_campaign,
+        last_touch_utm_term: utm.utm_term,
+        last_touch_utm_content: utm.utm_content,
       } : {}),
       ...(explicitCampaign ? utm : {}),
     };
@@ -182,6 +225,12 @@ export function getAnalyticsAttribution(): Attribution {
   }
 }
 
+
+function getReferrerUrl(): string | undefined {
+  if (!document.referrer) return undefined;
+  try { const url = new URL(document.referrer); return clean(`${url.origin}${url.pathname}`, 500); }
+  catch { return undefined; }
+}
 
 function getReferrerHost(): string | undefined {
   if (!document.referrer) return undefined;
@@ -219,6 +268,21 @@ export async function trackAnalyticsEvent(
       ...(extras.field_label ? { field_label: clean(extras.field_label, 100) } : {}),
       ...(typeof extras.status_code === "number" ? { status_code: extras.status_code } : {}),
     };
+    const funnelEvents = ["registration_start", "otp_request", "verification_complete", "business_submitted", "business_created", "whatsapp_click"];
+    if (funnelEvents.includes(eventName)) {
+      const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+      gtag?.("event", eventName, {
+        source: metadata.last_touch_source ?? metadata.first_touch_source ?? "unknown",
+        first_touch_source: metadata.first_touch_source ?? "unknown",
+        last_touch_source: metadata.last_touch_source ?? "unknown",
+        utm_source: metadata.utm_source,
+        utm_medium: metadata.utm_medium,
+        utm_campaign: metadata.utm_campaign,
+        landing_page: metadata.last_touch_landing_path ?? metadata.first_touch_landing_path,
+        page_path: metadata.path,
+        ...(extras.step_name ? { step_name: clean(extras.step_name, 80) } : {}),
+      });
+    }
     const supabase = createSupabaseBrowserClient();
     await supabase.from("analytics_events").insert({
       profile_id: null,

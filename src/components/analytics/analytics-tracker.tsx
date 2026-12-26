@@ -30,21 +30,19 @@ export function AnalyticsTracker() {
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
-    captureAnalyticsAttribution();
-    if (lastPath.current === pathname) return;
-    const isClientNavigation = lastPath.current !== null;
-    lastPath.current = pathname;
-
-    void trackAnalyticsEvent("page_view");
-    if (isClientNavigation) {
+    const isNewPath = lastPath.current !== pathname;
+    if (isNewPath) {
+      if (lastPath.current === null) captureAnalyticsAttribution();
+      lastPath.current = pathname;
+      void trackAnalyticsEvent("page_view");
       const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
       gtag?.("event", "page_view", {
         page_path: pathname,
-        page_location: window.location.href,
+        page_location: `${window.location.origin}${pathname}`,
       });
-    }
-    if (pathname === "/add-business") {
-      void trackAnalyticsEvent("business_registration_viewed");
+      if (pathname === "/add-business") {
+        void trackAnalyticsEvent("business_registration_viewed");
+      }
     }
 
     const scrollMarks = new Set<number>();
@@ -71,6 +69,9 @@ export function AnalyticsTracker() {
       }
       if (pathname === "/add-business" && !wasTracked("twimzi:business-registration-started:v1")) {
         void trackAnalyticsEvent("business_registration_started");
+      }
+      if (pathname === "/add-business" && !wasTracked("twimzi:funnel:registration_start")) {
+        void trackAnalyticsEvent("registration_start", { step_name: "registration_form_started" });
       }
       if (pathname === "/register" && !wasTracked("twimzi:signup-started:v1")) {
         void trackAnalyticsEvent("signup_started");
