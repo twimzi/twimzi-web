@@ -115,11 +115,11 @@ function classifyAcquisitionSource(utmSource: string | undefined, referrerHost: 
     const aliases: Record<string, string> = { chatgpt: "chatgpt", openai: "chatgpt", quora: "quora", google: "google", bing: "bing", duckduckgo: "duckduckgo", facebook: "facebook", instagram: "instagram", linkedin: "linkedin", x: "x_twitter", twitter: "x_twitter", youtube: "youtube", whatsapp: "whatsapp", reddit: "reddit" };
     return aliases[source] ?? source;
   }
-  const host = referrerHost?.toLowerCase().replace(/^www\\./, "");
+  const host = referrerHost?.toLowerCase().replace(/^www\./, "");
   if (!host) return "direct_none";
   if (host === "chatgpt.com" || host.endsWith(".chatgpt.com") || host === "chat.openai.com" || host.endsWith(".openai.com")) return "chatgpt";
   if (host === "quora.com" || host.endsWith(".quora.com")) return "quora";
-  if (host === "google.com" || /^google\\.[a-z.]+$/.test(host)) return "google";
+  if (host === "google.com" || /^google\.[a-z.]+$/.test(host)) return "google";
   if (host === "bing.com" || host.endsWith(".bing.com")) return "bing";
   if (host === "duckduckgo.com" || host.endsWith(".duckduckgo.com")) return "duckduckgo";
   if (host === "facebook.com" || host.endsWith(".facebook.com") || host === "fb.com") return "facebook";
