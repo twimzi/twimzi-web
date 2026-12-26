@@ -30,19 +30,19 @@ export function AnalyticsTracker() {
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
-    if (lastPath.current === pathname) return;
-    if (lastPath.current === null) captureAnalyticsAttribution();
-    const isClientNavigation = lastPath.current !== null;
-    lastPath.current = pathname;
-
-    void trackAnalyticsEvent("page_view");
-    const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
-    gtag?.("event", "page_view", {
-      page_path: pathname,
-      page_location: window.location.href,
-    });
-    if (pathname === "/add-business") {
-      void trackAnalyticsEvent("business_registration_viewed");
+    const isNewPath = lastPath.current !== pathname;
+    if (isNewPath) {
+      if (lastPath.current === null) captureAnalyticsAttribution();
+      lastPath.current = pathname;
+      void trackAnalyticsEvent("page_view");
+      const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+      gtag?.("event", "page_view", {
+        page_path: pathname,
+        page_location: window.location.href,
+      });
+      if (pathname === "/add-business") {
+        void trackAnalyticsEvent("business_registration_viewed");
+      }
     }
 
     const scrollMarks = new Set<number>();
