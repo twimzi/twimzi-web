@@ -1094,6 +1094,13 @@ export default function AddBusiness() {
         window.sessionStorage.setItem("twimzi:funnel:business_submitted", "1");
         await trackAnalyticsEvent("business_submitted", { step_name: "submitted_for_review" });
       }
+      const acquisitionAttribution = getAnalyticsAttribution();
+      if (Object.keys(acquisitionAttribution).length > 0) {
+        await Promise.all([
+          supabase.from("profiles").update({ acquisition_attribution: acquisitionAttribution }).eq("id", user.id),
+          supabase.from("businesses").update({ acquisition_attribution: acquisitionAttribution }).eq("id", businessId),
+        ]).catch(() => undefined);
+      }
       const successText =
         uploads.length > 0
           ? "Your business and selected images have been submitted successfully. The profile will appear publicly after approval."
