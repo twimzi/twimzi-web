@@ -70,6 +70,9 @@ export function AnalyticsTracker() {
       if (pathname === "/add-business" && !wasTracked("twimzi:business-registration-started:v1")) {
         void trackAnalyticsEvent("business_registration_started");
       }
+      if (pathname === "/add-business" && !wasTracked("twimzi:funnel:registration_start")) {
+        void trackAnalyticsEvent("registration_start", { step_name: "registration_form_started" });
+      }
       if (pathname === "/register" && !wasTracked("twimzi:signup-started:v1")) {
         void trackAnalyticsEvent("signup_started");
       }
