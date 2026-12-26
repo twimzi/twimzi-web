@@ -1,6 +1,6 @@
 import Script from "next/script";
 
-const measurementId = process.env.NEXT_PUBLIC_GA4_ID || "G-67BWYT7LPY";
+const measurementId = "G-67BWYT7LPY";
 
 export function GoogleAnalytics() {
   if (!measurementId || !/^G-[A-Z0-9]+$/.test(measurementId)) return null;
