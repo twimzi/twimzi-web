@@ -24,6 +24,16 @@ create policy analytics_public_web_insert on public.analytics_events for insert 
  and coalesce(length(metadata->>'last_touch_referrer_host'),0)<=160
  and coalesce(length(metadata->>'last_touch_landing_path'),0)<=200
  and coalesce(length(metadata->>'last_touch_timestamp'),0)<=40
+ and coalesce(length(metadata->>'first_touch_utm_source'),0)<=100
+ and coalesce(length(metadata->>'first_touch_utm_medium'),0)<=100
+ and coalesce(length(metadata->>'first_touch_utm_campaign'),0)<=120
+ and coalesce(length(metadata->>'first_touch_utm_term'),0)<=120
+ and coalesce(length(metadata->>'first_touch_utm_content'),0)<=120
+ and coalesce(length(metadata->>'last_touch_utm_source'),0)<=100
+ and coalesce(length(metadata->>'last_touch_utm_medium'),0)<=100
+ and coalesce(length(metadata->>'last_touch_utm_campaign'),0)<=120
+ and coalesce(length(metadata->>'last_touch_utm_term'),0)<=120
+ and coalesce(length(metadata->>'last_touch_utm_content'),0)<=120
  and coalesce(length(metadata->>'cta_label'),0)<=80
  and coalesce(length(metadata->>'destination_host'),0)<=160
  and coalesce(length(metadata->>'step_name'),0)<=80
@@ -40,5 +50,5 @@ create policy analytics_public_web_insert on public.analytics_events for insert 
  and ((not (metadata ? 'metric_value')) or (metadata->>'metric_value') ~ '^-?\\d+(\\.\\d+)?$')
  and ((not (metadata ? 'scroll_depth')) or (metadata->>'scroll_depth') in ('25','50','75','90','100'))
  and ((not (metadata ? 'status_code')) or (metadata->>'status_code') ~ '^\\d{3}$')
- and metadata - array['session_id','path','referrer_host','utm_source','utm_medium','utm_campaign','utm_content','utm_term','first_touch_source','first_touch_referrer_host','first_touch_landing_path','first_touch_timestamp','last_touch_source','last_touch_referrer_host','last_touch_landing_path','last_touch_timestamp','cta_label','destination_host','step_name','element_type','element_label','form_id','error_message','error_name','error_code','metric_name','metric_value','duration_ms','scroll_depth','target_path','input_type','status_code']::text[]='{}'::jsonb
+ and metadata - array['session_id','path','referrer_host','utm_source','utm_medium','utm_campaign','utm_content','utm_term','first_touch_source','first_touch_referrer_host','first_touch_landing_path','first_touch_timestamp','first_touch_utm_source','first_touch_utm_medium','first_touch_utm_campaign','first_touch_utm_term','first_touch_utm_content','last_touch_source','last_touch_referrer_host','last_touch_landing_path','last_touch_timestamp','last_touch_utm_source','last_touch_utm_medium','last_touch_utm_campaign','last_touch_utm_term','last_touch_utm_content','cta_label','destination_host','step_name','element_type','element_label','form_id','error_message','error_name','error_code','metric_name','metric_value','duration_ms','scroll_depth','target_path','input_type','status_code']::text[]='{}'::jsonb
 );
