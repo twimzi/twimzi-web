@@ -53,6 +53,8 @@ type EventExtras = {
   scroll_depth?: number;
   target_path?: string;
   input_type?: string;
+  field_id?: string;
+  field_label?: string;
   status_code?: number;
 };
 
@@ -213,6 +215,8 @@ export async function trackAnalyticsEvent(
       ...(typeof extras.scroll_depth === "number" ? { scroll_depth: extras.scroll_depth } : {}),
       ...(extras.target_path ? { target_path: clean(extras.target_path, 200) } : {}),
       ...(extras.input_type ? { input_type: clean(extras.input_type, 40) } : {}),
+      ...(extras.field_id ? { field_id: clean(extras.field_id, 100) } : {}),
+      ...(extras.field_label ? { field_label: clean(extras.field_label, 100) } : {}),
       ...(typeof extras.status_code === "number" ? { status_code: extras.status_code } : {}),
     };
     const supabase = createSupabaseBrowserClient();

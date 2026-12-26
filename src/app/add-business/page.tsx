@@ -1191,6 +1191,8 @@ export default function AddBusiness() {
             Verify your account, add business details and category, then enter your address and submit. Photos can be added later from your dashboard.
           </div>
           <form
+            id="business-registration-form"
+            name="business-registration"
             ref={formRef}
             onSubmit={handleSubmit}
             onFocusCapture={handleRegistrationFocus}
