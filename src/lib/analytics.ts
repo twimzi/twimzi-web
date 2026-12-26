@@ -41,7 +41,11 @@ type Attribution = {
   last_touch_referrer_host?: string;
   last_touch_landing_path?: string;
   first_touch_timestamp?: string;
+  first_touch_landing_page?: string;
+  first_touch_referrer_url?: string;
   last_touch_timestamp?: string;
+  last_touch_landing_page?: string;
+  last_touch_referrer_url?: string;
   first_touch_utm_source?: string;
   first_touch_utm_medium?: string;
   first_touch_utm_campaign?: string;
@@ -175,6 +179,8 @@ export function captureAnalyticsAttribution(): void {
         ...(externalReferrer && referrerHost ? { first_touch_referrer_host: referrerHost } : {}),
         first_touch_landing_path: landingPath,
         first_touch_timestamp: new Date().toISOString(),
+        first_touch_landing_page: `${window.location.origin}${landingPath}`.slice(0, 500),
+        first_touch_referrer_url: getReferrerUrl(),
         first_touch_utm_source: utm.utm_source,
         first_touch_utm_medium: utm.utm_medium,
         first_touch_utm_campaign: utm.utm_campaign,
@@ -186,6 +192,8 @@ export function captureAnalyticsAttribution(): void {
         ...(externalReferrer && referrerHost ? { last_touch_referrer_host: referrerHost } : {}),
         last_touch_landing_path: landingPath,
         last_touch_timestamp: new Date().toISOString(),
+        last_touch_landing_page: `${window.location.origin}${landingPath}`.slice(0, 500),
+        last_touch_referrer_url: getReferrerUrl(),
         last_touch_utm_source: utm.utm_source,
         last_touch_utm_medium: utm.utm_medium,
         last_touch_utm_campaign: utm.utm_campaign,
@@ -217,6 +225,12 @@ export function getAnalyticsAttribution(): Attribution {
   }
 }
 
+
+function getReferrerUrl(): string | undefined {
+  if (!document.referrer) return undefined;
+  try { const url = new URL(document.referrer); return clean(`${url.origin}${url.pathname}`, 500); }
+  catch { return undefined; }
+}
 
 function getReferrerHost(): string | undefined {
   if (!document.referrer) return undefined;
