@@ -38,7 +38,7 @@ export function AnalyticsTracker() {
       const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
       gtag?.("event", "page_view", {
         page_path: pathname,
-        page_location: window.location.href,
+        page_location: `${window.location.origin}${pathname}`,
       });
       if (pathname === "/add-business") {
         void trackAnalyticsEvent("business_registration_viewed");
