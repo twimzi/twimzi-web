@@ -1061,6 +1061,24 @@ export default function AddBusiness() {
         });
       }
 
+      // Creating the business row leaves it in Draft. Explicitly submit it
+      // for admin review after all required profile data and uploads are saved.
+      // The status check makes retries safe if a previous attempt submitted
+      // successfully but failed later while recording analytics or lead data.
+      const { data: currentBusiness, error: businessStatusError } = await supabase
+        .from("businesses")
+        .select("business_status")
+        .eq("id", businessId)
+        .single();
+      if (businessStatusError) throw new Error(`Unable to verify business submission status: ${businessStatusError.message}`);
+
+      if (currentBusiness.business_status !== "pending" && currentBusiness.business_status !== "approved") {
+        const { error: submissionError } = await supabase.rpc("submit_business_for_review", {
+          p_business_id: businessId,
+        });
+        if (submissionError) throw new Error(`Your business profile was saved, but submission for review failed: ${submissionError.message}`);
+      }
+
       const successText =
         uploads.length > 0
           ? "Your business and selected images have been submitted successfully. The profile will appear publicly after approval."
@@ -1524,7 +1542,16 @@ export default function AddBusiness() {
                   <Button type="button" onClick={() => {
                     setErrorMessage(""); setMessage("");
                     if (currentStep === 2) {
-                      if (!businessName.trim() || !selectedCategoryId || !phone.trim() || !contactEmail.trim()) { setErrorMessage("Please complete the required business details before continuing."); return; }
+                      const missingFields = [
+                        !businessName.trim() ? "Business name" : null,
+                        !selectedCategoryId ? "Business category" : null,
+                        !phone.trim() ? "Business phone number" : null,
+                        !contactEmail.trim() ? "Business contact email" : null,
+                      ].filter((field): field is string => Boolean(field));
+                      if (missingFields.length > 0) {
+                        setErrorMessage(`Please complete these required fields: ${missingFields.join(", ")}.`);
+                        return;
+                      }
                       if (isBlockedFyiEmail(contactEmail) || isBlockedFyiEmail(authUser?.email ?? "")) { setErrorMessage(BLOCKED_FYI_EMAIL_MESSAGE); return; }
                       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) { setErrorMessage("Enter a valid contact email address."); return; }
                       const digits = phone.replace(/\D/g, "");
