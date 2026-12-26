@@ -42,7 +42,7 @@ export default function AdminReferralsPage() {
     const header = ["touch_type","source",...stages.flatMap(([, label], index) => index < 5 ? [`${label} count`, `${label} conversion`] : [`${label} count`])];
     const rows = [
       ...report.first_touch.map((row) => ["first_touch", row.source, ...stages.flatMap(([key], index) => index < 5 ? [row[key], conversionRate(row, index)] : [row[key]])]),
-      ...report.last_touch.map((row) => ["last_touch", row.source, ...stages.map(([key]) => row[key])]),
+      ...report.last_touch.map((row) => ["last_touch", row.source, ...stages.flatMap(([key], index) => index < 5 ? [row[key], conversionRate(row, index)] : [row[key]])]),
     ];
     const csv = [header, ...rows].map((row) => row.map((value) => csvCell(value as string | number)).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
