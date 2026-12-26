@@ -60,7 +60,7 @@ type EventExtras = {
 
 const SESSION_KEY = "twimzi:analytics-session:v1";
 const ATTRIBUTION_KEY = "twimzi:analytics-attribution:v2";
-const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const ATTRIBUTION_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 
 type StoredAttribution = Attribution & { captured_at: number };
 
@@ -88,23 +88,29 @@ export function getAnalyticsSessionId(): string {
   return sessionId;
 }
 
-function classifyAcquisitionSource(
-  utmSource: string | undefined,
-  referrerHost: string | undefined,
-): string {
-  if (utmSource) return utmSource.toLowerCase();
-  const host = referrerHost?.toLowerCase();
-  if (!host) return "direct_or_unknown";
-  if (host === "chatgpt.com" || host.endsWith(".chatgpt.com")) return "chatgpt";
-  if (host === "openai.com" || host.endsWith(".openai.com")) return "openai";
-  if (/^(www\.)?google\.[a-z.]+$/.test(host)) return "google";
+function classifyAcquisitionSource(utmSource: string | undefined, referrerHost: string | undefined): string {
+  const source = utmSource?.trim().toLowerCase();
+  if (source) {
+    const aliases: Record<string, string> = { chatgpt: "chatgpt", openai: "chatgpt", quora: "quora", google: "google", bing: "bing", duckduckgo: "duckduckgo", facebook: "facebook", instagram: "instagram", linkedin: "linkedin", x: "x_twitter", twitter: "x_twitter", youtube: "youtube", whatsapp: "whatsapp", reddit: "reddit" };
+    return aliases[source] ?? source;
+  }
+  const host = referrerHost?.toLowerCase().replace(/^www\\./, "");
+  if (!host) return "direct_none";
+  if (host === "chatgpt.com" || host.endsWith(".chatgpt.com") || host === "chat.openai.com" || host.endsWith(".openai.com")) return "chatgpt";
+  if (host === "quora.com" || host.endsWith(".quora.com")) return "quora";
+  if (host === "google.com" || /^google\\.[a-z.]+$/.test(host)) return "google";
   if (host === "bing.com" || host.endsWith(".bing.com")) return "bing";
-  if (host === "yahoo.com" || host.endsWith(".yahoo.com")) return "yahoo";
-  if (host === "accounts.google.com" || host.endsWith(".accounts.google.com")) return "authentication_referral";
+  if (host === "duckduckgo.com" || host.endsWith(".duckduckgo.com")) return "duckduckgo";
+  if (host === "facebook.com" || host.endsWith(".facebook.com") || host === "fb.com") return "facebook";
+  if (host === "instagram.com" || host.endsWith(".instagram.com")) return "instagram";
+  if (host === "linkedin.com" || host.endsWith(".linkedin.com")) return "linkedin";
+  if (host === "x.com" || host.endsWith(".x.com") || host === "twitter.com" || host.endsWith(".twitter.com")) return "x_twitter";
+  if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be") return "youtube";
+  if (host === "whatsapp.com" || host.endsWith(".whatsapp.com") || host === "wa.me") return "whatsapp";
+  if (host === "reddit.com" || host.endsWith(".reddit.com")) return "reddit";
   if (host === window.location.hostname || host.endsWith(".twimzi.com")) return "internal";
-  return "referral";
+  return "other_referral";
 }
-
 function isExternalAcquisitionReferrer(host: string | undefined): boolean {
   if (!host) return false;
   const normalized = host.toLowerCase();
