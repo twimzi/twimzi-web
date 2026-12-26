@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type Row = { source: string; registration_start: number; otp_request: number; verification_complete: number; business_submitted: number; business_created: number; whatsapp_click: number };
+type FunnelStage = "registration_start" | "otp_request" | "verification_complete" | "business_submitted" | "business_created" | "whatsapp_click";
+type Row = { source: string } & Record<FunnelStage, number>;
 type Report = { first_touch: Row[]; last_touch: Row[] };
-const stages: Array<[keyof Row, string]> = [["registration_start","Registration start"],["otp_request","OTP requested"],["verification_complete","Verification complete"],["business_submitted","Business submitted"],["business_created","Business created"],["whatsapp_click","WhatsApp clicks"]];
+const stages: Array<[FunnelStage, string]> = [["registration_start","Registration start"],["otp_request","OTP requested"],["verification_complete","Verification complete"],["business_submitted","Business submitted"],["business_created","Business created"],["whatsapp_click","WhatsApp clicks"]];
 
 function csvCell(value: string | number) { return `"${String(value).replace(/"/g, '""')}"`; }
-function conversionRate(row: Row, index: number) { if (index === 0) return "100%"; if (index >= 5) return ""; const previous = row[stages[index - 1][0]]; return previous ? `${Math.round(row[stages[index][0]] / previous * 100)}%` : ""; }
+function conversionRate(row: Row, index: number) { if (index === 0) return "100%"; if (index >= 5) return ""; const previous = row[stages[index - 1][0]]; const current = row[stages[index][0]]; return previous > 0 ? `${Math.round((current / previous) * 100)}%` : "—"; }
 
 export default function AdminReferralsPage() {
   const [startDate, setStartDate] = useState("");
@@ -36,7 +37,10 @@ export default function AdminReferralsPage() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to load referral analytics."); setReport(null); }
     finally { setLoading(false); }
   }, [startDate, endDate]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
   const exportCsv = () => {
     if (!report) return;
     const header = ["touch_type","source",...stages.flatMap(([, label], index) => index < 5 ? [`${label} count`, `${label} conversion`] : [`${label} count`])];
