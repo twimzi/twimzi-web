@@ -158,6 +158,10 @@ export function AnalyticsTracker() {
     };
 
     const handleError = (event: ErrorEvent) => {
+      // Browser extensions execute in the page context and can dispatch window
+      // errors even though their code is not part of Twimzi. Do not report those
+      // injected-script failures as application JavaScript errors.
+      if (event.filename && /^(?:chrome|moz|safari-web)-extension:\/\//i.test(event.filename)) return;
       const errorName = event.error?.name || "JavaScriptError";
       const errorMessage = event.message || "Unhandled browser error";
       if (wasTracked(`twimzi:js-error:${pathname}:${errorName}:${errorMessage.slice(0, 120)}`)) return;
