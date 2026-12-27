@@ -16,6 +16,10 @@ export type UserLocation = {
   longitude: number;
   accuracy: number;
   capturedAt: number;
+  city?: string;
+  state?: string;
+  country?: string;
+  displayName?: string;
 };
 
 type LocationStatus = "loading" | "idle" | "granted" | "denied" | "unavailable" | "error";
@@ -25,6 +29,7 @@ export type ManualBusinessLocation = { city: string; state: string };
 type LocationContextValue = {
   location: UserLocation | null;
   manualLocation: ManualBusinessLocation | null;
+  locationName: string | null;
   setManualLocation: (value: ManualBusinessLocation) => Promise<void>;
   nearbyBusinessOrder: Record<string, number>;
   nearbyBusinessDistance: Record<string, number>;
@@ -38,6 +43,30 @@ const SESSION_LOCATION_KEY = "twimzi-user-location-v1";
 const SESSION_ATTEMPT_KEY = "twimzi-location-auto-attempted-v1";
 const SESSION_MANUAL_LOCATION_KEY = "twimzi-manual-location-v1";
 const AUTO_REQUEST_DELAY_MS = 10_000;
+const LOCAL_PRIORITY_RADIUS_METERS = 50_000;
+
+async function reverseGeocodeLocation(latitude: number, longitude: number) {
+  try {
+    const response = await fetch(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
+      { headers: { Accept: "application/json" }, cache: "no-store" },
+    );
+    if (!response.ok) return null;
+    const data = (await response.json()) as {
+      locality?: string;
+      city?: string;
+      principalSubdivision?: string;
+      countryName?: string;
+    };
+    const city = data.city?.trim() || data.locality?.trim() || "";
+    const state = data.principalSubdivision?.trim() || "";
+    const country = data.countryName?.trim() || "";
+    const displayName = [city, state, country].filter(Boolean).join(", ");
+    return displayName ? { city, state, country, displayName } : null;
+  } catch {
+    return null;
+  }
+}
 
 function readSessionLocation(): UserLocation | null {
   try {
@@ -61,6 +90,7 @@ function readSessionLocation(): UserLocation | null {
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState<UserLocation | null>(null);
   const [manualLocation, setManualLocationState] = useState<ManualBusinessLocation | null>(null);
+  const [locationName, setLocationName] = useState<string | null>(null);
   const [nearbyBusinessOrder, setNearbyBusinessOrder] = useState<Record<string, number>>({});
   const [nearbyBusinessDistance, setNearbyBusinessDistance] = useState<Record<string, number>>({});
   const [status, setStatus] = useState<LocationStatus>("loading");
@@ -68,9 +98,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
   const loadNearbyBusinessOrder = useCallback(async (coordinates: UserLocation) => {
     const supabase = createSupabaseBrowserClient();
-    const order: Record<string, number> = {};
-    const distances: Record<string, number> = {};
-    let rank = 0;
+    const nearbyRows: Array<{ business_id: string; distance_meters: number }> = [];
 
     for (let offset = 0; offset < 1000; offset += 100) {
       const { data, error } = await supabase.rpc("get_nearby_public_business_branches", {
@@ -81,17 +109,42 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         p_offset: offset,
       });
       if (error || !Array.isArray(data)) break;
-
-      for (const branch of data as Array<{
-        business_id: string;
-        distance_meters: number;
-      }>) {
-        if (!branch.business_id || order[branch.business_id] !== undefined) continue;
-        order[branch.business_id] = rank++;
-        distances[branch.business_id] = branch.distance_meters;
-      }
+      nearbyRows.push(...(data as Array<{ business_id: string; distance_meters: number }>));
       if (data.length < 100) break;
     }
+
+    const { data: locationData } = await supabase.rpc("get_public_business_locations");
+    const locationRows = Array.isArray(locationData)
+      ? (locationData as Array<{ business_id: string; city: string | null; state: string | null }>)
+      : [];
+    const normalize = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
+    const nearby = nearbyRows
+      .filter((row) => row.business_id && Number.isFinite(row.distance_meters))
+      .sort((a, b) => a.distance_meters - b.distance_meters);
+    const nearbyIds = new Set(nearby.map((row) => row.business_id));
+    const cityMatches = coordinates.city
+      ? locationRows.filter((row) => normalize(row.city) === normalize(coordinates.city))
+      : [];
+    const stateMatches = coordinates.state
+      ? locationRows.filter((row) => normalize(row.state) === normalize(coordinates.state))
+      : [];
+    const order: Record<string, number> = {};
+    const distances: Record<string, number> = {};
+    let rank = 0;
+    const add = (businessId: string, distance?: number) => {
+      if (!businessId || order[businessId] !== undefined) return;
+      order[businessId] = rank++;
+      if (distance !== undefined && distance <= LOCAL_PRIORITY_RADIUS_METERS) distances[businessId] = distance;
+    };
+
+    // Keep genuinely nearby GPS listings first; do not let distant mapped cities outrank local city/state listings.
+    for (const row of nearby) {
+      if (row.distance_meters <= LOCAL_PRIORITY_RADIUS_METERS) add(row.business_id, row.distance_meters);
+    }
+    for (const row of cityMatches) add(row.business_id);
+    for (const row of stateMatches) add(row.business_id);
+    for (const row of nearby) if (row.distance_meters > LOCAL_PRIORITY_RADIUS_METERS) add(row.business_id);
+
     setNearbyBusinessOrder(order);
     setNearbyBusinessDistance(distances);
   }, []);
@@ -117,6 +170,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       if (row.business_id && order[row.business_id] === undefined) order[row.business_id] = rank++;
     }
     setLocation(null);
+    setLocationName(null);
     setNearbyBusinessDistance({});
     setNearbyBusinessOrder(order);
     setManualLocationState({ city, state });
@@ -143,17 +197,22 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             accuracy: position.coords.accuracy,
             capturedAt: Date.now(),
           };
-          try {
-            window.sessionStorage.setItem(SESSION_LOCATION_KEY, JSON.stringify(nextLocation));
-          } catch {
-            // Keep the location in memory if browser storage is unavailable.
-          }
-          setLocation(nextLocation);
-          setManualLocationState(null);
-          try { window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
-          setStatus("granted");
-          void loadNearbyBusinessOrder(nextLocation);
-          resolve(nextLocation);
+          void (async () => {
+            const place = await reverseGeocodeLocation(nextLocation.latitude, nextLocation.longitude);
+            const enrichedLocation: UserLocation = { ...nextLocation, ...(place ?? {}) };
+            try {
+              window.sessionStorage.setItem(SESSION_LOCATION_KEY, JSON.stringify(enrichedLocation));
+            } catch {
+              // Keep the location in memory if browser storage is unavailable.
+            }
+            setLocation(enrichedLocation);
+            setLocationName(place?.displayName ?? "Current GPS location");
+            setManualLocationState(null);
+            try { window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
+            setStatus("granted");
+            await loadNearbyBusinessOrder(enrichedLocation);
+            resolve(enrichedLocation);
+          })();
         },
         (geoError) => {
           if (geoError.code === geoError.PERMISSION_DENIED) {
@@ -180,6 +239,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     const restoreTimer = window.setTimeout(() => {
       if (savedLocation) {
         setLocation(savedLocation);
+        setLocationName(savedLocation.displayName ?? "Current GPS location");
         setStatus("granted");
         void loadNearbyBusinessOrder(savedLocation);
       } else if (savedManualLocation?.city && savedManualLocation?.state) {
@@ -235,6 +295,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     () => ({
       location,
       manualLocation,
+      locationName,
       setManualLocation,
       nearbyBusinessOrder,
       nearbyBusinessDistance,
@@ -242,7 +303,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       error,
       requestLocation,
     }),
-    [location, manualLocation, setManualLocation, nearbyBusinessOrder, nearbyBusinessDistance, status, error, requestLocation],
+    [location, manualLocation, locationName, setManualLocation, nearbyBusinessOrder, nearbyBusinessDistance, status, error, requestLocation],
   );
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
