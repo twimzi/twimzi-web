@@ -14,10 +14,12 @@ import {
   LayoutDashboard,
   ShieldCheck,
   LogOut,
+  MapPin,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useTwimziLocation } from "@/components/location/location-provider";
 
 const mainNavigation = [
   { label: "Home", href: "/" },
@@ -37,6 +39,19 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
+  const { status: locationStatus, requestLocation } = useTwimziLocation();
+  const locationAction = (
+    <button
+      type="button"
+      onClick={() => void requestLocation()}
+      aria-label={locationStatus === "granted" ? "Location enabled" : "Use my location"}
+      title={locationStatus === "granted" ? "Location enabled" : "Use my location"}
+      className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${locationStatus === "granted" ? "bg-teal-50 text-teal-700" : "text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"}`}
+    >
+      <MapPin aria-hidden="true" className="h-4 w-4" />
+      <span>{locationStatus === "granted" ? "Nearby on" : "Near me"}</span>
+    </button>
+  );
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isBusinessOwner, setIsBusinessOwner] = useState(false);
@@ -239,6 +254,7 @@ export function Header() {
           </nav>
 
           <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
+            {locationAction}
             {searchAction}
             {messagesAction}
             {!isSessionLoading && (isAuthenticated ? <>{listingAction}{profileMenu}</> : (
@@ -294,6 +310,7 @@ export function Header() {
         </nav>
 
         <div className="ml-auto hidden shrink-0 items-center justify-end gap-1.5 xl:flex 2xl:gap-2">
+          {locationAction}
           {searchAction}
           {messagesAction}
           {!isSessionLoading && (isAuthenticated ? listingAction : <>{profileMenu}<Link href="/add-business" onClick={closeMenus} className="twimzi-gradient-button inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-full px-4 py-2 text-xs font-bold !text-white shadow-sm transition hover:brightness-110 2xl:px-5 2xl:text-sm"><Plus className="h-4 w-4" /> Free Listing</Link></>)}
