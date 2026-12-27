@@ -62,24 +62,21 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
   const loadNearbyBusinessOrder = useCallback(async (coordinates: UserLocation) => {
     const supabase = createSupabaseBrowserClient();
-    const pages = await Promise.all(
-      Array.from({ length: 10 }, (_, page) =>
-        supabase.rpc("get_nearby_public_business_branches", {
-          p_latitude: coordinates.latitude,
-          p_longitude: coordinates.longitude,
-          p_search: null,
-          p_limit: 100,
-          p_offset: page * 100,
-        }),
-      ),
-    );
-
     const order: Record<string, number> = {};
     const distances: Record<string, number> = {};
     let rank = 0;
-    for (const page of pages) {
-      if (page.error || !Array.isArray(page.data)) continue;
-      for (const branch of page.data as Array<{
+
+    for (let offset = 0; offset < 1000; offset += 100) {
+      const { data, error } = await supabase.rpc("get_nearby_public_business_branches", {
+        p_latitude: coordinates.latitude,
+        p_longitude: coordinates.longitude,
+        p_search: null,
+        p_limit: 100,
+        p_offset: offset,
+      });
+      if (error || !Array.isArray(data)) break;
+
+      for (const branch of data as Array<{
         business_id: string;
         distance_meters: number;
       }>) {
@@ -87,7 +84,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         order[branch.business_id] = rank++;
         distances[branch.business_id] = branch.distance_meters;
       }
-      if (page.data.length < 100) break;
+      if (data.length < 100) break;
     }
     setNearbyBusinessOrder(order);
     setNearbyBusinessDistance(distances);
