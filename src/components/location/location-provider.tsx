@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
 
 export type UserLocation = {
   latitude: number;
@@ -88,6 +89,7 @@ function readSessionLocation(): UserLocation | null {
 }
 
 export function LocationProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [location, setLocation] = useState<UserLocation | null>(null);
   const [manualLocation, setManualLocationState] = useState<ManualBusinessLocation | null>(null);
   const [locationName, setLocationName] = useState<string | null>(null);
@@ -183,8 +185,16 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setStatus("idle");
     setError(null);
     try { window.sessionStorage.setItem(SESSION_MANUAL_LOCATION_KEY, JSON.stringify({ city, state })); } catch { /* Session preference remains in memory. */ }
+    try {
+      await fetch("/api/location/preference", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ city, state }),
+      });
+      router.refresh();
+    } catch { /* Client-side ranking remains available if the preference cookie cannot be saved. */ }
     try { window.sessionStorage.removeItem(SESSION_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
-  }, []);
+  }, [router]);
 
   const requestLocation = useCallback(() => {
     if (!("geolocation" in navigator)) {
@@ -217,6 +227,20 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             try { window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
             setStatus("granted");
             await loadNearbyBusinessOrder(enrichedLocation);
+            try {
+              await fetch("/api/location/preference", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  latitude: enrichedLocation.latitude,
+                  longitude: enrichedLocation.longitude,
+                  city: enrichedLocation.city,
+                  state: enrichedLocation.state,
+                  country: enrichedLocation.country,
+                }),
+              });
+              router.refresh();
+            } catch { /* Client-side ranking remains available if the preference cookie cannot be saved. */ }
             resolve(enrichedLocation);
           })();
         },
@@ -236,7 +260,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         { enableHighAccuracy: false, timeout: 12_000, maximumAge: 5 * 60_000 },
       );
     });
-  }, [loadNearbyBusinessOrder]);
+  }, [loadNearbyBusinessOrder, router]);
 
   useEffect(() => {
     const savedLocation = readSessionLocation();

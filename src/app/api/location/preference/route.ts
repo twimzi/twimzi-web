@@ -1,0 +1,63 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+
+const COOKIE_NAME = "twimzi-discovery-location";
+
+type LocationPayload = {
+  latitude?: number;
+  longitude?: number;
+  city?: string;
+  state?: string;
+  country?: string;
+};
+
+export async function POST(request: NextRequest) {
+  let payload: LocationPayload;
+  try {
+    payload = await request.json() as LocationPayload;
+  } catch {
+    return NextResponse.json({ error: "Invalid location payload." }, { status: 400 });
+  }
+
+  const latitude = payload.latitude;
+  const longitude = payload.longitude;
+  const validGps = Number.isFinite(latitude) && Number.isFinite(longitude) &&
+    (latitude as number) >= -90 && (latitude as number) <= 90 &&
+    (longitude as number) >= -180 && (longitude as number) <= 180;
+  const city = typeof payload.city === "string" ? payload.city.trim().slice(0, 100) : "";
+  const state = typeof payload.state === "string" ? payload.state.trim().slice(0, 100) : "";
+  const country = typeof payload.country === "string" ? payload.country.trim().slice(0, 100) : "";
+
+  if (!validGps && !city && !state) {
+    return NextResponse.json({ error: "A valid GPS coordinate or city/state is required." }, { status: 400 });
+  }
+
+  const value = JSON.stringify({
+    ...(validGps ? { latitude, longitude } : {}),
+    ...(city ? { city } : {}),
+    ...(state ? { state } : {}),
+    ...(country ? { country } : {}),
+  });
+  const response = NextResponse.json({ saved: true });
+  response.cookies.set(COOKIE_NAME, value, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 12,
+  });
+  return response;
+}
+
+export async function DELETE() {
+  const response = NextResponse.json({ cleared: true });
+  response.cookies.set(COOKIE_NAME, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+  return response;
+}

@@ -26,6 +26,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
+import { getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 export async function generateMetadata({
   searchParams,
@@ -363,42 +364,50 @@ export default async function BusinessesPage({
   const pageSize = 24;
   const pageNumber = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
   const offset = (pageNumber - 1) * pageSize;
-  const queryLimit = pageSize + 1;
+  const queryLimit = 100;
   const citySearch = city.split(",")[0]?.trim() || city;
   const supabase = await createSupabaseServerClient();
 
-  const businessQuery = categoryId && city
-    ? supabase.rpc("get_public_businesses_by_category_and_location", {
-        p_category_id: categoryId,
-        p_search: search || null,
-        p_location: citySearch,
-        p_limit: queryLimit,
-        p_offset: offset,
-      })
-    : categoryId
-      ? supabase.rpc("get_public_businesses_by_category", {
-          p_category_id: categoryId,
-          p_search: search || null,
-          p_limit: queryLimit,
-          p_offset: offset,
-        })
-      : city
-        ? supabase.rpc("get_public_businesses_with_location", {
-            p_search: search || null,
-            p_location: citySearch,
-            p_limit: queryLimit,
-            p_offset: offset,
-          })
-        : supabase.rpc("get_public_businesses", {
-            p_search: search || null,
-            p_limit: queryLimit,
-            p_offset: offset,
-          });
+  const fetchBusinessPage = (pageOffset: number) => {
+    if (categoryId && city) {
+      return supabase.rpc("get_public_businesses_by_category_and_location", {
+        p_category_id: categoryId, p_search: search || null,
+        p_location: citySearch, p_limit: queryLimit, p_offset: pageOffset,
+      });
+    }
+    if (categoryId) {
+      return supabase.rpc("get_public_businesses_by_category", {
+        p_category_id: categoryId, p_search: search || null,
+        p_limit: queryLimit, p_offset: pageOffset,
+      });
+    }
+    if (city) {
+      return supabase.rpc("get_public_businesses_with_location", {
+        p_search: search || null, p_location: citySearch,
+        p_limit: queryLimit, p_offset: pageOffset,
+      });
+    }
+    return supabase.rpc("get_public_businesses", {
+      p_search: search || null, p_limit: queryLimit, p_offset: pageOffset,
+    });
+  };
 
-  const [categoriesResult, businessesResult, locationsResult] = await Promise.all([
+  const [categoriesResult, businessesResult, locationsResult, locationPriority] = await Promise.all([
     supabase.rpc("get_public_categories"),
-    businessQuery,
+    (async () => {
+      const rows: Business[] = [];
+      let firstError: { message: string } | null = null;
+      for (let pageOffset = 0; pageOffset < 1000; pageOffset += queryLimit) {
+        const { data, error } = await fetchBusinessPage(pageOffset);
+        if (error) { firstError = error; break; }
+        if (!Array.isArray(data)) break;
+        rows.push(...(data as Business[]));
+        if (data.length < queryLimit) break;
+      }
+      return { data: rows, error: firstError };
+    })(),
     supabase.rpc("get_public_business_locations"),
+    getServerLocationPriority(supabase),
   ]);
 
   const categories = (categoriesResult.data ?? []) as Category[];
@@ -409,9 +418,10 @@ export default async function BusinessesPage({
     (category) => category.id === categoryId,
   );
   const categoryError = Boolean(categoryId && businessesResult.error);
-  const businesses = (businessesResult.data ?? []) as Business[];
-  const hasNextPage = businesses.length > pageSize;
-  const displayedBusinesses = businesses.slice(0, pageSize);
+  const rankedBusinesses = sortBusinessesByLocation((businessesResult.data ?? []) as Business[], locationPriority);
+  const businesses = rankedBusinesses;
+  const hasNextPage = businesses.length > offset + pageSize;
+  const displayedBusinesses = businesses.slice(offset, offset + pageSize);
 
   const buildDirectoryPageHref = (nextPage: number) => {
     const queryParams = new URLSearchParams();

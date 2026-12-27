@@ -23,6 +23,7 @@ import { Container } from "@/components/ui/container";
 import { GlobalNetworkGlobe } from "@/components/home/global-network-globe";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
+import { getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 export const metadata: Metadata = {
   title: "Explore Local Businesses, Products & Services | Twimzi",
@@ -259,19 +260,30 @@ export default async function Explore({
 
   const supabase = await createSupabaseServerClient();
 
-  const [categoriesResult, businessesResult] = await Promise.all([
+  const [categoriesResult, businessesResult, locationPriority] = await Promise.all([
     supabase.rpc("get_public_categories"),
-    supabase.rpc("get_public_businesses_with_location", {
-      p_search: search || null,
-      p_location: locationSearch || null,
-      p_limit: search || locationSearch ? 100 : 12,
-      p_offset: 0,
-    }),
+    (async () => {
+      const rows: Business[] = [];
+      for (let offset = 0; offset < 1000; offset += 100) {
+        const { data, error } = await supabase.rpc("get_public_businesses_with_location", {
+          p_search: search || null,
+          p_location: locationSearch || null,
+          p_limit: 100,
+          p_offset: offset,
+        });
+        if (error) return { data: rows, error };
+        if (!Array.isArray(data)) break;
+        rows.push(...(data as Business[]));
+        if (data.length < 100) break;
+      }
+      return { data: rows, error: null };
+    })(),
+    getServerLocationPriority(supabase),
   ]);
 
   const categories = (categoriesResult.data ?? []) as Category[];
   const allBusinesses = (businessesResult.data ?? []) as Business[];
-  const businesses = allBusinesses;
+  const businesses = sortBusinessesByLocation(allBusinesses, locationPriority);
 
   const sortedCategories = [...categories].sort(
     (a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999),
