@@ -64,7 +64,7 @@ export function CityLocationSelector() {
         ) : null}
       </div>
       {open ? (
-        <div className="absolute right-0 top-[calc(100%+10px)] z-[80] w-[min( min( calc(100vw-2rem), 340px), 340px)] rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-2xl">
+        <div className="absolute right-0 top-[calc(100%+10px)] z-[80] w-[min(340px,calc(100vw-2rem))] rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-2xl">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-[var(--color-text)]">Set your discovery location</p>
