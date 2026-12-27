@@ -237,14 +237,6 @@ export default async function ServicesPage({
 
   const services = (data ?? []) as Service[];
 
-  const featuredServices = services.filter(
-    (service) => service.is_featured === true,
-  );
-
-  const regularServices = services.filter(
-    (service) => service.is_featured !== true,
-  );
-
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-[var(--color-background)]">
       <section className="twimzi-directory-hero border-b border-[var(--color-border)] bg-white">
