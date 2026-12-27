@@ -19,7 +19,7 @@ export function NearbySortedGrid({
   children,
   className,
 }: NearbySortedGridProps) {
-  const { nearbyBusinessOrder, nearbyBusinessDistance, status } = useTwimziLocation();
+  const { nearbyBusinessOrder, nearbyBusinessDistance } = useTwimziLocation();
   const childItems = Children.toArray(children);
   const indexedItems = childItems.map((child, index) => ({
     child,
