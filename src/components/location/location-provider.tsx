@@ -211,7 +211,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         // Permissions API is optional; geolocation remains the source of truth.
       }
 
-      if (cancelled || savedLocation || window.sessionStorage.getItem(SESSION_ATTEMPT_KEY) === "1") return;
+      if (cancelled || savedLocation || savedManualLocation || window.sessionStorage.getItem(SESSION_ATTEMPT_KEY) === "1") return;
       timer = window.setTimeout(() => {
         if (cancelled) return;
         try {
