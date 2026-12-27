@@ -231,7 +231,7 @@ export default async function ServicesPage({
 
   const { data, error } = await supabase.rpc("get_public_services", {
     p_search: search || null,
-    p_limit: 60,
+    p_limit: 100,
     p_offset: 0,
   });
 
