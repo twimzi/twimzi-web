@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
+import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 
 type Business = {
   id: string;
@@ -202,11 +203,14 @@ export async function BusinessSections({
               description="Discover businesses currently highlighted on Twimzi."
             />
 
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <NearbySortedGrid
+              className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+              businessIds={featuredWithMedia.map((business) => business.id)}
+            >
               {featuredWithMedia.map((business) => (
                 <BusinessCard key={business.id} business={business} />
               ))}
-            </div>
+            </NearbySortedGrid>
 
             <div className="mt-8 text-center">
               <Link
@@ -229,11 +233,14 @@ export async function BusinessSections({
               description="See the newest businesses joining the Twimzi local business network."
             />
 
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <NearbySortedGrid
+              className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+              businessIds={latestWithMedia.map((business) => business.id)}
+            >
               {latestWithMedia.map((business) => (
                 <BusinessCard key={business.id} business={business} />
               ))}
-            </div>
+            </NearbySortedGrid>
 
             <div className="mt-8 text-center">
               <Link
