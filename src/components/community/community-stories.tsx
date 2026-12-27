@@ -43,7 +43,7 @@ export default function CommunityStories({ stories }: Props) {
   const [ownedStoryIds, setOwnedStoryIds] = useState<Set<string>>(new Set());
   const [storyActionBusy, setStoryActionBusy] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const { nearbyBusinessOrder, status: locationStatus } = useTwimziLocation();
+  const { nearbyBusinessOrder, nearbyBusinessDistance, status: locationStatus } = useTwimziLocation();
 
   const groups = stories.reduce<BusinessStoryGroup[]>((result, story) => {
     const key = story.businessUrl || story.businessName;
@@ -206,6 +206,13 @@ export default function CommunityStories({ stories }: Props) {
                 <span className="w-full truncate text-xs font-semibold text-[#334155] transition group-hover:text-[#1879FD]">
                   {group.businessName}
                 </span>
+                {locationStatus === "granted" && nearbyBusinessDistance[group.stories[0]?.businessId] !== undefined ? (
+                  <span className="text-[10px] font-medium text-teal-700">
+                    {nearbyBusinessDistance[group.stories[0]?.businessId] < 1000
+                      ? `${Math.round(nearbyBusinessDistance[group.stories[0]?.businessId] / 10) * 10} m`
+                      : `${(nearbyBusinessDistance[group.stories[0]?.businessId] / 1000).toFixed(1)} km`}
+                  </span>
+                ) : null}
               </button>
             );
           })}
