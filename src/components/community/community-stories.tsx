@@ -178,6 +178,7 @@ export default function CommunityStories({ stories }: Props) {
         <div className="flex gap-4 overflow-x-auto pb-0 [scrollbar-width:none]">
           {orderedGroups.map((group) => {
             const latestStory = group.stories[0];
+            const distanceMeters = nearbyBusinessDistance[latestStory.businessId];
             return (
               <button
                 key={group.key}
@@ -206,11 +207,11 @@ export default function CommunityStories({ stories }: Props) {
                 <span className="w-full truncate text-xs font-semibold text-[#334155] transition group-hover:text-[#1879FD]">
                   {group.businessName}
                 </span>
-                {locationStatus === "granted" && nearbyBusinessDistance[group.stories[0]?.businessId] !== undefined ? (
+                {locationStatus === "granted" && distanceMeters !== undefined ? (
                   <span className="text-[10px] font-medium text-teal-700">
-                    {nearbyBusinessDistance[group.stories[0]?.businessId] < 1000
-                      ? `${Math.round(nearbyBusinessDistance[group.stories[0]?.businessId] / 10) * 10} m`
-                      : `${(nearbyBusinessDistance[group.stories[0]?.businessId] / 1000).toFixed(1)} km`}
+                    {distanceMeters < 1000
+                      ? `${Math.round(distanceMeters / 10) * 10} m`
+                      : `${(distanceMeters / 1000).toFixed(1)} km`}
                   </span>
                 ) : null}
               </button>
