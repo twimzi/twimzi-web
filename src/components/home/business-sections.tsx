@@ -153,6 +153,35 @@ async function addPublicMedia(
         .eq("is_public", true)
     : { data: [] };
 
+  const mediaById = new Map(
+    ((data ?? []) as PublicMedia[]).map((media) => [media.id, media]),
+  );
+
+  return businesses.map((business) => {
+    const logo = business.logo_media_id ? mediaById.get(business.logo_media_id) : null;
+    const cover = business.cover_media_id ? mediaById.get(business.cover_media_id) : null;
+    return {
+      ...business,
+      logoUrl: getStoragePublicUrl(logo?.bucket_name ?? null, logo?.object_path ?? null, logo?.is_public ?? null),
+      coverUrl: getStoragePublicUrl(cover?.bucket_name ?? null, cover?.object_path ?? null, cover?.is_public ?? null),
+    };
+  });
+}
+
+export async function BusinessSections({
+  featured,
+  latest,
+}: {
+  featured: Business[];
+  latest: Business[];
+}) {
+  const supabase = await createSupabaseServerClient();
+  const allBusinesses = [
+    ...new Map(
+      [...featured, ...latest].map((business) => [business.id, business]),
+    ).values(),
+  ];
+  const businessesWithMedia = await addPublicMedia(allBusinesses, supabase);
 
   return (
     <>
