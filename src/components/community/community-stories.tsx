@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Pencil, Trash2, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useTwimziLocation } from "@/components/location/location-provider";
 
 export type CommunityStory = {
   id: string;
+  businessId: string;
   caption: string | null;
   imageUrl: string;
   businessName: string;
@@ -41,6 +43,7 @@ export default function CommunityStories({ stories }: Props) {
   const [ownedStoryIds, setOwnedStoryIds] = useState<Set<string>>(new Set());
   const [storyActionBusy, setStoryActionBusy] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const { nearbyBusinessOrder, nearbyBusinessDistance, status: locationStatus } = useTwimziLocation();
 
   const groups = stories.reduce<BusinessStoryGroup[]>((result, story) => {
     const key = story.businessUrl || story.businessName;
@@ -57,6 +60,14 @@ export default function CommunityStories({ stories }: Props) {
     }
     return result;
   }, []);
+
+  const orderedGroups = locationStatus === "granted"
+    ? [...groups].sort(
+        (a, b) =>
+          (nearbyBusinessOrder[a.stories[0]?.businessId] ?? Number.MAX_SAFE_INTEGER) -
+          (nearbyBusinessOrder[b.stories[0]?.businessId] ?? Number.MAX_SAFE_INTEGER),
+      )
+    : groups;
 
   const activeStory = activeGroup?.stories[activeIndex] ?? null;
 
@@ -125,7 +136,7 @@ export default function CommunityStories({ stories }: Props) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeGroup]);
 
-  if (groups.length === 0) return null;
+  if (orderedGroups.length === 0) return null;
 
   function openGroup(group: BusinessStoryGroup) {
     setActiveGroup(group);
@@ -137,8 +148,8 @@ export default function CommunityStories({ stories }: Props) {
     if (activeIndex < activeGroup.stories.length - 1) {
       setActiveIndex((index) => index + 1);
     } else {
-      const currentGroupIndex = groups.findIndex((group) => group.key === activeGroup.key);
-      const nextGroup = groups[currentGroupIndex + 1];
+      const currentGroupIndex = orderedGroups.findIndex((group) => group.key === activeGroup.key);
+      const nextGroup = orderedGroups[currentGroupIndex + 1];
       if (nextGroup) openGroup(nextGroup);
       else setActiveGroup(null);
     }
@@ -149,8 +160,8 @@ export default function CommunityStories({ stories }: Props) {
     if (activeIndex > 0) {
       setActiveIndex((index) => index - 1);
     } else {
-      const currentGroupIndex = groups.findIndex((group) => group.key === activeGroup.key);
-      const previousGroup = groups[currentGroupIndex - 1];
+      const currentGroupIndex = orderedGroups.findIndex((group) => group.key === activeGroup.key);
+      const previousGroup = orderedGroups[currentGroupIndex - 1];
       if (previousGroup) {
         setActiveGroup(previousGroup);
         setActiveIndex(previousGroup.stories.length - 1);
@@ -165,8 +176,9 @@ export default function CommunityStories({ stories }: Props) {
         className="twimzi-home-stories mx-auto w-full max-w-7xl border-0 bg-transparent px-4 py-2 sm:px-8 lg:px-10"
       >
         <div className="flex gap-4 overflow-x-auto pb-0 [scrollbar-width:none]">
-          {groups.map((group) => {
+          {orderedGroups.map((group) => {
             const latestStory = group.stories[0];
+            const distanceMeters = nearbyBusinessDistance[latestStory.businessId];
             return (
               <button
                 key={group.key}
@@ -195,6 +207,13 @@ export default function CommunityStories({ stories }: Props) {
                 <span className="w-full truncate text-xs font-semibold text-[#334155] transition group-hover:text-[#1879FD]">
                   {group.businessName}
                 </span>
+                {locationStatus === "granted" && distanceMeters !== undefined ? (
+                  <span className="text-[10px] font-medium text-teal-700">
+                    {distanceMeters < 1000
+                      ? `${Math.round(distanceMeters / 10) * 10} m`
+                      : `${(distanceMeters / 1000).toFixed(1)} km`}
+                  </span>
+                ) : null}
               </button>
             );
           })}
@@ -231,7 +250,7 @@ export default function CommunityStories({ stories }: Props) {
 
             <img src={activeStory.imageUrl} alt={activeStory.caption || `Story from ${activeGroup.businessName}`} className="h-full w-full object-contain" />
 
-            <button type="button" onClick={goPrevious} disabled={activeIndex === 0 && groups.findIndex((group) => group.key === activeGroup.key) === 0} aria-label="Previous story" className="absolute left-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white transition hover:bg-black/60 disabled:opacity-30">
+            <button type="button" onClick={goPrevious} disabled={activeIndex === 0 && orderedGroups.findIndex((group) => group.key === activeGroup.key) === 0} aria-label="Previous story" className="absolute left-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white transition hover:bg-black/60 disabled:opacity-30">
               <ChevronLeft className="h-5 w-5" />
             </button>
             <button type="button" onClick={goNext} aria-label="Next story" className="absolute right-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white transition hover:bg-black/60">

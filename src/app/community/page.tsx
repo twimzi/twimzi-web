@@ -5,6 +5,7 @@ import BusinessPostCard from "@/components/business/business-post-card";
 import CommunityStories, { type CommunityStory } from "@/components/community/community-stories";
 import CommunityCreateAction from "@/components/community/community-create-action";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 
 type BusinessPost = {
   id: string;
@@ -70,6 +71,7 @@ async function getCommunityStories(): Promise<CommunityStory[]> {
 
     return [{
       id: story.id,
+      businessId: story.business_id,
       caption: story.caption,
       imageUrl: `https://twimzi-media.twimziofficial.workers.dev/media/${story.media_object_path}`,
       businessName: story.business_name,
@@ -85,7 +87,7 @@ async function getCommunityPosts(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("get_public_community_posts", {
     p_search: search || null,
-    p_limit: 48,
+    p_limit: 100,
     p_offset: 0,
   });
 
@@ -216,11 +218,14 @@ export default async function CommunityPage({
             </div>
 
             {posts.length > 0 ? (
-              <div className="space-y-6">
+              <NearbySortedGrid
+                className="space-y-6"
+                businessIds={posts.map((post) => post.business_id)}
+              >
                 {posts.map((post) => (
                   <BusinessPostCard key={post.id} post={post} />
                 ))}
-              </div>
+              </NearbySortedGrid>
             ) : (
               <div className="rounded-3xl border border-dashed border-[#CBD6E8] bg-white px-6 py-16 text-center shadow-sm">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F0E4FF] to-[#E4F8FF] text-[#0D9488]">

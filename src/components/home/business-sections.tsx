@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
+import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 
 type Business = {
   id: string;
@@ -181,66 +182,33 @@ export async function BusinessSections({
     ).values(),
   ];
   const businessesWithMedia = await addPublicMedia(allBusinesses, supabase);
-  const mediaById = new Map(
-    businessesWithMedia.map((business) => [business.id, business]),
-  );
-  const featuredWithMedia = featured.map(
-    (business) => mediaById.get(business.id) ?? { ...business, logoUrl: null, coverUrl: null },
-  );
-  const latestWithMedia = latest.map(
-    (business) => mediaById.get(business.id) ?? { ...business, logoUrl: null, coverUrl: null },
-  );
 
   return (
     <>
-      {featuredWithMedia.length > 0 && (
+      {businessesWithMedia.length > 0 && (
         <section className="twimzi-home-section py-16 sm:py-20">
           <Container>
             <SectionHeading
-              eyebrow="Featured"
-              title="Featured Businesses"
-              description="Discover businesses currently highlighted on Twimzi."
+              eyebrow="Local discovery"
+              title="Businesses around you"
+              description="Explore nearby businesses first, then discover more across your region and beyond."
             />
 
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {featuredWithMedia.map((business) => (
+            <NearbySortedGrid
+              className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+              businessIds={businessesWithMedia.map((business) => business.id)}
+            >
+              {businessesWithMedia.map((business) => (
                 <BusinessCard key={business.id} business={business} />
               ))}
-            </div>
-
-            <div className="mt-8 text-center">
-              <Link
-                href="/businesses"
-                className="inline-flex rounded-xl border border-[var(--color-border)] px-5 py-3 text-sm font-semibold transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-              >
-                Explore All Businesses →
-              </Link>
-            </div>
-          </Container>
-        </section>
-      )}
-
-      {latestWithMedia.length > 0 && (
-        <section className="twimzi-home-section bg-[var(--color-secondary)] py-16 sm:py-20">
-          <Container>
-            <SectionHeading
-              eyebrow="New on Twimzi"
-              title="Latest Businesses Added"
-              description="See the newest businesses joining the Twimzi local business network."
-            />
-
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {latestWithMedia.map((business) => (
-                <BusinessCard key={business.id} business={business} />
-              ))}
-            </div>
+            </NearbySortedGrid>
 
             <div className="mt-8 text-center">
               <Link
                 href="/businesses"
                 className="inline-flex rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
               >
-                Discover More Businesses →
+                Explore All Businesses →
               </Link>
             </div>
           </Container>

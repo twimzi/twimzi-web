@@ -9,6 +9,7 @@ import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { StructuredData } from "@/components/seo/structured-data";
 import { WebMcpRegistration } from "@/components/seo/webmcp-registration";
 import { PushNotificationPrompt } from "@/components/notifications/push-notification-prompt";
+import { LocationProvider } from "@/components/location/location-provider";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -157,21 +158,24 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={poppins.variable} suppressHydrationWarning>
-        <StructuredData data={organizationSchema} />
-        <StructuredData data={websiteSchema} />
-        <WebMcpRegistration />
-        <PushNotificationPrompt />
-        <a
-          href="#main-content"
-          className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-white px-4 py-3 font-semibold text-slate-950 shadow-lg focus:not-sr-only"
-        >
-          Skip to main content
-        </a>
-        <Header />
-        <AnalyticsTracker />
-        <GoogleAnalytics />
-        <div id="main-content">{children}</div>
-        <Footer />
+        <LocationProvider>
+          <StructuredData data={organizationSchema} />
+          <StructuredData data={websiteSchema} />
+          <WebMcpRegistration />
+          <PushNotificationPrompt />
+          <a
+            href="#main-content"
+            className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-white px-4 py-3 font-semibold text-slate-950 shadow-lg focus:not-sr-only"
+          >
+            Skip to main content
+          </a>
+          <Header />
+          <AnalyticsTracker />
+          <GoogleAnalytics />
+          <div id="main-content">{children}</div>
+          <Footer />
+
+        </LocationProvider>
       </body>
     </html>
   );

@@ -4,6 +4,7 @@ import { ArrowRight, Package, Search, Store, Tag } from "lucide-react";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
+import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 
 export const metadata: Metadata = {
   title: "Products from Global Suppliers & Manufacturers | Twimzi",
@@ -207,19 +208,11 @@ export default async function ProductsPage({
 
   const { data, error } = await supabase.rpc("get_public_products", {
     p_search: search || null,
-    p_limit: 60,
+    p_limit: 100,
     p_offset: 0,
   });
 
   const products = (data ?? []) as Product[];
-
-  const featuredProducts = products.filter(
-    (product) => product.is_featured === true,
-  );
-
-  const regularProducts = products.filter(
-    (product) => product.is_featured !== true,
-  );
 
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-[var(--color-background)]">
@@ -335,42 +328,15 @@ export default async function ProductsPage({
                 ) : null}
               </div>
             ) : (
-              <div className="mt-8 space-y-10">
-                {featuredProducts.length > 0 ? (
-                  <section>
-                    <div className="mb-4 flex items-center gap-2">
-                      <Tag className="h-5 w-5 text-[var(--color-text-muted)]" />
-
-                      <h2 className="text-lg font-bold text-[var(--color-text)]">
-                        Featured Products
-                      </h2>
-                    </div>
-
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                      {featuredProducts.map((product) => (
-                        <ProductCard key={product.id} product={product} />
-                      ))}
-                    </div>
-                  </section>
-                ) : null}
-
-                {regularProducts.length > 0 ? (
-                  <section>
-                    {featuredProducts.length > 0 ? (
-                      <div className="mb-4">
-                        <h2 className="text-lg font-bold text-[var(--color-text)]">
-                          More Products
-                        </h2>
-                      </div>
-                    ) : null}
-
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                      {regularProducts.map((product) => (
-                        <ProductCard key={product.id} product={product} />
-                      ))}
-                    </div>
-                  </section>
-                ) : null}
+              <div className="mt-8">
+                <NearbySortedGrid
+                  className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  businessIds={products.map((product) => product.business_id)}
+                >
+                  {products.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </NearbySortedGrid>
               </div>
             )}
           </>
