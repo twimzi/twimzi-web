@@ -208,7 +208,7 @@ export default async function ProductsPage({
 
   const { data, error } = await supabase.rpc("get_public_products", {
     p_search: search || null,
-    p_limit: 60,
+    p_limit: 100,
     p_offset: 0,
   });
 
