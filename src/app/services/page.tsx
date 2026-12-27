@@ -5,6 +5,7 @@ import { ArrowRight, Clock3, Search, Store, Wrench } from "lucide-react";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
+import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 
 export const metadata: Metadata = {
   title: "Business Services & Local Professionals | Twimzi",
@@ -357,48 +358,15 @@ export default async function ServicesPage({
                 ) : null}
               </div>
             ) : (
-              <div className="mt-8 space-y-10">
-                {featuredServices.length > 0 ? (
-                  <section>
-                    <div className="mb-4 flex items-center gap-2">
-                      <Wrench className="h-5 w-5 text-[var(--color-text-muted)]" />
-
-                      <h2 className="text-lg font-bold text-[var(--color-text)]">
-                        Featured Services
-                      </h2>
-                    </div>
-
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                      {featuredServices.map((service) => (
-                        <ServiceCard
-                          key={service.id}
-                          service={service}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ) : null}
-
-                {regularServices.length > 0 ? (
-                  <section>
-                    {featuredServices.length > 0 ? (
-                      <div className="mb-4">
-                        <h2 className="text-lg font-bold text-[var(--color-text)]">
-                          More Services
-                        </h2>
-                      </div>
-                    ) : null}
-
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                      {regularServices.map((service) => (
-                        <ServiceCard
-                          key={service.id}
-                          service={service}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ) : null}
+              <div className="mt-8">
+                <NearbySortedGrid
+                  className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  businessIds={services.map((service) => service.business_id)}
+                >
+                  {services.map((service) => (
+                    <ServiceCard key={service.id} service={service} />
+                  ))}
+                </NearbySortedGrid>
               </div>
             )}
           </>
