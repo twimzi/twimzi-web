@@ -51,7 +51,7 @@ function readSessionLocation(): UserLocation | null {
 }
 
 export function LocationProvider({ children }: { children: ReactNode }) {
-  const [location, setLocation] = useState<UserLocation | null>(null);
+  const [location, setLocation] = useState<UserLocation | null>(null);\n  const [businessCoordinates, setBusinessCoordinates] = useState<Record<string, BusinessCoordinates>>({});
   const [status, setStatus] = useState<LocationStatus>("loading");
   const [error, setError] = useState<string | null>(null);
 
