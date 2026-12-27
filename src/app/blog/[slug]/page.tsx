@@ -234,43 +234,67 @@ function isSafeBlogHref(href: string) {
   return value.startsWith("/") && !value.startsWith("//") || value.startsWith("#");
 }
 
-function renderInline(text: string, key: string) {
-  // Supports Markdown links, pasted URLs, angle-bracket autolinks and
-  // simple HTML anchors commonly copied into the blog editor.
-  const tokenPattern = /(\[[^\]]+\]\((?:[^()]|\([^()]*\))+\)|<https?:\/\/[^>\s]+>|<a\s+href=(["'])(.*?)\2[^>]*>.*?<\/a>|https?:\/\/[^\s<>]+)/gi;
-  const parts = text.split(tokenPattern);
-  return parts.map((part, index) => {
-    if (!part) return null;
+function renderInline(text: string, key: string): ReactNode[] {
+  // Scan tokens in source order so Markdown emphasis works inside ordinary
+  // paragraphs and alongside links, rather than only when it is a whole node.
+  const tokenPattern = /\*\*[^*]+?\*\*|\*[^*\n]+?\*|\[[^\]]+\]\((?:[^()]|\([^()]*\))+\)|<https?:\/\/[^>\s]+>|<a\s+href=(["'])(.*?)\1[^>]*>.*?<\/a>|https?:\/\/[^\s<>]+/gi;
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+  let tokenIndex = 0;
 
-    const markdownLink = part.match(/^\[([^\]]+)\]\((.+)\)$/);
-    if (markdownLink) {
-      const label = markdownLink[1];
-      const destination = markdownLink[2].replace(/^\s*<|>\s*$/g, "").trim().replace(/\s+["'][^"']*["']$/, "");
-      if (!isSafeBlogHref(destination)) return label;
-      const external = /^https?:\/\//i.test(destination);
-      return <a key={key + "-" + index} href={destination} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="break-words font-bold text-[#1879FD] underline decoration-[#05CDFC] underline-offset-4 hover:text-[#8E07FB] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1879FD]">{label}</a>;
+  const pushPlainText = (value: string) => {
+    if (!value) return;
+    const emphasisPattern = /(\*\*[^*]+?\*\*|\*[^*\n]+?\*)/g;
+    let plainCursor = 0;
+    for (const match of value.matchAll(emphasisPattern)) {
+      const offset = match.index ?? 0;
+      if (offset > plainCursor) nodes.push(value.slice(plainCursor, offset));
+      const token = match[0];
+      if (token.startsWith("**")) {
+        nodes.push(<strong key={key + "-strong-" + tokenIndex++} className="bg-gradient-to-r from-[#8E07FB] via-[#1879FD] to-[#05CDFC] bg-clip-text font-extrabold text-transparent">{token.slice(2, -2)}</strong>);
+      } else {
+        nodes.push(<em key={key + "-em-" + tokenIndex++} className="italic text-[#344365]">{token.slice(1, -1)}</em>);
+      }
+      plainCursor = offset + token.length;
     }
+    if (plainCursor < value.length) nodes.push(value.slice(plainCursor));
+  };
 
-    const htmlAnchor = part.match(/^<a\s+href=(["'])(.*?)\1[^>]*>(.*?)<\/a>$/i);
-    if (htmlAnchor) {
-      const destination = htmlAnchor[2].trim();
-      const label = htmlAnchor[3].replace(/<[^>]*>/g, "").trim();
-      if (!isSafeBlogHref(destination)) return label;
-      const external = /^https?:\/\//i.test(destination);
-      return <a key={key + "-" + index} href={destination} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="break-words font-bold text-[#1879FD] underline decoration-[#05CDFC] underline-offset-4 hover:text-[#8E07FB] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1879FD]">{label || destination}</a>;
+  for (const match of text.matchAll(tokenPattern)) {
+    const offset = match.index ?? 0;
+    const token = match[0];
+    if (offset > cursor) pushPlainText(text.slice(cursor, offset));
+
+    const markdownLink = token.match(/^\[([^\]]+)\]\((.+)\)$/);
+    const htmlAnchor = token.match(/^<a\s+href=(["'])(.*?)\1[^>]*>(.*?)<\/a>$/i);
+    if (token.startsWith("**") && token.endsWith("**")) {
+      nodes.push(<strong key={key + "-strong-" + tokenIndex++} className="bg-gradient-to-r from-[#8E07FB] via-[#1879FD] to-[#05CDFC] bg-clip-text font-extrabold text-transparent">{token.slice(2, -2)}</strong>);
+    } else if (token.startsWith("*") && token.endsWith("*")) {
+      nodes.push(<em key={key + "-em-" + tokenIndex++} className="italic text-[#344365]">{token.slice(1, -1)}</em>);
+    } else if (markdownLink || htmlAnchor) {
+      const label = markdownLink?.[1] ?? htmlAnchor?.[3]?.replace(/<[^>]*>/g, "").trim() ?? "";
+      const destination = (markdownLink?.[2] ?? htmlAnchor?.[2] ?? "").replace(/^\s*<|>\s*$/g, "").trim().replace(/\s+["'][^"']*["']$/, "");
+      if (!isSafeBlogHref(destination)) {
+        nodes.push(label);
+      } else {
+        const external = /^https?:\/\//i.test(destination);
+        nodes.push(<a key={key + "-link-" + tokenIndex++} href={destination} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="break-words font-bold text-[#1879FD] underline decoration-[#05CDFC] underline-offset-4 hover:text-[#8E07FB] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1879FD]">{label || destination}</a>);
+      }
+    } else {
+      const autoLink = token.match(/^<((?:https?:\/\/)[^>]+)>$/i);
+      const rawUrl = autoLink?.[1] ?? token;
+      if (/^https?:\/\//i.test(rawUrl)) {
+        const cleanUrl = rawUrl.replace(/[.,;!?]+$/, "");
+        nodes.push(<a key={key + "-url-" + tokenIndex++} href={cleanUrl} target="_blank" rel="noopener noreferrer" className="break-words font-bold text-[#1879FD] underline decoration-[#05CDFC] underline-offset-4 hover:text-[#8E07FB] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1879FD]">{cleanUrl}{rawUrl.slice(cleanUrl.length)}</a>);
+      } else {
+        pushPlainText(token);
+      }
     }
+    cursor = offset + token.length;
+  }
 
-    const autoLink = part.match(/^<((?:https?:\/\/)[^>]+)>$/i);
-    const rawUrl = autoLink?.[1] ?? part;
-    if (/^https?:\/\//i.test(rawUrl)) {
-      const cleanUrl = rawUrl.replace(/[.,;!?]+$/, "");
-      return <a key={key + "-" + index} href={cleanUrl} target="_blank" rel="noopener noreferrer" className="break-words font-bold text-[#1879FD] underline decoration-[#05CDFC] underline-offset-4 hover:text-[#8E07FB] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1879FD]">{cleanUrl}{rawUrl.slice(cleanUrl.length)}</a>;
-    }
-
-    if (part.startsWith("**") && part.endsWith("**")) return <strong key={key + "-" + index} className="bg-gradient-to-r from-[#8E07FB] via-[#1879FD] to-[#05CDFC] bg-clip-text font-extrabold text-transparent">{part.slice(2, -2)}</strong>;
-    if (part.startsWith("*") && part.endsWith("*") && !part.startsWith("**")) return <em key={key + "-" + index} className="italic text-[#344365]">{part.slice(1, -1)}</em>;
-    return part;
-  });
+  if (cursor < text.length) pushPlainText(text.slice(cursor));
+  return nodes;
 }
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
