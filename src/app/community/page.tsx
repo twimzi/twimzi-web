@@ -87,7 +87,7 @@ async function getCommunityPosts(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("get_public_community_posts", {
     p_search: search || null,
-    p_limit: 48,
+    p_limit: 100,
     p_offset: 0,
   });
 
