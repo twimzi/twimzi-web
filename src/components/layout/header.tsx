@@ -24,7 +24,6 @@ const mainNavigation = [
   { label: "Home", href: "/" },
   { label: "Explore", href: "/explore" },
   { label: "Businesses", href: "/businesses" },
-  { label: "Global B2B", href: "/b2b" },
   { label: "Products", href: "/products" },
   { label: "Calculators", href: "/tools/calculators" },
   { label: "Services", href: "/services" },
