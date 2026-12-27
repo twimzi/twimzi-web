@@ -137,15 +137,18 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const savedLocation = readSessionLocation();
-    if (savedLocation) {
-      setLocation(savedLocation);
-      setStatus("granted");
-      void loadNearbyBusinessOrder(savedLocation);
-    } else {
-      setStatus("idle");
-    }
+    const restoreTimer = window.setTimeout(() => {
+      if (savedLocation) {
+        setLocation(savedLocation);
+        setStatus("granted");
+        void loadNearbyBusinessOrder(savedLocation);
+      } else {
+        setStatus("idle");
+      }
+    }, 0);
 
     if (!("geolocation" in navigator)) {
+      window.clearTimeout(restoreTimer);
       setStatus("unavailable");
       return;
     }
@@ -181,6 +184,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     void scheduleRequest();
     return () => {
       cancelled = true;
+      window.clearTimeout(restoreTimer);
       if (timer !== undefined) window.clearTimeout(timer);
     };
   }, [loadNearbyBusinessOrder, requestLocation]);
