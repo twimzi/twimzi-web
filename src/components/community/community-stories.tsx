@@ -59,7 +59,15 @@ export default function CommunityStories({ stories }: Props) {
     return result;
   }, []);
 
-  const orderedGroups = locationStatus === "granted"\n    ? [...groups].sort((a, b) => (nearbyBusinessOrder[a.stories[0]?.businessId] ?? Number.MAX_SAFE_INTEGER) - (nearbyBusinessOrder[b.stories[0]?.businessId] ?? Number.MAX_SAFE_INTEGER))\n    : groups;\n\n  const activeStory = activeGroup?.stories[activeIndex] ?? null;
+  const orderedGroups = locationStatus === "granted"
+    ? [...groups].sort(
+        (a, b) =>
+          (nearbyBusinessOrder[a.stories[0]?.businessId] ?? Number.MAX_SAFE_INTEGER) -
+          (nearbyBusinessOrder[b.stories[0]?.businessId] ?? Number.MAX_SAFE_INTEGER),
+      )
+    : groups;
+
+  const activeStory = activeGroup?.stories[activeIndex] ?? null;
 
   useEffect(() => {
     let cancelled = false;
@@ -150,7 +158,7 @@ export default function CommunityStories({ stories }: Props) {
     if (activeIndex > 0) {
       setActiveIndex((index) => index - 1);
     } else {
-      const currentGroupIndex = groups.findIndex((group) => group.key === activeGroup.key);
+      const currentGroupIndex = orderedGroups.findIndex((group) => group.key === activeGroup.key);
       const previousGroup = orderedGroups[currentGroupIndex - 1];
       if (previousGroup) {
         setActiveGroup(previousGroup);
