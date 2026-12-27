@@ -18,19 +18,12 @@ export type UserLocation = {
   capturedAt: number;
 };
 
-export type BusinessCoordinates = {
-  latitude: number;
-  longitude: number;
-  city: string | null;
-  state: string | null;
-  country: string | null;
-};
-
 type LocationStatus = "loading" | "idle" | "granted" | "denied" | "unavailable" | "error";
 
 type LocationContextValue = {
   location: UserLocation | null;
-  businessCoordinates: Record<string, BusinessCoordinates>;
+  nearbyBusinessOrder: Record<string, number>;
+  nearbyBusinessDistance: Record<string, number>;
   status: LocationStatus;
   error: string | null;
   requestLocation: () => Promise<UserLocation | null>;
@@ -62,39 +55,42 @@ function readSessionLocation(): UserLocation | null {
 
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState<UserLocation | null>(null);
-  const [businessCoordinates, setBusinessCoordinates] = useState<Record<string, BusinessCoordinates>>({});
+  const [nearbyBusinessOrder, setNearbyBusinessOrder] = useState<Record<string, number>>({});
+  const [nearbyBusinessDistance, setNearbyBusinessDistance] = useState<Record<string, number>>({});
   const [status, setStatus] = useState<LocationStatus>("loading");
   const [error, setError] = useState<string | null>(null);
 
-  const loadBusinessCoordinates = useCallback(async () => {
+  const loadNearbyBusinessOrder = useCallback(async (coordinates: UserLocation) => {
     const supabase = createSupabaseBrowserClient();
-    const { data, error: queryError } = await supabase.rpc("get_public_business_location_points");
-    if (queryError || !Array.isArray(data)) return;
+    const pages = await Promise.all(
+      Array.from({ length: 10 }, (_, page) =>
+        supabase.rpc("get_nearby_public_business_branches", {
+          p_latitude: coordinates.latitude,
+          p_longitude: coordinates.longitude,
+          p_search: null,
+          p_limit: 100,
+          p_offset: page * 100,
+        }),
+      ),
+    );
 
-    const nextCoordinates: Record<string, BusinessCoordinates> = {};
-    for (const row of data as Array<{
-      business_id: string;
-      latitude: number | null;
-      longitude: number | null;
-      city: string | null;
-      state: string | null;
-      country: string | null;
-    }>) {
-      if (
-        row.business_id &&
-        typeof row.latitude === "number" &&
-        typeof row.longitude === "number"
-      ) {
-        nextCoordinates[row.business_id] = {
-          latitude: row.latitude,
-          longitude: row.longitude,
-          city: row.city,
-          state: row.state,
-          country: row.country,
-        };
+    const order: Record<string, number> = {};
+    const distances: Record<string, number> = {};
+    let rank = 0;
+    for (const page of pages) {
+      if (page.error || !Array.isArray(page.data)) continue;
+      for (const branch of page.data as Array<{
+        business_id: string;
+        distance_meters: number;
+      }>) {
+        if (!branch.business_id || order[branch.business_id] !== undefined) continue;
+        order[branch.business_id] = rank++;
+        distances[branch.business_id] = branch.distance_meters;
       }
+      if (page.data.length < 100) break;
     }
-    setBusinessCoordinates(nextCoordinates);
+    setNearbyBusinessOrder(order);
+    setNearbyBusinessDistance(distances);
   }, []);
 
   const requestLocation = useCallback(() => {
@@ -121,7 +117,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           }
           setLocation(nextLocation);
           setStatus("granted");
-          void loadBusinessCoordinates();
+          void loadNearbyBusinessOrder(nextLocation);
           resolve(nextLocation);
         },
         (geoError) => {
@@ -137,21 +133,17 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           }
           resolve(null);
         },
-        {
-          enableHighAccuracy: false,
-          timeout: 12_000,
-          maximumAge: 5 * 60_000,
-        },
+        { enableHighAccuracy: false, timeout: 12_000, maximumAge: 5 * 60_000 },
       );
     });
-  }, [loadBusinessCoordinates]);
+  }, [loadNearbyBusinessOrder]);
 
   useEffect(() => {
     const savedLocation = readSessionLocation();
     if (savedLocation) {
       setLocation(savedLocation);
       setStatus("granted");
-      void loadBusinessCoordinates();
+      void loadNearbyBusinessOrder(savedLocation);
     } else {
       setStatus("idle");
     }
@@ -163,7 +155,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
     let timer: number | undefined;
-
     const scheduleRequest = async () => {
       try {
         if ("permissions" in navigator) {
@@ -175,21 +166,16 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           }
         }
       } catch {
-        // Permissions API is optional; getCurrentPosition remains the source of truth.
+        // Permissions API is optional; geolocation remains the source of truth.
       }
 
-      if (
-        cancelled ||
-        savedLocation ||
-        window.sessionStorage.getItem(SESSION_ATTEMPT_KEY) === "1"
-      ) return;
-
+      if (cancelled || savedLocation || window.sessionStorage.getItem(SESSION_ATTEMPT_KEY) === "1") return;
       timer = window.setTimeout(() => {
         if (cancelled) return;
         try {
           window.sessionStorage.setItem(SESSION_ATTEMPT_KEY, "1");
         } catch {
-          // The component still requests only once during this mount.
+          // The request still occurs only once during this mount.
         }
         void requestLocation();
       }, AUTO_REQUEST_DELAY_MS);
@@ -200,11 +186,18 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [loadBusinessCoordinates, requestLocation]);
+  }, [loadNearbyBusinessOrder, requestLocation]);
 
   const value = useMemo(
-    () => ({ location, businessCoordinates, status, error, requestLocation }),
-    [location, businessCoordinates, status, error, requestLocation],
+    () => ({
+      location,
+      nearbyBusinessOrder,
+      nearbyBusinessDistance,
+      status,
+      error,
+      requestLocation,
+    }),
+    [location, nearbyBusinessOrder, nearbyBusinessDistance, status, error, requestLocation],
   );
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
@@ -212,8 +205,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
 export function useTwimziLocation() {
   const context = useContext(LocationContext);
-  if (!context) {
-    throw new Error("useTwimziLocation must be used inside LocationProvider.");
-  }
+  if (!context) throw new Error("useTwimziLocation must be used inside LocationProvider.");
   return context;
 }
