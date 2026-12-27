@@ -94,6 +94,24 @@ export async function getServerLocationPriority(
     }
   }
 
+  const country = normalize(location.country);
+  if (country) {
+    for (let offset = 0; offset < 1000; offset += 100) {
+      const { data, error } = await supabase.rpc("get_public_businesses_with_location", {
+        p_search: null,
+        p_location: null,
+        p_limit: 100,
+        p_offset: offset,
+      });
+      if (error || !Array.isArray(data)) break;
+      const rows = data as Array<{ id: string; country?: string | null }>;
+      for (const row of rows) {
+        if (normalize(row.country) === country) add(row.id);
+      }
+      if (rows.length < 100) break;
+    }
+  }
+
   return priority;
 }
 
