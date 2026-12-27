@@ -66,6 +66,7 @@ async function getPreviewStories(): Promise<CommunityStory[]> {
 
   return (data as Array<{
     id: string;
+    business_id: string;
     caption: string | null;
     media_object_path: string | null;
     media_mime_type: string | null;
@@ -77,6 +78,7 @@ async function getPreviewStories(): Promise<CommunityStory[]> {
     if (!story.media_object_path || !story.media_mime_type?.startsWith("image/")) return [];
     return [{
       id: story.id,
+      businessId: story.business_id,
       caption: story.caption,
       imageUrl: `https://twimzi-media.twimziofficial.workers.dev/media/${story.media_object_path}`,
       businessName: story.business_name,
