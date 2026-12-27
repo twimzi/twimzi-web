@@ -123,7 +123,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       .sort((a, b) => a.distance_meters - b.distance_meters);
     const nearbyIds = new Set(nearby.map((row) => row.business_id));
     const cityMatches = coordinates.city
-      ? locationRows.filter((row) => normalize(row.city) === normalize(coordinates.city))
+      ? locationRows.filter(
+          (row) =>
+            normalize(row.city) === normalize(coordinates.city) &&
+            (!coordinates.state || normalize(row.state) === normalize(coordinates.state)),
+        )
       : [];
     const stateMatches = coordinates.state
       ? locationRows.filter((row) => normalize(row.state) === normalize(coordinates.state))
