@@ -51,10 +51,10 @@ export function CityLocationSelector() {
   const activeLabel = manualLocation ? manualLocation.city : status === "granted" ? (locationName ?? "Current GPS location") : "Choose city";
 
   return (
-    <div className="relative min-w-0 xl:w-[250px] 2xl:w-[290px]">
+    <div className="relative min-w-0 w-[132px] sm:w-[148px] xl:w-[156px] 2xl:w-[176px] shrink-0">
       <div className="flex min-w-0 items-center gap-1">
-        <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label="Choose your city for nearby discovery" className="inline-flex h-10 min-w-0 w-full shrink items-center justify-start gap-2 rounded-full bg-teal-50 px-3 text-xs font-semibold text-teal-700 transition hover:bg-teal-100 xl:px-4 xl:text-sm">
-          <MapPin aria-hidden="true" className="h-4 w-4" />
+        <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label="Choose your city for nearby discovery" className="inline-flex h-9 min-w-0 w-full shrink items-center justify-start gap-1.5 rounded-full border border-teal-100/80 bg-white/90 px-2.5 text-[11px] font-semibold text-teal-800 shadow-[0_1px_3px_rgba(15,118,110,0.08)] backdrop-blur transition hover:border-teal-200 hover:bg-teal-50 sm:px-3 sm:text-xs">
+          <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-teal-600" />
           <span className="min-w-0 flex-1 truncate text-left" title={activeLabel}>{activeLabel}</span>
         </button>
         {status !== "granted" ? (
