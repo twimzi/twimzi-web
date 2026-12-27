@@ -38,7 +38,7 @@ export function NearbySortedGrid({
   return (
     <div
       className={className}
-      data-location-priority={Object.keys(nearbyBusinessOrder).length > 0 ? "nearest-first" : "global"}
+      data-location-priority={Object.keys(nearbyBusinessOrder).length > 0 ? "local-first" : "global"}
     >
       {orderedItems.map(({ child, businessId }, index) => {
         const distance = businessId ? nearbyBusinessDistance[businessId] : undefined;
