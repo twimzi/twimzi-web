@@ -296,7 +296,7 @@ export function Header() {
           })}
         </nav>
 
-        <div className="ml-auto hidden shrink-0 items-center justify-end gap-1.5 xl:flex 2xl:gap-2">
+        <div className="ml-auto hidden min-w-0 flex-1 items-center justify-end gap-1.5 xl:flex 2xl:gap-2">
           {locationAction}
           {searchAction}
           {messagesAction}
