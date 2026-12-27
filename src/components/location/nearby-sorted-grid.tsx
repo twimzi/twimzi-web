@@ -27,7 +27,7 @@ export function NearbySortedGrid({
     index,
   }));
   const orderedItems =
-    status !== "granted" || Object.keys(nearbyBusinessOrder).length === 0
+    Object.keys(nearbyBusinessOrder).length === 0
       ? indexedItems
       : [...indexedItems].sort((a, b) =>
           (nearbyBusinessOrder[a.businessId] ?? Number.MAX_SAFE_INTEGER) -
@@ -38,7 +38,7 @@ export function NearbySortedGrid({
   return (
     <div
       className={className}
-      data-location-priority={status === "granted" ? "nearest-first" : "global"}
+      data-location-priority={Object.keys(nearbyBusinessOrder).length > 0 ? "nearest-first" : "global"}
     >
       {orderedItems.map(({ child, businessId }, index) => {
         const distance = businessId ? nearbyBusinessDistance[businessId] : undefined;
