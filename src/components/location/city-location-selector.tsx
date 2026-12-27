@@ -8,7 +8,7 @@ import { useTwimziLocation } from "@/components/location/location-provider";
 type PublicLocation = { business_id: string; city: string | null; state: string | null };
 
 export function CityLocationSelector() {
-  const { manualLocation, status, requestLocation, setManualLocation } = useTwimziLocation();
+  const { manualLocation, locationName, status, requestLocation, setManualLocation } = useTwimziLocation();
   const [open, setOpen] = useState(false);
   const [locations, setLocations] = useState<Array<{ city: string; state: string }>>([]);
   const [city, setCity] = useState(manualLocation?.city ?? "");
@@ -48,14 +48,14 @@ export function CityLocationSelector() {
     setOpen(false);
   };
 
-  const activeLabel = manualLocation ? manualLocation.city : status === "granted" ? "GPS nearby" : "Choose city";
+  const activeLabel = manualLocation ? manualLocation.city : status === "granted" ? (locationName ?? "Current GPS location") : "Choose city";
 
   return (
-    <div className="relative">
-      <div className="flex items-center gap-1">
-        <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label="Choose your city for nearby discovery" className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-teal-50 px-3 text-xs font-semibold text-teal-700 transition hover:bg-teal-100">
+    <div className="relative min-w-0 xl:w-[250px] 2xl:w-[290px]">
+      <div className="flex min-w-0 items-center gap-1">
+        <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label="Choose your city for nearby discovery" className="inline-flex h-10 min-w-0 w-full shrink items-center justify-start gap-2 rounded-full bg-teal-50 px-3 text-xs font-semibold text-teal-700 transition hover:bg-teal-100 xl:px-4 xl:text-sm">
           <MapPin aria-hidden="true" className="h-4 w-4" />
-          <span className="max-w-[92px] truncate">{activeLabel}</span>
+          <span className="min-w-0 flex-1 truncate text-left" title={activeLabel}>{activeLabel}</span>
         </button>
         {status !== "granted" ? (
           <button type="button" onClick={() => void requestLocation()} title="Use GPS location" aria-label="Use GPS location" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-light)]">
@@ -64,7 +64,7 @@ export function CityLocationSelector() {
         ) : null}
       </div>
       {open ? (
-        <div className="absolute right-0 top-[calc(100%+10px)] z-[80] w-[min(340px,calc(100vw-2rem))] rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-2xl">
+        <div className="absolute right-0 top-[calc(100%+10px)] z-[80] w-[min(380px,calc(100vw-2rem))] rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-2xl">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-[var(--color-text)]">Set your discovery location</p>
