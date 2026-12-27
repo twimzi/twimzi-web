@@ -147,7 +147,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
     for (const row of cityMatches) add(row.business_id);
     for (const row of stateMatches) add(row.business_id);
-    for (const row of nearby) if (row.distance_meters > LOCAL_PRIORITY_RADIUS_METERS) add(row.business_id);
+    // Do not promote distant GPS-mapped businesses above unranked listings.
+    // Once nearby, same-city, and same-state matches are ranked, all remaining
+    // businesses retain the original page/query order.
 
     setNearbyBusinessOrder(order);
     setNearbyBusinessDistance(distances);
