@@ -71,6 +71,7 @@ async function getCommunityStories(): Promise<CommunityStory[]> {
 
     return [{
       id: story.id,
+      businessId: story.business_id,
       caption: story.caption,
       imageUrl: `https://twimzi-media.twimziofficial.workers.dev/media/${story.media_object_path}`,
       businessName: story.business_name,
