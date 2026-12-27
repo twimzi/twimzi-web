@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type UserLocation = {
   latitude: number;
@@ -17,10 +18,19 @@ export type UserLocation = {
   capturedAt: number;
 };
 
+export type BusinessCoordinates = {
+  latitude: number;
+  longitude: number;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+};
+
 type LocationStatus = "loading" | "idle" | "granted" | "denied" | "unavailable" | "error";
 
 type LocationContextValue = {
   location: UserLocation | null;
+  businessCoordinates: Record<string, BusinessCoordinates>;
   status: LocationStatus;
   error: string | null;
   requestLocation: () => Promise<UserLocation | null>;
@@ -51,9 +61,41 @@ function readSessionLocation(): UserLocation | null {
 }
 
 export function LocationProvider({ children }: { children: ReactNode }) {
-  const [location, setLocation] = useState<UserLocation | null>(null);\n  const [businessCoordinates, setBusinessCoordinates] = useState<Record<string, BusinessCoordinates>>({});
+  const [location, setLocation] = useState<UserLocation | null>(null);
+  const [businessCoordinates, setBusinessCoordinates] = useState<Record<string, BusinessCoordinates>>({});
   const [status, setStatus] = useState<LocationStatus>("loading");
   const [error, setError] = useState<string | null>(null);
+
+  const loadBusinessCoordinates = useCallback(async () => {
+    const supabase = createSupabaseBrowserClient();
+    const { data, error: queryError } = await supabase.rpc("get_public_business_location_points");
+    if (queryError || !Array.isArray(data)) return;
+
+    const nextCoordinates: Record<string, BusinessCoordinates> = {};
+    for (const row of data as Array<{
+      business_id: string;
+      latitude: number | null;
+      longitude: number | null;
+      city: string | null;
+      state: string | null;
+      country: string | null;
+    }>) {
+      if (
+        row.business_id &&
+        typeof row.latitude === "number" &&
+        typeof row.longitude === "number"
+      ) {
+        nextCoordinates[row.business_id] = {
+          latitude: row.latitude,
+          longitude: row.longitude,
+          city: row.city,
+          state: row.state,
+          country: row.country,
+        };
+      }
+    }
+    setBusinessCoordinates(nextCoordinates);
+  }, []);
 
   const requestLocation = useCallback(() => {
     if (!("geolocation" in navigator)) {
@@ -75,10 +117,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           try {
             window.sessionStorage.setItem(SESSION_LOCATION_KEY, JSON.stringify(nextLocation));
           } catch {
-            // Location remains available in memory if browser storage is unavailable.
+            // Keep the location in memory if browser storage is unavailable.
           }
           setLocation(nextLocation);
           setStatus("granted");
+          void loadBusinessCoordinates();
           resolve(nextLocation);
         },
         (geoError) => {
@@ -101,13 +144,14 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         },
       );
     });
-  }, []);
+  }, [loadBusinessCoordinates]);
 
   useEffect(() => {
     const savedLocation = readSessionLocation();
     if (savedLocation) {
       setLocation(savedLocation);
       setStatus("granted");
+      void loadBusinessCoordinates();
     } else {
       setStatus("idle");
     }
@@ -124,8 +168,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       try {
         if ("permissions" in navigator) {
           const permission = await navigator.permissions.query({ name: "geolocation" });
-          if (cancelled || permission.state === "denied") {
-            if (permission.state === "denied") setStatus("denied");
+          if (cancelled) return;
+          if (permission.state === "denied") {
+            setStatus("denied");
             return;
           }
         }
@@ -133,7 +178,12 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         // Permissions API is optional; getCurrentPosition remains the source of truth.
       }
 
-      if (cancelled || window.sessionStorage.getItem(SESSION_ATTEMPT_KEY) === "1") return;
+      if (
+        cancelled ||
+        savedLocation ||
+        window.sessionStorage.getItem(SESSION_ATTEMPT_KEY) === "1"
+      ) return;
+
       timer = window.setTimeout(() => {
         if (cancelled) return;
         try {
@@ -150,11 +200,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [requestLocation]);
+  }, [loadBusinessCoordinates, requestLocation]);
 
   const value = useMemo(
-    () => ({ location, status, error, requestLocation }),
-    [location, status, error, requestLocation],
+    () => ({ location, businessCoordinates, status, error, requestLocation }),
+    [location, businessCoordinates, status, error, requestLocation],
   );
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
