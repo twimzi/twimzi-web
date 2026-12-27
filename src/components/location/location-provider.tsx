@@ -20,8 +20,12 @@ export type UserLocation = {
 
 type LocationStatus = "loading" | "idle" | "granted" | "denied" | "unavailable" | "error";
 
+export type ManualBusinessLocation = { city: string; state: string };
+
 type LocationContextValue = {
   location: UserLocation | null;
+  manualLocation: ManualBusinessLocation | null;
+  setManualLocation: (value: ManualBusinessLocation) => Promise<void>;
   nearbyBusinessOrder: Record<string, number>;
   nearbyBusinessDistance: Record<string, number>;
   status: LocationStatus;
@@ -32,6 +36,7 @@ type LocationContextValue = {
 const LocationContext = createContext<LocationContextValue | null>(null);
 const SESSION_LOCATION_KEY = "twimzi-user-location-v1";
 const SESSION_ATTEMPT_KEY = "twimzi-location-auto-attempted-v1";
+const SESSION_MANUAL_LOCATION_KEY = "twimzi-manual-location-v1";
 const AUTO_REQUEST_DELAY_MS = 10_000;
 
 function readSessionLocation(): UserLocation | null {
@@ -55,6 +60,7 @@ function readSessionLocation(): UserLocation | null {
 
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState<UserLocation | null>(null);
+  const [manualLocation, setManualLocationState] = useState<ManualBusinessLocation | null>(null);
   const [nearbyBusinessOrder, setNearbyBusinessOrder] = useState<Record<string, number>>({});
   const [nearbyBusinessDistance, setNearbyBusinessDistance] = useState<Record<string, number>>({});
   const [status, setStatus] = useState<LocationStatus>("loading");
@@ -90,6 +96,36 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setNearbyBusinessDistance(distances);
   }, []);
 
+
+  const setManualLocation = useCallback(async (value: ManualBusinessLocation) => {
+    const city = value.city.trim();
+    const state = value.state.trim();
+    if (!city || !state) return;
+    const supabase = createSupabaseBrowserClient();
+    const { data, error: locationError } = await supabase.rpc("get_public_business_locations");
+    if (locationError || !Array.isArray(data)) {
+      setError("We could not load businesses for that location. Please try again.");
+      return;
+    }
+    const rows = data as Array<{ business_id: string; city: string | null; state: string | null }>;
+    const normalized = (text: string) => text.trim().toLocaleLowerCase();
+    const exactCity = rows.filter((row) => normalized(row.city ?? "") === normalized(city) && normalized(row.state ?? "") === normalized(state));
+    const sameState = rows.filter((row) => normalized(row.state ?? "") === normalized(state) && !exactCity.some((match) => match.business_id === row.business_id));
+    const order: Record<string, number> = {};
+    let rank = 0;
+    for (const row of [...exactCity, ...sameState]) {
+      if (row.business_id && order[row.business_id] === undefined) order[row.business_id] = rank++;
+    }
+    setLocation(null);
+    setNearbyBusinessDistance({});
+    setNearbyBusinessOrder(order);
+    setManualLocationState({ city, state });
+    setStatus("idle");
+    setError(null);
+    try { window.sessionStorage.setItem(SESSION_MANUAL_LOCATION_KEY, JSON.stringify({ city, state })); } catch { /* Session preference remains in memory. */ }
+    try { window.sessionStorage.removeItem(SESSION_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
+  }, []);
+
   const requestLocation = useCallback(() => {
     if (!("geolocation" in navigator)) {
       setStatus("unavailable");
@@ -113,6 +149,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             // Keep the location in memory if browser storage is unavailable.
           }
           setLocation(nextLocation);
+          setManualLocationState(null);
+          try { window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
           setStatus("granted");
           void loadNearbyBusinessOrder(nextLocation);
           resolve(nextLocation);
@@ -137,11 +175,15 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const savedLocation = readSessionLocation();
+    let savedManualLocation: ManualBusinessLocation | null = null;
+    try { savedManualLocation = JSON.parse(window.sessionStorage.getItem(SESSION_MANUAL_LOCATION_KEY) ?? "null") as ManualBusinessLocation | null; } catch { savedManualLocation = null; }
     const restoreTimer = window.setTimeout(() => {
       if (savedLocation) {
         setLocation(savedLocation);
         setStatus("granted");
         void loadNearbyBusinessOrder(savedLocation);
+      } else if (savedManualLocation?.city && savedManualLocation?.state) {
+        void setManualLocation(savedManualLocation);
       } else {
         setStatus("idle");
       }
@@ -187,18 +229,20 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(restoreTimer);
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [loadNearbyBusinessOrder, requestLocation]);
+  }, [loadNearbyBusinessOrder, requestLocation, setManualLocation]);
 
   const value = useMemo(
     () => ({
       location,
+      manualLocation,
+      setManualLocation,
       nearbyBusinessOrder,
       nearbyBusinessDistance,
       status,
       error,
       requestLocation,
     }),
-    [location, nearbyBusinessOrder, nearbyBusinessDistance, status, error, requestLocation],
+    [location, manualLocation, setManualLocation, nearbyBusinessOrder, nearbyBusinessDistance, status, error, requestLocation],
   );
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
