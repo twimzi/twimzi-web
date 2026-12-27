@@ -7,6 +7,7 @@ import { BusinessCta } from "@/components/home/business-cta";
 import { AndroidAppSection } from "@/components/home/android-app-section";
 import { HomePreviewHero } from "@/components/home/home-preview-hero";
 import CommunityStories, { type CommunityStory } from "@/components/community/community-stories";
+import { getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 export const metadata: Metadata = {
   title: "Global B2B & Local-Business Discovery Platform | Twimzi",
@@ -89,19 +90,26 @@ async function getPreviewStories(): Promise<CommunityStory[]> {
 
 export default async function HomePage() {
   const supabase = await createSupabaseServerClient();
-  const [
-    { data: businessData },
-    { data: categoryData, error: categoryError },
-    { data: locationData, error: locationError },
-    stories,
-  ] = await Promise.all([
-    supabase.rpc("get_public_businesses", { p_search: null, p_limit: 50, p_offset: 0 }),
+  const [businessRows, { data: categoryData, error: categoryError }, { data: locationData }, stories, locationPriority] = await Promise.all([
+    (async () => {
+      const rows: Business[] = [];
+      for (let offset = 0; offset < 1000; offset += 100) {
+        const { data, error } = await supabase.rpc("get_public_businesses", {
+          p_search: null, p_limit: 100, p_offset: offset,
+        });
+        if (error || !Array.isArray(data)) break;
+        rows.push(...(data as Business[]));
+        if (data.length < 100) break;
+      }
+      return rows;
+    })(),
     supabase.rpc("get_public_categories"),
     supabase.rpc("get_public_business_locations"),
     getPreviewStories(),
+    getServerLocationPriority(supabase),
   ]);
 
-  const businesses = (businessData ?? []) as Business[];
+  const businesses = sortBusinessesByLocation(businessRows, locationPriority);
   const categories = (categoryData ?? []) as Category[];
   const locationCounts = new Map<string, { city: string; state: string; count: number }>();
   for (const item of (locationData ?? []) as Array<{ city: string; state: string }>) {
