@@ -9,6 +9,7 @@ import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { StructuredData } from "@/components/seo/structured-data";
 import { WebMcpRegistration } from "@/components/seo/webmcp-registration";
 import { PushNotificationPrompt } from "@/components/notifications/push-notification-prompt";
+import { LocationProvider } from "@/components/location/location-provider";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -157,6 +158,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={poppins.variable} suppressHydrationWarning>
+        <LocationProvider>
         <StructuredData data={organizationSchema} />
         <StructuredData data={websiteSchema} />
         <WebMcpRegistration />
@@ -172,6 +174,7 @@ export default function RootLayout({
         <GoogleAnalytics />
         <div id="main-content">{children}</div>
         <Footer />
+        </LocationProvider>
       </body>
     </html>
   );
