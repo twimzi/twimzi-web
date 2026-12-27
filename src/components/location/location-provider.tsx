@@ -149,7 +149,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
     if (!("geolocation" in navigator)) {
       window.clearTimeout(restoreTimer);
-      setStatus("unavailable");
+      window.setTimeout(() => setStatus("unavailable"), 0);
       return;
     }
 
