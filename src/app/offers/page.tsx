@@ -11,6 +11,7 @@ import {
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
+import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 
 export const metadata: Metadata = {
   title: "Business Offers, Deals & Promotions | Twimzi",
@@ -535,14 +536,19 @@ export default async function OffersPage({
                 ) : null}
               </div>
             ) : (
-              <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {offers.map((offer) => (
-                  <OfferCard
-                    key={offer.id}
-                    offer={offer}
-                    business={businessesById.get(offer.business_id)}
-                  />
-                ))}
+              <div className="mt-8">
+                <NearbySortedGrid
+                  className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  businessIds={offers.map((offer) => offer.business_id)}
+                >
+                  {offers.map((offer) => (
+                    <OfferCard
+                      key={offer.id}
+                      offer={offer}
+                      business={businessesById.get(offer.business_id)}
+                    />
+                  ))}
+                </NearbySortedGrid>
               </div>
             )}
           </>
