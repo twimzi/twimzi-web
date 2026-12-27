@@ -22,6 +22,7 @@ import {
 import { Container } from "@/components/ui/container";
 import { GlobalNetworkGlobe } from "@/components/home/global-network-globe";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 
 export const metadata: Metadata = {
   title: "Explore Local Businesses, Products & Services | Twimzi",
@@ -366,7 +367,10 @@ export default async function Explore({
                 </Link>
               </div>
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <NearbySortedGrid
+                className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                businessIds={businesses.map((business) => business.id)}
+              >
                 {businesses.map((business) => {
                   const location = getBusinessLocation(business);
 
@@ -419,7 +423,7 @@ export default async function Explore({
                     </Link>
                   );
                 })}
-              </div>
+              </NearbySortedGrid>
             )}
           </section>
         ) : null}
