@@ -14,12 +14,11 @@ import {
   LayoutDashboard,
   ShieldCheck,
   LogOut,
-  MapPin,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { useTwimziLocation } from "@/components/location/location-provider";
+import { CityLocationSelector } from "@/components/location/city-location-selector";
 
 const mainNavigation = [
   { label: "Home", href: "/" },
@@ -39,19 +38,7 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
-  const { status: locationStatus, requestLocation } = useTwimziLocation();
-  const locationAction = (
-    <button
-      type="button"
-      onClick={() => void requestLocation()}
-      aria-label={locationStatus === "granted" ? "Location enabled" : "Use my location"}
-      title={locationStatus === "granted" ? "Location enabled" : "Use my location"}
-      className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${locationStatus === "granted" ? "bg-teal-50 text-teal-700" : "text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"}`}
-    >
-      <MapPin aria-hidden="true" className="h-4 w-4" />
-      <span>{locationStatus === "granted" ? "Nearby on" : "Near me"}</span>
-    </button>
-  );
+  const locationAction = <CityLocationSelector />;
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isBusinessOwner, setIsBusinessOwner] = useState(false);
