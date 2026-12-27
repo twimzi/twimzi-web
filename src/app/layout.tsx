@@ -159,21 +159,22 @@ export default function RootLayout({
     <html lang="en">
       <body className={poppins.variable} suppressHydrationWarning>
         <LocationProvider>
-        <StructuredData data={organizationSchema} />
-        <StructuredData data={websiteSchema} />
-        <WebMcpRegistration />
-        <PushNotificationPrompt />
-        <a
-          href="#main-content"
-          className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-white px-4 py-3 font-semibold text-slate-950 shadow-lg focus:not-sr-only"
-        >
-          Skip to main content
-        </a>
-        <Header />
-        <AnalyticsTracker />
-        <GoogleAnalytics />
-        <div id="main-content">{children}</div>
-        <Footer />
+          <StructuredData data={organizationSchema} />
+          <StructuredData data={websiteSchema} />
+          <WebMcpRegistration />
+          <PushNotificationPrompt />
+          <a
+            href="#main-content"
+            className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-white px-4 py-3 font-semibold text-slate-950 shadow-lg focus:not-sr-only"
+          >
+            Skip to main content
+          </a>
+          <Header />
+          <AnalyticsTracker />
+          <GoogleAnalytics />
+          <div id="main-content">{children}</div>
+          <Footer />
+
         </LocationProvider>
       </body>
     </html>
