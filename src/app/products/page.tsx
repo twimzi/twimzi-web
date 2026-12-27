@@ -214,14 +214,6 @@ export default async function ProductsPage({
 
   const products = (data ?? []) as Product[];
 
-  const featuredProducts = products.filter(
-    (product) => product.is_featured === true,
-  );
-
-  const regularProducts = products.filter(
-    (product) => product.is_featured !== true,
-  );
-
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-[var(--color-background)]">
       <section className="twimzi-directory-hero border-b border-[var(--color-border)] bg-white">
