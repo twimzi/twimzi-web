@@ -8,6 +8,7 @@ import { useTwimziLocation } from "@/components/location/location-provider";
 
 export type CommunityStory = {
   id: string;
+  businessId: string;
   caption: string | null;
   imageUrl: string;
   businessName: string;
@@ -41,7 +42,8 @@ export default function CommunityStories({ stories }: Props) {
   const [activeGroup, setActiveGroup] = useState<BusinessStoryGroup | null>(null);
   const [ownedStoryIds, setOwnedStoryIds] = useState<Set<string>>(new Set());
   const [storyActionBusy, setStoryActionBusy] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);\n  const { nearbyBusinessOrder, status: locationStatus } = useTwimziLocation();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const { nearbyBusinessOrder, status: locationStatus } = useTwimziLocation();
 
   const groups = stories.reduce<BusinessStoryGroup[]>((result, story) => {
     const key = story.businessUrl || story.businessName;
