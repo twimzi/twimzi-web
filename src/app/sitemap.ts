@@ -414,7 +414,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const cityCategoryPages: MetadataRoute.Sitemap = [...cityCategoryCounts.values()]
-     .filter((item) => item.businessIds.size >= 5)
+    .filter((item) => item.businessIds.size >= 5)
     .map((item) => ({
       url: `${siteConfig.url}/city/${encodeURIComponent(item.city)}/${encodeURIComponent(item.category)}`,
       changeFrequency: "weekly",
