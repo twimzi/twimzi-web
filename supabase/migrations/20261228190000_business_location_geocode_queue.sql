@@ -17,6 +17,36 @@ set location_coordinate_source = coalesce(location_coordinate_source, 'legacy'),
 where latitude is not null and longitude is not null
   and (location_coordinate_source is null or location_coordinate_accuracy is null);
 
+create or replace function public.invalidate_stale_photon_branch_coordinates()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public, pg_temp
+as $
+begin
+  if old.location_coordinate_source = 'photon' and (
+    old.address_line_1 is distinct from new.address_line_1 or
+    old.address_line_2 is distinct from new.address_line_2 or
+    old.landmark is distinct from new.landmark or
+    old.city is distinct from new.city or
+    old.state is distinct from new.state or
+    old.country is distinct from new.country or
+    old.postal_code is distinct from new.postal_code
+  ) then
+    new.latitude := null;
+    new.longitude := null;
+    new.location_coordinate_source := null;
+    new.location_coordinate_accuracy := null;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists trg_invalidate_stale_photon_branch_coordinates on public.business_branches;
+create trigger trg_invalidate_stale_photon_branch_coordinates
+before update of address_line_1,address_line_2,landmark,city,state,country,postal_code
+on public.business_branches
+for each row execute function public.invalidate_stale_photon_branch_coordinates();
+
 create or replace function public.set_branch_coordinate_provenance()
 returns trigger
 language plpgsql
@@ -132,6 +162,7 @@ as $$
   select claimed.id, claimed.branch_id, claimed.attempts from claimed;
 $$;
 
+revoke all on function public.invalidate_stale_photon_branch_coordinates() from public, anon, authenticated;
 revoke all on function public.set_branch_coordinate_provenance() from public, anon, authenticated;
 revoke all on function public.enqueue_business_branch_geocode() from public, anon, authenticated;
 revoke all on function public.claim_business_location_geocode_jobs(integer) from public, anon, authenticated;
