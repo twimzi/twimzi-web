@@ -58,7 +58,7 @@ export function CityLocationSelector() {
   const uniqueSuggestions = useMemo(() => {
     const seen = new Set<string>();
     return suggestions.filter((item) => {
-      const normalize = (value: string | undefined) => (value ?? "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").trim().toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ");
+      const normalize = (value: string | undefined) => (value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ");
       const countryKey = normalize(item.countryCode) || normalize(item.country);
       const key = item.level === "country" ? `country|${countryKey}` : item.level === "state" ? `state|${normalize(item.state)}|${countryKey}` : `city|${normalize(item.city)}|${normalize(item.state)}|${countryKey}`;
       if (seen.has(key)) return false;
