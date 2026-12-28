@@ -140,7 +140,7 @@ BEGIN
   END IF;
   IF nullif(btrim(p_name),'') IS NULL THEN RAISE EXCEPTION 'Name is required'; END IF;
   IF coalesce(p_sort_order,0) < 0 THEN RAISE EXCEPTION 'Sort order cannot be negative'; END IF;
-  v_slug := nullif(lower(regexp_replace(unaccent(coalesce(nullif(btrim(p_slug),''),p_name)), '[^a-zA-Z0-9]+', '-', 'g')),'');
+  v_slug := nullif(lower(regexp_replace(coalesce(nullif(btrim(p_slug),''),p_name), '[^a-zA-Z0-9]+', '-', 'g')),'');
   v_slug := trim(both '-' from v_slug);
 
   IF p_type='business_type' THEN
