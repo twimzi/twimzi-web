@@ -324,11 +324,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             }
             const enrichedLocation: UserLocation = { ...nextLocation, ...place };
             try {
-              window.sessionStorage.setItem(SESSION_LOCATION_KEY, JSON.stringify(enrichedLocation));
-            } catch {
-              // Keep the location in memory if browser storage is unavailable.
-            }
-            try {
               const preferenceResponse = await fetch("/api/location/preference", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -343,6 +338,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
                 cache: "no-store",
               });
               if (!preferenceResponse.ok) throw new Error("GPS preference could not be saved.");
+              try {
+                window.sessionStorage.setItem(SESSION_LOCATION_KEY, JSON.stringify(enrichedLocation));
+              } catch {
+                // Keep the location in memory if browser storage is unavailable.
+              }
               setLocation(enrichedLocation);
               setLocationName(place.displayName || "Current GPS location");
               setManualLocationState(null);
