@@ -42,14 +42,20 @@ export async function proxy(request: NextRequest) {
   }
 
   const protectedPath = isProtectedPath(request.nextUrl.pathname);
-  const response = NextResponse.next({ request });
 
-  // Public discovery defaults to the visitor country supplied by a trusted edge.
-  // Keep an explicit GPS/manual/worldwide preference until the visitor clears it.
+  // Set the request cookie as well as the response cookie so server components
+  // see the country on the very first page render (not only the next request).
+  let defaultLocationCookie: string | null = null;
   if (!request.cookies.has("twimzi-discovery-location")) {
     const ipLocation = resolveIpDiscoveryLocation(request.headers);
     const defaultLocation = ipLocation ?? { countryCode: "ZZ", source: "ip", approximate: true };
-    response.cookies.set("twimzi-discovery-location", JSON.stringify(defaultLocation), {
+    defaultLocationCookie = JSON.stringify(defaultLocation);
+    request.cookies.set("twimzi-discovery-location", defaultLocationCookie);
+  }
+
+  const response = NextResponse.next({ request });
+  if (defaultLocationCookie) {
+    response.cookies.set("twimzi-discovery-location", defaultLocationCookie, {
       httpOnly: true, secure: request.nextUrl.protocol === "https:", sameSite: "lax", path: "/", maxAge: 60 * 60 * 12,
     });
   }
