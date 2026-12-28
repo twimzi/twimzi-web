@@ -119,7 +119,7 @@ export function CityLocationSelector() {
   };
 
   return (
-    <div className="relative min-w-0 w-full md:w-[148px] xl:w-[156px] 2xl:w-[176px] shrink-0">
+    <div className="relative min-w-0 w-full xl:w-[148px] 2xl:w-[176px] shrink-0">
       <div className="flex min-w-0 items-center gap-1">
         <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label="Choose your discovery location" className="inline-flex min-h-11 min-w-0 w-full shrink items-center justify-start gap-2 rounded-full border border-teal-100/80 bg-white/90 px-3 text-xs font-semibold text-teal-800 shadow-[0_1px_3px_rgba(15,118,110,0.08)] backdrop-blur transition hover:border-teal-200 hover:bg-teal-50 sm:text-sm">
           <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-teal-600" />
@@ -132,7 +132,7 @@ export function CityLocationSelector() {
         ) : null}
       </div>
       {open ? (
-        <div className="fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+76px)] z-[100] mx-auto w-auto max-w-[420px] max-h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_12px_36px_rgba(15,23,42,0.20)] md:absolute md:left-auto md:right-0 md:top-[calc(100%+10px)] md:max-h-[min(72vh,560px)] md:w-[min(380px,calc(100vw-2rem))]">
+        <div className="fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+76px)] z-[100] mx-auto w-auto max-w-[420px] max-h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_12px_36px_rgba(15,23,42,0.20)] xl:absolute xl:left-auto xl:right-0 xl:top-[calc(100%+10px)] xl:max-h-[min(72vh,560px)] xl:w-[min(380px,calc(100vw-2rem))]">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-[var(--color-text)]">Set your discovery location</p>
