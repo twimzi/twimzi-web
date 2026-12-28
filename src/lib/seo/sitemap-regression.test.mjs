@@ -7,24 +7,24 @@ const read = (path) => readFileSync(path, "utf8");
 test("XML sitemap paginates every public content collection", () => {
   const sitemap = read("src/app/sitemap.ts");
   for (const offset of ["newsOffset", "blogOffset", "offerOffset"]) {
-    assert.match(sitemap, new RegExp(`range\\\\(${offset},`));
+    assert.ok(sitemap.includes(`.range(${offset},`));
   }
-  assert.match(sitemap, /get_public_businesses_with_location/);
-  assert.match(sitemap, /businessIds\\.add\\(item\\.id\\)/);
-  assert.match(sitemap, /listingIds\\.size/);
+  assert.ok(sitemap.includes("get_public_businesses_with_location"));
+  assert.ok(sitemap.includes("businessIds.add(item.id)"));
+  assert.ok(sitemap.includes("listingIds.size"));
 });
 
 test("XML sitemap validates canonical host and deduplicates URLs", () => {
   const sitemap = read("src/app/sitemap.ts");
-  assert.match(sitemap, /new Map<string, MetadataRoute\\.Sitemap\\[number\\]>/);
-  assert.match(sitemap, /canonicalUrl\\.origin !== siteConfig\\.url/);
-  assert.match(sitemap, /uniqueEntries\\.set\\(canonicalUrl\\.toString\\(\\)/);
+  assert.ok(sitemap.includes("new Map<string, MetadataRoute.Sitemap[number]>"));
+  assert.ok(sitemap.includes("canonicalUrl.origin !== siteConfig.url"));
+  assert.ok(sitemap.includes("uniqueEntries.set(canonicalUrl.toString()"));
 });
 
 test("HTML sitemap includes the public business registration landing page", () => {
   const htmlSitemap = read("src/app/sitemap/page.tsx");
-  assert.doesNotMatch(htmlSitemap, /path !== "\\/add-business"/);
-  assert.match(read("src/app/sitemap.ts"), /"\\/add-business"/);
+  assert.ok(!htmlSitemap.includes('path !== "/add-business"'));
+  assert.ok(read("src/app/sitemap.ts").includes('"/add-business"'));
 });
 
 test("key public routes define both Open Graph and Twitter images", () => {
@@ -60,17 +60,17 @@ test("key public routes define both Open Graph and Twitter images", () => {
 
 test("non-www host permanently redirects to the canonical www host", () => {
   const config = read("next.config.ts");
-  assert.match(config, /source: "\\/:path\\*"/);
-  assert.match(config, /type: "host", value: "twimzi\\.com"/);
-  assert.match(config, /destination: "https:\\/\\/www\\.twimzi\\.com\\/:path\\*"/);
-  assert.match(config, /permanent: true/);
+  assert.ok(config.includes('source: "/:path*"'));
+  assert.ok(config.includes('type: "host", value: "twimzi.com"'));
+  assert.ok(config.includes('destination: "https://www.twimzi.com/:path*"'));
+  assert.ok(config.includes("permanent: true"));
 });
 
-test("AI discovery files identify Twimzi as global and avoid stale inventory counts", () => {
+test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
-  assert.match(llms, /As of 29 December 2026, the live public-directory API returned 319 approved public business profiles/);
-  assert.match(llms, /64 published blog articles and 50 published business-news stories/);
-  assert.match(ai, /global B2B and local-business discovery platform/);
-  assert.doesNotMatch(ai, /Twimzi is an Indian business discovery and marketplace platform/);
+  assert.ok(llms.includes("As of 29 December 2026, the live public-directory API returned 319 approved public business profiles"));
+  assert.ok(llms.includes("64 published blog articles and 50 published business-news stories"));
+  assert.ok(ai.includes("global B2B and local-business discovery platform"));
+  assert.ok(!ai.includes("Twimzi is an Indian business discovery and marketplace platform"));
 });
