@@ -69,7 +69,7 @@ export function matchesDiscoveryCountry(row, location) {
   const country = clean(location?.country).toLocaleLowerCase();
   const rowCode = clean(row?.country_code).toUpperCase();
   const rowCountry = clean(row?.country).toLocaleLowerCase();
-  if (isValidDiscoveryCountryCode(code)) return rowCode === code || (!rowCode && Boolean(country) && rowCountry === country);
+  if (isValidDiscoveryCountryCode(code)) return rowCode === code || (!isValidDiscoveryCountryCode(rowCode) && Boolean(country) && rowCountry === country);
   return Boolean(country) && rowCountry === country;
 }
 
