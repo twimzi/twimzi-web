@@ -20,7 +20,7 @@ export function resolveIpDiscoveryLocation(headers, options = {}) {
     ? clean(headers.get("x-vercel-ip-country"), 2).toUpperCase()
     : "";
   const countryCode = isCloudflare ? cfCountry : vercelCountry;
-  if (!/^[A-Z]{2}$/.test(countryCode) || countryCode === "XX" || countryCode === "T1") {
+  if (!/^[A-Z]{2}$/.test(countryCode) || ["ZZ", "XX", "T1", "A1", "A2", "O1", "EU", "AP"].includes(countryCode)) {
     return null;
   }
 
@@ -38,6 +38,25 @@ export function resolveIpDiscoveryLocation(headers, options = {}) {
     source: "ip",
     approximate: true,
   };
+}
+
+export function getDiscoveryLocalityTier(businessCity, businessState, visitorCity, visitorState) {
+  const businessCityKey = clean(businessCity).toLocaleLowerCase();
+  const businessStateKey = clean(businessState).toLocaleLowerCase();
+  const visitorCityKey = clean(visitorCity).toLocaleLowerCase();
+  const visitorStateKey = clean(visitorState).toLocaleLowerCase();
+  if (visitorCityKey && businessCityKey === visitorCityKey && (!visitorStateKey || businessStateKey === visitorStateKey)) return 0;
+  if (visitorStateKey && businessStateKey === visitorStateKey) return 1;
+  return 2;
+}
+
+export function compareDiscoveryCandidates(a, b) {
+  if (a.tier !== b.tier) return a.tier - b.tier;
+  const aHasDistance = Number.isFinite(a.distance);
+  const bHasDistance = Number.isFinite(b.distance);
+  if (aHasDistance && bHasDistance && a.distance !== b.distance) return a.distance - b.distance;
+  if (aHasDistance !== bHasDistance) return aHasDistance ? -1 : 1;
+  return String(a.id).localeCompare(String(b.id));
 }
 
 export function matchesDiscoveryCountry(row, location) {
