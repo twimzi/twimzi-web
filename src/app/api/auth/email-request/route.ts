@@ -58,8 +58,12 @@ export async function POST(request: NextRequest) {
   if (purpose !== "signup" && purpose !== "login" && purpose !== "password_reset" && purpose !== "password_signup") {
     return json({ error: "Invalid email request." }, 400);
   }
-  if ((purpose === "signup" || purpose === "password_signup") && (body.termsAccepted !== true ||
+  if (purpose === "signup" && (body.termsAccepted !== true ||
       typeof body.termsVersion !== "string" || !/^[A-Za-z0-9._-]{1,64}$/.test(body.termsVersion))) {
+    return json({ error: "Please accept the current Terms & Conditions and Privacy Policy first." }, 400);
+  }
+
+  if (purpose === "password_signup" && body.termsAccepted !== true) {
     return json({ error: "Please accept the current Terms & Conditions and Privacy Policy first." }, 400);
   }
 
@@ -151,9 +155,7 @@ export async function POST(request: NextRequest) {
         data: {
           full_name: (body.fullName as string).trim(),
           twimzi_terms_accepted: true,
-          twimzi_terms_version: body.termsVersion,
           twimzi_terms_accepted_at: new Date().toISOString(),
-          twimzi_privacy_policy_version: body.termsVersion,
         },
         emailRedirectTo: getAuthRedirect(request, getSafeNextPath(body.nextPath)),
       },
