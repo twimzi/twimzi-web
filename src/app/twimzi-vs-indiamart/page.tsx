@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl, DEFAULT_SOCIAL_IMAGE_URL } from "@/lib/seo/social-metadata.mjs";
 import { ComparisonPage } from "@/components/seo/comparison-page";
 
 export const metadata: Metadata = {
   title: "Twimzi vs IndiaMART | Business Platform Comparison",
   description: "Compare Twimzi and IndiaMART by business use case, local discovery, B2B supplier search and contact options. Check current platform terms before choosing.",
   alternates: { canonical: "/twimzi-vs-indiamart" },
-  openGraph: { type: "website", url: "/twimzi-vs-indiamart", title: "Twimzi vs IndiaMART | Business Platform Comparison", description: "Compare Twimzi and IndiaMART by business use case, local discovery, B2B supplier search and contact options. Check current platform terms before choosing." },
-  twitter: { card: "summary_large_image", title: "Twimzi vs IndiaMART | Business Platform Comparison", description: "A practical comparison of Twimzi and IndiaMART for local businesses and B2B buyers." },
+  openGraph: { type: "website", url: "/twimzi-vs-indiamart", title: "Twimzi vs IndiaMART | Business Platform Comparison", description: "Compare Twimzi and IndiaMART by business use case, local discovery, B2B supplier search and contact options. Check current platform terms before choosing.", images: getSocialImageMetadata() },
+  twitter: { card: "summary_large_image", title: "Twimzi vs IndiaMART | Business Platform Comparison", description: "A practical comparison of Twimzi and IndiaMART for local businesses and B2B buyers.", images: [getSocialImageUrl()] },
 };
 
 const rows = [
