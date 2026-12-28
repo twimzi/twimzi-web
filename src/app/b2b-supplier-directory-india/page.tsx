@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl, DEFAULT_SOCIAL_IMAGE_URL } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { ArrowRight, Building2, CheckCircle2, MapPin, PackageSearch, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
     url: pageUrl,
     title: "B2B Supplier Directory India | Twimzi",
     description: "Discover Indian manufacturers, wholesalers, distributors and suppliers on Twimzi. Explore business profiles, products and services, then contact businesses directly.",
+    images: [getSocialImageUrl()],
   },
   twitter: {
     card: "summary_large_image",
