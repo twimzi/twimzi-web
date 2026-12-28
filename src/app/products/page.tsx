@@ -211,7 +211,7 @@ export default async function ProductsPage({
     getServerAllowedBusinessIds(supabase),
     (async () => {
       const rows: Product[] = [];
-      let firstError: typeof import("@supabase/supabase-js").PostgrestError | null = null;
+      let firstError: { message: string } | null = null;
       for (let offset = 0; ; offset += 100) {
         const { data, error } = await supabase.rpc("get_public_products", {
           p_search: search || null,
