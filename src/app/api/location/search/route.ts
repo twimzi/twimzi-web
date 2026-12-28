@@ -50,6 +50,9 @@ export async function GET(request: NextRequest) {
       const label = level === "country" ? country
         : level === "state" ? [selectedState, country].filter(Boolean).join(", ")
         : [selectedCity, state, country].filter(Boolean).join(", ");
+      const coordinates = feature.geometry?.coordinates;
+      const longitude = coordinates?.[0];
+      const latitude = coordinates?.[1];
       return [{
         id: [level, selectedCity, selectedState, country, countryCode].join("|").toLowerCase(),
         label,
@@ -58,6 +61,7 @@ export async function GET(request: NextRequest) {
         state: selectedState,
         country,
         countryCode,
+        ...(Number.isFinite(latitude) && Number.isFinite(longitude) ? { latitude, longitude } : {}),
       }];
     });
 

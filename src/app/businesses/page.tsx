@@ -425,10 +425,13 @@ export default async function BusinessesPage({
   const normalizeLocation = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
   const selectedCountry = normalizeLocation(discoveryLocation?.country);
   const selectedCountryCode = normalizeLocation(discoveryLocation?.countryCode);
-  const allowedBusinessIds = selectedCountry || selectedCountryCode
-    ? new Set(publicLocations.filter((item) => selectedCountryCode
-      ? normalizeLocation(item.country_code) === selectedCountryCode
-      : normalizeLocation(item.country) === selectedCountry).map((item) => item.business_id))
+  const hasLocationPreference = discoveryLocation !== null;
+  const allowedBusinessIds = hasLocationPreference
+    ? selectedCountry || selectedCountryCode
+      ? new Set(publicLocations.filter((item) => selectedCountryCode
+        ? normalizeLocation(item.country_code) === selectedCountryCode || (!item.country_code && Boolean(selectedCountry) && normalizeLocation(item.country) === selectedCountry)
+        : Boolean(selectedCountry) && normalizeLocation(item.country) === selectedCountry).map((item) => item.business_id))
+      : new Set<string>()
     : null;
   const countryFiltered = allowedBusinessIds
     ? ((businessesResult.data ?? []) as Business[]).filter((business) => allowedBusinessIds.has(business.id))
@@ -436,6 +439,11 @@ export default async function BusinessesPage({
   const locationByBusinessId = new Map<string, { city: string | null; state: string | null; country: string | null }>();
   for (const item of publicLocations) {
     if (allowedBusinessIds && !allowedBusinessIds.has(item.business_id)) continue;
+    if (hasLocationPreference && selectedCountryCode &&
+      normalizeLocation(item.country_code) !== selectedCountryCode &&
+      !( !item.country_code && selectedCountry && normalizeLocation(item.country) === selectedCountry)) continue;
+    if (hasLocationPreference && !selectedCountryCode &&
+      normalizeLocation(item.country) !== selectedCountry) continue;
     if (!locationByBusinessId.has(item.business_id)) locationByBusinessId.set(item.business_id, item);
   }
   const businessesWithLocation = countryFiltered.map((business) => {
@@ -757,7 +765,9 @@ export default async function BusinessesPage({
               </h3>
 
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--color-text-muted)]">
-                Try a different search or choose another category.
+                {hasLocationPreference
+                  ? "No public businesses are available for the selected country or its country could not be verified. We will not substitute businesses from other countries."
+                  : "Try a different search or choose another category."}
               </p>
 
               <Link

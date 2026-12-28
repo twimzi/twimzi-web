@@ -114,10 +114,13 @@ export default async function HomePage() {
   const normalizeLocation = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
   const selectedCountry = normalizeLocation(discoveryLocation?.country);
   const selectedCountryCode = normalizeLocation(discoveryLocation?.countryCode);
-  const allowedBusinessIds = selectedCountry || selectedCountryCode
-    ? new Set(locationRows.filter((item) => selectedCountryCode
-      ? normalizeLocation(item.country_code) === selectedCountryCode
-      : normalizeLocation(item.country) === selectedCountry).map((item) => item.business_id))
+  const hasLocationPreference = discoveryLocation !== null;
+  const allowedBusinessIds = hasLocationPreference
+    ? selectedCountry || selectedCountryCode
+      ? new Set(locationRows.filter((item) => selectedCountryCode
+        ? normalizeLocation(item.country_code) === selectedCountryCode || (!item.country_code && Boolean(selectedCountry) && normalizeLocation(item.country) === selectedCountry)
+        : Boolean(selectedCountry) && normalizeLocation(item.country) === selectedCountry).map((item) => item.business_id))
+      : new Set<string>()
     : null;
   const stories = await getPreviewStories(allowedBusinessIds);
   const countryFilteredRows = allowedBusinessIds ? businessRows.filter((business) => allowedBusinessIds.has(business.id)) : businessRows;
@@ -127,6 +130,11 @@ export default async function HomePage() {
   for (const item of locationRows) {
     if (!item.city?.trim() || !item.state?.trim() || !item.country?.trim()) continue;
     if (allowedBusinessIds && !allowedBusinessIds.has(item.business_id)) continue;
+    if (hasLocationPreference && selectedCountryCode &&
+      normalizeLocation(item.country_code) !== selectedCountryCode &&
+      !( !item.country_code && selectedCountry && normalizeLocation(item.country) === selectedCountry)) continue;
+    if (hasLocationPreference && !selectedCountryCode &&
+      normalizeLocation(item.country) !== selectedCountry) continue;
     const key = `${item.city.trim().toLowerCase()}|${item.state.trim().toLowerCase()}|${item.country.trim().toLowerCase()}`;
     const existing = locationCounts.get(key);
     if (existing) existing.count += 1;
@@ -157,6 +165,11 @@ export default async function HomePage() {
       <HomePreviewHero />
       <BusinessCta />
       <CategorySection categories={categories} locations={publicLocations} error={Boolean(categoryError)} />
+      {hasLocationPreference && allowedBusinessIds?.size === 0 ? (
+        <p role="status" className="mx-auto max-w-7xl px-4 py-5 text-sm text-[var(--color-text-muted)] sm:px-6 lg:px-8">
+          No public businesses can currently be shown for this country. Twimzi will not fill local discovery with businesses from other countries.
+        </p>
+      ) : null}
       <BusinessSections featured={featured} latest={latest} />
       <section className="bg-[#F7FAFA] py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
