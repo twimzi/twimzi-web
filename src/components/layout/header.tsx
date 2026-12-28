@@ -140,7 +140,7 @@ export function Header() {
       onClick={closeMenus}
       aria-label="Messages"
       title="Messages"
-      className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition ${pathname === "/messages" || pathname.startsWith("/messages/") ? activeClass : idleClass}`}
+      className={`relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition ${pathname === "/messages" || pathname.startsWith("/messages/") ? activeClass : idleClass}`}
     >
       <MessageCircle aria-hidden="true" className="h-[19px] w-[19px]" strokeWidth={1.9} />
     </Link>
@@ -290,11 +290,10 @@ export function Header() {
         </div>
 
         <div className="ml-auto flex min-w-0 shrink-0 items-center gap-0.5 xl:hidden">
-          {locationAction}
           {messagesAction}
           {!isSessionLoading && (isAuthenticated ? (
             <>
-              <Link href={accountActionHref} onClick={closeMenus} aria-label={accountActionLabel} title={accountActionLabel} className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-2 text-[11px] font-bold text-white">
+              <Link href={accountActionHref} onClick={closeMenus} aria-label={accountActionLabel} title={accountActionLabel} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-2 text-xs font-bold text-white">
                 {isBusinessOwner ? "Manage" : "List"}
               </Link>
               <div className="[&>button]:h-9 [&>button]:w-9 [&>button]:justify-center [&>button]:gap-0 [&>button]:px-0 [&>button>svg:last-child]:hidden">
@@ -303,7 +302,7 @@ export function Header() {
             </>
           ) : (
             <>
-              <Link href="/login" onClick={closeMenus} className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-white px-2 text-[11px] font-semibold text-[var(--color-text)]">Log in</Link>
+              <Link href="/login" onClick={closeMenus} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-white px-2 text-xs font-semibold text-[var(--color-text)]">Log in</Link>
               <Link href="/add-business" onClick={closeMenus} className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-2 text-[11px] font-bold text-white">Register</Link>
             </>
           ))}
@@ -312,11 +311,15 @@ export function Header() {
             onClick={() => setIsMobileMenuOpen((open) => !open)}
             aria-label={isMobileMenuOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={isMobileMenuOpen}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"
           >
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
+      </div>
+
+      <div className="header-location-row px-4 pb-3 xl:hidden">
+        <div className="mx-auto w-full max-w-[1600px]">{locationAction}</div>
       </div>
 
       {isMobileMenuOpen && (
