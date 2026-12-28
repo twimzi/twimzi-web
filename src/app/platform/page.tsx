@@ -35,7 +35,8 @@ export const metadata: Metadata = {
     description: "Explore Twimzi: create a business profile, showcase products and services, discover businesses and suppliers worldwide, and share business updates and offers.",
     url: "/platform",
     type: "website",
-  , images: getSocialImageMetadata()},
+    images: getSocialImageMetadata(),
+  },
   twitter: { card: "summary_large_image", title: "Twimzi Platform | Global Digital Business Ecosystem", description: "Explore Twimzi: create a business profile, showcase products and services, discover businesses and suppliers worldwide, and share business updates and offers." , images: [getSocialImageUrl()]},
 };
 
