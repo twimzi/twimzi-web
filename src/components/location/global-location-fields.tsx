@@ -16,11 +16,12 @@ type Props = {
   onCountryChange: (value: string) => void;
   onCountryCodeChange: (value: string) => void;
   onCitySelect: (value: { geonameId: number; admin1Id: string | null } | null) => void;
+  onAdmin1Select: (value: string | null) => void;
 };
 
 const fieldClass = "min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10";
 
-export function GlobalLocationFields({ city, state, country, onCityChange, onStateChange, onCountryChange, onCountryCodeChange, onCitySelect }: Props) {
+export function GlobalLocationFields({ city, state, country, onCityChange, onStateChange, onCountryChange, onCountryCodeChange, onCitySelect, onAdmin1Select }: Props) {
   const [countries, setCountries] = useState<Country[]>([]);
   const [admin1, setAdmin1] = useState<Admin1[]>([]);
   const [suggestions, setSuggestions] = useState<City[]>([]);
@@ -101,7 +102,12 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
         </div>
         <div>
           <label htmlFor="state" className="mb-2 block text-sm font-semibold">State / Province / Region *</label>
-          <input id="state" value={state} onChange={(event) => onStateChange(event.target.value)} placeholder="Punjab" required autoComplete="address-level1" className={fieldClass} list="twimzi-global-admin1" />
+          <input id="state" value={state} onChange={(event) => {
+            const value = event.target.value;
+            onStateChange(value);
+            onAdmin1Select(admin1.find((item) => item.name.toLowerCase() === value.trim().toLowerCase())?.id ?? null);
+            onCitySelect(null);
+          }} placeholder="Punjab" required autoComplete="address-level1" className={fieldClass} list="twimzi-global-admin1" />
           <datalist id="twimzi-global-admin1">{admin1.map((item) => <option key={item.id} value={item.name} />)}</datalist>
         </div>
       </div>
@@ -112,6 +118,7 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
           setCountryCode(event.target.value);
           onCountryCodeChange(event.target.value);
           onCitySelect(null);
+          onAdmin1Select(null);
           if (next) onCountryChange(next.name);
           onStateChange("");
           onCityChange("");
