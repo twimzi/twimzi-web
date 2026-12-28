@@ -115,7 +115,7 @@ export function CityLocationSelector() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-[var(--color-text)]">Set your discovery location</p>
-              <p className="mt-1 text-xs text-[var(--color-text-muted)]">Choose a city, state or country to personalise discovery.</p>
+              <p className="mt-1 text-xs text-[var(--color-text-muted)]">By default, your country is estimated from your network. GPS is optional and is used only when you choose it.</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close location selector" className="rounded-full p-1.5 text-[var(--color-text-muted)] hover:bg-slate-100"><X className="h-4 w-4" /></button>
           </div>
@@ -142,7 +142,7 @@ export function CityLocationSelector() {
             <button type="button" disabled={!selected || applying} onClick={() => void apply()} className="h-10 flex-1 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white disabled:opacity-50">{applying ? "Applying…" : "Apply location"}</button>
             <button type="button" onClick={() => { setQuery(""); setSelected(null); void requestLocation(); setOpen(false); }} className="h-10 rounded-xl border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">Use GPS</button>
           </div>
-          <p className="mt-3 text-[11px] leading-4 text-[var(--color-text-muted)]">Your choice is saved for this browser session. You can change it anytime.</p>
+          <p className="mt-3 text-[11px] leading-4 text-[var(--color-text-muted)]">Your choice is saved for this browser session. If you choose GPS, coordinates are sent to geocoding providers to identify your city and region; Twimzi does not store your raw IP for discovery.</p>
           {manualLocation || status === "granted" ? (
             <button type="button" onClick={() => { void clearLocation(); setOpen(false); }} className="mt-2 text-xs font-semibold text-[var(--color-text-secondary)] underline underline-offset-2 hover:text-[var(--color-primary)]">Clear location and return to default discovery</button>
           ) : null}
