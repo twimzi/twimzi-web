@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getDiscoveryDistanceTier, matchesDiscoveryCountry, resolveIpDiscoveryLocation } from "@/lib/location/ip-country.mjs";
+import { selectPhotonCityCoordinates } from "@/lib/location/geocoding.mjs";
 
 const LOCATION_COOKIE = "twimzi-discovery-location";
 const GPS_PAGE_SIZE = 100;
@@ -106,6 +107,33 @@ export async function getServerAllowedBusinessIds(
  * Businesses without an in-country GPS branch follow by same-city, same-state
  * and remaining-country tiers; no adjacency is inferred from hard-coded names.
  */
+async function getRankingCoordinates(location: DiscoveryLocation) {
+  if (validCoordinates(location)) {
+    return { latitude: location.latitude as number, longitude: location.longitude as number };
+  }
+  if (location.source !== "ip" || !location.city?.trim() || !location.countryCode?.trim()) return null;
+
+  try {
+    const countryName = location.country || new Intl.DisplayNames(["en"], { type: "region" }).of(location.countryCode);
+    const query = [location.city, location.state, countryName].filter(Boolean).join(", ");
+    const url = new URL("https://photon.komoot.io/api/");
+    url.searchParams.set("q", query);
+    url.searchParams.set("limit", "8");
+    url.searchParams.set("lang", "en");
+    const response = await fetch(url, {
+      headers: { Accept: "application/json", "User-Agent": "Twimzi-Discovery/1.0" },
+      signal: AbortSignal.timeout(3500),
+      next: { revalidate: 86400 },
+    });
+    if (!response.ok) return null;
+    const payload = await response.json() as { features?: unknown[] };
+    return selectPhotonCityCoordinates(payload.features ?? [], location);
+  } catch {
+    // City/state ranking remains available when the external city lookup is down.
+    return null;
+  }
+}
+
 export async function getServerLocationPriority(
   supabase: SupabaseServerClient,
 ): Promise<Map<string, number>> {
@@ -121,11 +149,12 @@ export async function getServerLocationPriority(
 
   const countryNames = new Set(countryLocations.map((item) => normalize(item.country)).filter(Boolean));
   const closestDistanceByBusiness = new Map<string, { distance: number; state: string | null }>();
-  if (validCoordinates(location)) {
+  const rankingCoordinates = await getRankingCoordinates(location);
+  if (rankingCoordinates) {
     for (let offset = 0; ; offset += GPS_PAGE_SIZE) {
       const { data, error } = await supabase.rpc("get_nearby_public_business_branches", {
-        p_latitude: location.latitude,
-        p_longitude: location.longitude,
+        p_latitude: rankingCoordinates.latitude,
+        p_longitude: rankingCoordinates.longitude,
         p_search: null,
         p_limit: GPS_PAGE_SIZE,
         p_offset: offset,

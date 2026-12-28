@@ -58,10 +58,12 @@ function refreshDiscoveryFromFirstPage(router: ReturnType<typeof useRouter>) {
 
 async function reverseGeocodeLocation(latitude: number, longitude: number) {
   try {
-    const url = new URL("/api/location/reverse-geocode", window.location.origin);
-    url.searchParams.set("latitude", String(latitude));
-    url.searchParams.set("longitude", String(longitude));
-    const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+    const response = await fetch("/api/location/reverse-geocode", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ latitude, longitude }),
+      cache: "no-store",
+    });
     if (!response.ok) return null;
     const data = await response.json() as {
       city?: string;
@@ -304,14 +306,20 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           };
           void (async () => {
             const place = await reverseGeocodeLocation(nextLocation.latitude, nextLocation.longitude);
-            const enrichedLocation: UserLocation = { ...nextLocation, ...(place ?? {}) };
+            if (!place?.countryCode) {
+              setStatus("error");
+              setError("GPS was detected, but its country could not be verified. Your existing IP or manually selected country remains active.");
+              resolve(null);
+              return;
+            }
+            const enrichedLocation: UserLocation = { ...nextLocation, ...place };
             try {
               window.sessionStorage.setItem(SESSION_LOCATION_KEY, JSON.stringify(enrichedLocation));
             } catch {
               // Keep the location in memory if browser storage is unavailable.
             }
             setLocation(enrichedLocation);
-            setLocationName(place?.displayName ?? "Current GPS location");
+            setLocationName(place.displayName || "Current GPS location");
             setManualLocationState(null);
             try { window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
             setStatus("granted");
