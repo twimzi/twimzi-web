@@ -10,16 +10,16 @@ const discovery = [
 
 export function HomePreviewHero() {
   return (
-    <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,_rgba(13,148,136,0.16),_transparent_42%),linear-gradient(135deg,#F7FCFB_0%,#FFFFFF_58%,#F0F9F8_100%)]">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-16 sm:px-6 sm:pb-20 sm:pt-20 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:px-8 lg:py-24">
+    <section className="twimzi-home-preview-hero relative isolate w-full min-w-0 overflow-hidden bg-[#F4FAF9] text-[#14243D]">
+      <div className="mx-auto grid w-full max-w-7xl min-w-0 grid-cols-1 gap-8 px-4 py-10 sm:gap-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:items-center lg:px-8 lg:py-20">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#BDE5DF] bg-white/90 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#087F75] shadow-sm">
+          <div className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-2 rounded-full border border-[#BDE5DF] bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[#075E56] shadow-sm">
             <span className="h-2 w-2 rounded-full bg-[#F97316]" /> Global B2B + local-business discovery
           </div>
-          <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-[3.75rem]">
-            <span className="twimzi-brand-heading block">Discover businesses.</span>
-            <span className="block text-[#0D9488]">Find suppliers.</span>
-            <span className="block text-[#F97316]">Grow together.</span>
+          <h1 className="mt-6 max-w-3xl text-[clamp(2.25rem,8vw,3rem)] font-black leading-[1.08] tracking-[-0.04em] sm:text-5xl lg:text-[3.75rem]">
+            <span className="block text-[#14243D]">Discover businesses.</span>
+            <span className="block text-[#087F75]">Find suppliers.</span>
+            <span className="block text-[#C2410C]">Grow together.</span>
           </h1>
           <p className="mt-6 max-w-xl text-base leading-8 text-[#526176] sm:text-lg">
             Find manufacturers, traders, wholesalers, distributors, shops and service providers worldwide. Create a free business profile, showcase what you offer and receive enquiries through the contact options you publish.
@@ -45,8 +45,8 @@ export function HomePreviewHero() {
             <span className="rounded-full bg-white px-3 py-2 shadow-sm">Connect with suppliers</span>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/businesses" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#14243D] px-6 text-sm font-bold text-white transition hover:bg-[#233B5D]">Explore businesses <ArrowRight size={16} /></Link>
-            <Link href="/add-business" className="relative isolate inline-flex min-h-12 items-center gap-2 rounded-full border border-[#F97316] bg-white px-6 text-sm font-extrabold text-[#EA580C] shadow-[0_0_0_3px_rgba(249,115,22,0.10),0_8px_24px_rgba(249,115,22,0.16)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#FFF7ED] hover:shadow-[0_0_0_4px_rgba(249,115,22,0.14),0_12px_28px_rgba(249,115,22,0.22)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F97316]/25 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-[#F97316]/25 before:content-[''] before:animate-ping motion-reduce:before:animate-none"><Store size={17} /> List your business free <ArrowRight size={15} /></Link>
+            <Link href="/businesses" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#14243D] px-6 text-sm font-bold text-white transition hover:bg-[#233B5D]">Explore businesses <ArrowRight size={16} /></Link>
+            <Link href="/add-business" className="relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#C2410C] bg-white px-6 text-sm font-extrabold text-[#9A3412] shadow-[0_0_0_3px_rgba(249,115,22,0.10),0_8px_24px_rgba(249,115,22,0.16)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#FFF7ED] hover:shadow-[0_0_0_4px_rgba(249,115,22,0.14),0_12px_28px_rgba(249,115,22,0.22)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F97316]/25 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-[#F97316]/25 before:content-[''] before:animate-ping motion-reduce:before:animate-none"><Store size={17} /> List your business free <ArrowRight size={15} /></Link>
           </div>
         </div>
         <div className="relative">
