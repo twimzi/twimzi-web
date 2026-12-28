@@ -93,7 +93,10 @@ export default function AddBusiness() {
   const [landmark, setLandmark] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
-  const [country, setCountry] = useState("India");\n  const [locationCountryCode, setLocationCountryCode] = useState("IN");\n  const [locationAdmin1Id, setLocationAdmin1Id] = useState<string | null>(null);\n  const [locationCityGeonameId, setLocationCityGeonameId] = useState<number | null>(null);
+  const [country, setCountry] = useState("India");
+  const [locationCountryCode, setLocationCountryCode] = useState("IN");
+  const [locationAdmin1Id, setLocationAdmin1Id] = useState<string | null>(null);
+  const [locationCityGeonameId, setLocationCityGeonameId] = useState<number | null>(null);
   const [postalCode, setPostalCode] = useState("");
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
@@ -814,7 +817,8 @@ export default function AddBusiness() {
       setErrorMessage("Business name must be 120 characters or fewer. Move additional details into About your business.");
       return;
     }
-    if (/[\r\n]/.test(businessName) || /[.!?].{2,}/.test(normalizedBusinessName)) {
+    if (/[\r
+]/.test(businessName) || /[.!?].{2,}/.test(normalizedBusinessName)) {
       setErrorMessage("Enter only the business name here. Move sentences and promotional details into About your business.");
       return;
     }
@@ -1419,9 +1423,11 @@ export default function AddBusiness() {
                     city={city}
                     state={state}
                     country={country}
-                    onCityChange={setCity}
-                    onStateChange={setState}
-                    onCountryChange={setCountry}
+                    onCityChange={(value) => { setCity(value); if (!value) setLocationCityGeonameId(null); }}
+                    onStateChange={(value) => { setState(value); setLocationAdmin1Id(null); setLocationCityGeonameId(null); }}
+                    onCountryChange={(value) => { setCountry(value); setPostalCode(""); }}
+                    onCountryCodeChange={setLocationCountryCode}
+                    onCitySelect={(value) => { setLocationCityGeonameId(value?.geonameId ?? null); setLocationAdmin1Id(value?.admin1Id ?? null); }}
                   />
 
                   <div>
