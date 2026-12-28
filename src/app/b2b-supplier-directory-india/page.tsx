@@ -17,12 +17,13 @@ export const metadata: Metadata = {
     url: pageUrl,
     title: "B2B Supplier Directory India | Twimzi",
     description: "Discover Indian manufacturers, wholesalers, distributors and suppliers on Twimzi. Explore business profiles, products and services, then contact businesses directly.",
-    images: [getSocialImageUrl()],
+    images: getSocialImageMetadata(),
   },
   twitter: {
     card: "summary_large_image",
     title: "B2B Supplier Directory India | Twimzi",
-    description: "Discover Indian manufacturers, wholesalers, distributors and suppliers on Twimzi. Explore business profiles, products and services, then contact businesses directly.",
+    description: "Discover Indian manufacturers, wholesalers, distributors and suppliers on Twimzi. Explore business profiles, products and services, then contact businesses directly.",,
+    images: [getSocialImageUrl()]
   },
 };
 
