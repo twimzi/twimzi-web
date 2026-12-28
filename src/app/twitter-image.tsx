@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Twimzi — discover local businesses, products and services";
+export const alt = "Twimzi — discover local businesses, products and services worldwide";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -26,10 +26,10 @@ export default function TwitterImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24, maxWidth: 1000 }}>
           <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12, fontSize: 68, lineHeight: 1.08, fontWeight: 800, letterSpacing: -2 }}>
-            Discover local. <span style={{ color: "#0D9488" }}>Grow together.</span>
+            Discover local. <span style={{ color: "#0D9488" }}>Grow worldwide.</span>
           </div>
           <div style={{ fontSize: 30, lineHeight: 1.35, color: "#475569" }}>
-            Find businesses, products, services and opportunities across India.
+            Find businesses, products, services and opportunities around the world.
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#0F766E", fontWeight: 700 }}>
