@@ -1,145 +1,20 @@
+# Content Signals are voluntary crawler preferences; not every bot honors them.
+# Twimzi allows search indexing and query-time AI retrieval, but not AI model training.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
 
-User-agent: Googlebot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
+# Private application and account routes.
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /api
+Disallow: /auth
+Disallow: /businesses/dashboard
+Disallow: /messages
+Disallow: /login
 Disallow: /forgot-password
 Disallow: /update-password
-
-User-agent: Bingbot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
 Disallow: /register$
 Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: GPTBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: Claude-SearchBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: Claude-User
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: Perplexity-User
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
-
-User-agent: Google-Extended
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /businesses/dashboard/
-Disallow: /messages/
-Disallow: /register$
-Disallow: /register/
-Disallow: /forgot-password
-Disallow: /update-password
 
 Sitemap: https://www.twimzi.com/sitemap.xml
