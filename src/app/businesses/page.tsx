@@ -113,6 +113,7 @@ type PublicMedia = {
 type BusinessCardData = Business & {
   logoUrl: string | null;
   coverUrl: string | null;
+  distanceMeters?: number;
 };
 
 function getStoragePublicUrl(
