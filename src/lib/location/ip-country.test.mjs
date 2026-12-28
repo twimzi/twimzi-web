@@ -1,26 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl } from "./ip-country.mjs";
+import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl, getDiscoveryDistanceTier } from "./ip-country.mjs";
 
-test("detects UK country and approximate city from Cloudflare edge headers", () => {
+test("detects UK country and approximate city from trusted Cloudflare edge headers", () => {
   const headers = new Headers({ "cf-ipcountry": "GB", "cf-ray": "abc-LHR", "cf-ipcity": "London", "cf-region": "England" });
-  assert.deepEqual(resolveIpDiscoveryLocation(headers), {
+  assert.deepEqual(resolveIpDiscoveryLocation(headers, { trustCloudflare: true }), {
     countryCode: "GB", country: "United Kingdom", city: "London", state: "England", source: "ip", approximate: true,
   });
 });
 
-test("detects India and Bangladesh from Vercel country headers", () => {
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "IN" })).countryCode, "IN");
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "BD" })).countryCode, "BD");
+test("detects India, UK and Bangladesh from Vercel country headers", () => {
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "IN" }), { trustVercel: true }).countryCode, "IN");
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "BD" }), { trustVercel: true }).countryCode, "BD");
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "GB" }), { trustVercel: true }).country, "United Kingdom");
 });
 
-test("rejects untrusted Cloudflare country header without CF-Ray", () => {
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "cf-ipcountry": "GB" })), null);
+test("rejects Cloudflare geo headers unless the deployment explicitly trusts its proxy", () => {
+  const headers = new Headers({ "cf-ipcountry": "GB", "cf-ray": "spoofable-without-origin-lock" });
+  assert.equal(resolveIpDiscoveryLocation(headers), null);
+  assert.equal(resolveIpDiscoveryLocation(headers, { trustCloudflare: true })?.countryCode, "GB");
 });
 
 test("rejects unknown and Tor country codes", () => {
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "XX" })), null);
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "T1" })), null);
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "XX" }), { trustVercel: true }), null);
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "T1" }), { trustVercel: true }), null);
 });
 
 test("does not use arbitrary forwarded country headers", () => {
@@ -47,4 +50,20 @@ test("country-name fallback is used only when a listing has no country code", ()
 test("location changes reset pagination but preserve search and filters", () => {
   assert.equal(getFirstPageDiscoveryUrl("https://www.twimzi.com/businesses?q=plumber&city=Leeds&page=6#results"), "/businesses?q=plumber&city=Leeds#results");
   assert.equal(getFirstPageDiscoveryUrl("https://www.twimzi.com/explore?page=2"), "/explore");
+});
+
+test("distance ranking uses universal distance bands without regional adjacency rules", () => {
+  assert.equal(getDiscoveryDistanceTier(4_999, "Punjab", "Punjab"), 0);
+  assert.equal(getDiscoveryDistanceTier(7_000, "Punjab", "Punjab"), 1);
+  assert.equal(getDiscoveryDistanceTier(14_000, "Punjab", "Punjab"), 2);
+  assert.equal(getDiscoveryDistanceTier(24_000, "Punjab", "Punjab"), 3);
+  assert.equal(getDiscoveryDistanceTier(49_000, "Punjab", "Punjab"), 4);
+  assert.equal(getDiscoveryDistanceTier(99_000, "Punjab", "Punjab"), 5);
+  assert.equal(getDiscoveryDistanceTier(150_000, "Punjab", "Punjab"), 7);
+  assert.equal(getDiscoveryDistanceTier(150_000, "Haryana", "Punjab"), 8);
+  assert.equal(getDiscoveryDistanceTier(300_000, "Haryana", "Punjab"), 9);
+});
+
+test("does not trust Vercel geo headers when running outside Vercel", () => {
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "GB" })), null);
 });

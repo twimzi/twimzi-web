@@ -25,7 +25,7 @@ import { Container } from "@/components/ui/container";
 import { PageHero } from "@/components/ui/page-hero";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
-import { getServerDiscoveryLocation, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
+import { getServerAllowedBusinessIds, getServerDiscoveryLocation, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 export async function generateMetadata({
   searchParams,
@@ -393,7 +393,7 @@ export default async function BusinessesPage({
     });
   };
 
-  const [categoriesResult, businessesResult, locationsResult, locationPriority, discoveryLocation] = await Promise.all([
+  const [categoriesResult, businessesResult, locationsResult, locationPriority, discoveryLocation, allowedBusinessIds] = await Promise.all([
     supabase.rpc("get_public_categories"),
     (async () => {
       const rows: Business[] = [];
@@ -410,6 +410,7 @@ export default async function BusinessesPage({
     supabase.rpc("get_public_business_locations_v2"),
     getServerLocationPriority(supabase),
     getServerDiscoveryLocation(),
+    getServerAllowedBusinessIds(supabase),
   ]);
 
   const categories = (categoriesResult.data ?? []) as Category[];
@@ -421,28 +422,13 @@ export default async function BusinessesPage({
   );
   const categoryError = Boolean(categoryId && businessesResult.error);
   const publicLocations = (locationsResult.data ?? []) as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>;
-  const normalizeLocation = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
-  const selectedCountry = normalizeLocation(discoveryLocation?.country);
-  const selectedCountryCode = normalizeLocation(discoveryLocation?.countryCode);
   const hasLocationPreference = discoveryLocation !== null;
-  const allowedBusinessIds = hasLocationPreference
-    ? selectedCountry || selectedCountryCode
-      ? new Set(publicLocations.filter((item) => selectedCountryCode
-        ? normalizeLocation(item.country_code) === selectedCountryCode || (!item.country_code && Boolean(selectedCountry) && normalizeLocation(item.country) === selectedCountry)
-        : Boolean(selectedCountry) && normalizeLocation(item.country) === selectedCountry).map((item) => item.business_id))
-      : new Set<string>()
-    : null;
   const countryFiltered = allowedBusinessIds
     ? ((businessesResult.data ?? []) as Business[]).filter((business) => allowedBusinessIds.has(business.id))
     : (businessesResult.data ?? []) as Business[];
   const locationByBusinessId = new Map<string, { city: string | null; state: string | null; country: string | null }>();
   for (const item of publicLocations) {
     if (allowedBusinessIds && !allowedBusinessIds.has(item.business_id)) continue;
-    if (hasLocationPreference && selectedCountryCode &&
-      normalizeLocation(item.country_code) !== selectedCountryCode &&
-      !( !item.country_code && selectedCountry && normalizeLocation(item.country) === selectedCountry)) continue;
-    if (hasLocationPreference && !selectedCountryCode &&
-      normalizeLocation(item.country) !== selectedCountry) continue;
     if (!locationByBusinessId.has(item.business_id)) locationByBusinessId.set(item.business_id, item);
   }
   const businessesWithLocation = countryFiltered.map((business) => {

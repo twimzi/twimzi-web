@@ -7,7 +7,7 @@ import { BusinessCta } from "@/components/home/business-cta";
 import { AndroidAppSection } from "@/components/home/android-app-section";
 import { HomePreviewHero } from "@/components/home/home-preview-hero";
 import CommunityStories, { type CommunityStory } from "@/components/community/community-stories";
-import { getServerDiscoveryLocation, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
+import { getServerAllowedBusinessIds, getServerDiscoveryLocation, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 const shareImage = "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg";
 const shareAlt = "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers.";
@@ -96,7 +96,7 @@ async function getPreviewStories(allowedBusinessIds: Set<string> | null): Promis
 
 export default async function HomePage() {
   const supabase = await createSupabaseServerClient();
-  const [businessRows, { data: categoryData, error: categoryError }, { data: locationData }, locationPriority, discoveryLocation] = await Promise.all([
+  const [businessRows, { data: categoryData, error: categoryError }, { data: locationData }, locationPriority, discoveryLocation, allowedBusinessIds] = await Promise.all([
     (async () => {
       const rows: Business[] = [];
       for (let offset = 0; ; offset += 100) {
@@ -113,20 +113,11 @@ export default async function HomePage() {
     supabase.rpc("get_public_business_locations_v2"),
     getServerLocationPriority(supabase),
     getServerDiscoveryLocation(),
+    getServerAllowedBusinessIds(supabase),
   ]);
 
   const locationRows = (locationData ?? []) as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>;
-  const normalizeLocation = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
-  const selectedCountry = normalizeLocation(discoveryLocation?.country);
-  const selectedCountryCode = normalizeLocation(discoveryLocation?.countryCode);
   const hasLocationPreference = discoveryLocation !== null;
-  const allowedBusinessIds = hasLocationPreference
-    ? selectedCountry || selectedCountryCode
-      ? new Set(locationRows.filter((item) => selectedCountryCode
-        ? normalizeLocation(item.country_code) === selectedCountryCode || (!item.country_code && Boolean(selectedCountry) && normalizeLocation(item.country) === selectedCountry)
-        : Boolean(selectedCountry) && normalizeLocation(item.country) === selectedCountry).map((item) => item.business_id))
-      : new Set<string>()
-    : null;
   const stories = await getPreviewStories(allowedBusinessIds);
   const countryFilteredRows = allowedBusinessIds ? businessRows.filter((business) => allowedBusinessIds.has(business.id)) : businessRows;
   const businesses = sortBusinessesByLocation(countryFilteredRows, locationPriority);
@@ -135,11 +126,6 @@ export default async function HomePage() {
   for (const item of locationRows) {
     if (!item.city?.trim() || !item.state?.trim() || !item.country?.trim()) continue;
     if (allowedBusinessIds && !allowedBusinessIds.has(item.business_id)) continue;
-    if (hasLocationPreference && selectedCountryCode &&
-      normalizeLocation(item.country_code) !== selectedCountryCode &&
-      !(!item.country_code && selectedCountry && normalizeLocation(item.country) === selectedCountry)) continue;
-    if (hasLocationPreference && !selectedCountryCode &&
-      normalizeLocation(item.country) !== selectedCountry) continue;
     const key = `${item.city.trim().toLowerCase()}|${item.state.trim().toLowerCase()}|${item.country.trim().toLowerCase()}`;
     const existing = locationCounts.get(key);
     if (existing) existing.count += 1;

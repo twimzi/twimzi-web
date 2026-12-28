@@ -13,10 +13,12 @@ function clean(value, max = 100) {
  * Cloudflare headers are accepted only alongside CF-Ray; Vercel headers are
  * platform-prefixed. Never infer location from a user-agent or raw IP here.
  */
-export function resolveIpDiscoveryLocation(headers) {
+export function resolveIpDiscoveryLocation(headers, options = {}) {
   const cfCountry = clean(headers.get("cf-ipcountry"), 2).toUpperCase();
-  const isCloudflare = Boolean(cfCountry && headers.get("cf-ray"));
-  const vercelCountry = clean(headers.get("x-vercel-ip-country"), 2).toUpperCase();
+  const isCloudflare = options.trustCloudflare === true && Boolean(cfCountry && headers.get("cf-ray"));
+  const vercelCountry = options.trustVercel === true
+    ? clean(headers.get("x-vercel-ip-country"), 2).toUpperCase()
+    : "";
   const countryCode = isCloudflare ? cfCountry : vercelCountry;
   if (!/^[A-Z]{2}$/.test(countryCode) || countryCode === "XX" || countryCode === "T1") {
     return null;
@@ -51,4 +53,18 @@ export function getFirstPageDiscoveryUrl(input) {
   const url = new URL(input);
   url.searchParams.delete("page");
   return url.pathname + url.search + url.hash;
+}
+
+/** Generic country-local distance bands; no state or region adjacency map. */
+export function getDiscoveryDistanceTier(distanceMeters, branchState, visitorState) {
+  if (!Number.isFinite(distanceMeters) || distanceMeters < 0) return 10;
+  if (distanceMeters <= 5_000) return 0;
+  if (distanceMeters <= 10_000) return 1;
+  if (distanceMeters <= 15_000) return 2;
+  if (distanceMeters <= 25_000) return 3;
+  if (distanceMeters <= 50_000) return 4;
+  if (distanceMeters <= 100_000) return 5;
+  const normalize = (value) => clean(value).toLocaleLowerCase();
+  if (normalize(visitorState) && normalize(branchState) === normalize(visitorState)) return 7;
+  return distanceMeters <= 250_000 ? 8 : 9;
 }

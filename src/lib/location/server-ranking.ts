@@ -1,10 +1,9 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
-import { matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
+import { getDiscoveryDistanceTier, matchesDiscoveryCountry, resolveIpDiscoveryLocation } from "@/lib/location/ip-country.mjs";
 
 const LOCATION_COOKIE = "twimzi-discovery-location";
 const GPS_PAGE_SIZE = 100;
-const NEARBY_STATE_LIMIT_METERS = 250_000;
 
 type DiscoveryLocation = {
   latitude?: number;
@@ -50,37 +49,37 @@ function validCoordinates(location: DiscoveryLocation) {
     (location.longitude as number) <= 180;
 }
 
-function distanceTier(distanceMeters: number, branchState: string | null | undefined, visitorState: string) {
-  if (distanceMeters <= 5_000) return 0;
-  if (distanceMeters <= 10_000) return 1;
-  if (distanceMeters <= 15_000) return 2;
-  if (distanceMeters <= 25_000) return 3;
-  if (distanceMeters <= 50_000) return 4;
-  if (distanceMeters <= 100_000) return 5;
-  if (visitorState && normalize(branchState) === visitorState) return 7;
-  return distanceMeters <= NEARBY_STATE_LIMIT_METERS ? 8 : 9;
-}
 
 export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | null> {
   const store = await cookies();
   const raw = store.get(LOCATION_COOKIE)?.value;
-  if (!raw) return null;
-
-  try {
-    const parsed = JSON.parse(raw) as DiscoveryLocation;
-    if (parsed.worldwide === true) return null;
-    const hasGps = validCoordinates(parsed);
-    const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
-    return hasGps || hasPlace ? parsed : {};
-  } catch {
-    return {};
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as DiscoveryLocation;
+      if (parsed.worldwide === true) return null;
+      const hasGps = validCoordinates(parsed);
+      const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
+      return hasGps || hasPlace ? parsed : {};
+    } catch {
+      return {};
+    }
   }
+
+  // No explicit preference: use only country/region headers injected by a
+  // trusted hosting edge. If the platform provides no trustworthy country,
+  // fail closed rather than silently mixing businesses from other countries.
+  const requestHeaders = await headers();
+  return resolveIpDiscoveryLocation(requestHeaders, {
+    trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
+    trustVercel: process.env.VERCEL === "1",
+  }) ?? {};
 }
 
 /**
- * No saved preference means normal discovery (null). A saved preference with
- * no resolvable country, or a failed country lookup, fails closed to an empty
- * set so a foreign-country result can never be used as a fallback.
+ * An explicit worldwide cookie returns null (no country restriction). Otherwise
+ * a saved GPS/manual preference or trusted edge-derived IP country is applied.
+ * Missing country data and lookup failures fail closed to an empty set so
+ * foreign-country businesses are never silently used as a fallback.
  */
 export async function getServerAllowedBusinessIds(
   supabase: SupabaseServerClient,
@@ -154,7 +153,7 @@ export async function getServerLocationPriority(
     ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => ({
       businessId,
       distance: item.distance,
-      tier: distanceTier(item.distance, item.state, visitorState),
+      tier: getDiscoveryDistanceTier(item.distance, item.state, visitorState),
     })),
   ];
 
