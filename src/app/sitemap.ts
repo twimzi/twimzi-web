@@ -140,7 +140,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const seoLandingPages: MetadataRoute.Sitemap = [];
   const directoryBusinesses: PublicCityCategoryBusiness[] = [];
   const locationBusinessIds = new Map<string, Set<string>>();
-  const cityCategoryCounts = new Map<string, { city: string; category: string; count: number }>();
+  const cityCategoryCounts = new Map<string, { city: string; category: string; businessIds: Set<string> }>();
 
   try {
     const supabase = createPublicSupabaseClient();
@@ -351,17 +351,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           businessIds.add(item.id);
           locationBusinessIds.set(locationSlug, businessIds);
         }
-        if (!item.city?.trim() || !item.business_type?.trim()) continue;
+        const businessIdentity = item.id || item.slug || item.business_name || "";
+        if (!businessIdentity || !item.city?.trim() || !item.business_type?.trim()) continue;
         if (slugPart(item.business_type) === "other") continue;
         const city = slugPart(canonicalCity(item.city));
         const category = getPluralCategorySlug(item.business_type);
         const key = `${city}/${category}`;
-        const existing = cityCategoryCounts.get(key);
-        cityCategoryCounts.set(key, {
-          city,
-          category,
-          count: (existing?.count ?? 0) + 1,
-        });
+        const existing = cityCategoryCounts.get(key) ?? { city, category, businessIds: new Set<string>() };
+        existing.businessIds.add(businessIdentity);
+        cityCategoryCounts.set(key, existing);
       }
 
       if (candidates.length < 100) break;
@@ -399,7 +397,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const page of seoDirectoryPages) {
-    const listingCount = directoryBusinesses.filter((business) => matchesSeoDirectoryPage(business, page)).length;
+    const listingIds = new Set(
+      directoryBusinesses
+        .filter((business) => matchesSeoDirectoryPage(business, page))
+        .map((business) => business.id || business.slug || business.business_name)
+        .filter((identity): identity is string => Boolean(identity)),
+    );
+    const listingCount = listingIds.size;
     if (isSeoDirectoryIndexable(page, listingCount)) {
       seoLandingPages.push({
         url: `${siteConfig.url}/${page.slug}`,
@@ -410,7 +414,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const cityCategoryPages: MetadataRoute.Sitemap = [...cityCategoryCounts.values()]
-    .filter((item) => item.count >= 5)
+     .filter((item) => item.businessIds.size >= 5)
     .map((item) => ({
       url: `${siteConfig.url}/city/${encodeURIComponent(item.city)}/${encodeURIComponent(item.category)}`,
       changeFrequency: "weekly",
