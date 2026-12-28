@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
       const city = (p.city || p.district || p.county || (p.type === "city" ? p.name : "") || "").trim();
       const rawCountryCode = p.countrycode?.trim().toUpperCase() ?? "";
       const countryCode = /^[A-Z]{2}$/.test(rawCountryCode) ? rawCountryCode : "";
-      const level = p.type === "country" || (!city && !state && country) ? "country"
+      const level: "city" | "state" | "country" = p.type === "country" || (!city && !state && country) ? "country"
         : p.type === "state" || (!city && state) ? "state" : "city";
       const selectedCity = level === "city" ? city || p.name?.trim() || "" : "";
       const selectedState = level === "state" ? (p.name?.trim() || state) : state;
