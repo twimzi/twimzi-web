@@ -70,7 +70,7 @@ function getSitemapImageUrl(value: string | null | undefined): string | undefine
 
     return imageUrl.toString();
   } catch {
-    console.warn("Skipping invalid sitemap image URL:", value);
+    console.warn("Skipping invalid sitemap image URL.");
     return undefined;
   }
 }
@@ -144,17 +144,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const supabase = createPublicSupabaseClient();
-    const { data: newsPosts, error: newsError } = await supabase
-      .from("business_news")
-      .select("slug, featured_image_url, updated_at, published_at")
-      .eq("status", "published")
-      .lte("published_at", now.toISOString())
-      .order("published_at", { ascending: false })
-      .limit(1000);
+    const contentPageSize = 500;
+    let newsOffset = 0;
+    while (true) {
+      const { data: newsPosts, error: newsError } = await supabase
+        .from("business_news")
+        .select("slug, featured_image_url, updated_at, published_at")
+        .eq("status", "published")
+        .lte("published_at", now.toISOString())
+        .order("published_at", { ascending: false })
+        .range(newsOffset, newsOffset + contentPageSize - 1);
 
-    if (newsError) {
-      console.error("Failed to load published business news for sitemap:", newsError);
-    } else {
+      if (newsError) {
+        console.error("Failed to load published business news for sitemap:", newsError.message);
+        break;
+      }
       for (const post of newsPosts ?? []) {
         if (!post.slug) continue;
         const modifiedValue = post.updated_at;
@@ -168,19 +172,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ...(imageUrl ? { images: [imageUrl] } : {}),
         });
       }
+      if ((newsPosts ?? []).length < contentPageSize) break;
+      newsOffset += contentPageSize;
     }
 
-    const { data: blogPosts, error: blogError } = await supabase
-      .from("blog_posts")
-      .select("slug, featured_image_url, updated_at, published_at")
-      .eq("status", "published")
-      .lte("published_at", now.toISOString())
-      .order("published_at", { ascending: false })
-      .limit(1000);
+    let blogOffset = 0;
+    while (true) {
+      const { data: blogPosts, error: blogError } = await supabase
+        .from("blog_posts")
+        .select("slug, featured_image_url, updated_at, published_at")
+        .eq("status", "published")
+        .lte("published_at", now.toISOString())
+        .order("published_at", { ascending: false })
+        .range(blogOffset, blogOffset + contentPageSize - 1);
 
-    if (blogError) {
-      console.error("Failed to load published blog posts for sitemap:", blogError);
-    } else {
+      if (blogError) {
+        console.error("Failed to load published blog posts for sitemap:", blogError.message);
+        break;
+      }
       for (const post of blogPosts ?? []) {
         if (!post.slug) continue;
         const modifiedValue = post.updated_at;
@@ -194,25 +203,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ...(imageUrl ? { images: [imageUrl] } : {}),
         });
       }
+      if ((blogPosts ?? []).length < contentPageSize) break;
+      blogOffset += contentPageSize;
     }
 
     // Index only offers that are explicitly public and currently published.
     // The community feed has no individual public post-detail route, so it is
     // intentionally represented by the /community landing page only.
-    const { data: publicOffers, error: offersError } = await supabase
-      .from("offers")
-      .select("slug, updated_at")
-      .eq("visibility", "public")
-      .eq("status", "active")
-      .eq("is_active", true)
-      .is("deleted_at", null)
-      .not("slug", "is", null)
-      .order("updated_at", { ascending: false })
-      .limit(1000);
+    let offerOffset = 0;
+    while (true) {
+      const { data: publicOffers, error: offersError } = await supabase
+        .from("offers")
+        .select("slug, updated_at")
+        .eq("visibility", "public")
+        .eq("status", "active")
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .not("slug", "is", null)
+        .order("updated_at", { ascending: false })
+        .range(offerOffset, offerOffset + contentPageSize - 1);
 
-    if (offersError) {
-      console.error("Failed to load public offers for sitemap:", offersError);
-    } else {
+      if (offersError) {
+        console.error("Failed to load public offers for sitemap:", offersError.message);
+        break;
+      }
       for (const offer of publicOffers ?? []) {
         const slug = offer.slug?.trim();
         if (!slug) continue;
@@ -225,6 +239,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.6,
         });
       }
+      if ((publicOffers ?? []).length < contentPageSize) break;
+      offerOffset += contentPageSize;
     }
 
     const catalogPageSize = 100;
@@ -329,6 +345,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const candidates = data as PublicCityCategoryBusiness[];
       directoryBusinesses.push(...candidates);
       for (const item of candidates) {
+        if (item.id && item.city?.trim() && item.state?.trim()) {
+          const locationSlug = getLocationSlug({ business_id: item.id, city: item.city, state: item.state });
+          const businessIds = locationBusinessIds.get(locationSlug) ?? new Set<string>();
+          businessIds.add(item.id);
+          locationBusinessIds.set(locationSlug, businessIds);
+        }
         if (!item.city?.trim() || !item.business_type?.trim()) continue;
         if (slugPart(item.business_type) === "other") continue;
         const city = slugPart(canonicalCity(item.city));
@@ -344,21 +366,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
       if (candidates.length < 100) break;
       cityCategoryOffset += 100;
-    }
-
-    const { data: locationData, error: locationError } =
-      await supabase.rpc("get_public_business_locations");
-
-    if (locationError) {
-      console.error("Failed to load public locations for sitemap:", locationError);
-    } else {
-      for (const location of (locationData ?? []) as BusinessLocation[]) {
-        if (!location.business_id) continue;
-        const slug = getLocationSlug(location);
-        const businessIds = locationBusinessIds.get(slug) ?? new Set<string>();
-        businessIds.add(location.business_id);
-        locationBusinessIds.set(slug, businessIds);
-      }
     }
 
     const { data: categoryData, error: categoryError } =
@@ -438,7 +445,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...cityCategoryPages,
   ];
 
-  // Keep the XML inventory deterministic and avoid duplicate canonical URLs
-  // when a landing page is represented in both the static and data-driven sets.
-  return [...new Map(allEntries.map((entry) => [entry.url, entry])).values()];
+  // Keep only canonical URLs on the configured host and deduplicate static/data-driven overlaps.
+  const uniqueEntries = new Map<string, MetadataRoute.Sitemap[number]>();
+  for (const entry of allEntries) {
+    try {
+      const canonicalUrl = new URL(entry.url);
+      if (canonicalUrl.origin !== siteConfig.url) continue;
+      canonicalUrl.hash = "";
+      uniqueEntries.set(canonicalUrl.toString(), { ...entry, url: canonicalUrl.toString() });
+    } catch {
+      // Invalid URLs are omitted instead of producing a malformed XML sitemap.
+    }
+  }
+  return [...uniqueEntries.values()].sort((left, right) => left.url.localeCompare(right.url));
 }
