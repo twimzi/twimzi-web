@@ -80,7 +80,9 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
   // trusted hosting edge. If the platform provides no trustworthy country,
   // fail closed rather than silently mixing businesses from other countries.
   const requestHeaders = await headers();
-  return resolveIpDiscoveryLocation(requestHeaders) ?? {};
+  return resolveIpDiscoveryLocation(requestHeaders, {
+    trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
+  }) ?? {};
 }
 
 /**
