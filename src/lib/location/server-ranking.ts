@@ -174,13 +174,17 @@ export async function getServerLocationPriority(
     }
   }
 
+  const locationByBusinessId = new Map(countryLocations.map((row) => [row.business_id, row]));
   const candidates: Array<{ id: string; businessId: string; tier: number; distance: number | null }> = [
-    ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => ({
-      id: businessId,
-      businessId,
-      distance: item.distance,
-      tier: getDiscoveryLocalityTier(item.city, item.state, location.city, location.state),
-    })),
+    ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => {
+      const businessLocation = locationByBusinessId.get(businessId);
+      return {
+        id: businessId,
+        businessId,
+        distance: item.distance,
+        tier: getDiscoveryLocalityTier(item.city ?? businessLocation?.city, item.state ?? businessLocation?.state, location.city, location.state),
+      };
+    }),
   ];
 
   // No-coordinate same-city businesses follow the measured 0-100 km bands.
