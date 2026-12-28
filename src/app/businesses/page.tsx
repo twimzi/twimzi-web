@@ -399,7 +399,7 @@ export default async function BusinessesPage({
     (async () => {
       const rows: Business[] = [];
       let firstError: { message: string } | null = null;
-      for (let pageOffset = 0; pageOffset < 1000; pageOffset += queryLimit) {
+      for (let pageOffset = 0; ; pageOffset += queryLimit) {
         const { data, error } = await fetchBusinessPage(pageOffset);
         if (error) { firstError = error; break; }
         if (!Array.isArray(data)) break;
@@ -657,6 +657,7 @@ export default async function BusinessesPage({
               const locations = new Map<string, { label: string; slug: string; businessIds: Set<string> }>();
               const slugPart = (value: string) => value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
               for (const item of (locationsResult.data ?? []) as PublicLocation[]) {
+                if (allowedBusinessIds && !allowedBusinessIds.has(item.business_id)) continue;
                 const city = item.city?.trim();
                 const state = item.state?.trim();
                 if (!city || !state) continue;
