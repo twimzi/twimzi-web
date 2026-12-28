@@ -45,7 +45,6 @@ const SESSION_LOCATION_KEY = "twimzi-user-location-v1";
 const SESSION_ATTEMPT_KEY = "twimzi-location-auto-attempted-v1";
 const SESSION_MANUAL_LOCATION_KEY = "twimzi-manual-location-v1";
 const AUTO_REQUEST_DELAY_MS = 10_000;
-const LOCAL_PRIORITY_RADIUS_METERS = 50_000;
 
 async function reverseGeocodeLocation(latitude: number, longitude: number) {
   try {
