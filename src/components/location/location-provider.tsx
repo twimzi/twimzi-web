@@ -11,7 +11,7 @@ import {
 } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import { compareDiscoveryCandidates, getDiscoveryLocalityTier, getFirstPageDiscoveryUrl } from "@/lib/location/ip-country.mjs";
+import { compareDiscoveryCandidates, getDiscoveryLocalityTier, getFirstPageDiscoveryUrl, isValidDiscoveryCountryCode } from "@/lib/location/ip-country.mjs";
 
 export type UserLocation = {
   latitude: number;
@@ -76,7 +76,7 @@ async function reverseGeocodeLocation(latitude: number, longitude: number) {
     const state = data.state?.trim() || "";
     const country = data.country?.trim() || "";
     const countryCode = data.countryCode?.trim().toUpperCase() || "";
-    if (!country || !/^[A-Z]{2}$/.test(countryCode)) return null;
+    if (!country || !isValidDiscoveryCountryCode(countryCode)) return null;
     const displayName = data.displayName?.trim() || [city, state, country].filter(Boolean).join(", ");
     return { city, state, country, countryCode, displayName };
   } catch {
