@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
+import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 type Business = {
   id: string;
@@ -61,7 +62,9 @@ async function getLocationBusinesses(slug: string) {
 
   if (locationError) console.error("Failed to load public business locations:", locationError);
 
-  const locations = (locationData ?? []) as BusinessLocation[];
+  const allowedIds = await getServerAllowedBusinessIds(supabase);
+  const priority = await getServerLocationPriority(supabase);
+  const locations = ((locationData ?? []) as BusinessLocation[]).filter((item) => !allowedIds || allowedIds.has(item.business_id));
   const exactMatches = locations.filter((item) => getLocationSlug(item) === normalizedSlug);
   const legacyMatches = locations.filter((item) => `${slugPart(canonicalCity(item.city))}-${slugPart(item.state)}` === normalizedSlug);
   const legacyCountries = new Set(legacyMatches.map((item) => item.country_code || item.country));
@@ -92,7 +95,7 @@ async function getLocationBusinesses(slug: string) {
 
   const firstLocation = matchingLocations[0];
   return {
-    businesses,
+    businesses: sortBusinessesByLocation(businesses, priority),
     location: firstLocation ? `${canonicalCity(firstLocation.city)}, ${firstLocation.state}, ${firstLocation.country}` : "",
   };
 }

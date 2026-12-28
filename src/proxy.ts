@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { resolveIpDiscoveryLocation } from "@/lib/location/ip-country.mjs";
 
 const CANONICAL_HOST = "www.twimzi.com";
 
@@ -41,7 +42,23 @@ export async function proxy(request: NextRequest) {
   }
 
   const protectedPath = isProtectedPath(request.nextUrl.pathname);
+
+  // Set the request cookie as well as the response cookie so server components
+  // see the country on the very first page render (not only the next request).
+  let defaultLocationCookie: string | null = null;
+  if (!request.cookies.has("twimzi-discovery-location")) {
+    const ipLocation = resolveIpDiscoveryLocation(request.headers);
+    const defaultLocation = ipLocation ?? { countryCode: "ZZ", source: "ip", approximate: true };
+    defaultLocationCookie = JSON.stringify(defaultLocation);
+    request.cookies.set("twimzi-discovery-location", defaultLocationCookie);
+  }
+
   const response = NextResponse.next({ request });
+  if (defaultLocationCookie) {
+    response.cookies.set("twimzi-discovery-location", defaultLocationCookie, {
+      httpOnly: true, secure: request.nextUrl.protocol === "https:", sameSite: "lax", path: "/", maxAge: 60 * 60 * 12,
+    });
+  }
 
   // Public pages do not need a Supabase auth round-trip.
   if (!protectedPath) return response;

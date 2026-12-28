@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
+import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 type Category = {
   id: string;
@@ -82,7 +83,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     p_limit: 5,
     p_offset: 0,
   });
-  const canIndex = Array.isArray(businesses) && businesses.length >= 5;
+  const allowedIds = await getServerAllowedBusinessIds(supabase);
+  const visibleBusinesses = Array.isArray(businesses) ? (businesses as Business[]).filter((business) => !allowedIds || allowedIds.has(business.id)) : [];
+  const canIndex = visibleBusinesses.length >= 5;
   const title = fitMetaTitle(`${category.category_name} Businesses | Twimzi`);
   const description = fitMetaDescription(
     category.description?.trim() ||
@@ -106,14 +109,23 @@ export default async function BusinessCategoryPage({ params }: PageProps) {
   if (!category) notFound();
 
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_businesses_by_category", {
-    p_category_id: category.id,
-    p_search: null,
-    p_limit: 60,
-    p_offset: 0,
-  });
-
-  const businesses = (data ?? []) as Business[];
+  const allBusinesses: Business[] = [];
+  const pageSize = 100;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data: batch, error: batchError } = await supabase.rpc("get_public_businesses_by_category", {
+      p_category_id: category.id, p_search: null, p_limit: pageSize, p_offset: offset,
+    });
+    if (batchError || !Array.isArray(batch)) break;
+    allBusinesses.push(...(batch as Business[]));
+    if (batch.length < pageSize) break;
+  }
+  const allowedIds = await getServerAllowedBusinessIds(supabase);
+  const priority = await getServerLocationPriority(supabase);
+  const businesses = sortBusinessesByLocation(
+    allowedIds ? allBusinesses.filter((business) => allowedIds.has(business.id)) : allBusinesses,
+    priority,
+  );
+  const error = false;
 
   const canonical = `${siteConfig.url}/businesses/category/${encodeURIComponent(slugifyCategory(category.slug?.trim() || category.category_name))}`;
 

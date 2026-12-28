@@ -12,12 +12,21 @@ type LocationPayload = {
   countryCode?: string;
   level?: "city" | "state" | "country";
   displayName?: string;
+  worldwide?: boolean;
 };
 
 export async function POST(request: NextRequest) {
   let payload: LocationPayload;
   try { payload = await request.json() as LocationPayload; }
   catch { return NextResponse.json({ error: "Invalid location payload." }, { status: 400 }); }
+
+  if (payload.worldwide === true) {
+    const response = NextResponse.json({ saved: true, mode: "worldwide" });
+    response.cookies.set(COOKIE_NAME, JSON.stringify({ worldwide: true }), {
+      httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 12,
+    });
+    return response;
+  }
 
   const latitude = payload.latitude;
   const longitude = payload.longitude;

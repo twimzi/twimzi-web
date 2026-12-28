@@ -1,18 +1,10 @@
 import { cookies } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
+import { matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
 
 const LOCATION_COOKIE = "twimzi-discovery-location";
 const GPS_PAGE_SIZE = 100;
 const NEARBY_STATE_LIMIT_METERS = 250_000;
-
-// State-only listings have no coordinates to measure. Keep known adjacent
-// Indian states in the nearby-state band rather than dropping them after every
-// far-away city. Coordinate-backed branches still use exact distance bands.
-const NEARBY_STATES_BY_COUNTRY_AND_STATE: Record<string, Record<string, string[]>> = {
-  IN: {
-    punjab: ["haryana", "himachal pradesh", "rajasthan", "jammu and kashmir", "jammu & kashmir", "chandigarh"],
-  },
-};
 
 type DiscoveryLocation = {
   latitude?: number;
@@ -21,6 +13,9 @@ type DiscoveryLocation = {
   state?: string;
   country?: string;
   countryCode?: string;
+  worldwide?: boolean;
+  source?: "ip" | "gps" | "manual";
+  approximate?: boolean;
 };
 
 type PublicLocation = {
@@ -55,24 +50,6 @@ function validCoordinates(location: DiscoveryLocation) {
     (location.longitude as number) <= 180;
 }
 
-function isNearbyState(location: DiscoveryLocation, branchState: string | null | undefined) {
-  const countryCode = normalize(location.countryCode).toUpperCase();
-  const visitorState = normalize(location.state);
-  const candidateState = normalize(branchState);
-  if (!countryCode || !visitorState || !candidateState || visitorState === candidateState) return false;
-  return (NEARBY_STATES_BY_COUNTRY_AND_STATE[countryCode]?.[visitorState] ?? []).includes(candidateState);
-}
-
-function matchesCountry(row: PublicLocation, location: DiscoveryLocation) {
-  const code = normalize(location.countryCode);
-  const country = normalize(location.country);
-  if (code) {
-    return normalize(row.country_code) === code ||
-      (!row.country_code && Boolean(country) && normalize(row.country) === country);
-  }
-  return Boolean(country) && normalize(row.country) === country;
-}
-
 function distanceTier(distanceMeters: number, branchState: string | null | undefined, visitorState: string) {
   if (distanceMeters <= 5_000) return 0;
   if (distanceMeters <= 10_000) return 1;
@@ -91,6 +68,7 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
 
   try {
     const parsed = JSON.parse(raw) as DiscoveryLocation;
+    if (parsed.worldwide === true) return null;
     const hasGps = validCoordinates(parsed);
     const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
     return hasGps || hasPlace ? parsed : {};
@@ -116,7 +94,7 @@ export async function getServerAllowedBusinessIds(
 
   return new Set(
     (data as PublicLocation[])
-      .filter((row) => matchesCountry(row, location))
+      .filter((row) => matchesDiscoveryCountry(row, location))
       .map((row) => row.business_id)
       .filter(Boolean),
   );
@@ -125,9 +103,9 @@ export async function getServerAllowedBusinessIds(
 /**
  * Ranks same-country GPS branches by exact haversine distance in the requested
  * 0-5, 5-10, 10-15, 15-25, 25-50 and 50-100 km bands. Beyond 100 km, the
- * visitor's state comes first, then other states by distance (nearby <=250 km,
- * then farther). Businesses without an in-country GPS branch follow by
- * same-city, same-state and remaining-country tiers.
+ * visitor's state comes first, then other states by measured distance.
+ * Businesses without an in-country GPS branch follow by same-city, same-state
+ * and remaining-country tiers; no adjacency is inferred from hard-coded names.
  */
 export async function getServerLocationPriority(
   supabase: SupabaseServerClient,
@@ -138,7 +116,7 @@ export async function getServerLocationPriority(
   const { data: locationData, error: locationError } = await supabase.rpc("get_public_business_locations_v2");
   if (locationError || !Array.isArray(locationData)) return new Map();
 
-  const countryLocations = (locationData as PublicLocation[]).filter((row) => matchesCountry(row, location));
+  const countryLocations = (locationData as PublicLocation[]).filter((row) => matchesDiscoveryCountry(row, location));
   const allowedCountryIds = new Set(countryLocations.map((row) => row.business_id));
   if (allowedCountryIds.size === 0) return new Map();
 
@@ -190,9 +168,7 @@ export async function getServerLocationPriority(
       ? 6
       : visitorState && normalize(row.state) === visitorState
         ? 7
-        : isNearbyState(location, row.state)
-          ? 8
-          : 10;
+        : 10;
     const current = fallbackRanks.get(row.business_id);
     if (current === undefined || tier < current) fallbackRanks.set(row.business_id, tier);
   }

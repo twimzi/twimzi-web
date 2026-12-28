@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl } from "./ip-country.mjs";
+
+test("detects UK country and approximate city from Cloudflare edge headers", () => {
+  const headers = new Headers({ "cf-ipcountry": "GB", "cf-ray": "abc-LHR", "cf-ipcity": "London", "cf-region": "England" });
+  assert.deepEqual(resolveIpDiscoveryLocation(headers), {
+    countryCode: "GB", country: "United Kingdom", city: "London", state: "England", source: "ip", approximate: true,
+  });
+});
+
+test("detects India and Bangladesh from Vercel country headers", () => {
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "IN" })).countryCode, "IN");
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "BD" })).countryCode, "BD");
+});
+
+test("rejects untrusted Cloudflare country header without CF-Ray", () => {
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "cf-ipcountry": "GB" })), null);
+});
+
+test("rejects unknown and Tor country codes", () => {
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "XX" })), null);
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "T1" })), null);
+});
+
+test("does not use arbitrary forwarded country headers", () => {
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-country-code": "GB", "x-forwarded-country": "GB" })), null);
+});
+
+test("country matching isolates India, United Kingdom and Bangladesh listings", () => {
+  const businesses = [
+    { business_id: "in-1", country_code: "IN", country: "India" },
+    { business_id: "uk-1", country_code: "GB", country: "United Kingdom" },
+    { business_id: "bd-1", country_code: "BD", country: "Bangladesh" },
+  ];
+  for (const [countryCode, expected] of [["IN", "in-1"], ["GB", "uk-1"], ["BD", "bd-1"]]) {
+    const visible = businesses.filter((row) => matchesDiscoveryCountry(row, { countryCode }));
+    assert.deepEqual(visible.map((row) => row.business_id), [expected]);
+  }
+});
+
+test("country-name fallback is used only when a listing has no country code", () => {
+  assert.equal(matchesDiscoveryCountry({ country: "India", country_code: null }, { countryCode: "IN", country: "India" }), true);
+  assert.equal(matchesDiscoveryCountry({ country: "United Kingdom", country_code: "GB" }, { countryCode: "IN", country: "India" }), false);
+});
+
+test("location changes reset pagination but preserve search and filters", () => {
+  assert.equal(getFirstPageDiscoveryUrl("https://www.twimzi.com/businesses?q=plumber&city=Leeds&page=6#results"), "/businesses?q=plumber&city=Leeds#results");
+  assert.equal(getFirstPageDiscoveryUrl("https://www.twimzi.com/explore?page=2"), "/explore");
+});
