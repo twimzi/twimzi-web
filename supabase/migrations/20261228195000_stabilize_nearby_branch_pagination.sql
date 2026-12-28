@@ -41,11 +41,11 @@ AS $function$
     br.latitude,
     br.longitude,
     (
-      6371000.0 * acos(
-        least(1.0, greatest(-1.0,
+      2.0 * 6371000.0 * asin(
+        least(1.0, sqrt(
+          power(sin(radians(br.latitude - p_latitude) / 2.0), 2) +
           cos(radians(p_latitude)) * cos(radians(br.latitude)) *
-          cos(radians(br.longitude) - radians(p_longitude)) +
-          sin(radians(p_latitude)) * sin(radians(br.latitude))
+          power(sin(radians(br.longitude - p_longitude) / 2.0), 2)
         ))
       )
     )::double precision
