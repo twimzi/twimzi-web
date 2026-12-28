@@ -9,20 +9,25 @@ import { HomePreviewHero } from "@/components/home/home-preview-hero";
 import CommunityStories, { type CommunityStory } from "@/components/community/community-stories";
 import { getServerDiscoveryLocation, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
+const shareImage = "https://www.twimzi.com/images/twimzi-og-card-2026-12-28.webp";
+const shareAlt = "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers.";
+
 export const metadata: Metadata = {
-  title: "Global B2B & Local-Business Discovery Platform | Twimzi",
-  description: "Discover manufacturers, traders, wholesalers, distributors, shops and service providers worldwide. Create a free business profile and connect through the contact options each business publishes.",
+  title: "Twimzi | Discover Local Businesses Worldwide",
+  description: "Discover local businesses, explore nearby places, and connect with trusted services anywhere in the world.",
   alternates: { canonical: "https://www.twimzi.com" },
   openGraph: {
     type: "website",
     url: "https://www.twimzi.com",
-    title: "Global B2B & Local-Business Discovery Platform | Twimzi",
-    description: "Discover manufacturers, traders, wholesalers, distributors, shops and service providers worldwide. Create a free business profile and connect through the contact options each business publishes.",
+    title: "Twimzi | Discover Local Businesses Worldwide",
+    description: "Discover local businesses, explore nearby places, and connect with trusted services anywhere in the world.",
+    images: [{ url: shareImage, width: 1200, height: 630, type: "image/webp", alt: shareAlt }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Global B2B & Local-Business Discovery Platform | Twimzi",
-    description: "Discover manufacturers, traders, wholesalers, distributors, shops and service providers worldwide. Create a free business profile and connect through the contact options each business publishes.",
+    title: "Twimzi | Discover Local Businesses Worldwide",
+    description: "Discover local businesses, explore nearby places, and connect with trusted services anywhere in the world.",
+    images: [{ url: shareImage, alt: shareAlt }],
   },
 };
 
@@ -132,7 +137,7 @@ export default async function HomePage() {
     if (allowedBusinessIds && !allowedBusinessIds.has(item.business_id)) continue;
     if (hasLocationPreference && selectedCountryCode &&
       normalizeLocation(item.country_code) !== selectedCountryCode &&
-      !( !item.country_code && selectedCountry && normalizeLocation(item.country) === selectedCountry)) continue;
+      !(!item.country_code && selectedCountry && normalizeLocation(item.country) === selectedCountry)) continue;
     if (hasLocationPreference && !selectedCountryCode &&
       normalizeLocation(item.country) !== selectedCountry) continue;
     const key = `${item.city.trim().toLowerCase()}|${item.state.trim().toLowerCase()}|${item.country.trim().toLowerCase()}`;
@@ -141,9 +146,7 @@ export default async function HomePage() {
     else locationCounts.set(key, { city: item.city.trim(), state: item.state.trim(), country: item.country.trim(), count: 1 });
   }
   const publicLocations = [...locationCounts.values()];
-  const featured = businesses
-    .filter(isFeaturedPlacementActive)
-    .slice(0, 6);
+  const featured = businesses.filter(isFeaturedPlacementActive).slice(0, 6);
   const featuredIds = new Set(featured.map((business) => business.id));
   const latest = [...businesses]
     .filter((business) => !featuredIds.has(business.id))
