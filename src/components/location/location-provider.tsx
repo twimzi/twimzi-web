@@ -304,14 +304,20 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           };
           void (async () => {
             const place = await reverseGeocodeLocation(nextLocation.latitude, nextLocation.longitude);
-            const enrichedLocation: UserLocation = { ...nextLocation, ...(place ?? {}) };
+            if (!place?.countryCode) {
+              setStatus("error");
+              setError("GPS was detected, but its country could not be verified. Your existing IP or manually selected country remains active.");
+              resolve(null);
+              return;
+            }
+            const enrichedLocation: UserLocation = { ...nextLocation, ...place };
             try {
               window.sessionStorage.setItem(SESSION_LOCATION_KEY, JSON.stringify(enrichedLocation));
             } catch {
               // Keep the location in memory if browser storage is unavailable.
             }
             setLocation(enrichedLocation);
-            setLocationName(place?.displayName ?? "Current GPS location");
+            setLocationName(place.displayName || "Current GPS location");
             setManualLocationState(null);
             try { window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
             setStatus("granted");
