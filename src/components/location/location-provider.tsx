@@ -171,32 +171,22 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       if (!current || row.distance_meters < current.distance) closest.set(row.business_id, { distance: row.distance_meters, city: row.city ?? null, state: row.state ?? null });
     }
 
-    const visitorState = normalize(coordinates.state);
-    const city = normalize(coordinates.city);
     const candidates: Array<{ id: string; tier: number; distance: number | null }> = [
       ...[...closest.entries()].map(([id, item]) => ({
         id,
-        tier: 0,
+        tier: getDiscoveryLocalityTier(item.city, item.state, coordinates.city, coordinates.state),
         distance: item.distance,
       })),
     ];
     const fallbackTiers = new Map<string, number>();
     for (const row of countryRows) {
       if (!row.business_id || closest.has(row.business_id)) continue;
-      const tier = city && normalize(row.city) === city && (!visitorState || normalize(row.state) === visitorState)
-        ? 6
-        : visitorState && normalize(row.state) === visitorState
-          ? 7
-          : 10;
+      const tier = getDiscoveryLocalityTier(row.city, row.state, coordinates.city, coordinates.state);
       const current = fallbackTiers.get(row.business_id);
       if (current === undefined || tier < current) fallbackTiers.set(row.business_id, tier);
     }
     for (const [id, tier] of fallbackTiers) candidates.push({ id, tier, distance: null });
-    candidates.sort((a, b) =>
-      (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY) ||
-      a.tier - b.tier ||
-      a.id.localeCompare(b.id),
-    );
+    candidates.sort(compareDiscoveryCandidates);
 
     const order: Record<string, number> = {};
     const distances: Record<string, number> = {};
