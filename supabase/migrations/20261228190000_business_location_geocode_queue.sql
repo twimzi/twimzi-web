@@ -6,7 +6,7 @@ alter table public.business_branches
 alter table public.business_branches
   drop constraint if exists business_branches_location_coordinate_source_check,
   add constraint business_branches_location_coordinate_source_check
-    check (location_coordinate_source is null or location_coordinate_source in ('gps','address_selection','photon','legacy')),
+    check (location_coordinate_source is null or location_coordinate_source in ('gps','address_selection','user_supplied','photon','legacy')),
   drop constraint if exists business_branches_location_coordinate_accuracy_check,
   add constraint business_branches_location_coordinate_accuracy_check
     check (location_coordinate_accuracy is null or location_coordinate_accuracy in ('exact','approximate','unknown'));
@@ -16,6 +16,26 @@ set location_coordinate_source = coalesce(location_coordinate_source, 'legacy'),
     location_coordinate_accuracy = coalesce(location_coordinate_accuracy, 'unknown')
 where latitude is not null and longitude is not null
   and (location_coordinate_source is null or location_coordinate_accuracy is null);
+
+create or replace function public.set_branch_coordinate_provenance()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public, pg_temp
+as $
+begin
+  if new.latitude between -90 and 90 and new.longitude between -180 and 180
+     and new.location_coordinate_source is null then
+    new.location_coordinate_source := 'user_supplied';
+    new.location_coordinate_accuracy := coalesce(new.location_coordinate_accuracy, 'unknown');
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists trg_set_branch_coordinate_provenance on public.business_branches;
+create trigger trg_set_branch_coordinate_provenance
+before insert or update of latitude,longitude on public.business_branches
+for each row execute function public.set_branch_coordinate_provenance();
 
 create table if not exists public.business_location_geocode_queue (
   id uuid primary key default gen_random_uuid(),
@@ -112,6 +132,7 @@ as $$
   select claimed.id, claimed.branch_id, claimed.attempts from claimed;
 $$;
 
+revoke all on function public.set_branch_coordinate_provenance() from public, anon, authenticated;
 revoke all on function public.enqueue_business_branch_geocode() from public, anon, authenticated;
 revoke all on function public.claim_business_location_geocode_jobs(integer) from public, anon, authenticated;
 grant execute on function public.claim_business_location_geocode_jobs(integer) to service_role;
