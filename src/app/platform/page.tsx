@@ -17,25 +17,25 @@ import { platformCapabilities } from "@/lib/content/platform-capabilities";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Twimzi Platform | Digital Business Ecosystem in India",
-  description: "Explore Twimzi: create a business profile, showcase products and services, discover Indian suppliers, and share business updates and offers.",
+  title: "Twimzi Platform | Global Digital Business Ecosystem",
+  description: "Explore Twimzi: create a business profile, showcase products and services, discover businesses and suppliers worldwide, and share business updates and offers.",
   alternates: { canonical: "/platform" },
   keywords: [
-    "digital business platform India",
+    "global digital business platform",
     "business discovery platform",
     "digital business ecosystem",
-    "MSME platform India",
+    "business platform",
     "B2B business discovery",
     "local business directory",
     "business networking platform",
   ],
   openGraph: {
     title: "Twimzi Platform | One Digital Ecosystem for Business",
-    description: "Explore Twimzi: create a business profile, showcase products and services, discover Indian suppliers, and share business updates and offers.",
+    description: "Explore Twimzi: create a business profile, showcase products and services, discover businesses and suppliers worldwide, and share business updates and offers.",
     url: "/platform",
     type: "website",
   },
-  twitter: { card: "summary_large_image", title: "Twimzi Platform | Digital Business Ecosystem in India", description: "Explore Twimzi: create a business profile, showcase products and services, discover Indian suppliers, and share business updates and offers." },
+  twitter: { card: "summary_large_image", title: "Twimzi Platform | Global Digital Business Ecosystem", description: "Explore Twimzi: create a business profile, showcase products and services, discover businesses and suppliers worldwide, and share business updates and offers." },
 };
 
 const icons = {
