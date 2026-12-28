@@ -72,7 +72,8 @@ export async function GET(request: NextRequest) {
       const country = String(bigData.countryName || "").trim();
       const countryCode = String(bigData.countryCode || "").trim().toUpperCase();
       if (country && /^[A-Z]{2}$/.test(countryCode)) {
-        return NextResponse.json(result(city, state, country, countryCode));
+        const fallback = coordinateFallback(latitude, longitude);
+        return NextResponse.json(result(city || fallback?.city || "", state || fallback?.state || "", country, countryCode));
       }
     }
   } catch {
@@ -93,7 +94,8 @@ export async function GET(request: NextRequest) {
       const country = String(properties.country || "").trim();
       const countryCode = String(properties.countrycode || "").trim().toUpperCase();
       if (country && /^[A-Z]{2}$/.test(countryCode)) {
-        return NextResponse.json(result(city, state, country, countryCode));
+        const fallback = coordinateFallback(latitude, longitude);
+        return NextResponse.json(result(city || fallback?.city || "", state || fallback?.state || "", country, countryCode));
       }
     }
   } catch {
@@ -114,7 +116,8 @@ export async function GET(request: NextRequest) {
       const country = String(address.country || "").trim();
       const countryCode = String(address.country_code || "").trim().toUpperCase();
       if (country && /^[A-Z]{2}$/.test(countryCode)) {
-        return NextResponse.json(result(city, state, country, countryCode));
+        const fallback = coordinateFallback(latitude, longitude);
+        return NextResponse.json(result(city || fallback?.city || "", state || fallback?.state || "", country, countryCode));
       }
     }
   } catch {
