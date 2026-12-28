@@ -50,7 +50,7 @@ export function CityLocationSelector() {
     let active = true;
     void fetch("/api/location/status", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
-       .then((payload: { mode?: string; location?: { country?: string; countryCode?: string } | null } | null) => {
+      .then((payload: { mode?: string; location?: { country?: string; countryCode?: string } | null } | null) => {
         if (active) setIpCountryName(payload?.location?.country || payload?.location?.countryCode || (payload?.mode === "worldwide" ? "Worldwide" : null));
       })
       .catch(() => { if (active) setIpCountryName(null); });
