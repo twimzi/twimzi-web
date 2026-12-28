@@ -351,7 +351,7 @@ export default async function OffersPage({
     getServerAllowedBusinessIds(supabase),
     (async () => {
       const rows: Record<string, unknown>[] = [];
-      let firstError: typeof import("@supabase/supabase-js").PostgrestError | null = null;
+      let firstError: { message: string } | null = null;
       for (let offset = 0; ; offset += 100) {
         const { data, error } = await supabase
           .from("offers")
@@ -375,7 +375,7 @@ export default async function OffersPage({
     })(),
     (async () => {
       const rows: Business[] = [];
-      let firstError: typeof import("@supabase/supabase-js").PostgrestError | null = null;
+      let firstError: { message: string } | null = null;
       for (let offset = 0; ; offset += 100) {
         const { data, error } = await supabase.rpc("get_public_businesses", {
           p_search: null,
