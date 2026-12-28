@@ -185,20 +185,18 @@ export default function AddBusiness() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErrorMessage("Enter a valid email address."); return; }
     setOtpLoading(true); setErrorMessage(""); setMessage("");
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          shouldCreateUser: true,
-          data: {
-            twimzi_terms_accepted: true,
-            twimzi_terms_version: TERMS_VERSION,
-            twimzi_terms_accepted_at: new Date().toISOString(),
-            twimzi_privacy_policy_version: TERMS_VERSION,
-          },
-        },
+      const response = await fetch("/api/auth/email-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          purpose: "signup",
+          termsAccepted: true,
+          termsVersion: TERMS_VERSION,
+        }),
       });
-      if (error) throw error;
+      const result = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "Unable to send the verification code. Please try again.");
       if (window.sessionStorage.getItem("twimzi:funnel:otp_request") !== "1") {
         window.sessionStorage.setItem("twimzi:funnel:otp_request", "1");
         await trackAnalyticsEvent("otp_request", { step_name: "email_otp" });

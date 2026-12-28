@@ -4,35 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 
-function getAppOrigin(): string {
-  if (typeof window === "undefined") {
-    return "https://www.twimzi.com";
-  }
-
-  const hostname = window.location.hostname;
-
-  if (hostname === "0.0.0.0") {
-    // 0.0.0.0 is only a bind address and cannot be opened by browsers.
-    // Use localhost for the local Next.js development server.
-    return `http://localhost:${window.location.port || "3000"}`;
-  }
-
-  if (hostname === "localhost" || hostname === "127.0.0.1") {
-    return window.location.origin;
-  }
-
-  // Auth PKCE cookies are host-scoped. Always start and finish recovery on
-  // the canonical production host so apex/www redirects cannot split them.
-  return "https://www.twimzi.com";
-}
-
 export default function ForgotPassword() {
-  const supabase = createSupabaseBrowserClient();
-
   const [email, setEmail] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -53,17 +28,16 @@ export default function ForgotPassword() {
       return;
     }
 
-    const appOrigin = getAppOrigin();
-
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      trimmedEmail,
-      {
-        redirectTo: `${appOrigin}/auth/callback?next=/update-password`,
-      },
-    );
-
-    if (error) {
-      setErrorMessage(error.message);
+    try {
+      const response = await fetch("/api/auth/email-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmedEmail, purpose: "password_reset" }),
+      });
+      const result = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "Unable to send the reset link. Please try again.");
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Unable to send the reset link. Please try again.");
       setIsLoading(false);
       return;
     }

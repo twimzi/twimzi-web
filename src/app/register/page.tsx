@@ -100,42 +100,38 @@ export default function Register() {
       new URLSearchParams(window.location.search).get("next"),
     );
 
-    const { data, error } = await supabase.auth.signUp({
-      email: trimmedEmail,
-      password,
-      options: {
-        data: {
-          full_name: trimmedName,
-        },
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
-      },
-    });
+    try {
+      const response = await fetch("/api/auth/email-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: trimmedEmail,
+          password,
+          fullName: trimmedName,
+          purpose: "password_signup",
+          termsAccepted: true,
+          nextPath,
+        }),
+      });
+      const result = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "Unable to create your account. Please try again.");
 
-    if (error) {
-      const normalizedError = error.message.toLowerCase();
-      setErrorMessage(
-        normalizedError.includes("already registered") ||
-        normalizedError.includes("already been registered") ||
-        normalizedError.includes("user already exists")
-          ? "This email address is already registered. Please log in instead."
-          : error.message,
+      await trackAnalyticsEvent("signup_completed");
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        router.push(nextPath);
+        router.refresh();
+        return;
+      }
+
+      setSuccessMessage(
+        "If this email address can be registered, a verification email has been sent. Please check your inbox and spam folder.",
       );
       setIsLoading(false);
-      return;
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Unable to create your account. Please try again.");
+      setIsLoading(false);
     }
-
-    await trackAnalyticsEvent("signup_completed");
-
-    if (data.session) {
-      router.push(nextPath);
-      router.refresh();
-      return;
-    }
-
-    setSuccessMessage(
-      "Account created successfully. Please check your email and click the verification link to continue.",
-    );
-    setIsLoading(false);
   }
 
   async function handleGoogleRegister() {
