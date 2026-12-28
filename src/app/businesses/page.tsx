@@ -433,7 +433,15 @@ export default async function BusinessesPage({
   const countryFiltered = allowedBusinessIds
     ? ((businessesResult.data ?? []) as Business[]).filter((business) => allowedBusinessIds.has(business.id))
     : (businessesResult.data ?? []) as Business[];
-  const rankedBusinesses = sortBusinessesByLocation(countryFiltered, locationPriority);
+  const locationByBusinessId = new Map<string, { city: string | null; state: string | null; country: string | null }>();
+  for (const item of publicLocations) {
+    if (!locationByBusinessId.has(item.business_id)) locationByBusinessId.set(item.business_id, item);
+  }
+  const businessesWithLocation = countryFiltered.map((business) => {
+    const location = locationByBusinessId.get(business.id);
+    return { ...business, city: location?.city ?? business.city ?? null, state: location?.state ?? business.state ?? null, country: location?.country ?? business.country ?? null };
+  });
+  const rankedBusinesses = sortBusinessesByLocation(businessesWithLocation, locationPriority);
   const businesses = rankedBusinesses;
   const hasNextPage = businesses.length > offset + pageSize;
   const displayedBusinesses = businesses.slice(offset, offset + pageSize);
