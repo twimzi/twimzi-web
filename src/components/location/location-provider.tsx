@@ -47,6 +47,17 @@ const SESSION_ATTEMPT_KEY = "twimzi-location-auto-attempted-v1";
 const SESSION_MANUAL_LOCATION_KEY = "twimzi-manual-location-v1";
 const AUTO_REQUEST_DELAY_MS = 10_000;
 
+function refreshDiscoveryFromFirstPage(router: ReturnType<typeof useRouter>) {
+  const url = new URL(window.location.href);
+  const hadPage = url.searchParams.has("page");
+  url.searchParams.delete("page");
+  if (hadPage) {
+    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
+  } else {
+    router.refresh();
+  }
+}
+
 async function reverseGeocodeLocation(latitude: number, longitude: number) {
   try {
     const url = new URL("/api/location/reverse-geocode", window.location.origin);
@@ -250,7 +261,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         }),
       });
       if (!response.ok) throw new Error("Location preference could not be saved.");
-      router.refresh();
+      refreshDiscoveryFromFirstPage(router);
     } catch {
       setError("Your location is active for this session, but could not be saved for server discovery. Please try again.");
     }
@@ -274,7 +285,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setNearbyBusinessDistance({});
     setStatus("idle");
     setError(null);
-    router.refresh();
+    refreshDiscoveryFromFirstPage(router);
   }, [router]);
 
   const requestLocation = useCallback(() => {
@@ -322,7 +333,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
                 }),
               });
               if (!preferenceResponse.ok) throw new Error("GPS preference could not be saved.");
-              router.refresh();
+              refreshDiscoveryFromFirstPage(router);
             } catch {
               setError("GPS was detected, but server discovery could not save your country preference. Please retry location access.");
             }
