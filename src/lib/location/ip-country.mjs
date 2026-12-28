@@ -32,7 +32,7 @@ export function resolveIpDiscoveryLocation(headers, options = {}) {
     : clean(headers.get("x-vercel-ip-country-region"));
   return {
     countryCode,
-    country: COUNTRY_NAMES[countryCode] ?? "",
+    country: COUNTRY_NAMES[countryCode] ?? new Intl.DisplayNames(["en"], { type: "region" }).of(countryCode) ?? "",
     ...(city ? { city } : {}),
     ...(state ? { state } : {}),
     source: "ip",
