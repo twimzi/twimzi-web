@@ -126,7 +126,14 @@ export default async function HomePage() {
   const featuredIds = new Set(featured.map((business) => business.id));
   const latest = [...businesses]
     .filter((business) => !featuredIds.has(business.id))
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .sort((a, b) => {
+      const aRank = locationPriority.get(a.id);
+      const bRank = locationPriority.get(b.id);
+      if (aRank !== undefined && bRank !== undefined && aRank !== bRank) return aRank - bRank;
+      if (aRank !== undefined && bRank === undefined) return -1;
+      if (aRank === undefined && bRank !== undefined) return 1;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    })
     .slice(0, 6);
 
   return (
