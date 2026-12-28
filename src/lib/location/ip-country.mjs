@@ -45,7 +45,7 @@ export function getDiscoveryLocalityTier(businessCity, businessState, visitorCit
   const businessStateKey = clean(businessState).toLocaleLowerCase();
   const visitorCityKey = clean(visitorCity).toLocaleLowerCase();
   const visitorStateKey = clean(visitorState).toLocaleLowerCase();
-  if (visitorCityKey && businessCityKey === visitorCityKey && (!visitorStateKey || businessStateKey === visitorStateKey)) return 0;
+  if (visitorCityKey && businessCityKey === visitorCityKey && (!visitorStateKey || !businessStateKey || businessStateKey === visitorStateKey)) return 0;
   if (visitorStateKey && businessStateKey === visitorStateKey) return 1;
   return 2;
 }
