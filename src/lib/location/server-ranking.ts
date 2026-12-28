@@ -69,6 +69,7 @@ export async function getServerLocationPriority(
   const { data: locationData, error: locationError } = await supabase.rpc("get_public_business_locations_v2");
   const locations = !locationError && Array.isArray(locationData) ? locationData as PublicLocation[] : [];
   const countryLocations = locations.filter((row) => sameCountry(row, location));
+  const allowedCountryBusinessIds = new Set(countryLocations.map((row) => row.business_id));
 
   const hasGps = Number.isFinite(location.latitude) && Number.isFinite(location.longitude);
   if (hasGps) {
@@ -86,7 +87,7 @@ export async function getServerLocationPriority(
         if (
           Number.isFinite(row.distance_meters) &&
           row.distance_meters <= LOCAL_RADIUS_METERS &&
-          (!location.country && !location.countryCode || normalize(row.country) === normalize(location.country))
+          (!(location.country || location.countryCode) || allowedCountryBusinessIds.has(row.business_id))
         ) add(row.business_id);
       }
       if (rows.length < 100) break;
