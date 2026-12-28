@@ -174,13 +174,12 @@ export async function getServerLocationPriority(
     }
   }
 
-  const visitorState = normalize(location.state);
-  const city = normalize(location.city);
-  const candidates: Array<{ businessId: string; tier: number; distance: number | null }> = [
+  const candidates: Array<{ id: string; businessId: string; tier: number; distance: number | null }> = [
     ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => ({
+      id: businessId,
       businessId,
       distance: item.distance,
-      tier: 0,
+      tier: getDiscoveryLocalityTier(item.city, item.state, location.city, location.state),
     })),
   ];
 
@@ -190,11 +189,7 @@ export async function getServerLocationPriority(
   const fallbackRanks = new Map<string, number>();
   for (const row of countryLocations) {
     if (!row.business_id || closestDistanceByBusiness.has(row.business_id)) continue;
-    const tier = city && normalize(row.city) === city && (!visitorState || normalize(row.state) === visitorState)
-      ? 6
-      : visitorState && normalize(row.state) === visitorState
-        ? 7
-        : 10;
+    const tier = getDiscoveryLocalityTier(row.city, row.state, location.city, location.state);
     const current = fallbackRanks.get(row.business_id);
     if (current === undefined || tier < current) fallbackRanks.set(row.business_id, tier);
   }
@@ -202,11 +197,7 @@ export async function getServerLocationPriority(
     candidates.push({ id: businessId, businessId, tier, distance: null });
   }
 
-  candidates.sort((a, b) =>
-    (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY) ||
-    a.tier - b.tier ||
-    a.businessId.localeCompare(b.businessId),
-  );
+  candidates.sort(compareDiscoveryCandidates);
 
   const priority = new Map<string, number>() as Map<string, number> & { distances?: Map<string, number> };
   priority.distances = new Map(
