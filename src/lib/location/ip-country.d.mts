@@ -7,3 +7,4 @@ export type IpDiscoveryLocation = {
   approximate: true;
 };
 export function resolveIpDiscoveryLocation(headers: Headers): IpDiscoveryLocation | null;
+export function matchesDiscoveryCountry(row: { country_code?: string | null; country?: string | null }, location: { countryCode?: string; country?: string }): boolean;
