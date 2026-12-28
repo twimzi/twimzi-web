@@ -54,7 +54,7 @@ export function EditorialLandingPage({
         <p className="mt-5 text-lg leading-8 text-[var(--color-text-secondary)]">{intro}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link href="/add-business" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 py-3 text-sm font-bold text-white hover:opacity-90">{primaryLabel}</Link>
-          <Link href="/businesses/location/ludhiana-punjab" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--color-border)] px-6 py-3 text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-secondary)]">Explore Ludhiana businesses</Link>
+          <Link href="/businesses/location/ludhiana-punjab-india" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--color-border)] px-6 py-3 text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-secondary)]">Explore Ludhiana businesses</Link>
         </div>
       </header>
       <div className="mt-12 max-w-4xl space-y-10">
