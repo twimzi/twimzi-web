@@ -20,7 +20,7 @@ export function CityLocationSelector() {
   const [selected, setSelected] = useState<Suggestion | null>(null);
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
-  const [ipCountryName, setIpCountryName] = useState<string | null>(null);
+  const [ipCountryName, setIpCountryName] = useState<string | null>("Detecting location…");
 
   useEffect(() => {
     if (!open || query.trim().length < 2) return;
@@ -50,10 +50,10 @@ export function CityLocationSelector() {
     let active = true;
     void fetch("/api/location/status", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
-      .then((payload: { location?: { country?: string; countryCode?: string } | null } | null) => {
-        if (active) setIpCountryName(payload?.location?.country || payload?.location?.countryCode || null);
+      .then((payload: { mode?: string; location?: { country?: string; countryCode?: string } | null } | null) => {
+        if (active) setIpCountryName(payload?.location?.country || payload?.location?.countryCode || (payload?.mode === "worldwide" ? "Worldwide" : null));
       })
-      .catch(() => { if (active) setIpCountryName(null); });
+      .catch(() => { if (active) setIpCountryName("Worldwide"); });
     return () => { active = false; };
   }, []);
 
@@ -61,17 +61,17 @@ export function CityLocationSelector() {
     if (manualLocation?.displayName) return manualLocation.displayName;
     if (manualLocation) return [manualLocation.city, manualLocation.state, manualLocation.country].filter(Boolean).join(", ");
     if (status === "granted") return locationName ?? "Current GPS location";
-    return ipCountryName ?? "Your country";
+    return ipCountryName ?? "Worldwide";
   }, [manualLocation, locationName, status, ipCountryName]);
 
   const returnToCountryDefault = async () => {
     setApplying(true);
     try {
-      await clearLocation();
+      if (!(await clearLocation())) return;
       const response = await fetch("/api/location/status", { cache: "no-store" });
       if (response.ok) {
-        const payload = await response.json() as { location?: { country?: string; countryCode?: string } | null };
-        setIpCountryName(payload.location?.country || payload.location?.countryCode || null);
+        const payload = await response.json() as { mode?: string; location?: { country?: string; countryCode?: string } | null };
+        setIpCountryName(payload.location?.country || payload.location?.countryCode || (payload.mode === "worldwide" ? "Worldwide" : null));
       }
       setQuery("");
       setSelected(null);
@@ -84,6 +84,7 @@ export function CityLocationSelector() {
   const applyWorldwide = async () => {
     setApplying(true);
     try {
+      if (!(await clearLocation())) throw new Error("The saved location could not be cleared.");
       const response = await fetch("/api/location/preference", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ worldwide: true }),
       });
@@ -94,6 +95,7 @@ export function CityLocationSelector() {
       url.searchParams.delete("page");
       router.replace(url.pathname + url.search + url.hash, { scroll: false });
       router.refresh();
+      setIpCountryName("Worldwide");
       setOpen(false);
     } finally {
       setApplying(false);

@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { isValidDiscoveryCountryCode } from "./ip-country.mjs";
 import { createHash } from "node:crypto";
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
@@ -59,7 +60,7 @@ export function getVisitorIp(headers, options = {}) {
 
 function normalizeProviderResult(countryCode, country, city, state) {
   const code = clean(countryCode, 2).toUpperCase();
-  if (!/^[A-Z]{2}$/.test(code) || code === "XX" || code === "T1") return null;
+  if (!isValidDiscoveryCountryCode(code)) return null;
   const displayCountry = clean(country) || new Intl.DisplayNames(["en"], { type: "region" }).of(code) || "";
   if (!displayCountry) return null;
   return {

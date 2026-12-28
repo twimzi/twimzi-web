@@ -75,3 +75,25 @@ test("returns unresolved when both geolocation providers fail", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("rejects ZZ from the first IP provider and continues to a valid fallback provider", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    if (calls === 1) return new Response(JSON.stringify({
+      success: true, country_code: "ZZ", country: "Unknown", city: "", region: "",
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({
+      country_code: "IN", country_name: "India", city: "Ludhiana", region: "Punjab",
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const result = await resolveIpDiscoveryLocationWithFallback(new Headers({ "x-real-ip": "8.8.8.5" }));
+    assert.equal(result?.countryCode, "IN");
+    assert.equal(result?.city, "Ludhiana");
+    assert.equal(calls, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

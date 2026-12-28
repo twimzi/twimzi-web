@@ -13,6 +13,11 @@ function clean(value, max = 100) {
  * Cloudflare headers are accepted only alongside CF-Ray; Vercel headers are
  * platform-prefixed. Never infer location from a user-agent or raw IP here.
  */
+export function isValidDiscoveryCountryCode(value) {
+  const code = clean(value, 2).toUpperCase();
+  return /^[A-Z]{2}$/.test(code) && !["ZZ", "XX", "T1", "A1", "A2", "O1", "EU", "AP"].includes(code);
+}
+
 export function resolveIpDiscoveryLocation(headers, options = {}) {
   const cfCountry = clean(headers.get("cf-ipcountry"), 2).toUpperCase();
   const isCloudflare = options.trustCloudflare === true && Boolean(cfCountry && headers.get("cf-ray"));
@@ -20,7 +25,7 @@ export function resolveIpDiscoveryLocation(headers, options = {}) {
     ? clean(headers.get("x-vercel-ip-country"), 2).toUpperCase()
     : "";
   const countryCode = isCloudflare ? cfCountry : vercelCountry;
-  if (!/^[A-Z]{2}$/.test(countryCode) || countryCode === "XX" || countryCode === "T1") {
+  if (!isValidDiscoveryCountryCode(countryCode)) {
     return null;
   }
 
@@ -32,7 +37,7 @@ export function resolveIpDiscoveryLocation(headers, options = {}) {
     : clean(headers.get("x-vercel-ip-country-region"));
   return {
     countryCode,
-    country: COUNTRY_NAMES[countryCode] ?? "",
+    country: COUNTRY_NAMES[countryCode] ?? new Intl.DisplayNames(["en"], { type: "region" }).of(countryCode) ?? "",
     ...(city ? { city } : {}),
     ...(state ? { state } : {}),
     source: "ip",
@@ -40,12 +45,31 @@ export function resolveIpDiscoveryLocation(headers, options = {}) {
   };
 }
 
+export function getDiscoveryLocalityTier(businessCity, businessState, visitorCity, visitorState) {
+  const businessCityKey = clean(businessCity).toLocaleLowerCase();
+  const businessStateKey = clean(businessState).toLocaleLowerCase();
+  const visitorCityKey = clean(visitorCity).toLocaleLowerCase();
+  const visitorStateKey = clean(visitorState).toLocaleLowerCase();
+  if (visitorCityKey && businessCityKey === visitorCityKey && (!visitorStateKey || !businessStateKey || businessStateKey === visitorStateKey)) return 0;
+  if (visitorStateKey && businessStateKey === visitorStateKey) return 1;
+  return 2;
+}
+
+export function compareDiscoveryCandidates(a, b) {
+  if (a.tier !== b.tier) return a.tier - b.tier;
+  const aHasDistance = Number.isFinite(a.distance);
+  const bHasDistance = Number.isFinite(b.distance);
+  if (aHasDistance && bHasDistance && a.distance !== b.distance) return a.distance - b.distance;
+  if (aHasDistance !== bHasDistance) return aHasDistance ? -1 : 1;
+  return String(a.id).localeCompare(String(b.id));
+}
+
 export function matchesDiscoveryCountry(row, location) {
   const code = clean(location?.countryCode).toUpperCase();
   const country = clean(location?.country).toLocaleLowerCase();
   const rowCode = clean(row?.country_code).toUpperCase();
   const rowCountry = clean(row?.country).toLocaleLowerCase();
-  if (code) return rowCode === code || (!rowCode && Boolean(country) && rowCountry === country);
+  if (isValidDiscoveryCountryCode(code)) return rowCode === code || (!isValidDiscoveryCountryCode(rowCode) && Boolean(country) && rowCountry === country);
   return Boolean(country) && rowCountry === country;
 }
 

@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
-import { matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
+import { compareDiscoveryCandidates, getDiscoveryLocalityTier, isValidDiscoveryCountryCode, matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
 import { resolveIpDiscoveryLocationWithFallback } from "@/lib/location/ip-country-server.mjs";
 import { selectPhotonCityCoordinates } from "@/lib/location/geocoding.mjs";
 
@@ -60,8 +60,9 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
       const parsed = JSON.parse(raw) as DiscoveryLocation;
       if (parsed.worldwide === true) return null;
       const hasGps = validCoordinates(parsed);
-      const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
-      if (hasGps || hasPlace) return parsed;
+      const countryCode = isValidDiscoveryCountryCode(parsed.countryCode) ? parsed.countryCode?.trim().toUpperCase() : undefined;
+      const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || countryCode);
+      if (hasGps || hasPlace) return { ...parsed, countryCode };
       // Empty or stale preference cookies must not suppress IP-country discovery.
     } catch {
       // Ignore malformed cookies and resolve the visitor's IP country instead.
@@ -71,21 +72,21 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
   return await resolveIpDiscoveryLocationWithFallback(requestHeaders, {
     trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
     trustVercel: process.env.VERCEL === "1",
-  }) ?? {};
+  });
 }
 
 /**
  * An explicit worldwide cookie returns null (no country restriction). Otherwise
  * a saved GPS/manual preference or trusted edge-derived IP country is applied.
- * Missing country data and lookup failures fail closed to an empty set so
- * foreign-country businesses are never silently used as a fallback.
+ * If country resolution is genuinely unavailable, null means an explicit
+ * worldwide-safe fallback rather than an empty directory under an unknown code.
  */
 export async function getServerAllowedBusinessIds(
   supabase: SupabaseServerClient,
 ): Promise<Set<string> | null> {
   const location = await getServerDiscoveryLocation();
   if (!location) return null;
-  if (!location.country?.trim() && !location.countryCode?.trim()) return new Set();
+  if (!location.country?.trim() && !location.countryCode?.trim()) return null;
 
   const { data, error } = await supabase.rpc("get_public_business_locations_v2");
   if (error || !Array.isArray(data)) return new Set();
@@ -146,7 +147,7 @@ export async function getServerLocationPriority(
   if (allowedCountryIds.size === 0) return new Map();
 
   const countryNames = new Set(countryLocations.map((item) => normalize(item.country)).filter(Boolean));
-  const closestDistanceByBusiness = new Map<string, { distance: number; state: string | null }>();
+  const closestDistanceByBusiness = new Map<string, { distance: number; city: string | null; state: string | null }>();
   const rankingCoordinates = await getRankingCoordinates(location);
   if (rankingCoordinates) {
     for (let offset = 0; ; offset += GPS_PAGE_SIZE) {
@@ -167,21 +168,24 @@ export async function getServerLocationPriority(
 
         const current = closestDistanceByBusiness.get(row.business_id);
         if (!current || row.distance_meters < current.distance) {
-          closestDistanceByBusiness.set(row.business_id, { distance: row.distance_meters, state: row.state ?? null });
+          closestDistanceByBusiness.set(row.business_id, { distance: row.distance_meters, city: row.city ?? null, state: row.state ?? null });
         }
       }
       if (data.length < GPS_PAGE_SIZE) break;
     }
   }
 
-  const visitorState = normalize(location.state);
-  const city = normalize(location.city);
-  const candidates: Array<{ businessId: string; tier: number; distance: number | null }> = [
-    ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => ({
-      businessId,
-      distance: item.distance,
-      tier: 0,
-    })),
+  const locationByBusinessId = new Map(countryLocations.map((row) => [row.business_id, row]));
+  const candidates: Array<{ id: string; businessId: string; tier: number; distance: number | null }> = [
+    ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => {
+      const businessLocation = locationByBusinessId.get(businessId);
+      return {
+        id: businessId,
+        businessId,
+        distance: item.distance,
+        tier: getDiscoveryLocalityTier(item.city ?? businessLocation?.city, item.state ?? businessLocation?.state, location.city, location.state),
+      };
+    }),
   ];
 
   // No-coordinate same-city businesses follow the measured 0-100 km bands.
@@ -190,23 +194,15 @@ export async function getServerLocationPriority(
   const fallbackRanks = new Map<string, number>();
   for (const row of countryLocations) {
     if (!row.business_id || closestDistanceByBusiness.has(row.business_id)) continue;
-    const tier = city && normalize(row.city) === city && (!visitorState || normalize(row.state) === visitorState)
-      ? 6
-      : visitorState && normalize(row.state) === visitorState
-        ? 7
-        : 10;
+    const tier = getDiscoveryLocalityTier(row.city, row.state, location.city, location.state);
     const current = fallbackRanks.get(row.business_id);
     if (current === undefined || tier < current) fallbackRanks.set(row.business_id, tier);
   }
   for (const [businessId, tier] of fallbackRanks) {
-    candidates.push({ businessId, tier, distance: null });
+    candidates.push({ id: businessId, businessId, tier, distance: null });
   }
 
-  candidates.sort((a, b) =>
-    (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY) ||
-    a.tier - b.tier ||
-    a.businessId.localeCompare(b.businessId),
-  );
+  candidates.sort(compareDiscoveryCandidates);
 
   const priority = new Map<string, number>() as Map<string, number> & { distances?: Map<string, number> };
   priority.distances = new Map(

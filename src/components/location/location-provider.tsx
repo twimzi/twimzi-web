@@ -11,7 +11,7 @@ import {
 } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import { getFirstPageDiscoveryUrl } from "@/lib/location/ip-country.mjs";
+import { compareDiscoveryCandidates, getDiscoveryLocalityTier, getFirstPageDiscoveryUrl, isValidDiscoveryCountryCode } from "@/lib/location/ip-country.mjs";
 
 export type UserLocation = {
   latitude: number;
@@ -34,7 +34,7 @@ type LocationContextValue = {
   manualLocation: ManualBusinessLocation | null;
   locationName: string | null;
   setManualLocation: (value: ManualBusinessLocation) => Promise<void>;
-  clearLocation: () => Promise<void>;
+  clearLocation: () => Promise<boolean>;
   nearbyBusinessOrder: Record<string, number>;
   nearbyBusinessDistance: Record<string, number>;
   status: LocationStatus;
@@ -76,7 +76,7 @@ async function reverseGeocodeLocation(latitude: number, longitude: number) {
     const state = data.state?.trim() || "";
     const country = data.country?.trim() || "";
     const countryCode = data.countryCode?.trim().toUpperCase() || "";
-    if (!country || !/^[A-Z]{2}$/.test(countryCode)) return null;
+    if (!country || !isValidDiscoveryCountryCode(countryCode)) return null;
     const displayName = data.displayName?.trim() || [city, state, country].filter(Boolean).join(", ");
     return { city, state, country, countryCode, displayName };
   } catch {
@@ -122,7 +122,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
 
     const supabase = createSupabaseBrowserClient();
-    const nearbyRows: Array<{ business_id: string; distance_meters: number; state?: string | null; country?: string | null }> = [];
+    const nearbyRows: Array<{ business_id: string; distance_meters: number; city?: string | null; state?: string | null; country?: string | null }> = [];
     const hasGps = Number.isFinite(coordinates.latitude) && Number.isFinite(coordinates.longitude) &&
       (coordinates.latitude as number) >= -90 && (coordinates.latitude as number) <= 90 &&
       (coordinates.longitude as number) >= -180 && (coordinates.longitude as number) <= 180;
@@ -164,39 +164,33 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
     const allowedIds = new Set(countryRows.map((row) => row.business_id));
     const allowedCountryNames = new Set(countryRows.map((row) => normalize(row.country)).filter(Boolean));
-    const closest = new Map<string, { distance: number; state: string | null }>();
+    const closest = new Map<string, { distance: number; city: string | null; state: string | null }>();
     for (const row of nearbyRows) {
       if (!row.business_id || !allowedIds.has(row.business_id) || !allowedCountryNames.has(normalize(row.country)) || !Number.isFinite(row.distance_meters)) continue;
       const current = closest.get(row.business_id);
-      if (!current || row.distance_meters < current.distance) closest.set(row.business_id, { distance: row.distance_meters, state: row.state ?? null });
+      if (!current || row.distance_meters < current.distance) closest.set(row.business_id, { distance: row.distance_meters, city: row.city ?? null, state: row.state ?? null });
     }
 
-    const visitorState = normalize(coordinates.state);
-    const city = normalize(coordinates.city);
+    const countryLocationById = new Map(countryRows.map((row) => [row.business_id, row]));
     const candidates: Array<{ id: string; tier: number; distance: number | null }> = [
-      ...[...closest.entries()].map(([id, item]) => ({
-        id,
-        tier: 0,
-        distance: item.distance,
-      })),
+      ...[...closest.entries()].map(([id, item]) => {
+        const businessLocation = countryLocationById.get(id);
+        return {
+          id,
+          tier: getDiscoveryLocalityTier(item.city ?? businessLocation?.city, item.state ?? businessLocation?.state, coordinates.city, coordinates.state),
+          distance: item.distance,
+        };
+      }),
     ];
     const fallbackTiers = new Map<string, number>();
     for (const row of countryRows) {
       if (!row.business_id || closest.has(row.business_id)) continue;
-      const tier = city && normalize(row.city) === city && (!visitorState || normalize(row.state) === visitorState)
-        ? 6
-        : visitorState && normalize(row.state) === visitorState
-          ? 7
-          : 10;
+      const tier = getDiscoveryLocalityTier(row.city, row.state, coordinates.city, coordinates.state);
       const current = fallbackTiers.get(row.business_id);
       if (current === undefined || tier < current) fallbackTiers.set(row.business_id, tier);
     }
     for (const [id, tier] of fallbackTiers) candidates.push({ id, tier, distance: null });
-    candidates.sort((a, b) =>
-      (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY) ||
-      a.tier - b.tier ||
-      a.id.localeCompare(b.id),
-    );
+    candidates.sort(compareDiscoveryCandidates);
 
     const order: Record<string, number> = {};
     const distances: Record<string, number> = {};
@@ -257,7 +251,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
   }, [loadNearbyBusinessOrder, router]);
 
-  const clearLocation = useCallback(async () => {
+  const clearLocation = useCallback(async (): Promise<boolean> => {
     try {
       const response = await fetch("/api/location/preference", { method: "DELETE" });
       if (!response.ok) throw new Error("Location preference could not be cleared.");
@@ -265,7 +259,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY);
     } catch {
       setError("We could not clear the saved location. Please try again.");
-      return;
+      return false;
     }
     setLocation(null);
     setManualLocationState(null);
@@ -275,6 +269,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setStatus("idle");
     setError(null);
     refreshDiscoveryFromFirstPage(router);
+    return true;
   }, [router]);
 
   const requestLocation = useCallback(() => {
