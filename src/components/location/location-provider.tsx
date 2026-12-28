@@ -11,7 +11,7 @@ import {
 } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import { getFirstPageDiscoveryUrl } from "@/lib/location/ip-country.mjs";
+import { compareDiscoveryCandidates, getDiscoveryLocalityTier, getFirstPageDiscoveryUrl } from "@/lib/location/ip-country.mjs";
 
 export type UserLocation = {
   latitude: number;
@@ -122,7 +122,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
 
     const supabase = createSupabaseBrowserClient();
-    const nearbyRows: Array<{ business_id: string; distance_meters: number; state?: string | null; country?: string | null }> = [];
+    const nearbyRows: Array<{ business_id: string; distance_meters: number; city?: string | null; state?: string | null; country?: string | null }> = [];
     const hasGps = Number.isFinite(coordinates.latitude) && Number.isFinite(coordinates.longitude) &&
       (coordinates.latitude as number) >= -90 && (coordinates.latitude as number) <= 90 &&
       (coordinates.longitude as number) >= -180 && (coordinates.longitude as number) <= 180;
@@ -164,11 +164,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
     const allowedIds = new Set(countryRows.map((row) => row.business_id));
     const allowedCountryNames = new Set(countryRows.map((row) => normalize(row.country)).filter(Boolean));
-    const closest = new Map<string, { distance: number; state: string | null }>();
+    const closest = new Map<string, { distance: number; city: string | null; state: string | null }>();
     for (const row of nearbyRows) {
       if (!row.business_id || !allowedIds.has(row.business_id) || !allowedCountryNames.has(normalize(row.country)) || !Number.isFinite(row.distance_meters)) continue;
       const current = closest.get(row.business_id);
-      if (!current || row.distance_meters < current.distance) closest.set(row.business_id, { distance: row.distance_meters, state: row.state ?? null });
+      if (!current || row.distance_meters < current.distance) closest.set(row.business_id, { distance: row.distance_meters, city: row.city ?? null, state: row.state ?? null });
     }
 
     const visitorState = normalize(coordinates.state);
