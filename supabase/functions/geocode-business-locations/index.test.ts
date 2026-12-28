@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { buildPhotonQuery, isValidCoordinate, parsePhotonCandidate } from "./geocode-utils.ts";
+import { buildPhotonQuery, isValidCoordinate, matchesBranchPlace, parsePhotonCandidate } from "./geocode-utils.ts";
 
 Deno.test("builds a complete address query without empty fields", () => {
   assertEquals(buildPhotonQuery({ address_line_1: "10 Main Street", city: "London", state: "England", country: "United Kingdom" }), "10 Main Street, London, England, United Kingdom");
@@ -27,4 +27,11 @@ Deno.test("rejects cross-country, missing-country and out-of-range results", () 
   assertEquals(parsePhotonCandidate(feature, { location_country_code: "GB", country: "United Kingdom" }), null);
   assertEquals(parsePhotonCandidate({ geometry: { coordinates: [0, 0] }, properties: { city: "Unknown" } }, { country: "India" }), null);
   assertEquals(parsePhotonCandidate({ geometry: { coordinates: [200, 100] }, properties: { countrycode: "in", country: "India" } }, { country: "India" }), null);
+});
+
+Deno.test("rejects geocoder results from a different city or state", () => {
+  const candidate = { latitude: 51.5, longitude: -0.12, countryCode: "GB", country: "United Kingdom", city: "London", state: "England" };
+  assertEquals(matchesBranchPlace(candidate, { city: "London", state: "England" }), true);
+  assertEquals(matchesBranchPlace(candidate, { city: "Manchester", state: "England" }), false);
+  assertEquals(matchesBranchPlace(candidate, { city: "London", state: "Scotland" }), false);
 });
