@@ -149,7 +149,7 @@ export async function generateMetadata({
       description,
       type: "website",
       url: canonicalUrl,
-      images: [{ url: product.thumbnail_url || "/twimzi-logo.png", alt: name }],
+      images: getSocialImageMetadata(product.thumbnail_url, name),
     },
     twitter: {
       card: "summary_large_image",
