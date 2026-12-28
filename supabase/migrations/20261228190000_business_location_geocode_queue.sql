@@ -134,7 +134,7 @@ after insert or update of
 on public.business_branches
 for each row execute function public.enqueue_business_branch_geocode();
 
-create or replace function public.claim_business_location_geocode_jobs(p_limit integer default 10)
+create or replace function public.claim_business_location_geocode_jobs(p_limit integer default 10, p_owner_profile_id uuid default null)
 returns table(queue_id uuid, branch_id uuid, attempts integer)
 language sql
 security definer
@@ -143,7 +143,13 @@ as $$
   with candidates as (
     select q.id
     from public.business_location_geocode_queue q
-    where (
+    where (p_owner_profile_id is null or exists (
+      select 1 from public.business_branches bb
+      join public.businesses b on b.id=bb.business_id
+      where bb.id=q.branch_id and b.owner_profile_id=p_owner_profile_id
+        and b.deleted_at is null and bb.deleted_at is null
+    ))
+      and (
       (q.status='pending' and q.next_attempt_at<=now())
       or (q.status='processing' and q.locked_at < now() - interval '15 minutes')
     )
@@ -165,8 +171,8 @@ $$;
 revoke all on function public.invalidate_stale_photon_branch_coordinates() from public, anon, authenticated;
 revoke all on function public.set_branch_coordinate_provenance() from public, anon, authenticated;
 revoke all on function public.enqueue_business_branch_geocode() from public, anon, authenticated;
-revoke all on function public.claim_business_location_geocode_jobs(integer) from public, anon, authenticated;
-grant execute on function public.claim_business_location_geocode_jobs(integer) to service_role;
+revoke all on function public.claim_business_location_geocode_jobs(integer,uuid) from public, anon, authenticated;
+grant execute on function public.claim_business_location_geocode_jobs(integer,uuid) to service_role;
 
 -- Queue every existing active branch that lacks a complete coordinate pair.
 insert into public.business_location_geocode_queue(branch_id)
