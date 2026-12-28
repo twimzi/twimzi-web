@@ -765,7 +765,9 @@ export default async function BusinessesPage({
               </h3>
 
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--color-text-muted)]">
-                Try a different search or choose another category.
+                {hasLocationPreference
+                  ? "No public businesses are available for the selected country or its country could not be verified. We will not substitute businesses from other countries."
+                  : "Try a different search or choose another category."}
               </p>
 
               <Link
