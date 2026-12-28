@@ -2,20 +2,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl } from "./ip-country.mjs";
 
-test("detects UK country and approximate city from Cloudflare edge headers", () => {
+test("detects UK country and approximate city from trusted Cloudflare edge headers", () => {
   const headers = new Headers({ "cf-ipcountry": "GB", "cf-ray": "abc-LHR", "cf-ipcity": "London", "cf-region": "England" });
-  assert.deepEqual(resolveIpDiscoveryLocation(headers), {
+  assert.deepEqual(resolveIpDiscoveryLocation(headers, { trustCloudflare: true }), {
     countryCode: "GB", country: "United Kingdom", city: "London", state: "England", source: "ip", approximate: true,
   });
 });
 
-test("detects India and Bangladesh from Vercel country headers", () => {
+test("detects India, UK and Bangladesh from Vercel country headers", () => {
   assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "IN" })).countryCode, "IN");
   assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "BD" })).countryCode, "BD");
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "GB" })).country, "United Kingdom");
 });
 
-test("rejects untrusted Cloudflare country header without CF-Ray", () => {
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "cf-ipcountry": "GB" })), null);
+test("rejects Cloudflare geo headers unless the deployment explicitly trusts its proxy", () => {
+  const headers = new Headers({ "cf-ipcountry": "GB", "cf-ray": "spoofable-without-origin-lock" });
+  assert.equal(resolveIpDiscoveryLocation(headers), null);
+  assert.equal(resolveIpDiscoveryLocation(headers, { trustCloudflare: true })?.countryCode, "GB");
 });
 
 test("rejects unknown and Tor country codes", () => {
