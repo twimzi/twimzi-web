@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
+import { matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
 
 const LOCATION_COOKIE = "twimzi-discovery-location";
 const GPS_PAGE_SIZE = 100;
@@ -49,16 +50,6 @@ function validCoordinates(location: DiscoveryLocation) {
     (location.longitude as number) <= 180;
 }
 
-function matchesCountry(row: PublicLocation, location: DiscoveryLocation) {
-  const code = normalize(location.countryCode);
-  const country = normalize(location.country);
-  if (code) {
-    return normalize(row.country_code) === code ||
-      (!row.country_code && Boolean(country) && normalize(row.country) === country);
-  }
-  return Boolean(country) && normalize(row.country) === country;
-}
-
 function distanceTier(distanceMeters: number, branchState: string | null | undefined, visitorState: string) {
   if (distanceMeters <= 5_000) return 0;
   if (distanceMeters <= 10_000) return 1;
@@ -103,7 +94,7 @@ export async function getServerAllowedBusinessIds(
 
   return new Set(
     (data as PublicLocation[])
-      .filter((row) => matchesCountry(row, location))
+      .filter((row) => matchesDiscoveryCountry(row, location))
       .map((row) => row.business_id)
       .filter(Boolean),
   );
