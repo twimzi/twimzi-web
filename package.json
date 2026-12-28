@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test:location": "node --test src/lib/location/ip-country.test.mjs"
+    "test:location": "node --test src/lib/location/*.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
