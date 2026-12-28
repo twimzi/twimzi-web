@@ -75,6 +75,10 @@ jobs:
         run: deno check --config supabase/functions/lead-generator-worker/deno.json supabase/functions/lead-generator-worker/index.ts
       - name: Type-check OpenStreetMap lead discovery
         run: deno check supabase/functions/open-map-lead-discovery/index.ts
+      - name: Type-check business location geocoder
+        run: deno check supabase/functions/geocode-business-locations/index.ts
+      - name: Test business location geocoder
+        run: deno test supabase/functions/geocode-business-locations/index.test.ts
 
   build:
     name: Production build
