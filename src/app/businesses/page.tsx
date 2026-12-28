@@ -140,7 +140,7 @@ function isFeaturedPlacementActive(business: Business): boolean {
 }
 
 function getLocation(business: Business) {
-  return [business.city, business.state]
+  return [business.city, business.state, business.country]
     .filter((value) => value?.trim())
     .join(", ");
 }
