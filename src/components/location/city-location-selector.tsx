@@ -20,6 +20,7 @@ export function CityLocationSelector() {
   const [selected, setSelected] = useState<Suggestion | null>(null);
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
+  const [ipCountryName, setIpCountryName] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || query.trim().length < 2) return;
@@ -45,16 +46,33 @@ export function CityLocationSelector() {
     };
   }, [open, query]);
 
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/location/status", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((payload: { location?: { country?: string; countryCode?: string } | null } | null) => {
+        if (active) setIpCountryName(payload?.location?.country || payload?.location?.countryCode || null);
+      })
+      .catch(() => { if (active) setIpCountryName(null); });
+    return () => { active = false; };
+  }, []);
+
   const activeLabel = useMemo(() => {
     if (manualLocation?.displayName) return manualLocation.displayName;
     if (manualLocation) return [manualLocation.city, manualLocation.state, manualLocation.country].filter(Boolean).join(", ");
-    return status === "granted" ? (locationName ?? "Current GPS location") : "Your country";
-  }, [manualLocation, locationName, status]);
+    if (status === "granted") return locationName ?? "Current GPS location";
+    return ipCountryName ?? "Your country";
+  }, [manualLocation, locationName, status, ipCountryName]);
 
   const returnToCountryDefault = async () => {
     setApplying(true);
     try {
       await clearLocation();
+      const response = await fetch("/api/location/status", { cache: "no-store" });
+      if (response.ok) {
+        const payload = await response.json() as { location?: { country?: string; countryCode?: string } | null };
+        setIpCountryName(payload.location?.country || payload.location?.countryCode || null);
+      }
       setQuery("");
       setSelected(null);
       setOpen(false);
