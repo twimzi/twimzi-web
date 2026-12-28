@@ -25,7 +25,6 @@ import { Container } from "@/components/ui/container";
 import { PageHero } from "@/components/ui/page-hero";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
-import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 import { getServerDiscoveryLocation, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 export async function generateMetadata({
@@ -779,14 +778,11 @@ export default async function BusinessesPage({
               </Link>
             </div>
           ) : (
-            <NearbySortedGrid
-              className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-              businessIds={businessesWithMedia.map((business) => business.id)}
-            >
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {businessesWithMedia.map((business) => (
                 <BusinessCard key={business.id} business={business} />
               ))}
-            </NearbySortedGrid>
+            </div>
           )}
           {displayedBusinesses.length > 0 && (hasNextPage || pageNumber > 1) ? (
             <nav aria-label="Business directory pagination" className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-6">
