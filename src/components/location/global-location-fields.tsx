@@ -53,7 +53,7 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
 
   useEffect(() => {
     const query = city.trim();
-    if (query.length < 2) { setSuggestions([]); return; }
+    if (query.length < 2) return;
     let active = true;
     const timer = window.setTimeout(async () => {
       setLoading(true);
@@ -84,7 +84,7 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
         <div>
           <label htmlFor="city" className="mb-2 block text-sm font-semibold">City *</label>
           <div className="relative">
-            <input id="city" value={city} onChange={(event) => { onCityChange(event.target.value); onCitySelect(null); }} placeholder="Start typing a city" required autoComplete="address-level2" className={fieldClass} />
+            <input id="city" value={city} onChange={(event) => { onCityChange(event.target.value); onCitySelect(null); if (event.target.value.trim().length < 2) setSuggestions([]); }} placeholder="Start typing a city" required autoComplete="address-level2" className={fieldClass} />
             {suggestions.length > 0 && (
               <div className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-[var(--color-border)] bg-white p-1 shadow-xl">
                 {suggestions.map((item) => {
