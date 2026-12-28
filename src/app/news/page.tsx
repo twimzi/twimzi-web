@@ -36,12 +36,13 @@ export async function generateMetadata({
       url: canonical,
       title: "Twimzi Business News & Insights",
       description,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Twimzi business news and insights" }],
+      images: [{ url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg", width: 1200, height: 630, type: "image/jpeg", alt: "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers." }],
     },
     twitter: {
       card: "summary_large_image",
       title: "Business News: Trade, Manufacturing & Policy | Twimzi",
       description,
+      images: ["https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg"],
     },
   };
 }
