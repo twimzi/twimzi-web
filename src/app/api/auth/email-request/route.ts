@@ -29,7 +29,7 @@ function json(body: unknown, status = 200, extraHeaders: Record<string, string> 
 
 function getSafeNextPath(value: unknown): string {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") ||
-      value.includes("\\") || /[\\u0000-\\u001f\\u007f]/.test(value)) return "/";
+      value.includes("\\") || /[\u0000-\u001f\u007f]/.test(value)) return "/";
   return value;
 }
 
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
   if (purpose === "password_signup") {
     const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
     const password = typeof body.password === "string" ? body.password : "";
-    if (!fullName || fullName.length > 120 || /[\\u0000-\\u001f\\u007f]/.test(fullName)) {
+    if (!fullName || fullName.length > 120 || /[\u0000-\u001f\u007f]/.test(fullName)) {
       return json({ error: "Enter your full name." }, 400);
     }
     if (password.length < 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) ||
