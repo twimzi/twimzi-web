@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEFAULT_SOCIAL_IMAGE_URL, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,7 +26,7 @@ type BlogPost = {
   updated_at: string;
 };
 
-const DEFAULT_COVER = "/images/blog-image-fallback.svg";
+const DEFAULT_COVER = DEFAULT_SOCIAL_IMAGE_URL;
 
 function fitMetaTitle(value: string): string {
   const normalized = value.replace(/\s+/g, " ").trim();
