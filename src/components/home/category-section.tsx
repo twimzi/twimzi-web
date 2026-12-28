@@ -173,6 +173,7 @@ const iconTheme = "bg-[#e8edf2] text-[var(--color-primary-dark)]";
 type PublicLocation = {
   city: string;
   state: string;
+  country: string;
   count: number;
 };
 
@@ -182,7 +183,7 @@ function slugPart(value: string) {
 
 function CityTicker({ locations }: { locations: PublicLocation[] }) {
   const cities = [...locations]
-    .filter((location) => location.city.trim() && location.state.trim() && location.count > 0)
+    .filter((location) => location.city.trim() && location.state.trim() && location.country.trim() && location.count > 0)
     .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city))
     .slice(0, 24)
     .map((location) => ({
