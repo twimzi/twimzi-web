@@ -78,6 +78,15 @@ test("location sitemap URLs include country and match page canonicals", () => {
   assert.ok(!llms.includes("/businesses/location/ludhiana-punjab\n"));
 });
 
+test("city-category hubs require one unambiguous country", () => {
+  const sitemap = read("src/app/sitemap.ts");
+  const cityCategoryPage = read("src/app/city/[city]/[category]/page.tsx");
+  assert.ok(sitemap.includes("existing.countries.add(item.country.trim().toLowerCase())"));
+  assert.ok(sitemap.includes("item.countries.size === 1"));
+  assert.ok(cityCategoryPage.includes("if (countries.size !== 1)"));
+  assert.ok(cityCategoryPage.includes("business.country?.trim().toLowerCase() === country"));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
