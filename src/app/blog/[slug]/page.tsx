@@ -99,7 +99,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = post.meta_title?.trim() || post.title;
   const pageTitle = fitMetaTitle(`${title.replace(/(?:\s*\|\s*Twimzi)+$/i, "")} | Twimzi`);
   const description = post.meta_description?.trim() || post.excerpt;
-  const image = post.featured_image_url || DEFAULT_COVER;
+  const image = getSocialImageUrl(post.featured_image_url || DEFAULT_COVER);
   return {
     title: pageTitle,
     description,
