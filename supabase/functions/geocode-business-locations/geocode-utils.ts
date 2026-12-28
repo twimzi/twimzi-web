@@ -66,3 +66,15 @@ export function parsePhotonCandidate(
     state: String(properties.state || "").trim(),
   };
 }
+
+export function matchesBranchPlace(
+  candidate: Pick<GeocodeCandidate, "city" | "state">,
+  branch: Pick<BranchGeocodeAddress, "city" | "state">,
+): boolean {
+  const expectedCity = normalizeLocationText(branch.city);
+  const foundCity = normalizeLocationText(candidate.city);
+  if (!expectedCity || !foundCity || expectedCity !== foundCity) return false;
+  const expectedState = normalizeLocationText(branch.state);
+  const foundState = normalizeLocationText(candidate.state);
+  return !expectedState || !foundState || expectedState === foundState;
+}
