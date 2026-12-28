@@ -5,6 +5,7 @@ import { ArrowRight, Package, Search, Store, Tag } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
+import { getServerAllowedBusinessIds } from "@/lib/location/server-ranking";
 
 export const metadata: Metadata = {
   title: "Products from Global Suppliers & Manufacturers | Twimzi",
@@ -206,13 +207,33 @@ export default async function ProductsPage({
 
   const supabase = await createSupabaseServerClient();
 
-  const { data, error } = await supabase.rpc("get_public_products", {
-    p_search: search || null,
-    p_limit: 100,
-    p_offset: 0,
-  });
+  const [allowedBusinessIds, productResult] = await Promise.all([
+    getServerAllowedBusinessIds(supabase),
+    (async () => {
+      const rows: Product[] = [];
+      let firstError: typeof import("@supabase/supabase-js").PostgrestError | null = null;
+      for (let offset = 0; ; offset += 100) {
+        const { data, error } = await supabase.rpc("get_public_products", {
+          p_search: search || null,
+          p_limit: 100,
+          p_offset: offset,
+        });
+        if (error) {
+          firstError = error;
+          break;
+        }
+        if (!Array.isArray(data)) break;
+        rows.push(...(data as Product[]));
+        if (data.length < 100) break;
+      }
+      return { rows, error: firstError };
+    })(),
+  ]);
 
-  const products = (data ?? []) as Product[];
+  const error = productResult.error;
+  const products = allowedBusinessIds
+    ? productResult.rows.filter((product) => allowedBusinessIds.has(product.business_id))
+    : productResult.rows;
 
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-[var(--color-background)]">
