@@ -34,7 +34,7 @@ export function HomePreviewHero() {
                 <MapPin className="shrink-0 text-[#F97316]" size={19} />
                 <input name="location" placeholder="City or location" className="w-full bg-transparent text-sm text-[#14243D] outline-none placeholder:text-[#84919E]" />
               </label>
-              <button type="submit" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-[#F97316] px-7 text-sm font-bold text-white transition hover:bg-[#EA580C]">
+              <button type="submit" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-[#C2410C] px-7 text-sm font-bold text-white transition hover:bg-[#9A3412]">
                 Search <ArrowRight size={17} />
               </button>
             </div>
