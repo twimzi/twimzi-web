@@ -1,10 +1,9 @@
 import { cookies, headers } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
-import { matchesDiscoveryCountry, resolveIpDiscoveryLocation } from "@/lib/location/ip-country.mjs";
+import { getDiscoveryDistanceTier, matchesDiscoveryCountry, resolveIpDiscoveryLocation } from "@/lib/location/ip-country.mjs";
 
 const LOCATION_COOKIE = "twimzi-discovery-location";
 const GPS_PAGE_SIZE = 100;
-const NEARBY_STATE_LIMIT_METERS = 250_000;
 
 type DiscoveryLocation = {
   latitude?: number;
@@ -50,16 +49,6 @@ function validCoordinates(location: DiscoveryLocation) {
     (location.longitude as number) <= 180;
 }
 
-function distanceTier(distanceMeters: number, branchState: string | null | undefined, visitorState: string) {
-  if (distanceMeters <= 5_000) return 0;
-  if (distanceMeters <= 10_000) return 1;
-  if (distanceMeters <= 15_000) return 2;
-  if (distanceMeters <= 25_000) return 3;
-  if (distanceMeters <= 50_000) return 4;
-  if (distanceMeters <= 100_000) return 5;
-  if (visitorState && normalize(branchState) === visitorState) return 7;
-  return distanceMeters <= NEARBY_STATE_LIMIT_METERS ? 8 : 9;
-}
 
 export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | null> {
   const store = await cookies();
@@ -163,7 +152,7 @@ export async function getServerLocationPriority(
     ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => ({
       businessId,
       distance: item.distance,
-      tier: distanceTier(item.distance, item.state, visitorState),
+      tier: getDiscoveryDistanceTier(item.distance, item.state, visitorState),
     })),
   ];
 
