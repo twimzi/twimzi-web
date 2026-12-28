@@ -3,6 +3,18 @@ import { parseCoordinatePair } from "@/lib/location/geocoding.mjs";
 
 export const dynamic = "force-dynamic";
 
+function dedupeLocationSuggestions<T extends { level: "city" | "state" | "country"; city?: string; state?: string; country?: string; countryCode?: string }>(items: T[]): T[] {
+  const normalize = (value: string | undefined) => (value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ");
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const country = normalize(item.countryCode) || normalize(item.country);
+    const key = item.level === "country" ? `country|${country}` : item.level === "state" ? `state|${normalize(item.state)}|${country}` : `city|${normalize(item.city)}|${normalize(item.state)}|${country}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 type PhotonFeature = {
   geometry?: { coordinates?: [number, number] };
   properties?: {
@@ -42,7 +54,7 @@ export async function GET(request: NextRequest) {
       const city = (p.city || p.district || p.county || (p.type === "city" ? p.name : "") || "").trim();
       const rawCountryCode = p.countrycode?.trim().toUpperCase() ?? "";
       const countryCode = /^[A-Z]{2}$/.test(rawCountryCode) ? rawCountryCode : "";
-      const level = p.type === "country" || (!city && !state && country) ? "country"
+      const level: "city" | "state" | "country" = p.type === "country" || (!city && !state && country) ? "country"
         : p.type === "state" || (!city && state) ? "state" : "city";
       const selectedCity = level === "city" ? city || p.name?.trim() || "" : "";
       const selectedState = level === "state" ? (p.name?.trim() || state) : state;
@@ -66,9 +78,7 @@ export async function GET(request: NextRequest) {
       }];
     });
 
-    const unique = new Map<string, (typeof suggestions)[number]>();
-    for (const item of suggestions) if (!unique.has(item.id)) unique.set(item.id, item);
-    return NextResponse.json({ suggestions: [...unique.values()].slice(0, 12) });
+    return NextResponse.json({ suggestions: dedupeLocationSuggestions(suggestions).slice(0, 12) });
   } catch {
     return NextResponse.json({ suggestions: [] });
   }

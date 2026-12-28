@@ -25,7 +25,7 @@ export type UserLocation = {
   displayName?: string;
 };
 
-type LocationStatus = "loading" | "idle" | "granted" | "denied" | "unavailable" | "error";
+type LocationStatus = "loading" | "idle" | "granted" | "denied" | "unavailable" | "timeout" | "error";
 
 export type ManualBusinessLocation = { city: string; state: string; country?: string; countryCode?: string; latitude?: number; longitude?: number; level?: "city" | "state" | "country"; displayName?: string };
 
@@ -111,7 +111,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [locationName, setLocationName] = useState<string | null>(null);
   const [nearbyBusinessOrder, setNearbyBusinessOrder] = useState<Record<string, number>>({});
   const [nearbyBusinessDistance, setNearbyBusinessDistance] = useState<Record<string, number>>({});
-  const [status, setStatus] = useState<LocationStatus>("loading");
+  const [status, setStatus] = useState<LocationStatus>("idle");
   const [error, setError] = useState<string | null>(null);
 
   const loadNearbyBusinessOrder = useCallback(async (coordinates: Partial<Pick<UserLocation, "latitude" | "longitude" | "city" | "state" | "country" | "countryCode">>) => {
@@ -298,6 +298,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   const requestLocation = useCallback(() => {
+    setStatus("loading");
+    setError(null);
     if (!("geolocation" in navigator)) {
       setStatus("unavailable");
       setError("This browser does not support location services.");
@@ -363,10 +365,10 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             setStatus("denied");
             setError("Location access is blocked. Enable it in your browser's site settings to see nearby results.");
           } else if (geoError.code === geoError.POSITION_UNAVAILABLE) {
-            setStatus("error");
+            setStatus("unavailable");
             setError("Your current location could not be detected. Check your device location settings and try again.");
           } else {
-            setStatus("error");
+            setStatus("timeout");
             setError("Location request timed out. Please try again.");
           }
           resolve(null);
