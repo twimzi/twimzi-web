@@ -86,9 +86,10 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
 }
 
 /**
- * No saved preference means normal discovery (null). A saved preference with
- * no resolvable country, or a failed country lookup, fails closed to an empty
- * set so a foreign-country result can never be used as a fallback.
+ * An explicit worldwide cookie returns null (no country restriction). Otherwise
+ * a saved GPS/manual preference or trusted edge-derived IP country is applied.
+ * Missing country data and lookup failures fail closed to an empty set so
+ * foreign-country businesses are never silently used as a fallback.
  */
 export async function getServerAllowedBusinessIds(
   supabase: SupabaseServerClient,
