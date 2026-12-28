@@ -93,7 +93,7 @@ export default function AddBusiness() {
   const [landmark, setLandmark] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
-  const [country, setCountry] = useState("India");
+  const [country, setCountry] = useState("India");\n  const [locationCountryCode, setLocationCountryCode] = useState("IN");\n  const [locationAdmin1Id, setLocationAdmin1Id] = useState<string | null>(null);\n  const [locationCityGeonameId, setLocationCityGeonameId] = useState<number | null>(null);
   const [postalCode, setPostalCode] = useState("");
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
@@ -1008,6 +1008,14 @@ export default function AddBusiness() {
           step_name: "business_profile_created",
         });
       }
+
+      const { error: locationError } = await supabase.rpc("set_my_business_branch_location_master", {
+        p_business_id: businessId,
+        p_country_code: locationCountryCode,
+        p_admin1_id: locationAdmin1Id,
+        p_city_geoname_id: locationCityGeonameId,
+      });
+      if (locationError) throw new Error(`Unable to save the normalized business location: ${locationError.message}`);
 
       const { error: categoryError } = await supabase.rpc("set_my_business_primary_category", {
         p_business_id: businessId,
