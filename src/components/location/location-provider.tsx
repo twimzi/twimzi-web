@@ -20,6 +20,7 @@ export type UserLocation = {
   city?: string;
   state?: string;
   country?: string;
+  countryCode?: string;
   displayName?: string;
 };
 
@@ -58,12 +59,14 @@ async function reverseGeocodeLocation(latitude: number, longitude: number) {
       city?: string;
       principalSubdivision?: string;
       countryName?: string;
+      countryCode?: string;
     };
     const city = data.city?.trim() || data.locality?.trim() || "";
     const state = data.principalSubdivision?.trim() || "";
     const country = data.countryName?.trim() || "";
+    const countryCode = data.countryCode?.trim().toUpperCase() || "";
     const displayName = [city, state, country].filter(Boolean).join(", ");
-    return displayName ? { city, state, country, displayName } : null;
+    return displayName ? { city, state, country, countryCode, displayName } : null;
   } catch {
     return null;
   }
@@ -102,7 +105,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     const supabase = createSupabaseBrowserClient();
     const nearbyRows: Array<{ business_id: string; distance_meters: number }> = [];
 
-    for (let offset = 0; offset < 1000; offset += 100) {
+    // The RPC orders every geocoded public branch by distance. Keep paging
+    // until exhausted instead of silently stopping after the first 1,000.
+    for (let offset = 0; ; offset += 100) {
       const { data, error } = await supabase.rpc("get_nearby_public_business_branches", {
         p_latitude: coordinates.latitude,
         p_longitude: coordinates.longitude,
@@ -120,38 +125,52 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       ? (locationData as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>)
       : [];
     const normalize = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
-    const nearby = nearbyRows
-      .filter((row) => row.business_id && Number.isFinite(row.distance_meters))
-      .sort((a, b) => a.distance_meters - b.distance_meters);
-    const nearbyIds = new Set(nearby.map((row) => row.business_id));
-    const cityMatches = coordinates.city
-      ? locationRows.filter(
-          (row) =>
-            normalize(row.city) === normalize(coordinates.city) &&
-            (!coordinates.state || normalize(row.state) === normalize(coordinates.state)),
-        )
-      : [];
-    const stateMatches = coordinates.state
-      ? locationRows.filter((row) => normalize(row.state) === normalize(coordinates.state))
-      : [];
+    const hasCountry = Boolean(coordinates.countryCode?.trim() || coordinates.country?.trim());
+    const countryRows = locationRows.filter((row) => coordinates.countryCode
+      ? normalize(row.country_code) === normalize(coordinates.countryCode)
+      : !coordinates.country || normalize(row.country) === normalize(coordinates.country));
+    const allowedCountryIds = new Set(countryRows.map((row) => row.business_id));
+
+    const closestDistanceByBusiness = new Map<string, number>();
+    for (const row of nearbyRows) {
+      if (!row.business_id || !Number.isFinite(row.distance_meters)) continue;
+      if (hasCountry && !allowedCountryIds.has(row.business_id)) continue;
+      const current = closestDistanceByBusiness.get(row.business_id);
+      if (current === undefined || row.distance_meters < current) {
+        closestDistanceByBusiness.set(row.business_id, row.distance_meters);
+      }
+    }
+
     const order: Record<string, number> = {};
     const distances: Record<string, number> = {};
     let rank = 0;
     const add = (businessId: string, distance?: number) => {
       if (!businessId || order[businessId] !== undefined) return;
       order[businessId] = rank++;
-      if (distance !== undefined && distance <= LOCAL_PRIORITY_RADIUS_METERS) distances[businessId] = distance;
+      if (distance !== undefined) distances[businessId] = distance;
     };
 
-    // Keep genuinely nearby GPS listings first; do not let distant mapped cities outrank local city/state listings.
-    for (const row of nearby) {
-      if (row.distance_meters <= LOCAL_PRIORITY_RADIUS_METERS) add(row.business_id, row.distance_meters);
+    // Exact GPS distance gives progressive radius ordering (5, 10, 25,
+    // 50, 100, 250, 500 km and beyond) without arbitrary radius cutoffs.
+    [...closestDistanceByBusiness.entries()]
+      .sort((a, b) => a[1] - b[1])
+      .forEach(([businessId, distance]) => add(businessId, distance));
+
+    const city = normalize(coordinates.city);
+    const state = normalize(coordinates.state);
+    if (city) {
+      for (const row of countryRows) {
+        if (normalize(row.city) === city && (!state || normalize(row.state) === state)) add(row.business_id);
+      }
     }
-    for (const row of cityMatches) add(row.business_id);
-    for (const row of stateMatches) add(row.business_id);
-    // Do not promote distant GPS-mapped businesses above unranked listings.
-    // Once nearby, same-city, and same-state matches are ranked, all remaining
-    // businesses retain the original page/query order.
+    if (state) {
+      for (const row of countryRows) {
+        if (normalize(row.state) === state) add(row.business_id);
+      }
+    }
+    if (hasCountry) {
+      for (const row of countryRows) add(row.business_id);
+    }
 
     setNearbyBusinessOrder(order);
     setNearbyBusinessDistance(distances);
@@ -242,6 +261,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
                   city: enrichedLocation.city,
                   state: enrichedLocation.state,
                   country: enrichedLocation.country,
+                  countryCode: enrichedLocation.countryCode,
                 }),
               });
               router.refresh();
