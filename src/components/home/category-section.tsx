@@ -181,6 +181,10 @@ function slugPart(value: string) {
   return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
+function canonicalCity(value: string) {
+  return value.trim().toLowerCase() === "bengaluru" ? "Bangalore" : value.trim();
+}
+
 function CityTicker({ locations }: { locations: PublicLocation[] }) {
   const cities = [...locations]
     .filter((location) => location.city.trim() && location.state.trim() && location.country.trim() && location.count > 0)
@@ -189,7 +193,7 @@ function CityTicker({ locations }: { locations: PublicLocation[] }) {
     .map((location) => ({
       label: `${location.city}, ${location.state}, ${location.country}`,
       href: location.count >= 5
-        ? `/businesses/location/${encodeURIComponent(`${slugPart(location.city)}-${slugPart(location.state)}-${slugPart(location.country)}`)}`
+        ? `/businesses/location/${encodeURIComponent(`${slugPart(canonicalCity(location.city))}-${slugPart(location.state)}-${slugPart(location.country)}`)}`
         : null,
     }));
 
