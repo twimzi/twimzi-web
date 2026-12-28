@@ -52,3 +52,17 @@ export function getFirstPageDiscoveryUrl(input) {
   url.searchParams.delete("page");
   return url.pathname + url.search + url.hash;
 }
+
+/** Generic country-local distance bands; no state or region adjacency map. */
+export function getDiscoveryDistanceTier(distanceMeters, branchState, visitorState) {
+  if (!Number.isFinite(distanceMeters) || distanceMeters < 0) return 10;
+  if (distanceMeters <= 5_000) return 0;
+  if (distanceMeters <= 10_000) return 1;
+  if (distanceMeters <= 15_000) return 2;
+  if (distanceMeters <= 25_000) return 3;
+  if (distanceMeters <= 50_000) return 4;
+  if (distanceMeters <= 100_000) return 5;
+  const normalize = (value) => clean(value).toLocaleLowerCase();
+  if (normalize(visitorState) && normalize(branchState) === normalize(visitorState)) return 7;
+  return distanceMeters <= 250_000 ? 8 : 9;
+}
