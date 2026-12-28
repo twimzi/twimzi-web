@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getDiscoveryDistanceTier, matchesDiscoveryCountry, resolveIpDiscoveryLocation } from "@/lib/location/ip-country.mjs";
+import { matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
+import { resolveIpDiscoveryLocationWithFallback } from "@/lib/location/ip-country-server.mjs";
 import { selectPhotonCityCoordinates } from "@/lib/location/geocoding.mjs";
 
 const LOCATION_COOKIE = "twimzi-discovery-location";
