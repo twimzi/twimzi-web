@@ -83,3 +83,9 @@ test("same-city and same-state locality outrank distant coordinates; distances s
   candidates.sort(compareDiscoveryCandidates);
   assert.deepEqual(candidates.map((item) => item.id), ["nearer-city", "near-city", "city-no-coordinates", "same-state", "far"]);
 });
+
+test("trusted edge country labels support countries outside the short display-name map", () => {
+  const result = resolveIpDiscoveryLocation(new Headers({ "cf-ipcountry": "FR", "cf-ray": "edge-fr" }), { trustCloudflare: true });
+  assert.equal(result?.countryCode, "FR");
+  assert.equal(result?.country, "France");
+});
