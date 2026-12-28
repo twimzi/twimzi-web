@@ -35,6 +35,7 @@ type LocationContextValue = {
   locationName: string | null;
   setManualLocation: (value: ManualBusinessLocation) => Promise<void>;
   clearLocation: () => Promise<boolean>;
+  setWorldwideLocation: () => Promise<void>;
   nearbyBusinessOrder: Record<string, number>;
   nearbyBusinessDistance: Record<string, number>;
   status: LocationStatus;
@@ -220,15 +221,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       countryCode,
       displayName: value.displayName || [city, state, country].filter(Boolean).join(", "),
     };
-    setLocation(null);
-    setLocationName(null);
-    setManualLocationState(saved);
-    setStatus("idle");
-    setError(null);
-    try { window.sessionStorage.setItem(SESSION_MANUAL_LOCATION_KEY, JSON.stringify(saved)); } catch { /* Session preference remains in memory. */ }
-    try { window.sessionStorage.removeItem(SESSION_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
-
-    await loadNearbyBusinessOrder(saved);
     try {
       const response = await fetch("/api/location/preference", {
         method: "POST",
@@ -243,11 +235,22 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           level: value.level,
           displayName: saved.displayName,
         }),
+        cache: "no-store",
       });
       if (!response.ok) throw new Error("Location preference could not be saved.");
+      setLocation(null);
+      setLocationName(null);
+      setManualLocationState(saved);
+      setStatus("idle");
+      setError(null);
+      try { window.sessionStorage.setItem(SESSION_MANUAL_LOCATION_KEY, JSON.stringify(saved)); } catch { /* Session preference remains in memory. */ }
+      try { window.sessionStorage.removeItem(SESSION_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
+      // Refresh server-rendered home, directory and search results immediately
+      // after the preference cookie is committed; nearby ordering is supplemental.
       refreshDiscoveryFromFirstPage(router);
+      void loadNearbyBusinessOrder(saved);
     } catch {
-      setError("Your location is active for this session, but could not be saved for server discovery. Please try again.");
+      setError("Your location could not be saved for server discovery. Please try again.");
     }
   }, [loadNearbyBusinessOrder, router]);
 
@@ -270,6 +273,28 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setError(null);
     refreshDiscoveryFromFirstPage(router);
     return true;
+  }, [router]);
+
+  const setWorldwideLocation = useCallback(async () => {
+    const response = await fetch("/api/location/preference", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ worldwide: true }),
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error("Worldwide preference could not be saved.");
+    try {
+      window.sessionStorage.removeItem(SESSION_LOCATION_KEY);
+      window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY);
+    } catch { /* Server preference remains authoritative. */ }
+    setLocation(null);
+    setManualLocationState(null);
+    setLocationName(null);
+    setNearbyBusinessOrder({});
+    setNearbyBusinessDistance({});
+    setStatus("idle");
+    setError(null);
+    refreshDiscoveryFromFirstPage(router);
   }, [router]);
 
   const requestLocation = useCallback(() => {
@@ -299,17 +324,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             }
             const enrichedLocation: UserLocation = { ...nextLocation, ...place };
             try {
-              window.sessionStorage.setItem(SESSION_LOCATION_KEY, JSON.stringify(enrichedLocation));
-            } catch {
-              // Keep the location in memory if browser storage is unavailable.
-            }
-            setLocation(enrichedLocation);
-            setLocationName(place.displayName || "Current GPS location");
-            setManualLocationState(null);
-            try { window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
-            setStatus("granted");
-            await loadNearbyBusinessOrder(enrichedLocation);
-            try {
               const preferenceResponse = await fetch("/api/location/preference", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -321,10 +335,24 @@ export function LocationProvider({ children }: { children: ReactNode }) {
                   country: enrichedLocation.country,
                   countryCode: enrichedLocation.countryCode,
                 }),
+                cache: "no-store",
               });
               if (!preferenceResponse.ok) throw new Error("GPS preference could not be saved.");
+              try {
+                window.sessionStorage.setItem(SESSION_LOCATION_KEY, JSON.stringify(enrichedLocation));
+              } catch {
+                // Keep the location in memory if browser storage is unavailable.
+              }
+              setLocation(enrichedLocation);
+              setLocationName(place.displayName || "Current GPS location");
+              setManualLocationState(null);
+              try { window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
+              setStatus("granted");
+              setError(null);
               refreshDiscoveryFromFirstPage(router);
+              void loadNearbyBusinessOrder(enrichedLocation);
             } catch {
+              setStatus("error");
               setError("GPS was detected, but server discovery could not save your country preference. Please retry location access.");
             }
             resolve(enrichedLocation);
@@ -384,13 +412,14 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       locationName,
       setManualLocation,
       clearLocation,
+      setWorldwideLocation,
       nearbyBusinessOrder,
       nearbyBusinessDistance,
       status,
       error,
       requestLocation,
     }),
-    [location, manualLocation, locationName, setManualLocation, clearLocation, nearbyBusinessOrder, nearbyBusinessDistance, status, error, requestLocation],
+    [location, manualLocation, locationName, setManualLocation, clearLocation, setWorldwideLocation, nearbyBusinessOrder, nearbyBusinessDistance, status, error, requestLocation],
   );
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
