@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import { EditorialLandingPage } from "@/components/seo/editorial-landing-page";
 
 export const metadata: Metadata = {
@@ -10,11 +11,13 @@ export const metadata: Metadata = {
     url: "/register-business-online-ludhiana",
     title: "Register a Business Online in Ludhiana | Twimzi",
     description: "A practical guide to creating a free business profile on Twimzi for customers and buyers discovering businesses in Ludhiana.",
+    images: getSocialImageMetadata(),
   },
   twitter: {
     card: "summary_large_image",
     title: "Register a Business Online in Ludhiana | Twimzi",
     description: "A practical guide to creating a free business profile on Twimzi for customers and buyers discovering businesses in Ludhiana.",
+    images: [getSocialImageUrl()],
   },
 };
 
