@@ -113,6 +113,7 @@ export default async function CityCategoryPage({ params }: PageProps) {
 
   const categoryName = titleCase(category);
   const location = [city, state].filter(Boolean).join(", ");
+  const country = businesses[0]?.country?.trim() || "";
   const canonical = `${siteConfig.url}/city/${encodeURIComponent(slugPart(citySlug))}/${encodeURIComponent(slugPart(category))}`;
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -120,7 +121,7 @@ export default async function CityCategoryPage({ params }: PageProps) {
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
       { "@type": "ListItem", position: 2, name: "Businesses", item: `${siteConfig.url}/businesses` },
-      { "@type": "ListItem", position: 3, name: location, item: `${siteConfig.url}/businesses/location/${slugPart(citySlug)}-${slugPart(state)}` },
+      { "@type": "ListItem", position: 3, name: location, item: `${siteConfig.url}/businesses/location/${slugPart(city)}-${slugPart(state)}-${slugPart(country)}` },
       { "@type": "ListItem", position: 4, name: `${categoryName} in ${city}`, item: canonical },
     ],
   };
