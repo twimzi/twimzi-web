@@ -94,6 +94,7 @@ export function CityLocationSelector() {
       url.searchParams.delete("page");
       router.replace(url.pathname + url.search + url.hash, { scroll: false });
       router.refresh();
+      setIpCountryName("Worldwide");
       setOpen(false);
     } finally {
       setApplying(false);
