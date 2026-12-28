@@ -377,7 +377,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     } else {
       for (const category of (categoryData ?? []) as PublicCategory[]) {
         const slug = getCategorySlug(category);
-        if (!category.id || !slug) continue;
+        // The catch-all "Other" bucket is not a meaningful search destination.
+        if (!category.id || !slug || slug === "other") continue;
 
         const { data, error } = await supabase.rpc("get_public_businesses_by_category", {
           p_category_id: category.id,

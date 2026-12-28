@@ -102,6 +102,30 @@ test("global English and India-language hreflang tags are reciprocal", () => {
   assert.ok(!sitemap.includes('"en-IN"'));
 });
 
+test("Ludhiana editorial pages preserve global entity clarity and canonical links", () => {
+  const listing = read("src/app/free-business-listing-ludhiana/page.tsx");
+  const registration = read("src/app/register-business-online-ludhiana/page.tsx");
+  const sharedLanding = read("src/components/seo/editorial-landing-page.tsx");
+  const config = read("next.config.ts");
+  for (const source of [listing, registration]) {
+    assert.ok(source.includes("global B2B and local-business discovery platform"));
+    assert.ok(source.includes("Can businesses outside Ludhiana register on Twimzi?"));
+  }
+  assert.ok(!listing.includes("Indian local-business discovery platform"));
+  assert.ok(!registration.includes("initial city focus is Ludhiana"));
+  assert.ok(sharedLanding.includes("/businesses/location/ludhiana-punjab-india"));
+  assert.ok(!sharedLanding.includes('/businesses/location/ludhiana-punjab"'));
+  assert.ok(config.includes('source: "/businesses/location/ludhiana-punjab"'));
+  assert.ok(config.includes('destination: "https://www.twimzi.com/businesses/location/ludhiana-punjab-india"'));
+});
+
+test("catch-all Other category is excluded from search indexing", () => {
+  const sitemap = read("src/app/sitemap.ts");
+  const categoryPage = read("src/app/businesses/category/[slug]/page.tsx");
+  assert.ok(sitemap.includes('slug === "other"'));
+  assert.ok(categoryPage.includes('categoryCanonicalSlug !== "other"'));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");

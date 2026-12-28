@@ -4,13 +4,13 @@ import { EditorialLandingPage } from "@/components/seo/editorial-landing-page";
 
 export const metadata: Metadata = {
   title: "Free Business Listing in Ludhiana | Twimzi",
-  description: "Create a free business listing in Ludhiana on Twimzi. Publish your business profile, products and services so local customers can discover and contact you.",
+  description: "Create a free Twimzi profile for your Ludhiana business on a global B2B and local-business discovery platform. Help local customers and business buyers find accurate business information.",
   alternates: { canonical: "/free-business-listing-ludhiana" },
   openGraph: {
     type: "website",
     url: "/free-business-listing-ludhiana",
     title: "Free Business Listing in Ludhiana | Twimzi",
-    description: "Explore how a free Twimzi business profile helps Ludhiana shops, service providers and manufacturers share accurate information online.",
+    description: "Learn how Ludhiana shops, service providers and manufacturers can publish accurate profiles on Twimzi, a platform built for local and worldwide business discovery.",
     images: getSocialImageMetadata(),
   },
   twitter: {
@@ -26,7 +26,7 @@ const sections = [
     heading: "What does a free business listing do?",
     paragraphs: [
       "A business listing is a public profile that explains what a business does and how people can contact it. For a business in Ludhiana, a well-maintained profile can give local customers and business buyers a starting point for learning about its products, services and location. It can also make it easier to share one consistent business reference across a website, social profile, email or customer conversation.",
-      "Twimzi is an Indian local-business discovery platform and B2B directory. Businesses can submit a free profile and, after review and publication, present information about their business. Depending on feature availability, profiles can include products, services, offers, photographs and updates."
+      "Twimzi is a global B2B and local-business discovery platform operated by Fateh Globalink from Ludhiana, Punjab, India. This page focuses on how Ludhiana businesses can submit a free profile; businesses elsewhere can also apply. After review and publication, profiles can present business information and, where available, products, services, offers, photographs and updates."
     ]
   },
   {
@@ -68,12 +68,13 @@ const sections = [
     heading: "Build a consistent local presence",
     paragraphs: [
       "A listing works best when the business details match the information used elsewhere online. Keep the same business name, phone number, address and website across your own website and public profiles. Update the profile when the address, service area, product range or contact details change. Link to the listing from your business website and social channels where appropriate.",
-      "Twimzi is building its Ludhiana directory as eligible businesses join and public profiles are approved. Its planned regional expansion includes Jalandhar, Amritsar, Patiala and Mohali, followed by wider Indian coverage. Category availability depends on real business inventory; an empty category should not be treated as proof that a particular type of business is absent from the city."
+      "Ludhiana is one of the locations represented on Twimzi. The platform is designed for worldwide business discovery, while public directory coverage in each city and category depends on eligible businesses being reviewed and published. Category availability depends on real business inventory; an empty category should not be treated as proof that a particular type of business is absent from the city."
     ]
   }
 ];
 
 const faqs = [
+  { question: "Can businesses outside Ludhiana register on Twimzi?", answer: "Yes. Twimzi is designed for worldwide business discovery. This page focuses on Ludhiana listings, while businesses in other locations can also submit a profile. Public visibility depends on review and eligible inventory." },
   { question: "Where can I get a free business listing in Ludhiana?", answer: "You can submit a free business profile on Twimzi through the Add Your Business page. Profiles are reviewed before they become publicly visible." },
   { question: "Does Twimzi charge for a basic business listing?", answer: "The business profile submission described on Twimzi is free. A free listing does not guarantee enquiries, leads, sales or search rankings." },
   { question: "Can manufacturers and wholesalers list on Twimzi?", answer: "Yes. Manufacturers, traders, wholesalers, distributors and other eligible business types can submit profiles with accurate business and contact information." },

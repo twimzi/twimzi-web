@@ -87,6 +87,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/businesses/location/ludhiana-punjab",
+        destination: "https://www.twimzi.com/businesses/location/ludhiana-punjab-india",
+        permanent: true,
+      },
+      {
         source: "/:path*",
         has: [
           {
