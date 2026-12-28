@@ -134,7 +134,7 @@ async function getRankingCoordinates(location: DiscoveryLocation) {
 
 export async function getServerLocationPriority(
   supabase: SupabaseServerClient,
-): Promise<Map<string, number>> {
+): Promise<Map<string, number> & { distances?: Map<string, number> }> {
   const location = await getServerDiscoveryLocation();
   if (!location || (!location.country?.trim() && !location.countryCode?.trim())) return new Map();
 
@@ -208,7 +208,10 @@ export async function getServerLocationPriority(
     a.businessId.localeCompare(b.businessId),
   );
 
-  const priority = new Map<string, number>();
+  const priority = new Map<string, number>() as Map<string, number> & { distances?: Map<string, number> };
+  priority.distances = new Map(
+    [...closestDistanceByBusiness.entries()].map(([businessId, item]) => [businessId, item.distance]),
+  );
   for (const item of candidates) {
     if (!priority.has(item.businessId)) priority.set(item.businessId, priority.size);
   }
@@ -217,8 +220,8 @@ export async function getServerLocationPriority(
 
 export function sortBusinessesByLocation<T extends { id: string }>(
   businesses: T[],
-  priority: Map<string, number>,
-): T[] {
+  priority: Map<string, number> & { distances?: Map<string, number> },
+): Array<T & { distanceMeters?: number }> {
   if (priority.size === 0) return businesses;
   return businesses
     .map((business, index) => ({ business, index, rank: priority.get(business.id) }))
@@ -228,5 +231,5 @@ export function sortBusinessesByLocation<T extends { id: string }>(
       if (b.rank !== undefined) return 1;
       return a.index - b.index;
     })
-    .map(({ business }) => business);
+    .map(({ business }) => ({\n      ...business,\n      ...(priority.distances?.has(business.id) ? { distanceMeters: priority.distances.get(business.id) } : {}),\n    }));
 }
