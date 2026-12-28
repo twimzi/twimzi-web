@@ -44,9 +44,7 @@ type LocationContextValue = {
 
 const LocationContext = createContext<LocationContextValue | null>(null);
 const SESSION_LOCATION_KEY = "twimzi-user-location-v1";
-const SESSION_ATTEMPT_KEY = "twimzi-location-auto-attempted-v1";
 const SESSION_MANUAL_LOCATION_KEY = "twimzi-manual-location-v1";
-const AUTO_REQUEST_DELAY_MS = 10_000;
 
 function refreshDiscoveryFromFirstPage(router: ReturnType<typeof useRouter>) {
   const url = new URL(window.location.href);
@@ -273,7 +271,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       if (!response.ok) throw new Error("Location preference could not be cleared.");
       window.sessionStorage.removeItem(SESSION_LOCATION_KEY);
       window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY);
-      window.sessionStorage.removeItem(SESSION_ATTEMPT_KEY);
     } catch {
       setError("We could not clear the saved location. Please try again.");
       return;
@@ -361,61 +358,31 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const savedLocation = readSessionLocation();
     let savedManualLocation: ManualBusinessLocation | null = null;
-    try { savedManualLocation = JSON.parse(window.sessionStorage.getItem(SESSION_MANUAL_LOCATION_KEY) ?? "null") as ManualBusinessLocation | null; } catch { savedManualLocation = null; }
+    try {
+      savedManualLocation = JSON.parse(
+        window.sessionStorage.getItem(SESSION_MANUAL_LOCATION_KEY) ?? "null",
+      ) as ManualBusinessLocation | null;
+    } catch {
+      savedManualLocation = null;
+    }
+
     const restoreTimer = window.setTimeout(() => {
       if (savedLocation) {
         setLocation(savedLocation);
         setLocationName(savedLocation.displayName ?? "Current GPS location");
         setStatus("granted");
         void loadNearbyBusinessOrder(savedLocation);
-      } else if ((savedManualLocation?.city || savedManualLocation?.state || savedManualLocation?.country)) {
+      } else if (savedManualLocation?.city || savedManualLocation?.state || savedManualLocation?.country) {
         void setManualLocation(savedManualLocation);
       } else {
+        // IP-derived country discovery is the default. Precise GPS is requested
+        // only after the visitor explicitly selects the GPS control.
         setStatus("idle");
       }
     }, 0);
 
-    if (!("geolocation" in navigator)) {
-      window.clearTimeout(restoreTimer);
-      window.setTimeout(() => setStatus("unavailable"), 0);
-      return;
-    }
-
-    let cancelled = false;
-    let timer: number | undefined;
-    const scheduleRequest = async () => {
-      try {
-        if ("permissions" in navigator) {
-          const permission = await navigator.permissions.query({ name: "geolocation" });
-          if (cancelled) return;
-          if (permission.state === "denied") {
-            setStatus("denied");
-            return;
-          }
-        }
-      } catch {
-        // Permissions API is optional; geolocation remains the source of truth.
-      }
-
-      if (cancelled || savedLocation || savedManualLocation || window.sessionStorage.getItem(SESSION_ATTEMPT_KEY) === "1") return;
-      timer = window.setTimeout(() => {
-        if (cancelled) return;
-        try {
-          window.sessionStorage.setItem(SESSION_ATTEMPT_KEY, "1");
-        } catch {
-          // The request still occurs only once during this mount.
-        }
-        void requestLocation();
-      }, AUTO_REQUEST_DELAY_MS);
-    };
-
-    void scheduleRequest();
-    return () => {
-      cancelled = true;
-      window.clearTimeout(restoreTimer);
-      if (timer !== undefined) window.clearTimeout(timer);
-    };
-  }, [loadNearbyBusinessOrder, requestLocation, setManualLocation]);
+    return () => window.clearTimeout(restoreTimer);
+  }, [loadNearbyBusinessOrder, setManualLocation]);
 
   const value = useMemo(
     () => ({
