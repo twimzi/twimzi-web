@@ -9,7 +9,7 @@ import { HomePreviewHero } from "@/components/home/home-preview-hero";
 import CommunityStories, { type CommunityStory } from "@/components/community/community-stories";
 import { getServerDiscoveryLocation, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
-const shareImage = "https://www.twimzi.com/images/twimzi-og-card-2026-12-28.webp";
+const shareImage = "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg";
 const shareAlt = "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers.";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     url: "https://www.twimzi.com",
     title: "Twimzi | Discover Local Businesses Worldwide",
     description: "Discover local businesses, explore nearby places, and connect with trusted services anywhere in the world.",
-    images: [{ url: shareImage, width: 1200, height: 630, type: "image/webp", alt: shareAlt }],
+    images: [{ url: shareImage, width: 1200, height: 630, type: "image/jpeg", alt: shareAlt }],
   },
   twitter: {
     card: "summary_large_image",
