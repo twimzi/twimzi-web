@@ -8,7 +8,7 @@ immutable
 parallel safe
 set search_path = pg_catalog
 as $$
-  select lower(regexp_replace(trim(coalesce(p_value, '')), '\\s+', ' ', 'g'));
+  select lower(regexp_replace(trim(coalesce(p_value, '')), '[[:space:]]+', ' ', 'g'));
 $$;
 
 revoke all on function public.normalize_location_key(text) from public;
