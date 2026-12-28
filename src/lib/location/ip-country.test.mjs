@@ -95,3 +95,7 @@ test("rejects placeholder codes in stored location preferences and falls back to
   assert.equal(isValidDiscoveryCountryCode("IN"), true);
   assert.equal(matchesDiscoveryCountry({ country: "India", country_code: null }, { countryCode: "ZZ", country: "India" }), true);
 });
+
+test("falls back to the business country name when its stored country code is a placeholder", () => {
+  assert.equal(matchesDiscoveryCountry({ country: "India", country_code: "ZZ" }, { countryCode: "IN", country: "India" }), true);
+});
