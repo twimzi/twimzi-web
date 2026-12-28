@@ -98,6 +98,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/businesses/location/ludhiana-punjab",
+        destination: "/businesses/location/ludhiana-punjab-india",
+        permanent: true,
+      },
+      {
         source: "/services/digital-business-profile",
         destination: "/platform/digital-business-identity",
         permanent: true,
