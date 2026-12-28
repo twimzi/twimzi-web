@@ -50,9 +50,13 @@ export async function POST(request: NextRequest) {
     return json({ error: "Invalid request." }, 400);
   }
 
+  const origin = request.headers.get("origin");
+  const allowedOrigins = new Set([request.nextUrl.origin, "https://www.twimzi.com", "https://twimzi.com"]);
+  if (!origin || !allowedOrigins.has(origin)) return json({ error: "Invalid request origin." }, 403);
+
   const email = normalizeEmailAddress(body.email);
   const purpose = body.purpose;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+  if (!email) {
     return json({ error: "Enter a valid email address." }, 400);
   }
   if (purpose !== "signup" && purpose !== "login" && purpose !== "password_reset" && purpose !== "password_signup") {
