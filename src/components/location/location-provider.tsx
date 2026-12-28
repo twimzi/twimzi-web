@@ -34,7 +34,8 @@ type LocationContextValue = {
   manualLocation: ManualBusinessLocation | null;
   locationName: string | null;
   setManualLocation: (value: ManualBusinessLocation) => Promise<void>;
-  clearLocation: () => Promise<boolean>;\n  setWorldwideLocation: () => Promise<void>;
+  clearLocation: () => Promise<boolean>;
+  setWorldwideLocation: () => Promise<void>;
   nearbyBusinessOrder: Record<string, number>;
   nearbyBusinessDistance: Record<string, number>;
   status: LocationStatus;
