@@ -15,6 +15,7 @@ import { Container } from "@/components/ui/container";
 import { StructuredData } from "@/components/seo/structured-data";
 import { PageHero } from "@/components/ui/page-hero";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { GlobalLocationFields } from "@/components/location/global-location-fields";
 import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 import { getAnalyticsAttribution, getAnalyticsSessionId, setAnalyticsSessionId, trackAnalyticsEvent, trackRegistrationDiagnostic } from "@/lib/analytics";
 
@@ -834,15 +835,11 @@ export default function AddBusiness() {
       setErrorMessage("Business country is required.");
       return;
     }
-    if (!postalCode.trim()) {
-      setErrorMessage("Business PIN code is required.");
-      return;
-    }
     if (
       country.trim().toLowerCase() === "india" &&
       !/^\d{6}$/.test(postalCode.trim())
     ) {
-      setErrorMessage("Enter a valid 6-digit PIN code.");
+      setErrorMessage("Enter a valid 6-digit Indian PIN code.");
       return;
     }
     const normalizedContactEmail = contactEmail.trim();
@@ -1410,70 +1407,35 @@ export default function AddBusiness() {
                     </div>
                   </div>
 
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="city" className="mb-2 block text-sm font-semibold">
-                        City *
-                      </label>
-                      <input
-                        id="city"
-                        value={city}
-                        onChange={(event) => setCity(event.target.value)}
-                        placeholder="Ludhiana"
-                        required
-                        className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
-                      />
-                    </div>
+                  <div className="grid gap-5 sm:grid-col<GlobalLocationFields
+                    city={city}
+                    state={state}
+                    country={country}
+                    onCityChange={setCity}
+                    onStateChange={setState}
+                    onCountryChange={setCountry}
+                  />
 
-                    <div>
-                      <label htmlFor="state" className="mb-2 block text-sm font-semibold">
-                        State *
-                      </label>
+                  <div>
+                    <label htmlFor="postal-code" className="mb-2 block text-sm font-semibold">
+                      Postal / ZIP code {country.trim().toLowerCase() === "india" ? "*" : "(optional)"}
+                    </label>
+                    <div className="relative">
                       <input
-                        id="state"
-                        value={state}
-                        onChange={(event) => setState(event.target.value)}
-                        placeholder="Punjab"
-                        required
-                        className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
+                        id="postal-code"
+                        inputMode={country.trim().toLowerCase() === "india" ? "numeric" : "text"}
+                        value={postalCode}
+                        onChange={(event) => country.trim().toLowerCase() === "india" ? lookupPincode(event.target.value) : setPostalCode(event.target.value)}
+                        placeholder={country.trim().toLowerCase() === "india" ? "141001" : "Postal or ZIP code"}
+                        maxLength={country.trim().toLowerCase() === "india" ? 6 : 20}
+                        required={country.trim().toLowerCase() === "india"}
+                        className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 pr-28 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
                       />
-                    </div>
-                  </div>
-
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="country" className="mb-2 block text-sm font-semibold">
-                        Country *
-                      </label>
-                      <input
-                        id="country"
-                        value={country}
-                        onChange={(event) => setCountry(event.target.value)}
-                        placeholder="India"
-                        required
-                        className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="postal-code" className="mb-2 block text-sm font-semibold">
-                        PIN code *
-                      </label>
-                      <div className="relative">
-                        <input
-                          id="postal-code"
-                          inputMode="numeric"
-                          value={postalCode}
-                          onChange={(event) => lookupPincode(event.target.value)}
-                          placeholder="141001"
-                          maxLength={6}
-                          required
-                          className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 pr-28 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
-                        />
+                      {country.trim().toLowerCase() === "india" ? (
                         <span className="absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-[var(--color-text-muted)]">
                           {pincodeLoading ? "Checking..." : "6 digits"}
                         </span>
-                      </div>
+                      ) : null}
                     </div>
                   </div>
 
