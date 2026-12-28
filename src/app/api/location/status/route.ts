@@ -19,7 +19,7 @@ export async function GET() {
     trustVercel: process.env.VERCEL === "1",
   });
   const visitorIpAvailable = Boolean(visitorIp);
-  const ipLookup = explicitWorldwide ? "not_attempted" : location?.source === "ip" ? "resolved" : visitorIpAvailable ? "failed" : "not_attempted";
+  const ipLookup = location?.source === "ip" ? "resolved" : explicitWorldwide || location ? "not_attempted" : visitorIpAvailable ? "failed" : "not_attempted";
   const reason = explicitWorldwide ? "explicit_worldwide" : location?.source === "ip" ? "ip_country_resolved" : location ? "saved_location" : visitorIpAvailable ? "ip_lookup_failed" : "location_headers_missing";
   return NextResponse.json({
     ok: true,
