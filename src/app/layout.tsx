@@ -104,10 +104,10 @@ export const metadata: Metadata = {
     title: siteConfig.seo.title,
     description: siteConfig.seo.description,
     images: [{
-      url: "https://www.twimzi.com/images/twimzi-og-card-2026-12-28.webp",
+      url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg",
       width: 1200,
       height: 630,
-      type: "image/webp",
+      type: "image/jpeg",
       alt: "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers.",
     }],
   },
@@ -116,7 +116,7 @@ export const metadata: Metadata = {
     title: siteConfig.seo.title,
     description: siteConfig.seo.description,
     images: [{
-      url: "https://www.twimzi.com/images/twimzi-og-card-2026-12-28.webp",
+      url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg",
       alt: "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers.",
     }],
   },
