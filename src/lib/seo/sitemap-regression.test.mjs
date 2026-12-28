@@ -85,6 +85,7 @@ test("city-category hubs require one unambiguous country", () => {
   assert.ok(sitemap.includes("item.countries.size === 1"));
   assert.ok(cityCategoryPage.includes("if (countries.size !== 1)"));
   assert.ok(cityCategoryPage.includes("business.country?.trim().toLowerCase() === country"));
+  assert.ok(cityCategoryPage.includes("slugPart(country)"));
 });
 
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
