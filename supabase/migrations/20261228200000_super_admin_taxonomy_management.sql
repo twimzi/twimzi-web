@@ -158,7 +158,7 @@ BEGIN
     IF p_id IS NOT NULL AND EXISTS (
       WITH RECURSIVE descendants(id) AS (
         SELECT pc.id FROM public.product_categories pc WHERE pc.parent_category_id=p_id AND pc.deleted_at IS NULL
-        UNION ALL
+        UNION
         SELECT child.id FROM public.product_categories child JOIN descendants d ON child.parent_category_id=d.id WHERE child.deleted_at IS NULL
       ) SELECT 1 FROM descendants WHERE id=p_parent_id
     ) THEN RAISE EXCEPTION 'A category cannot be moved below its own descendant'; END IF;
@@ -170,7 +170,7 @@ BEGIN
     IF p_id IS NOT NULL AND EXISTS (
       WITH RECURSIVE descendants(id) AS (
         SELECT c.id FROM public.categories c WHERE c.parent_id=p_id AND c.category_type=p_type AND c.deleted_at IS NULL
-        UNION ALL
+        UNION
         SELECT child.id FROM public.categories child JOIN descendants d ON child.parent_id=d.id WHERE child.category_type=p_type AND child.deleted_at IS NULL
       ) SELECT 1 FROM descendants WHERE id=p_parent_id
     ) THEN RAISE EXCEPTION 'A category cannot be moved below its own descendant'; END IF;
@@ -186,6 +186,10 @@ BEGIN
       UPDATE public.business_types SET code=upper(btrim(p_code)),name=btrim(p_name),description=nullif(btrim(p_description),''),
         icon_name=nullif(btrim(p_icon_name),''),sort_order=p_sort_order,is_active=p_is_active,updated_by=auth.uid(),updated_at=now()
       WHERE id=p_id AND deleted_at IS NULL RETURNING id INTO v_id;
+      IF v_id IS NOT NULL THEN
+        UPDATE public.businesses SET business_type=btrim(p_name), updated_at=now()
+        WHERE business_type_id=v_id AND deleted_at IS NULL;
+      END IF;
     END IF;
   ELSIF p_type='product' THEN
     IF p_id IS NULL THEN
