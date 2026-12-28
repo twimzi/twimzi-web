@@ -116,7 +116,7 @@ test("Ludhiana editorial pages preserve global entity clarity and canonical link
   assert.ok(sharedLanding.includes("/businesses/location/ludhiana-punjab-india"));
   assert.ok(!sharedLanding.includes('/businesses/location/ludhiana-punjab"'));
   assert.ok(config.includes('source: "/businesses/location/ludhiana-punjab"'));
-  assert.ok(config.includes('destination: "/businesses/location/ludhiana-punjab-india"'));
+  assert.ok(config.includes('destination: "https://www.twimzi.com/businesses/location/ludhiana-punjab-india"'));
 });
 
 test("catch-all Other category is excluded from search indexing", () => {
