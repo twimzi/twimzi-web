@@ -81,12 +81,20 @@ function LoginForm() {
     setSuccessMessage("");
     if (!email.trim()) { setErrorMessage("Enter your email address first."); return; }
     setOtpLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { shouldCreateUser: false },
-    });
+    try {
+      const response = await fetch("/api/auth/email-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), purpose: "login" }),
+      });
+      const result = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "Unable to send the login code. Please try again.");
+    } catch (error) {
+      setOtpLoading(false);
+      setErrorMessage(error instanceof Error ? error.message : "Unable to send the login code. Please try again.");
+      return;
+    }
     setOtpLoading(false);
-    if (error) { setErrorMessage(error.message); return; }
     setOtpSent(true);
     setSuccessMessage("A 6-digit login code has been sent to your email.");
   }
