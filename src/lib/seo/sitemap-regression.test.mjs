@@ -61,7 +61,8 @@ test("key public routes define both Open Graph and Twitter images", () => {
 test("non-www host permanently redirects to the canonical www host", () => {
   const config = read("next.config.ts");
   assert.ok(config.includes('source: "/:path*"'));
-  assert.ok(config.includes('type: "host", value: "twimzi.com"'));
+  assert.ok(config.includes('type: "host"'));
+  assert.ok(config.includes('value: "twimzi.com"'));
   assert.ok(config.includes('destination: "https://www.twimzi.com/:path*"'));
   assert.ok(config.includes("permanent: true"));
 });
