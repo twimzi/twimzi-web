@@ -31,6 +31,7 @@ type BusinessLocation = {
   business_id: string;
   city: string;
   state: string;
+  country: string;
 };
 
 type PublicCityCategoryBusiness = {
@@ -41,6 +42,7 @@ type PublicCityCategoryBusiness = {
   business_type: string | null;
   city: string | null;
   state: string | null;
+  country: string | null;
 };
 
 type PublicCategory = {
@@ -91,7 +93,7 @@ function getCategorySlug(category: PublicCategory): string {
 }
 
 function getLocationSlug(location: BusinessLocation): string {
-  return `${slugPart(canonicalCity(location.city))}-${slugPart(location.state)}`;
+  return `${slugPart(canonicalCity(location.city))}-${slugPart(location.state)}-${slugPart(location.country)}`;
 }
 
 function getPluralCategorySlug(value: string): string {
@@ -345,8 +347,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const candidates = data as PublicCityCategoryBusiness[];
       directoryBusinesses.push(...candidates);
       for (const item of candidates) {
-        if (item.id && item.city?.trim() && item.state?.trim()) {
-          const locationSlug = getLocationSlug({ business_id: item.id, city: item.city, state: item.state });
+        if (item.id && item.city?.trim() && item.state?.trim() && item.country?.trim()) {
+          const locationSlug = getLocationSlug({ business_id: item.id, city: item.city, state: item.state, country: item.country });
           const businessIds = locationBusinessIds.get(locationSlug) ?? new Set<string>();
           businessIds.add(item.id);
           locationBusinessIds.set(locationSlug, businessIds);
