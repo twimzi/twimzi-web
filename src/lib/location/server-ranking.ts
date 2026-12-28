@@ -49,10 +49,11 @@ function validCoordinates(location: DiscoveryLocation) {
 function matchesCountry(row: PublicLocation, location: DiscoveryLocation) {
   const code = normalize(location.countryCode);
   const country = normalize(location.country);
-  return Boolean(
-    (code && normalize(row.country_code) === code) ||
-    (country && normalize(row.country) === country),
-  );
+  if (code) {
+    return normalize(row.country_code) === code ||
+      (!row.country_code && Boolean(country) && normalize(row.country) === country);
+  }
+  return Boolean(country) && normalize(row.country) === country;
 }
 
 function distanceTier(distanceMeters: number, branchState: string | null | undefined, visitorState: string) {
@@ -124,6 +125,7 @@ export async function getServerLocationPriority(
   const allowedCountryIds = new Set(countryLocations.map((row) => row.business_id));
   if (allowedCountryIds.size === 0) return new Map();
 
+  const countryNames = new Set(countryLocations.map((item) => normalize(item.country)).filter(Boolean));
   const closestDistanceByBusiness = new Map<string, { distance: number; state: string | null }>();
   if (validCoordinates(location)) {
     for (let offset = 0; ; offset += GPS_PAGE_SIZE) {
@@ -140,7 +142,6 @@ export async function getServerLocationPriority(
         if (!row.business_id || !Number.isFinite(row.distance_meters)) continue;
         if (!allowedCountryIds.has(row.business_id)) continue;
         const rowCountry = normalize(row.country);
-        const countryNames = new Set(countryLocations.map((item) => normalize(item.country)));
         if (!rowCountry || !countryNames.has(rowCountry)) continue;
 
         const current = closestDistanceByBusiness.get(row.business_id);
