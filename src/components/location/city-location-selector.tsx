@@ -50,8 +50,8 @@ export function CityLocationSelector() {
     let active = true;
     void fetch("/api/location/status", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
-      .then((payload: { location?: { country?: string; countryCode?: string } | null } | null) => {
-        if (active) setIpCountryName(payload?.location?.country || payload?.location?.countryCode || null);
+       .then((payload: { mode?: string; location?: { country?: string; countryCode?: string } | null } | null) => {
+        if (active) setIpCountryName(payload?.location?.country || payload?.location?.countryCode || (payload?.mode === "worldwide" ? "Worldwide" : null));
       })
       .catch(() => { if (active) setIpCountryName(null); });
     return () => { active = false; };
@@ -70,8 +70,8 @@ export function CityLocationSelector() {
       await clearLocation();
       const response = await fetch("/api/location/status", { cache: "no-store" });
       if (response.ok) {
-        const payload = await response.json() as { location?: { country?: string; countryCode?: string } | null };
-        setIpCountryName(payload.location?.country || payload.location?.countryCode || null);
+        const payload = await response.json() as { mode?: string; location?: { country?: string; countryCode?: string } | null };
+        setIpCountryName(payload.location?.country || payload.location?.countryCode || (payload.mode === "worldwide" ? "Worldwide" : null));
       }
       setQuery("");
       setSelected(null);
