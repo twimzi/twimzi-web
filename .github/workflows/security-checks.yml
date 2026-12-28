@@ -45,6 +45,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Run IP country discovery regression tests
+        run: npm run test:location
       - name: Run lint
         run: npm run lint
       - name: Type-check Next.js application
