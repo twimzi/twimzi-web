@@ -49,24 +49,25 @@ const AUTO_REQUEST_DELAY_MS = 10_000;
 
 async function reverseGeocodeLocation(latitude: number, longitude: number) {
   try {
-    const response = await fetch(
-      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
-      { headers: { Accept: "application/json" }, cache: "no-store" },
-    );
+    const url = new URL("/api/location/reverse-geocode", window.location.origin);
+    url.searchParams.set("latitude", String(latitude));
+    url.searchParams.set("longitude", String(longitude));
+    const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
     if (!response.ok) return null;
-    const data = (await response.json()) as {
-      locality?: string;
+    const data = await response.json() as {
       city?: string;
-      principalSubdivision?: string;
-      countryName?: string;
+      state?: string;
+      country?: string;
       countryCode?: string;
+      displayName?: string;
     };
-    const city = data.city?.trim() || data.locality?.trim() || "";
-    const state = data.principalSubdivision?.trim() || "";
-    const country = data.countryName?.trim() || "";
+    const city = data.city?.trim() || "";
+    const state = data.state?.trim() || "";
+    const country = data.country?.trim() || "";
     const countryCode = data.countryCode?.trim().toUpperCase() || "";
-    const displayName = [city, state, country].filter(Boolean).join(", ");
-    return displayName ? { city, state, country, countryCode, displayName } : null;
+    if (!country || !/^[A-Z]{2}$/.test(countryCode)) return null;
+    const displayName = data.displayName?.trim() || [city, state, country].filter(Boolean).join(", ");
+    return { city, state, country, countryCode, displayName };
   } catch {
     return null;
   }
