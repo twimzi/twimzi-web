@@ -32,11 +32,14 @@ async function fetchJson(url: URL, userAgent: string) {
   return response.json() as Promise<Record<string, unknown>>;
 }
 
-export async function GET(request: NextRequest) {
-  const coordinates = parseCoordinatePair(
-    request.nextUrl.searchParams.get("latitude"),
-    request.nextUrl.searchParams.get("longitude"),
-  );
+export async function POST(request: NextRequest) {
+  let payload: { latitude?: number; longitude?: number };
+  try {
+    payload = await request.json() as { latitude?: number; longitude?: number };
+  } catch {
+    return json({ error: "A valid GPS coordinate pair is required." }, 400);
+  }
+  const coordinates = parseCoordinatePair(payload.latitude, payload.longitude);
   if (!coordinates) return json({ error: "A complete, valid GPS coordinate pair is required." }, 400);
 
   const { latitude, longitude } = coordinates;
