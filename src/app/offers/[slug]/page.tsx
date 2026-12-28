@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl, DEFAULT_SOCIAL_IMAGE_URL } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -261,12 +262,13 @@ export async function generateMetadata({
       description,
       type: "website",
       url: canonicalUrl,
+      images: getSocialImageMetadata(),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/twimzi-logo.png"],
+      images: [getSocialImageUrl()],
     },
   };
 }
