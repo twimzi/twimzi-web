@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { LocateFixed, MapPin } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { GlobalLocationFields } from "@/components/location/global-location-fields";
 
 type Branch = {
   branch_name?: string | null;
@@ -23,6 +24,9 @@ export default function BusinessHeadOfficeLocation({ businessId }: { businessId:
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [countryCode, setCountryCode] = useState("IN");
+  const [admin1Id, setAdmin1Id] = useState<string | null>(null);
+  const [cityGeonameId, setCityGeonameId] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,6 +70,13 @@ export default function BusinessHeadOfficeLocation({ businessId }: { businessId:
         p_longitude: position.coords.longitude,
       });
       if (saveError) throw saveError;
+      const { error: masterError } = await supabase.rpc("set_my_business_branch_location_master", {
+        p_business_id: businessId,
+        p_country_code: countryCode,
+        p_admin1_id: admin1Id,
+        p_city_geoname_id: cityGeonameId,
+      });
+      if (masterError) throw masterError;
       setBranch((current) => ({ ...current, latitude: position.coords.latitude, longitude: position.coords.longitude }));
       setExists(true);
       setSuccess("Head-office address and GPS saved. You can now create community posts.");
@@ -85,17 +96,6 @@ export default function BusinessHeadOfficeLocation({ businessId }: { businessId:
     } finally { setSaving(false); }
   }
 
-  const fields: Array<{ key: keyof Branch; label: string; required?: boolean }> = [
-    { key: "branch_name", label: "Branch / Head-office name", required: true },
-    { key: "address_line_1", label: "Street address", required: true },
-    { key: "address_line_2", label: "Address line 2" },
-    { key: "landmark", label: "Landmark" },
-    { key: "city", label: "City", required: true },
-    { key: "state", label: "State", required: true },
-    { key: "country", label: "Country", required: true },
-    { key: "postal_code", label: "Postal code" },
-  ];
-
   return (
     <section className="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-4 flex items-start gap-3">
@@ -108,12 +108,30 @@ export default function BusinessHeadOfficeLocation({ businessId }: { businessId:
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        {fields.map((field) => (
-          <label key={field.key} className="block text-sm font-semibold text-slate-700">
-            {field.label}{field.required ? " *" : ""}
-            <input value={String(branch[field.key] ?? "")} required={field.required} onChange={(event) => update(field.key, event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal text-slate-900" />
-          </label>
-        ))}
+        <label className="block text-sm font-semibold text-slate-700">Branch / Head-office name *
+          <input value={branch.branch_name ?? ""} required onChange={(event) => update("branch_name", event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal text-slate-900" />
+        </label>
+        <label className="block text-sm font-semibold text-slate-700">Street address *
+          <input value={branch.address_line_1 ?? ""} required onChange={(event) => update("address_line_1", event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal text-slate-900" />
+        </label>
+        <label className="block text-sm font-semibold text-slate-700">Address line 2
+          <input value={branch.address_line_2 ?? ""} onChange={(event) => update("address_line_2", event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal text-slate-900" />
+        </label>
+        <label className="block text-sm font-semibold text-slate-700">Landmark
+          <input value={branch.landmark ?? ""} onChange={(event) => update("landmark", event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal text-slate-900" />
+        </label>
+        <div className="sm:col-span-2">
+          <GlobalLocationFields city={branch.city ?? ""} state={branch.state ?? ""} country={branch.country ?? "India"}
+            onCityChange={(value) => { update("city", value); setCityGeonameId(null); }}
+            onStateChange={(value) => { update("state", value); setAdmin1Id(null); setCityGeonameId(null); }}
+            onCountryChange={(value) => { update("country", value); update("state", ""); update("city", ""); setAdmin1Id(null); setCityGeonameId(null); }}
+            onCountryCodeChange={setCountryCode}
+            onCitySelect={(value) => { setCityGeonameId(value?.geonameId ?? null); if (value?.admin1Id) setAdmin1Id(value.admin1Id); }}
+            onAdmin1Select={setAdmin1Id} />
+        </div>
+        <label className="block text-sm font-semibold text-slate-700">Postal code
+          <input value={branch.postal_code ?? ""} onChange={(event) => update("postal_code", event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal text-slate-900" />
+        </label>
       </div>
       {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {success && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{success}</p>}

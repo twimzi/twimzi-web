@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { siteConfig } from "@/config/site";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import AdminGlobalLocationFields from "@/components/admin/admin-global-location-fields";
 
 type PageProps = {
   params: Promise<{
@@ -293,6 +294,19 @@ async function updateBusinessLocation(formData: FormData) {
 
   revalidatePath("/admin/businesses");
   revalidatePath(`/admin/businesses/${id}`);
+  const countryCode = String(formData.get("location_country_code") ?? "").trim();
+  const admin1Id = String(formData.get("location_admin1_id") ?? "").trim();
+  const cityGeonameId = String(formData.get("location_city_geoname_id") ?? "").trim();
+  if (countryCode) {
+    const { error: locationError } = await supabase.rpc("admin_set_business_branch_location_master", {
+      p_business_id: id,
+      p_country_code: countryCode,
+      p_admin1_id: admin1Id || null,
+      p_city_geoname_id: cityGeonameId ? Number(cityGeonameId) : null,
+    });
+    if (locationError) throw new Error(locationError.message);
+  }
+
   revalidatePath("/explore");
 }
 
@@ -571,17 +585,8 @@ export default async function AdminBusinessDetail({ params }: PageProps) {
               <label htmlFor="landmark" className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Landmark</label>
               <input id="landmark" name="landmark" defaultValue={branch?.landmark ?? ""} className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
             </div>
-            <div>
-              <label htmlFor="city" className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">City *</label>
-              <input id="city" name="city" required defaultValue={branch?.city ?? ""} className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
-            </div>
-            <div>
-              <label htmlFor="state" className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">State *</label>
-              <input id="state" name="state" required defaultValue={branch?.state ?? ""} className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
-            </div>
-            <div>
-              <label htmlFor="country" className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Country *</label>
-              <input id="country" name="country" required defaultValue={branch?.country ?? "India"} className="w-full rounded-xl border border-[var(--color-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-primary)]" />
+            <div className="sm:col-span-2">
+              <AdminGlobalLocationFields city={branch?.city ?? ""} state={branch?.state ?? ""} country={branch?.country ?? "India"} />
             </div>
             <div>
               <label htmlFor="postal_code" className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Postal Code</label>
