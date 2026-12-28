@@ -6,67 +6,65 @@ type PhotonFeature = {
   geometry?: { coordinates?: [number, number] };
   properties?: {
     name?: string;
-    housenumber?: string;
-    street?: string;
-    postcode?: string;
     city?: string;
     district?: string;
     county?: string;
     state?: string;
     country?: string;
+    countrycode?: string;
+    type?: string;
   };
 };
 
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim() ?? "";
-  if (query.length < 3) {
-    return NextResponse.json({ suggestions: [] });
-  }
+  if (query.length < 2) return NextResponse.json({ suggestions: [] });
 
   try {
     const url = new URL("https://photon.komoot.io/api/");
     url.searchParams.set("q", query);
-    url.searchParams.set("limit", "7");
+    url.searchParams.set("limit", "18");
     url.searchParams.set("lang", "en");
-
     const response = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": "Twimzi-Business-Registration/1.0" },
+      headers: { Accept: "application/json", "User-Agent": "Twimzi-Discovery/1.0" },
       signal: AbortSignal.timeout(7000),
       cache: "no-store",
     });
-
-    if (!response.ok) {
-      return NextResponse.json({ suggestions: [], message: "Address suggestions are temporarily unavailable." }, { status: 200 });
-    }
+    if (!response.ok) return NextResponse.json({ suggestions: [] });
 
     const payload = await response.json() as { features?: PhotonFeature[] };
     const suggestions = (payload.features ?? []).flatMap((feature) => {
-      const properties = feature.properties;
-      const coordinates = feature.geometry?.coordinates;
-      if (!properties || !coordinates || coordinates.length < 2) return [];
-
-      const city = properties.city || properties.district || properties.county || "";
-      const state = properties.state || "";
-      const country = properties.country || "";
-      const postcode = properties.postcode || "";
-      const street = [properties.housenumber, properties.street].filter(Boolean).join(" ") || properties.name || "";
-      const label = [street || properties.name, city, state, country, postcode].filter(Boolean).join(", ");
-      if (!label) return [];
-
+      const p = feature.properties;
+      if (!p) return [];
+      const country = p.country?.trim() ?? "";
+      const state = p.state?.trim() ?? "";
+      const city = (p.city || p.district || p.county || (p.type === "city" ? p.name : "") || "").trim();
+      const countryCode = p.countrycode?.toUpperCase() ?? "";
+      const level = p.type === "country" || (!city && !state && country) ? "country"
+        : p.type === "state" || (!city && state) ? "state" : "city";
+      const selectedCity = level === "city" ? city || p.name?.trim() || "" : "";
+      const selectedState = level === "state" ? (p.name?.trim() || state) : state;
+      if (level === "country" && !country) return [];
+      if (level === "state" && !selectedState) return [];
+      if (level === "city" && !selectedCity) return [];
+      const label = level === "country" ? country
+        : level === "state" ? [selectedState, country].filter(Boolean).join(", ")
+        : [selectedCity, state, country].filter(Boolean).join(", ");
       return [{
+        id: [level, selectedCity, selectedState, country, countryCode].join("|").toLowerCase(),
         label,
-        street: street || label,
-        city,
-        state,
+        level,
+        city: selectedCity,
+        state: selectedState,
         country,
-        postcode,
-        longitude: coordinates[0],
-        latitude: coordinates[1],
+        countryCode,
       }];
     });
 
-    return NextResponse.json({ suggestions });
+    const unique = new Map<string, (typeof suggestions)[number]>();
+    for (const item of suggestions) if (!unique.has(item.id)) unique.set(item.id, item);
+    return NextResponse.json({ suggestions: [...unique.values()].slice(0, 12) });
   } catch {
-    return NextResponse.json({ suggestions: [], message: "Address suggestions are temporarily unavailable." }, { status: 200 });
+    return NextResponse.json({ suggestions: [] });
   }
 }
