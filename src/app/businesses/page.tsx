@@ -26,7 +26,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
-import { getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
+import { getServerDiscoveryLocation, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 export async function generateMetadata({
   searchParams,
@@ -94,6 +94,8 @@ type Business = {
   business_status: string;
   city: string | null;
   state: string | null;
+  country?: string | null;
+  country_code?: string | null;
   is_featured: boolean;
   featured_until: string | null;
   created_at: string;
@@ -392,7 +394,7 @@ export default async function BusinessesPage({
     });
   };
 
-  const [categoriesResult, businessesResult, locationsResult, locationPriority] = await Promise.all([
+  const [categoriesResult, businessesResult, locationsResult, locationPriority, discoveryLocation] = await Promise.all([
     supabase.rpc("get_public_categories"),
     (async () => {
       const rows: Business[] = [];
@@ -406,8 +408,9 @@ export default async function BusinessesPage({
       }
       return { data: rows, error: firstError };
     })(),
-    supabase.rpc("get_public_business_locations"),
+    supabase.rpc("get_public_business_locations_v2"),
     getServerLocationPriority(supabase),
+    getServerDiscoveryLocation(),
   ]);
 
   const categories = (categoriesResult.data ?? []) as Category[];
@@ -418,7 +421,19 @@ export default async function BusinessesPage({
     (category) => category.id === categoryId,
   );
   const categoryError = Boolean(categoryId && businessesResult.error);
-  const rankedBusinesses = sortBusinessesByLocation((businessesResult.data ?? []) as Business[], locationPriority);
+  const publicLocations = (locationsResult.data ?? []) as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>;
+  const normalizeLocation = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
+  const selectedCountry = normalizeLocation(discoveryLocation?.country);
+  const selectedCountryCode = normalizeLocation(discoveryLocation?.countryCode);
+  const allowedBusinessIds = selectedCountry || selectedCountryCode
+    ? new Set(publicLocations.filter((item) => selectedCountryCode
+      ? normalizeLocation(item.country_code) === selectedCountryCode
+      : normalizeLocation(item.country) === selectedCountry).map((item) => item.business_id))
+    : null;
+  const countryFiltered = allowedBusinessIds
+    ? ((businessesResult.data ?? []) as Business[]).filter((business) => allowedBusinessIds.has(business.id))
+    : (businessesResult.data ?? []) as Business[];
+  const rankedBusinesses = sortBusinessesByLocation(countryFiltered, locationPriority);
   const businesses = rankedBusinesses;
   const hasNextPage = businesses.length > offset + pageSize;
   const displayedBusinesses = businesses.slice(offset, offset + pageSize);
@@ -629,7 +644,7 @@ export default async function BusinessesPage({
               </div>
             ) : null}
             {(() => {
-              type PublicLocation = { business_id: string; city: string; state: string };
+              type PublicLocation = { business_id: string; city: string; state: string; country: string; country_code: string };
               const locations = new Map<string, { label: string; slug: string; businessIds: Set<string> }>();
               const slugPart = (value: string) => value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
               for (const item of (locationsResult.data ?? []) as PublicLocation[]) {
@@ -637,10 +652,12 @@ export default async function BusinessesPage({
                 const state = item.state?.trim();
                 if (!city || !state) continue;
                 const canonicalCity = city.trim().toLowerCase() === "bengaluru" ? "Bangalore" : city;
-                const slug = `${slugPart(canonicalCity)}-${slugPart(state)}`;
+                const country = item.country?.trim();
+                if (!country) continue;
+                const slug = `${slugPart(canonicalCity)}-${slugPart(state)}-${slugPart(country)}`;
                 const existing = locations.get(slug);
                 if (existing) existing.businessIds.add(item.business_id);
-                else locations.set(slug, { label: `${city}, ${state}`, slug, businessIds: new Set([item.business_id]) });
+                else locations.set(slug, { label: `${city}, ${state}, ${country}`, slug, businessIds: new Set([item.business_id]) });
               }
               const populatedLocations = [...locations.values()]
                 .map((location) => ({ ...location, count: location.businessIds.size }))
