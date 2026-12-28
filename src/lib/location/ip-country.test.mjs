@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl, getDiscoveryDistanceTier } from "./ip-country.mjs";
+import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl, getDiscoveryDistanceTier, getDiscoveryLocalityTier, compareDiscoveryCandidates } from "./ip-country.mjs";
 
 test("detects UK country and approximate city from trusted Cloudflare edge headers", () => {
   const headers = new Headers({ "cf-ipcountry": "GB", "cf-ray": "abc-LHR", "cf-ipcity": "London", "cf-region": "England" });
@@ -66,4 +66,20 @@ test("distance ranking uses universal distance bands without regional adjacency 
 
 test("does not trust Vercel geo headers when running outside Vercel", () => {
   assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "GB" })), null);
+});
+
+test("rejects the unknown ZZ country code so it cannot filter the directory", () => {
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "ZZ" }), { trustVercel: true }), null);
+});
+
+test("same-city and same-state locality outrank distant coordinates; distances sort within locality", () => {
+  const candidates = [
+    { id: "far", tier: 2, distance: 2_052_000 },
+    { id: "city-no-coordinates", tier: getDiscoveryLocalityTier("Ludhiana", "Punjab", "Ludhiana", "Punjab"), distance: null },
+    { id: "same-state", tier: getDiscoveryLocalityTier("Jalandhar", "Punjab", "Ludhiana", "Punjab"), distance: null },
+    { id: "near-city", tier: getDiscoveryLocalityTier("Ludhiana", "Punjab", "Ludhiana", "Punjab"), distance: 1_200 },
+    { id: "nearer-city", tier: getDiscoveryLocalityTier("Ludhiana", "Punjab", "Ludhiana", "Punjab"), distance: 500 },
+  ];
+  candidates.sort(compareDiscoveryCandidates);
+  assert.deepEqual(candidates.map((item) => item.id), ["nearer-city", "near-city", "city-no-coordinates", "same-state", "far"]);
 });
