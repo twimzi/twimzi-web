@@ -103,9 +103,9 @@ export async function getServerAllowedBusinessIds(
 /**
  * Ranks same-country GPS branches by exact haversine distance in the requested
  * 0-5, 5-10, 10-15, 15-25, 25-50 and 50-100 km bands. Beyond 100 km, the
- * visitor's state comes first, then other states by distance (nearby <=250 km,
- * then farther). Businesses without an in-country GPS branch follow by
- * same-city, same-state and remaining-country tiers.
+ * visitor's state comes first, then other states by measured distance.
+ * Businesses without an in-country GPS branch follow by same-city, same-state
+ * and remaining-country tiers; no adjacency is inferred from hard-coded names.
  */
 export async function getServerLocationPriority(
   supabase: SupabaseServerClient,
@@ -116,7 +116,7 @@ export async function getServerLocationPriority(
   const { data: locationData, error: locationError } = await supabase.rpc("get_public_business_locations_v2");
   if (locationError || !Array.isArray(locationData)) return new Map();
 
-  const countryLocations = (locationData as PublicLocation[]).filter((row) => matchesCountry(row, location));
+  const countryLocations = (locationData as PublicLocation[]).filter((row) => matchesDiscoveryCountry(row, location));
   const allowedCountryIds = new Set(countryLocations.map((row) => row.business_id));
   if (allowedCountryIds.size === 0) return new Map();
 
