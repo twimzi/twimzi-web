@@ -139,9 +139,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
     const locationRows = locationData as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>;
     const normalize = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
-    const countryRows = locationRows.filter((row) =>
-      (coordinates.countryCode && normalize(row.country_code) === normalize(coordinates.countryCode)) ||
-      (coordinates.country && normalize(row.country) === normalize(coordinates.country)),
+    const countryCode = normalize(coordinates.countryCode);
+    const country = normalize(coordinates.country);
+    const countryRows = locationRows.filter((row) => countryCode
+      ? normalize(row.country_code) === countryCode || (!row.country_code && Boolean(country) && normalize(row.country) === country)
+      : Boolean(country) && normalize(row.country) === country,
     );
     if (countryRows.length === 0) {
       setNearbyBusinessOrder({});
