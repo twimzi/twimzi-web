@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";\nimport { isValidDiscoveryCountryCode } from "@/lib/location/ip-country.mjs";
 
 export const dynamic = "force-dynamic";
 const COOKIE_NAME = "twimzi-discovery-location";
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   const state = typeof payload.state === "string" ? payload.state.trim().slice(0, 100) : "";
   const country = typeof payload.country === "string" ? payload.country.trim().slice(0, 100) : "";
   const rawCountryCode = typeof payload.countryCode === "string" ? payload.countryCode.trim().toUpperCase() : "";
-  const countryCode = /^[A-Z]{2}$/.test(rawCountryCode) ? rawCountryCode : "";
+  const countryCode = isValidDiscoveryCountryCode(rawCountryCode) ? rawCountryCode : "";
   const level = payload.level === "country" || payload.level === "state" ? payload.level : "city";
   const hasPlace = Boolean(city || state || country || countryCode);
 
