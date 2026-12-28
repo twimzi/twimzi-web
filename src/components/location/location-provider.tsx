@@ -259,7 +259,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY);
     } catch {
       setError("We could not clear the saved location. Please try again.");
-      return;
+      return false;
     }
     setLocation(null);
     setManualLocationState(null);
@@ -269,6 +269,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setStatus("idle");
     setError(null);
     refreshDiscoveryFromFirstPage(router);
+    return true;
   }, [router]);
 
   const requestLocation = useCallback(() => {
