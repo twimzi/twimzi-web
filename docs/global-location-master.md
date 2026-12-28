@@ -18,7 +18,7 @@ SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/import-global-locati
 
 Use a server-side service-role key only in a secure local environment. Never commit it or expose it to browser code. The script is idempotent and upserts by ISO country code, country-scoped normalized division name, and GeoNames ID.
 
-## Identity rules
+## Populate city coordinates\n\nThe city catalogue import preserves GeoNames IDs and names. To fill available city-centre coordinates and population metadata from the GeoNames `cities15000` dump, run:\n\n```bash\nSUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/import-geonames-city-coordinates.mjs\n```\n\nThis updates only existing GeoNames IDs and does not invent coordinates for settlements absent from that dataset. Source attribution: GeoNames, CC BY 4.0.\n\n## Identity rules
 
 - Country identity: ISO 3166-1 alpha-2 code.
 - Administrative division identity: country code + normalized division name.
@@ -26,3 +26,4 @@ Use a server-side service-role key only in a secure local environment. Never com
 - Existing branch address text is preserved. New nullable foreign-key columns link a branch to the selected country, division and city.
 - Postal/ZIP codes are optional outside India; India's six-digit PIN validation remains in place.
 - User-entered localities not found in this catalogue remain supported as text and are not silently added to the reference master.
+\n\n## Branch coordinate recovery\n\nNew and existing active branches without a complete coordinate pair are placed in `business_location_geocode_queue`. The `geocode-business-locations` Supabase Edge Function processes a small, rate-limited batch through Photon. It validates the country and city/state before saving coordinates, marks them `approximate`, never overwrites existing coordinates, and retries transient failures. User/device-provided coordinates are retained as `user_supplied` with unknown accuracy unless the client supplies a more specific accuracy classification.\n
