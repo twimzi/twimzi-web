@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     }
     if (password.length < 12 || password.length > 256 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) ||
         !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
-      return json({ error: "Password must be at least 12 characters and include uppercase, lowercase, number and special character." }, 400);
+      return json({ error: "Password must be 12–256 characters and include uppercase, lowercase, number and special character." }, 400);
     }
   }
 
