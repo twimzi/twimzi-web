@@ -13,12 +13,12 @@ type Props = {
   country: string;
   onCityChange: (value: string) => void;
   onStateChange: (value: string) => void;
-  onCountryChange: (value: string) => void;
+  onCountryChange: (value: string) => void;\n  onCountryCodeChange: (value: string) => void;\n  onCitySelect: (value: { geonameId: number; admin1Id: string | null } | null) => void;
 };
 
 const fieldClass = "min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10";
 
-export function GlobalLocationFields({ city, state, country, onCityChange, onStateChange, onCountryChange }: Props) {
+export function GlobalLocationFields({ city, state, country, onCityChange, onStateChange, onCountryChange, onCountryCodeChange, onCitySelect }: Props) {
   const [countries, setCountries] = useState<Country[]>([]);
   const [admin1, setAdmin1] = useState<Admin1[]>([]);
   const [suggestions, setSuggestions] = useState<City[]>([]);
@@ -33,10 +33,10 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
         const rows = data as Country[];
         setCountries(rows);
         const selected = rows.find((item) => item.name.toLowerCase() === country.trim().toLowerCase());
-        if (selected) setCountryCode(selected.iso2);
+        if (selected) { setCountryCode(selected.iso2); onCountryCodeChange(selected.iso2); }
       });
     return () => { active = false; };
-  }, [country]);
+  }, [country, onCountryCodeChange]);
 
   useEffect(() => {
     let active = true;
@@ -69,7 +69,7 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
   }, [city, countryCode, selectedAdmin]);
 
   const chooseCity = (item: City) => {
-    onCityChange(item.name);
+    onCityChange(item.name);\n    onCitySelect({ geonameId: item.geoname_id, admin1Id: item.admin1_id });
     const region = admin1.find((entry) => entry.id === item.admin1_id);
     if (region) onStateChange(region.name);
     setSuggestions([]);
@@ -81,7 +81,7 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
         <div>
           <label htmlFor="city" className="mb-2 block text-sm font-semibold">City *</label>
           <div className="relative">
-            <input id="city" value={city} onChange={(event) => onCityChange(event.target.value)} placeholder="Start typing a city" required autoComplete="address-level2" className={fieldClass} />
+            <input id="city" value={city} onChange={(event) => { onCityChange(event.target.value); onCitySelect(null); }} placeholder="Start typing a city" required autoComplete="address-level2" className={fieldClass} />
             {suggestions.length > 0 && (
               <div className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-[var(--color-border)] bg-white p-1 shadow-xl">
                 {suggestions.map((item) => {
