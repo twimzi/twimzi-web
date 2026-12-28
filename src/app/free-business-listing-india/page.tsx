@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Free Business Listing India | Twimzi",
-    description: "Create a free business listing in India on Twimzi. Add your company profile, location, products and services to help customers and business buyers discover you.",,
+    description: "Create a free business listing in India on Twimzi. Add your company profile, location, products and services to help customers and business buyers discover you.",
     images: [getSocialImageUrl()]
   },
 };
