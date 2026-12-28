@@ -11,12 +11,13 @@ export const metadata: Metadata = {
     url: "/free-business-listing-ludhiana",
     title: "Free Business Listing in Ludhiana | Twimzi",
     description: "Explore how a free Twimzi business profile helps Ludhiana shops, service providers and manufacturers share accurate information online.",
-    images: [getSocialImageUrl()],
+    images: getSocialImageMetadata(),
   },
   twitter: {
     card: "summary_large_image",
     title: "Free Business Listing in Ludhiana | Twimzi",
-    description: "Explore how a free Twimzi business profile helps Ludhiana shops, service providers and manufacturers share accurate information online.",
+    description: "Explore how a free Twimzi business profile helps Ludhiana shops, service providers and manufacturers share accurate information online.",,
+    images: [getSocialImageUrl()]
   },
 };
 
