@@ -38,7 +38,6 @@ create table if not exists public.location_cities (
 create index if not exists location_admin1_country_name_idx on public.location_admin1(country_code, normalized_name);
 create index if not exists location_cities_country_name_idx on public.location_cities(country_code, normalized_name);
 create index if not exists location_cities_admin1_name_idx on public.location_cities(admin1_id, normalized_name);
-create index if not exists location_cities_name_trgm_idx on public.location_cities using gin (name gin_trgm_ops);
 alter table public.location_countries enable row level security;
 alter table public.location_admin1 enable row level security;
 alter table public.location_cities enable row level security;
