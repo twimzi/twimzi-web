@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, getSocialImageUrl, DEFAULT_SOCIAL_IMAGE_URL } from "@/lib/seo/social-metadata.mjs";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import { ComparisonPage } from "@/components/seo/comparison-page";
 
 export const metadata: Metadata = {
