@@ -1102,6 +1102,13 @@ export default function AddBusiness() {
         window.sessionStorage.setItem("twimzi:funnel:business_submitted", "1");
         await trackAnalyticsEvent("business_submitted", { step_name: "submitted_for_review" });
       }
+      // Queue processing is asynchronous and scoped to this signed-in owner.
+      // Registration remains successful if the optional geocoder is unavailable.
+      void supabase.functions.invoke("geocode-business-locations", {
+        body: { batch_size: 1 },
+      }).then(({ error: geocodeError }) => {
+        if (geocodeError) console.warn("Business location geocoding remains queued for retry.");
+      });
       const acquisitionAttribution = getAnalyticsAttribution();
       if (Object.keys(acquisitionAttribution).length > 0) {
         await Promise.all([
