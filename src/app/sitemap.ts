@@ -121,7 +121,7 @@ function createPublicSupabaseClient() {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const languageAlternates = {
-    "en-IN": siteConfig.url,
+    en: siteConfig.url,
     "hi-IN": `${siteConfig.url}/hi`,
     "pa-IN": `${siteConfig.url}/pa`,
     "x-default": siteConfig.url,
