@@ -411,13 +411,14 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       locationName,
       setManualLocation,
       clearLocation,
+      setWorldwideLocation,
       nearbyBusinessOrder,
       nearbyBusinessDistance,
       status,
       error,
       requestLocation,
     }),
-    [location, manualLocation, locationName, setManualLocation, clearLocation, nearbyBusinessOrder, nearbyBusinessDistance, status, error, requestLocation],
+    [location, manualLocation, locationName, setManualLocation, clearLocation, setWorldwideLocation, nearbyBusinessOrder, nearbyBusinessDistance, status, error, requestLocation],
   );
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
