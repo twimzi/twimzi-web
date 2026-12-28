@@ -118,8 +118,8 @@ export default async function HomePage() {
   const allowedBusinessIds = hasLocationPreference
     ? selectedCountry || selectedCountryCode
       ? new Set(locationRows.filter((item) => selectedCountryCode
-        ? normalizeLocation(item.country_code) === selectedCountryCode || normalizeLocation(item.country) === selectedCountry
-        : normalizeLocation(item.country) === selectedCountry).map((item) => item.business_id))
+        ? normalizeLocation(item.country_code) === selectedCountryCode || (!item.country_code && Boolean(selectedCountry) && normalizeLocation(item.country) === selectedCountry)
+        : Boolean(selectedCountry) && normalizeLocation(item.country) === selectedCountry).map((item) => item.business_id))
       : new Set<string>()
     : null;
   const stories = await getPreviewStories(allowedBusinessIds);
@@ -130,6 +130,11 @@ export default async function HomePage() {
   for (const item of locationRows) {
     if (!item.city?.trim() || !item.state?.trim() || !item.country?.trim()) continue;
     if (allowedBusinessIds && !allowedBusinessIds.has(item.business_id)) continue;
+    if (hasLocationPreference && selectedCountryCode &&
+      normalizeLocation(item.country_code) !== selectedCountryCode &&
+      !( !item.country_code && selectedCountry && normalizeLocation(item.country) === selectedCountry)) continue;
+    if (hasLocationPreference && !selectedCountryCode &&
+      normalizeLocation(item.country) !== selectedCountry) continue;
     const key = `${item.city.trim().toLowerCase()}|${item.state.trim().toLowerCase()}|${item.country.trim().toLowerCase()}`;
     const existing = locationCounts.get(key);
     if (existing) existing.count += 1;
