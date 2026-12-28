@@ -16,7 +16,9 @@ function clean(value, max = 100) {
 export function resolveIpDiscoveryLocation(headers, options = {}) {
   const cfCountry = clean(headers.get("cf-ipcountry"), 2).toUpperCase();
   const isCloudflare = options.trustCloudflare === true && Boolean(cfCountry && headers.get("cf-ray"));
-  const vercelCountry = clean(headers.get("x-vercel-ip-country"), 2).toUpperCase();
+  const vercelCountry = options.trustVercel === true
+    ? clean(headers.get("x-vercel-ip-country"), 2).toUpperCase()
+    : "";
   const countryCode = isCloudflare ? cfCountry : vercelCountry;
   if (!/^[A-Z]{2}$/.test(countryCode) || countryCode === "XX" || countryCode === "T1") {
     return null;
