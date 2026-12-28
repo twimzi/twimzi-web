@@ -126,13 +126,13 @@ export function CityLocationSelector() {
           <span className="min-w-0 flex-1 whitespace-normal break-words text-left leading-4" title={activeLabel}>{activeLabel}</span>
         </button>
         {status !== "granted" ? (
-          <button type="button" onClick={() => void requestLocation()} title="Use GPS location" aria-label="Use GPS location" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-light)]">
+          <button type="button" onClick={() => { setOpen(true); void requestLocation(); }} title="Use GPS location" aria-label="Use GPS location" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-light)]">
             {status === "loading" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
           </button>
         ) : null}
       </div>
       {open ? (
-        <div className="fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+76px)] z-[100] mx-auto w-auto max-w-[420px] max-h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_12px_36px_rgba(15,23,42,0.20)] sm:absolute sm:left-auto sm:right-0 sm:top-[calc(100%+10px)] sm:max-h-[min(72vh,560px)] sm:w-[min(380px,calc(100vw-2rem))]
+        <div className="fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+76px)] z-[100] mx-auto w-auto max-w-[420px] max-h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_12px_36px_rgba(15,23,42,0.20)] md:absolute md:left-auto md:right-0 md:top-[calc(100%+10px)] md:max-h-[min(72vh,560px)] md:w-[min(380px,calc(100vw-2rem))]
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-[var(--color-text)]">Set your discovery location</p>
@@ -162,7 +162,7 @@ export function CityLocationSelector() {
           </div>
           <div className="mt-3 flex gap-2">
             <button type="button" disabled={!selected || applying} onClick={() => void apply()} className="min-h-11 flex-1 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white disabled:opacity-50">{applying ? "Applying…" : "Apply location"}</button>
-            <button type="button" onClick={() => { setQuery(""); setSelected(null); void requestLocation(); setOpen(false); }} className="min-h-11 rounded-xl border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">Use GPS</button>
+            <button type="button" onClick={() => { setQuery(""); setSelected(null); void requestLocation(); }} className="min-h-11 rounded-xl border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">Use GPS</button>
           </div>
           <p className="mt-3 text-[11px] leading-4 text-[var(--color-text-muted)]">Your location preference is saved in this browser until you change it. If you choose GPS, coordinates are sent to geocoding providers to identify your city and region; Twimzi does not store your raw IP for discovery.</p>
           {manualLocation || status === "granted" ? (
