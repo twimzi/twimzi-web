@@ -46,3 +46,9 @@ export function matchesDiscoveryCountry(row, location) {
   if (code) return rowCode === code || (!rowCode && Boolean(country) && rowCountry === country);
   return Boolean(country) && rowCountry === country;
 }
+
+export function getFirstPageDiscoveryUrl(input) {
+  const url = new URL(input);
+  url.searchParams.delete("page");
+  return url.pathname + url.search + url.hash;
+}
