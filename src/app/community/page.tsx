@@ -41,8 +41,8 @@ export const metadata: Metadata = {
   title: "Community | Twimzi",
   description: "Discover the latest updates, announcements, offers and posts from local businesses on Twimzi. Learn more about business updates and discover businesses across…",
   alternates: { canonical: "/community" },
-  openGraph: { type: "website", url: "/community", title: "Community | Twimzi", description: "Discover the latest updates, announcements, offers and posts from local businesses on Twimzi. Learn more about business updates and discover businesses across…" },
-  twitter: { card: "summary_large_image", title: "Community | Twimzi", description: "Discover the latest updates, announcements, offers and posts from local businesses on Twimzi. Learn more about business updates and discover businesses across…" },
+  openGraph: { type: "website", url: "/community", title: "Community | Twimzi", description: "Discover the latest updates, announcements, offers and posts from local businesses on Twimzi. Learn more about business updates and discover businesses across…", images: [{ url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg", width: 1200, height: 630, type: "image/jpeg", alt: "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers." }] },
+  twitter: { card: "summary_large_image", title: "Community | Twimzi", description: "Discover the latest updates, announcements, offers and posts from local businesses on Twimzi. Learn more about business updates and discover businesses across…", images: ["https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg"] },
 };
 
 async function getCommunityStories(): Promise<CommunityStory[]> {
