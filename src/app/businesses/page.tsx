@@ -350,6 +350,13 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
               <span className="truncate">{location}</span>
             </div>
           ) : null}
+          {typeof business.distanceMeters === "number" && Number.isFinite(business.distanceMeters) ? (
+            <p className="mt-1.5 pl-6 text-xs font-medium text-[var(--color-text-muted)]">
+              Approx. {business.distanceMeters < 1000
+                ? `${Math.round(business.distanceMeters)} m away`
+                : `${(business.distanceMeters / 1000).toFixed(1)} km away`}
+            </p>
+          ) : null}
         </div>
       </Link>
     </article>
