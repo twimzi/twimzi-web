@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -34,8 +35,8 @@ export const metadata: Metadata = {
     description: "Explore Twimzi: create a business profile, showcase products and services, discover businesses and suppliers worldwide, and share business updates and offers.",
     url: "/platform",
     type: "website",
-  },
-  twitter: { card: "summary_large_image", title: "Twimzi Platform | Global Digital Business Ecosystem", description: "Explore Twimzi: create a business profile, showcase products and services, discover businesses and suppliers worldwide, and share business updates and offers." },
+  , images: getSocialImageMetadata()},
+  twitter: { card: "summary_large_image", title: "Twimzi Platform | Global Digital Business Ecosystem", description: "Explore Twimzi: create a business profile, showcase products and services, discover businesses and suppliers worldwide, and share business updates and offers." , images: [getSocialImageUrl()]},
 };
 
 const icons = {
