@@ -88,6 +88,20 @@ test("city-category hubs require one unambiguous country", () => {
   assert.ok(cityCategoryPage.includes("slugPart(country)"));
 });
 
+test("global English and India-language hreflang tags are reciprocal", () => {
+  const home = read("src/app/page.tsx");
+  const hindi = read("src/app/hi/page.tsx");
+  const punjabi = read("src/app/pa/page.tsx");
+  const sitemap = read("src/app/sitemap.ts");
+  assert.ok(home.includes('en: "https://www.twimzi.com"'));
+  assert.ok(home.includes('"hi-IN": "https://www.twimzi.com/hi"'));
+  assert.ok(home.includes('"pa-IN": "https://www.twimzi.com/pa"'));
+  assert.ok(hindi.includes("en: siteConfig.url"));
+  assert.ok(punjabi.includes("en: siteConfig.url"));
+  assert.ok(sitemap.includes('en: siteConfig.url'));
+  assert.ok(!sitemap.includes('"en-IN"'));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
