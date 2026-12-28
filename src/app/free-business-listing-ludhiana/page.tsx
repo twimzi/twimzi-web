@@ -74,6 +74,7 @@ const sections = [
 ];
 
 const faqs = [
+  { question: "Can businesses outside Ludhiana register on Twimzi?", answer: "Yes. Twimzi is designed for worldwide business discovery. This page focuses on Ludhiana listings, while businesses in other locations can also submit a profile. Public visibility depends on review and eligible inventory." },
   { question: "Where can I get a free business listing in Ludhiana?", answer: "You can submit a free business profile on Twimzi through the Add Your Business page. Profiles are reviewed before they become publicly visible." },
   { question: "Does Twimzi charge for a basic business listing?", answer: "The business profile submission described on Twimzi is free. A free listing does not guarantee enquiries, leads, sales or search rankings." },
   { question: "Can manufacturers and wholesalers list on Twimzi?", answer: "Yes. Manufacturers, traders, wholesalers, distributors and other eligible business types can submit profiles with accurate business and contact information." },
