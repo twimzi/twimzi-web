@@ -63,9 +63,19 @@ Deno.serve(async (request) => {
   if (request.method !== "POST") return json({ error: "POST required." }, 405);
   const url = Deno.env.get("SUPABASE_URL");
   const key = serviceKey();
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
   const authorization = request.headers.get("authorization") ?? "";
-  if (!url || !key) return json({ error: "Geocoding worker is not configured." }, 503);
-  if (authorization !== "Bearer " + key) return json({ error: "Unauthorized." }, 401);
+  if (!url || !key || !anonKey) return json({ error: "Geocoding worker is not configured." }, 503);
+  if (!authorization.toLowerCase().startsWith("bearer ")) return json({ error: "Authentication required." }, 401);
+
+  const caller = createClient(url, anonKey, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: userData, error: userError } = await caller.auth.getUser();
+  if (userError || !userData.user) return json({ error: "A valid signed-in account is required." }, 401);
+  const { data: isAdmin, error: adminCheckError } = await caller.rpc("is_super_admin");
+  const ownerProfileId = !adminCheckError && isAdmin === true ? null : userData.user.id;
 
   let requestedBatch = 10;
   try {
@@ -74,7 +84,7 @@ Deno.serve(async (request) => {
   } catch { /* Empty body uses the default batch size. */ }
   const batchSize = Math.max(1, Math.min(requestedBatch, 10));
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: jobsData, error: claimError } = await supabase.rpc("claim_business_location_geocode_jobs", { p_limit: batchSize });
+  const { data: jobsData, error: claimError } = await supabase.rpc("claim_business_location_geocode_jobs", { p_limit: batchSize, p_owner_profile_id: ownerProfileId });
   if (claimError) return json({ error: "Could not claim geocoding jobs." }, 500);
   const jobs = (jobsData ?? []) as QueueJob[];
   const results: Array<Record<string, unknown>> = [];
