@@ -303,7 +303,7 @@ export function Header() {
           ) : (
             <>
               <Link href="/login" onClick={closeMenus} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-white px-2 text-xs font-semibold text-[var(--color-text)]">Log in</Link>
-              <Link href="/add-business" onClick={closeMenus} className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-2 text-[11px] font-bold text-white">Register</Link>
+              <Link href="/add-business" onClick={closeMenus} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-2 text-xs font-bold text-white">Register</Link>
             </>
           ))}
           <button
