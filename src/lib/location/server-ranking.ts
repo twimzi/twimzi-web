@@ -63,8 +63,8 @@ function distanceTier(distanceMeters: number, branchState: string | null | undef
   if (distanceMeters <= 25_000) return 3;
   if (distanceMeters <= 50_000) return 4;
   if (distanceMeters <= 100_000) return 5;
-  if (visitorState && normalize(branchState) === visitorState) return 6;
-  return distanceMeters <= NEARBY_STATE_LIMIT_METERS ? 7 : 8;
+  if (visitorState && normalize(branchState) === visitorState) return 7;
+  return distanceMeters <= NEARBY_STATE_LIMIT_METERS ? 8 : 9;
 }
 
 export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | null> {
@@ -154,38 +154,43 @@ export async function getServerLocationPriority(
   }
 
   const visitorState = normalize(location.state);
-  const gpsRanks = [...closestDistanceByBusiness.entries()]
-    .map(([businessId, item]) => ({
+  const city = normalize(location.city);
+  const candidates: Array<{ businessId: string; tier: number; distance: number | null }> = [
+    ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => ({
       businessId,
       distance: item.distance,
       tier: distanceTier(item.distance, item.state, visitorState),
-    }))
-    .sort((a, b) => a.tier - b.tier || a.distance - b.distance || a.businessId.localeCompare(b.businessId));
+    })),
+  ];
 
-  const priority = new Map<string, number>();
-  const add = (id: string) => {
-    if (id && !priority.has(id)) priority.set(id, priority.size);
-  };
-  for (const item of gpsRanks) add(item.businessId);
-
-  // No-coordinate businesses cannot be assigned an invented distance. Keep
-  // them after all geocoded distance bands, then use exact city/state matches.
-  const city = normalize(location.city);
+  // No-coordinate same-city businesses follow the measured 0-100 km bands.
+  // Same-state records follow the measured remainder of that state; other
+  // country-only records are always last and never receive a fake distance.
   const fallbackRanks = new Map<string, number>();
   for (const row of countryLocations) {
     if (!row.business_id || closestDistanceByBusiness.has(row.business_id)) continue;
     const tier = city && normalize(row.city) === city && (!visitorState || normalize(row.state) === visitorState)
-      ? 9
+      ? 6
       : visitorState && normalize(row.state) === visitorState
-        ? 10
-        : 11;
+        ? 7
+        : 10;
     const current = fallbackRanks.get(row.business_id);
     if (current === undefined || tier < current) fallbackRanks.set(row.business_id, tier);
   }
-  [...fallbackRanks.entries()]
-    .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))
-    .forEach(([businessId]) => add(businessId));
+  for (const [businessId, tier] of fallbackRanks) {
+    candidates.push({ businessId, tier, distance: null });
+  }
 
+  candidates.sort((a, b) =>
+    a.tier - b.tier ||
+    (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY) ||
+    a.businessId.localeCompare(b.businessId),
+  );
+
+  const priority = new Map<string, number>();
+  for (const item of candidates) {
+    if (!priority.has(item.businessId)) priority.set(item.businessId, priority.size);
+  }
   return priority;
 }
 
