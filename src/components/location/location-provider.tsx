@@ -261,7 +261,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         }),
       });
       if (!response.ok) throw new Error("Location preference could not be saved.");
-      router.refresh();
+      refreshDiscoveryFromFirstPage(router);
     } catch {
       setError("Your location is active for this session, but could not be saved for server discovery. Please try again.");
     }
@@ -285,7 +285,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setNearbyBusinessDistance({});
     setStatus("idle");
     setError(null);
-    router.refresh();
+    refreshDiscoveryFromFirstPage(router);
   }, [router]);
 
   const requestLocation = useCallback(() => {
@@ -333,7 +333,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
                 }),
               });
               if (!preferenceResponse.ok) throw new Error("GPS preference could not be saved.");
-              router.refresh();
+              refreshDiscoveryFromFirstPage(router);
             } catch {
               setError("GPS was detected, but server discovery could not save your country preference. Please retry location access.");
             }
