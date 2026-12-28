@@ -76,7 +76,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!category) return { title: "Category Not Found | Twimzi", robots: { index: false, follow: true } };
 
-  const canonical = `${siteConfig.url}/businesses/category/${encodeURIComponent(slugifyCategory(category.slug?.trim() || category.category_name))}`;
+  const categoryCanonicalSlug = slugifyCategory(category.slug?.trim() || category.category_name);
+  const canonical = `${siteConfig.url}/businesses/category/${encodeURIComponent(categoryCanonicalSlug)}`;
   const supabase = await createSupabaseServerClient();
   const { data: businesses } = await supabase.rpc("get_public_businesses_by_category", {
     p_category_id: category.id,
@@ -86,7 +87,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
   const allowedIds = await getServerAllowedBusinessIds(supabase);
   const visibleBusinesses = Array.isArray(businesses) ? (businesses as Business[]).filter((business) => !allowedIds || allowedIds.has(business.id)) : [];
-  const canIndex = visibleBusinesses.length >= 5;
+  const canIndex = categoryCanonicalSlug !== "other" && visibleBusinesses.length >= 5;
   const title = fitMetaTitle(`${category.category_name} Businesses | Twimzi`);
   const description = fitMetaDescription(
     category.description?.trim() ||
