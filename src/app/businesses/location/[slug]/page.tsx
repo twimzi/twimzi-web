@@ -18,6 +18,8 @@ type BusinessLocation = {
   business_id: string;
   city: string;
   state: string;
+  country: string;
+  country_code: string;
 };
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -34,7 +36,7 @@ function canonicalCity(value: string) {
 }
 
 function getLocationSlug(location: BusinessLocation) {
-  return `${slugPart(canonicalCity(location.city))}-${slugPart(location.state)}`;
+  return `${slugPart(canonicalCity(location.city))}-${slugPart(location.state)}-${slugPart(location.country)}`;
 }
 
 function getPluralCategorySlug(value: string) {
@@ -54,13 +56,16 @@ async function getLocationBusinesses(slug: string) {
   const normalizedSlug = slugPart(slug);
 
   const [{ data: locationData, error: locationError }] = await Promise.all([
-    supabase.rpc("get_public_business_locations"),
+    supabase.rpc("get_public_business_locations_v2"),
   ]);
 
   if (locationError) console.error("Failed to load public business locations:", locationError);
 
   const locations = (locationData ?? []) as BusinessLocation[];
-  const matchingLocations = locations.filter((item) => getLocationSlug(item) === normalizedSlug);
+  const exactMatches = locations.filter((item) => getLocationSlug(item) === normalizedSlug);
+  const legacyMatches = locations.filter((item) => `${slugPart(canonicalCity(item.city))}-${slugPart(item.state)}` === normalizedSlug);
+  const legacyCountries = new Set(legacyMatches.map((item) => item.country_code || item.country));
+  const matchingLocations = exactMatches.length > 0 ? exactMatches : legacyCountries.size === 1 ? legacyMatches : [];
   const matchingIds = new Set(matchingLocations.map((item) => item.business_id));
   if (matchingIds.size === 0) return { businesses: [] as Business[], location: "" };
 
@@ -88,7 +93,7 @@ async function getLocationBusinesses(slug: string) {
   const firstLocation = matchingLocations[0];
   return {
     businesses,
-    location: firstLocation ? `${canonicalCity(firstLocation.city)}, ${firstLocation.state}` : "",
+    location: firstLocation ? `${canonicalCity(firstLocation.city)}, ${firstLocation.state}, ${firstLocation.country}` : "",
   };
 }
 

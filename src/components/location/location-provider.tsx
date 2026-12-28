@@ -115,9 +115,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       if (data.length < 100) break;
     }
 
-    const { data: locationData } = await supabase.rpc("get_public_business_locations");
+    const { data: locationData } = await supabase.rpc("get_public_business_locations_v2");
     const locationRows = Array.isArray(locationData)
-      ? (locationData as Array<{ business_id: string; city: string | null; state: string | null }>)
+      ? (locationData as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>)
       : [];
     const normalize = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
     const nearby = nearbyRows
@@ -164,20 +164,20 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     const country = value.country?.trim() ?? "";
     if (!city && !state && !country) return;
     const supabase = createSupabaseBrowserClient();
-    const { data, error: locationError } = await supabase.rpc("get_public_business_locations");
+    const { data, error: locationError } = await supabase.rpc("get_public_business_locations_v2");
     if (locationError || !Array.isArray(data)) {
       setError("We could not load businesses for that location. Please try again.");
       return;
     }
-    const rows = data as Array<{ business_id: string; city: string | null; state: string | null; country?: string | null }>;
+    const rows = data as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>;
     const normalized = (text: string | null | undefined) => (text ?? "").trim().toLocaleLowerCase();
     const matches = rows.filter((row) => {
-      if (value.level === "country") return !!country && normalized(row.country) === normalized(country);
+      if (value.level === "country") return !!(value.countryCode || country) && (value.countryCode ? normalized(row.country_code) === normalized(value.countryCode) : normalized(row.country) === normalized(country));
       if (value.level === "state") return !!state && normalized(row.state) === normalized(state) &&
-        (!country || !row.country || normalized(row.country) === normalized(country));
+        (!!value.countryCode ? normalized(row.country_code) === normalized(value.countryCode) : !!country && normalized(row.country) === normalized(country));
       return !!city && normalized(row.city) === normalized(city) &&
         (!state || normalized(row.state) === normalized(state)) &&
-        (!country || !row.country || normalized(row.country) === normalized(country));
+        (!!value.countryCode ? normalized(row.country_code) === normalized(value.countryCode) : !!country && normalized(row.country) === normalized(country));
     });
     const order: Record<string, number> = {};
     matches.forEach((row, index) => { if (row.business_id && order[row.business_id] === undefined) order[row.business_id] = index; });
