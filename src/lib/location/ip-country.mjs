@@ -13,14 +13,14 @@ function clean(value, max = 100) {
  * Cloudflare headers are accepted only alongside CF-Ray; Vercel headers are
  * platform-prefixed. Never infer location from a user-agent or raw IP here.
  */
-export function resolveIpDiscoveryLocation(headers, options = {}) {
+export function isValidDiscoveryCountryCode(value) {\n  const code = clean(value, 2).toUpperCase();\n  return /^[A-Z]{2}$/.test(code) && !["ZZ", "XX", "T1", "A1", "A2", "O1", "EU", "AP"].includes(code);\n}\n\nexport function resolveIpDiscoveryLocation(headers, options = {}) {
   const cfCountry = clean(headers.get("cf-ipcountry"), 2).toUpperCase();
   const isCloudflare = options.trustCloudflare === true && Boolean(cfCountry && headers.get("cf-ray"));
   const vercelCountry = options.trustVercel === true
     ? clean(headers.get("x-vercel-ip-country"), 2).toUpperCase()
     : "";
   const countryCode = isCloudflare ? cfCountry : vercelCountry;
-  if (!/^[A-Z]{2}$/.test(countryCode) || ["ZZ", "XX", "T1", "A1", "A2", "O1", "EU", "AP"].includes(countryCode)) {
+  if (!isValidDiscoveryCountryCode(countryCode)) {
     return null;
   }
 
@@ -64,7 +64,7 @@ export function matchesDiscoveryCountry(row, location) {
   const country = clean(location?.country).toLocaleLowerCase();
   const rowCode = clean(row?.country_code).toUpperCase();
   const rowCountry = clean(row?.country).toLocaleLowerCase();
-  if (code) return rowCode === code || (!rowCode && Boolean(country) && rowCountry === country);
+  if (isValidDiscoveryCountryCode(code)) return rowCode === code || (!rowCode && Boolean(country) && rowCountry === country);
   return Boolean(country) && rowCountry === country;
 }
 
