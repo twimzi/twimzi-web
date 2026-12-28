@@ -209,6 +209,8 @@ BEGIN
     END IF;
   END IF;
   IF v_id IS NULL THEN RAISE EXCEPTION 'Record not found or could not be saved'; END IF;
+  PERFORM public.admin_write_audit_log('TAXONOMY', CASE WHEN p_id IS NULL THEN 'CREATE' ELSE 'UPDATE' END, p_type, v_id, '{}'::jsonb,
+    jsonb_build_object('type',p_type,'name',btrim(p_name),'code',nullif(btrim(coalesce(p_code,'')),''),'parent_id',p_parent_id,'active',p_is_active));
   RETURN v_id;
 END;
 $$;
@@ -255,6 +257,7 @@ BEGIN
     IF v_usage>0 THEN RAISE EXCEPTION 'This category is used by % records. Deactivate it instead.',v_usage; END IF;
     UPDATE public.categories SET deleted_at=now(),is_active=false,updated_at=now(),updated_by=auth.uid() WHERE id=p_id AND category_type=p_type AND deleted_at IS NULL;
   END IF;
+  PERFORM public.admin_write_audit_log('TAXONOMY','DELETE',p_type,p_id,'{}'::jsonb,jsonb_build_object('type',p_type,'deleted',true));
 END;
 $$;
 
