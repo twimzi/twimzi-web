@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CalendarDays, ExternalLink, Newspaper, Sparkles } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -104,13 +105,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description,
       publishedTime: item.published_at,
       siteName: siteConfig.name,
-      images: [{ url: item.featured_image_url || "/images/blog-image-fallback.svg", alt: item.title }],
+      images: getSocialImageMetadata(item.featured_image_url, item.title),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [item.featured_image_url || "/images/blog-image-fallback.svg"],
+      images: [getSocialImageUrl(item.featured_image_url)],
     },
   };
 }
