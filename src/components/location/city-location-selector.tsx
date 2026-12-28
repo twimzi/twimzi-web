@@ -84,6 +84,7 @@ export function CityLocationSelector() {
   const applyWorldwide = async () => {
     setApplying(true);
     try {
+      if (!(await clearLocation())) throw new Error("The saved location could not be cleared.");
       const response = await fetch("/api/location/preference", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ worldwide: true }),
       });
