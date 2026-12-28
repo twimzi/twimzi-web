@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseCoordinatePair } from "@/lib/location/geocoding.mjs";
-import { dedupeLocationSuggestions } from "@/lib/location/suggestions.mjs";
 
 export const dynamic = "force-dynamic";
+
+function dedupeLocationSuggestions<T extends { level: "city" | "state" | "country"; city?: string; state?: string; country?: string; countryCode?: string }>(items: T[]): T[] {
+  const normalize = (value: string | undefined) => (value ?? "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").trim().toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ");
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const country = normalize(item.countryCode) || normalize(item.country);
+    const key = item.level === "country" ? `country|${country}` : item.level === "state" ? `state|${normalize(item.state)}|${country}` : `city|${normalize(item.city)}|${normalize(item.state)}|${country}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
 type PhotonFeature = {
   geometry?: { coordinates?: [number, number] };
