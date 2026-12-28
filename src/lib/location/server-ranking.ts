@@ -149,6 +149,7 @@ export async function getServerLocationPriority(
 
   const countryNames = new Set(countryLocations.map((item) => normalize(item.country)).filter(Boolean));
   const closestDistanceByBusiness = new Map<string, { distance: number; state: string | null }>();
+  const rankingCoordinates = await getRankingCoordinates(location);
   if (rankingCoordinates) {
     for (let offset = 0; ; offset += GPS_PAGE_SIZE) {
       const { data, error } = await supabase.rpc("get_nearby_public_business_branches", {
@@ -177,7 +178,6 @@ export async function getServerLocationPriority(
 
   const visitorState = normalize(location.state);
   const city = normalize(location.city);
-  const rankingCoordinates = await getRankingCoordinates(location);
   const candidates: Array<{ businessId: string; tier: number; distance: number | null }> = [
     ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => ({
       businessId,
