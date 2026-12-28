@@ -171,12 +171,16 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       if (!current || row.distance_meters < current.distance) closest.set(row.business_id, { distance: row.distance_meters, city: row.city ?? null, state: row.state ?? null });
     }
 
+    const countryLocationById = new Map(countryRows.map((row) => [row.business_id, row]));
     const candidates: Array<{ id: string; tier: number; distance: number | null }> = [
-      ...[...closest.entries()].map(([id, item]) => ({
-        id,
-        tier: getDiscoveryLocalityTier(item.city, item.state, coordinates.city, coordinates.state),
-        distance: item.distance,
-      })),
+      ...[...closest.entries()].map(([id, item]) => {
+        const businessLocation = countryLocationById.get(id);
+        return {
+          id,
+          tier: getDiscoveryLocalityTier(item.city ?? businessLocation?.city, item.state ?? businessLocation?.state, coordinates.city, coordinates.state),
+          distance: item.distance,
+        };
+      }),
     ];
     const fallbackTiers = new Map<string, number>();
     for (const row of countryRows) {
