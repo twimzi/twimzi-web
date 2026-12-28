@@ -149,7 +149,7 @@ export function CityLocationSelector() {
             <button type="button" disabled={!selected || applying} onClick={() => void apply()} className="h-10 flex-1 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white disabled:opacity-50">{applying ? "Applying…" : "Apply location"}</button>
             <button type="button" onClick={() => { setQuery(""); setSelected(null); void requestLocation(); setOpen(false); }} className="h-10 rounded-xl border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">Use GPS</button>
           </div>
-          <p className="mt-3 text-[11px] leading-4 text-[var(--color-text-muted)]">Your choice is saved for this browser session. If you choose GPS, coordinates are sent to geocoding providers to identify your city and region; Twimzi does not store your raw IP for discovery.</p>
+          <p className="mt-3 text-[11px] leading-4 text-[var(--color-text-muted)]">Your location preference is saved in this browser until you change it. If you choose GPS, coordinates are sent to geocoding providers to identify your city and region; Twimzi does not store your raw IP for discovery.</p>
           {manualLocation || status === "granted" ? (
             <button type="button" onClick={() => { void clearLocation(); setOpen(false); }} className="mt-2 text-xs font-semibold text-[var(--color-text-secondary)] underline underline-offset-2 hover:text-[var(--color-primary)]">Clear location and return to default discovery</button>
           ) : null}
