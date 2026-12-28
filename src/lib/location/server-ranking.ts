@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const LOCATION_COOKIE = "twimzi-discovery-location";
-const LOCAL_RADIUS_METERS = 50_000;
+const GPS_PAGE_SIZE = 100;
 
 type DiscoveryLocation = {
   latitude?: number;
@@ -19,6 +19,11 @@ type PublicLocation = {
   state: string | null;
   country: string | null;
   country_code: string | null;
+};
+
+type NearbyBranch = {
+  business_id: string;
+  distance_meters: number;
 };
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
@@ -54,7 +59,12 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
   }
 }
 
-/** Prioritizes nearby GPS branches, then matching city/state/country listings. */
+/**
+ * GPS businesses are ranked by their closest active branch, without a fixed
+ * 50 km cutoff. Exact distance naturally creates progressive radius bands:
+ * nearest first, then increasingly distant areas. Businesses without GPS
+ * branches follow using city, state and country matches.
+ */
 export async function getServerLocationPriority(
   supabase: SupabaseServerClient,
 ): Promise<Map<string, number>> {
@@ -67,33 +77,48 @@ export async function getServerLocationPriority(
   };
 
   const { data: locationData, error: locationError } = await supabase.rpc("get_public_business_locations_v2");
-  const locations = !locationError && Array.isArray(locationData) ? locationData as PublicLocation[] : [];
+  if (locationError || !Array.isArray(locationData)) return new Map();
+
+  const locations = locationData as PublicLocation[];
+  const hasCountry = Boolean(location.countryCode?.trim() || location.country?.trim());
   const countryLocations = locations.filter((row) => sameCountry(row, location));
   const allowedCountryBusinessIds = new Set(countryLocations.map((row) => row.business_id));
 
+  if (hasCountry && allowedCountryBusinessIds.size === 0) return new Map();
+
   const hasGps = Number.isFinite(location.latitude) && Number.isFinite(location.longitude);
   if (hasGps) {
-    for (let offset = 0; ; offset += 100) {
+    const closestDistanceByBusiness = new Map<string, number>();
+
+    for (let offset = 0; ; offset += GPS_PAGE_SIZE) {
       const { data, error } = await supabase.rpc("get_nearby_public_business_branches", {
         p_latitude: location.latitude,
         p_longitude: location.longitude,
         p_search: null,
-        p_limit: 100,
+        p_limit: GPS_PAGE_SIZE,
         p_offset: offset,
       });
       if (error || !Array.isArray(data)) break;
-      const rows = data as Array<{ business_id: string; distance_meters: number; country?: string | null }>;
+
+      const rows = data as NearbyBranch[];
       for (const row of rows) {
-        if (
-          Number.isFinite(row.distance_meters) &&
-          row.distance_meters <= LOCAL_RADIUS_METERS &&
-          (!(location.country || location.countryCode) || allowedCountryBusinessIds.has(row.business_id))
-        ) add(row.business_id);
+        if (!row.business_id || !Number.isFinite(row.distance_meters)) continue;
+        if (hasCountry && !allowedCountryBusinessIds.has(row.business_id)) continue;
+        const current = closestDistanceByBusiness.get(row.business_id);
+        if (current === undefined || row.distance_meters < current) {
+          closestDistanceByBusiness.set(row.business_id, row.distance_meters);
+        }
       }
-      if (rows.length < 100) break;
+      if (rows.length < GPS_PAGE_SIZE) break;
     }
+
+    [...closestDistanceByBusiness.entries()]
+      .sort((a, b) => a[1] - b[1])
+      .forEach(([businessId]) => add(businessId));
   }
 
+  // GPS-mapped businesses always precede location-only businesses. These
+  // fallbacks cover branches that have a verified address but no coordinates.
   const city = normalize(location.city);
   const state = normalize(location.state);
   if (city) {
@@ -106,7 +131,7 @@ export async function getServerLocationPriority(
       if (normalize(row.state) === state) add(row.business_id);
     }
   }
-  if (location.country || location.countryCode) {
+  if (hasCountry) {
     for (const row of countryLocations) add(row.business_id);
   }
 
