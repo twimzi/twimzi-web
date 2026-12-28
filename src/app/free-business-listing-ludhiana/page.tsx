@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Free Business Listing in Ludhiana | Twimzi",
-    description: "Explore how a free Twimzi business profile helps Ludhiana shops, service providers and manufacturers share accurate information online.",,
+    description: "Explore how a free Twimzi business profile helps Ludhiana shops, service providers and manufacturers share accurate information online.",
     images: [getSocialImageUrl()]
   },
 };
