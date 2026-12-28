@@ -186,9 +186,9 @@ function CityTicker({ locations }: { locations: PublicLocation[] }) {
     .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city))
     .slice(0, 24)
     .map((location) => ({
-      label: `${location.city}, ${location.state}`,
+      label: `${location.city}, ${location.state}, ${location.country}`,
       href: location.count >= 5
-        ? `/businesses/location/${encodeURIComponent(`${slugPart(location.city)}-${slugPart(location.state)}`)}`
+        ? `/businesses/location/${encodeURIComponent(`${slugPart(location.city)}-${slugPart(location.state)}-${slugPart(location.country)}`)}`
         : null,
     }));
 
