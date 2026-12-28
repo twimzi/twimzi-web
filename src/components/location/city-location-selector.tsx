@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { LocateFixed, MapPin, Search, X } from "lucide-react";
 import { useTwimziLocation, type ManualBusinessLocation } from "@/components/location/location-provider";
 
@@ -11,6 +12,7 @@ type Suggestion = ManualBusinessLocation & {
 };
 
 export function CityLocationSelector() {
+  const router = useRouter();
   const { manualLocation, locationName, status, requestLocation, setManualLocation, clearLocation } = useTwimziLocation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -48,6 +50,25 @@ export function CityLocationSelector() {
     if (manualLocation) return [manualLocation.city, manualLocation.state, manualLocation.country].filter(Boolean).join(", ");
     return status === "granted" ? (locationName ?? "Current GPS location") : "Choose location";
   }, [manualLocation, locationName, status]);
+
+  const applyWorldwide = async () => {
+    setApplying(true);
+    try {
+      const response = await fetch("/api/location/preference", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ worldwide: true }),
+      });
+      if (!response.ok) throw new Error("Worldwide preference could not be saved.");
+      window.sessionStorage.removeItem("twimzi-user-location-v1");
+      window.sessionStorage.removeItem("twimzi-manual-location-v1");
+      const url = new URL(window.location.href);
+      url.searchParams.delete("page");
+      router.replace(url.pathname + url.search + url.hash, { scroll: false });
+      router.refresh();
+      setOpen(false);
+    } finally {
+      setApplying(false);
+    }
+  };
 
   const apply = async () => {
     if (!selected) return;
@@ -96,6 +117,7 @@ export function CityLocationSelector() {
               </button>
             )) : null}
           </div>
+          <button type="button" disabled={applying} onClick={() => void applyWorldwide()} className="mt-3 w-full rounded-xl border border-teal-200 px-3 py-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50">Discover worldwide (show all countries)</button>
           <div className="mt-3 flex gap-2">
             <button type="button" disabled={!selected || applying} onClick={() => void apply()} className="h-10 flex-1 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white disabled:opacity-50">{applying ? "Applying…" : "Apply location"}</button>
             <button type="button" onClick={() => { setQuery(""); setSelected(null); void requestLocation(); setOpen(false); }} className="h-10 rounded-xl border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">Use GPS</button>
