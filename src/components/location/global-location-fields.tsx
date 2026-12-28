@@ -110,6 +110,8 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
         <select id="country" value={countryCode} onChange={(event) => {
           const next = countries.find((item) => item.iso2 === event.target.value);
           setCountryCode(event.target.value);
+          onCountryCodeChange(event.target.value);
+          onCitySelect(null);
           if (next) onCountryChange(next.name);
           onStateChange("");
           onCityChange("");
