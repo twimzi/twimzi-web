@@ -111,7 +111,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [locationName, setLocationName] = useState<string | null>(null);
   const [nearbyBusinessOrder, setNearbyBusinessOrder] = useState<Record<string, number>>({});
   const [nearbyBusinessDistance, setNearbyBusinessDistance] = useState<Record<string, number>>({});
-  const [status, setStatus] = useState<LocationStatus>("loading");
+  const [status, setStatus] = useState<LocationStatus>("idle");
   const [error, setError] = useState<string | null>(null);
 
   const loadNearbyBusinessOrder = useCallback(async (coordinates: Partial<Pick<UserLocation, "latitude" | "longitude" | "city" | "state" | "country" | "countryCode">>) => {
