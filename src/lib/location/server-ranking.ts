@@ -5,6 +5,15 @@ const LOCATION_COOKIE = "twimzi-discovery-location";
 const GPS_PAGE_SIZE = 100;
 const NEARBY_STATE_LIMIT_METERS = 250_000;
 
+// State-only listings have no coordinates to measure. Keep known adjacent
+// Indian states in the nearby-state band rather than dropping them after every
+// far-away city. Coordinate-backed branches still use exact distance bands.
+const NEARBY_STATES_BY_COUNTRY_AND_STATE: Record<string, Record<string, string[]>> = {
+  IN: {
+    punjab: ["haryana", "himachal pradesh", "rajasthan", "jammu and kashmir", "jammu & kashmir", "chandigarh"],
+  },
+};
+
 type DiscoveryLocation = {
   latitude?: number;
   longitude?: number;
@@ -44,6 +53,14 @@ function validCoordinates(location: DiscoveryLocation) {
     (location.latitude as number) <= 90 &&
     (location.longitude as number) >= -180 &&
     (location.longitude as number) <= 180;
+}
+
+function isNearbyState(location: DiscoveryLocation, branchState: string | null | undefined) {
+  const countryCode = normalize(location.countryCode).toUpperCase();
+  const visitorState = normalize(location.state);
+  const candidateState = normalize(branchState);
+  if (!countryCode || !visitorState || !candidateState || visitorState === candidateState) return false;
+  return (NEARBY_STATES_BY_COUNTRY_AND_STATE[countryCode]?.[visitorState] ?? []).includes(candidateState);
 }
 
 function matchesCountry(row: PublicLocation, location: DiscoveryLocation) {
@@ -173,7 +190,9 @@ export async function getServerLocationPriority(
       ? 6
       : visitorState && normalize(row.state) === visitorState
         ? 7
-        : 10;
+        : isNearbyState(location, row.state)
+          ? 8
+          : 10;
     const current = fallbackRanks.get(row.business_id);
     if (current === undefined || tier < current) fallbackRanks.set(row.business_id, tier);
   }
