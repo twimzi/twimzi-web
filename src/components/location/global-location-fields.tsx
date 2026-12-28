@@ -73,9 +73,9 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
 
   const chooseCity = (item: City) => {
     onCityChange(item.name);
-    onCitySelect({ geonameId: item.geoname_id, admin1Id: item.admin1_id });
     const region = admin1.find((entry) => entry.id === item.admin1_id);
     if (region) onStateChange(region.name);
+    onCitySelect({ geonameId: item.geoname_id, admin1Id: item.admin1_id });
     setSuggestions([]);
   };
 
