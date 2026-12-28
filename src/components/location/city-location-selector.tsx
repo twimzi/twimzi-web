@@ -54,14 +54,9 @@ export function CityLocationSelector() {
   const returnToCountryDefault = async () => {
     setApplying(true);
     try {
-      const response = await fetch("/api/location/preference", { method: "DELETE" });
-      if (!response.ok) throw new Error("Country default could not be restored.");
-      window.sessionStorage.removeItem("twimzi-user-location-v1");
-      window.sessionStorage.removeItem("twimzi-manual-location-v1");
-      const url = new URL(window.location.href);
-      url.searchParams.delete("page");
-      router.replace(url.pathname + url.search + url.hash, { scroll: false });
-      router.refresh();
+      await clearLocation();
+      setQuery("");
+      setSelected(null);
       setOpen(false);
     } finally {
       setApplying(false);
@@ -111,7 +106,7 @@ export function CityLocationSelector() {
         ) : null}
       </div>
       {open ? (
-        <div className="absolute right-0 top-[calc(100%+10px)] z-[80] w-[min(390px,calc(100vw-2rem))] rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-2xl">
+        <div className="absolute right-0 top-[calc(100%+10px)] z-[80] w-[min(340px,calc(100vw-2rem))] max-h-[min(72vh,560px)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-[0_12px_36px_rgba(15,23,42,0.16)]">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-[var(--color-text)]">Set your discovery location</p>
