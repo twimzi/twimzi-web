@@ -231,5 +231,8 @@ export function sortBusinessesByLocation<T extends { id: string }>(
       if (b.rank !== undefined) return 1;
       return a.index - b.index;
     })
-    .map(({ business }) => ({\n      ...business,\n      ...(priority.distances?.has(business.id) ? { distanceMeters: priority.distances.get(business.id) } : {}),\n    }));
+    .map(({ business }) => ({
+      ...business,
+      ...(priority.distances?.has(business.id) ? { distanceMeters: priority.distances.get(business.id) } : {}),
+    }));
 }
