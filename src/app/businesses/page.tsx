@@ -422,7 +422,6 @@ export default async function BusinessesPage({
   );
   const categoryError = Boolean(categoryId && businessesResult.error);
   const publicLocations = (locationsResult.data ?? []) as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>;
-  const normalizeLocation = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
   const hasLocationPreference = discoveryLocation !== null;
   const countryFiltered = allowedBusinessIds
     ? ((businessesResult.data ?? []) as Business[]).filter((business) => allowedBusinessIds.has(business.id))
@@ -430,11 +429,6 @@ export default async function BusinessesPage({
   const locationByBusinessId = new Map<string, { city: string | null; state: string | null; country: string | null }>();
   for (const item of publicLocations) {
     if (allowedBusinessIds && !allowedBusinessIds.has(item.business_id)) continue;
-    if (hasLocationPreference && selectedCountryCode &&
-      normalizeLocation(item.country_code) !== selectedCountryCode &&
-      !( !item.country_code && selectedCountry && normalizeLocation(item.country) === selectedCountry)) continue;
-    if (hasLocationPreference && !selectedCountryCode &&
-      normalizeLocation(item.country) !== selectedCountry) continue;
     if (!locationByBusinessId.has(item.business_id)) locationByBusinessId.set(item.business_id, item);
   }
   const businessesWithLocation = countryFiltered.map((business) => {
