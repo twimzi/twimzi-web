@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl, getDiscoveryDistanceTier, getDiscoveryLocalityTier, compareDiscoveryCandidates } from "./ip-country.mjs";
+import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl, getDiscoveryDistanceTier, getDiscoveryLocalityTier, compareDiscoveryCandidates, isValidDiscoveryCountryCode } from "./ip-country.mjs";
 
 test("detects UK country and approximate city from trusted Cloudflare edge headers", () => {
   const headers = new Headers({ "cf-ipcountry": "GB", "cf-ray": "abc-LHR", "cf-ipcity": "London", "cf-region": "England" });
@@ -88,4 +88,10 @@ test("trusted edge country labels support countries outside the short display-na
   const result = resolveIpDiscoveryLocation(new Headers({ "cf-ipcountry": "FR", "cf-ray": "edge-fr" }), { trustCloudflare: true });
   assert.equal(result?.countryCode, "FR");
   assert.equal(result?.country, "France");
+});
+
+test("rejects placeholder codes in stored location preferences and falls back to country name", () => {
+  assert.equal(isValidDiscoveryCountryCode("ZZ"), false);
+  assert.equal(isValidDiscoveryCountryCode("IN"), true);
+  assert.equal(matchesDiscoveryCountry({ country: "India", country_code: null }, { countryCode: "ZZ", country: "India" }), true);
 });
