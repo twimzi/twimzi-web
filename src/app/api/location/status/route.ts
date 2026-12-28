@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getServerDiscoveryLocation } from "@/lib/location/server-ranking";
 import { getVisitorIp } from "@/lib/location/ip-country-server.mjs";
 
@@ -7,13 +7,26 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const requestHeaders = await headers();
+  const cookieStore = await cookies();
+  const rawPreference = cookieStore.get("twimzi-discovery-location")?.value;
+  let explicitWorldwide = false;
+  if (rawPreference) {
+    try { explicitWorldwide = JSON.parse(rawPreference)?.worldwide === true; } catch { /* Ignore malformed preferences. */ }
+  }
   const location = await getServerDiscoveryLocation();
-  const visitorIpAvailable = Boolean(getVisitorIp(requestHeaders, {
+  const visitorIp = getVisitorIp(requestHeaders, {
     trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
     trustVercel: process.env.VERCEL === "1",
-  }));
+  });
+  const visitorIpAvailable = Boolean(visitorIp);
+  const ipLookup = explicitWorldwide ? "not_attempted" : location?.source === "ip" ? "resolved" : visitorIpAvailable ? "failed" : "not_attempted";
+  const reason = explicitWorldwide ? "explicit_worldwide" : location?.source === "ip" ? "ip_country_resolved" : location ? "saved_location" : visitorIpAvailable ? "ip_lookup_failed" : "location_headers_missing";
   return NextResponse.json({
-    mode: location && (location.countryCode || location.country) ? "country" : "worldwide",
+    ok: true,
+    mode: explicitWorldwide || (!location) ? "worldwide" : "country",
+    reason,
+    ipAvailable: visitorIpAvailable,
+    ipLookup,
     location: location && (location.countryCode || location.country)
       ? {
           country: location.country ?? "",
