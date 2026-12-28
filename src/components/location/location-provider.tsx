@@ -58,10 +58,12 @@ function refreshDiscoveryFromFirstPage(router: ReturnType<typeof useRouter>) {
 
 async function reverseGeocodeLocation(latitude: number, longitude: number) {
   try {
-    const url = new URL("/api/location/reverse-geocode", window.location.origin);
-    url.searchParams.set("latitude", String(latitude));
-    url.searchParams.set("longitude", String(longitude));
-    const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+    const response = await fetch("/api/location/reverse-geocode", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ latitude, longitude }),
+      cache: "no-store",
+    });
     if (!response.ok) return null;
     const data = await response.json() as {
       city?: string;
