@@ -118,6 +118,9 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
         }} required className={fieldClass}>
           {countries.length === 0 ? <option value="IN">India</option> : countries.map((item) => <option key={item.iso2} value={item.iso2}>{item.name}</option>)}
         </select>
+        <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+          City reference data: <a href="https://www.geonames.org/" target="_blank" rel="noreferrer" className="underline">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline">CC BY 4.0</a>
+        </p>
       </div>
     </div>
   );
