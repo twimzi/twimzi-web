@@ -9,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
 export type UserLocation = {
@@ -34,8 +33,6 @@ type LocationContextValue = {
   locationName: string | null;
   setManualLocation: (value: ManualBusinessLocation) => Promise<void>;
   clearLocation: () => Promise<void>;
-  nearbyBusinessOrder: Record<string, number>;
-  nearbyBusinessDistance: Record<string, number>;
   status: LocationStatus;
   error: string | null;
   requestLocation: () => Promise<UserLocation | null>;
@@ -46,6 +43,17 @@ const SESSION_LOCATION_KEY = "twimzi-user-location-v1";
 const SESSION_ATTEMPT_KEY = "twimzi-location-auto-attempted-v1";
 const SESSION_MANUAL_LOCATION_KEY = "twimzi-manual-location-v1";
 const AUTO_REQUEST_DELAY_MS = 10_000;
+
+function refreshDiscoveryFromFirstPage(router: ReturnType<typeof useRouter>) {
+  const url = new URL(window.location.href);
+  const hadPage = url.searchParams.has("page");
+  url.searchParams.delete("page");
+  if (hadPage) {
+    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
+  } else {
+    router.refresh();
+  }
+}
 
 async function reverseGeocodeLocation(latitude: number, longitude: number) {
   try {
@@ -97,118 +105,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState<UserLocation | null>(null);
   const [manualLocation, setManualLocationState] = useState<ManualBusinessLocation | null>(null);
   const [locationName, setLocationName] = useState<string | null>(null);
-  const [nearbyBusinessOrder, setNearbyBusinessOrder] = useState<Record<string, number>>({});
-  const [nearbyBusinessDistance, setNearbyBusinessDistance] = useState<Record<string, number>>({});
   const [status, setStatus] = useState<LocationStatus>("loading");
   const [error, setError] = useState<string | null>(null);
-
-  const loadNearbyBusinessOrder = useCallback(async (coordinates: Partial<Pick<UserLocation, "latitude" | "longitude" | "city" | "state" | "country" | "countryCode">>) => {
-    const hasCountry = Boolean(coordinates.countryCode?.trim() || coordinates.country?.trim());
-    if (!hasCountry) {
-      setNearbyBusinessOrder({});
-      setNearbyBusinessDistance({});
-      return;
-    }
-
-    const supabase = createSupabaseBrowserClient();
-    const nearbyRows: Array<{ business_id: string; distance_meters: number; state?: string | null; country?: string | null }> = [];
-    const hasGps = Number.isFinite(coordinates.latitude) && Number.isFinite(coordinates.longitude) &&
-      (coordinates.latitude as number) >= -90 && (coordinates.latitude as number) <= 90 &&
-      (coordinates.longitude as number) >= -180 && (coordinates.longitude as number) <= 180;
-
-    if (hasGps) {
-      for (let offset = 0; ; offset += 100) {
-        const { data, error } = await supabase.rpc("get_nearby_public_business_branches", {
-          p_latitude: coordinates.latitude,
-          p_longitude: coordinates.longitude,
-          p_search: null,
-          p_limit: 100,
-          p_offset: offset,
-        });
-        if (error || !Array.isArray(data)) break;
-        nearbyRows.push(...(data as typeof nearbyRows));
-        if (data.length < 100) break;
-      }
-    }
-
-    const { data: locationData, error: locationError } = await supabase.rpc("get_public_business_locations_v2");
-    if (locationError || !Array.isArray(locationData)) {
-      setNearbyBusinessOrder({});
-      setNearbyBusinessDistance({});
-      return;
-    }
-
-    const locationRows = locationData as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>;
-    const normalize = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase();
-    const countryCode = normalize(coordinates.countryCode);
-    const country = normalize(coordinates.country);
-    const countryRows = locationRows.filter((row) => countryCode
-      ? normalize(row.country_code) === countryCode || (!row.country_code && Boolean(country) && normalize(row.country) === country)
-      : Boolean(country) && normalize(row.country) === country,
-    );
-    if (countryRows.length === 0) {
-      setNearbyBusinessOrder({});
-      setNearbyBusinessDistance({});
-      return;
-    }
-    const allowedIds = new Set(countryRows.map((row) => row.business_id));
-    const allowedCountryNames = new Set(countryRows.map((row) => normalize(row.country)).filter(Boolean));
-    const closest = new Map<string, { distance: number; state: string | null }>();
-    for (const row of nearbyRows) {
-      if (!row.business_id || !allowedIds.has(row.business_id) || !allowedCountryNames.has(normalize(row.country)) || !Number.isFinite(row.distance_meters)) continue;
-      const current = closest.get(row.business_id);
-      if (!current || row.distance_meters < current.distance) closest.set(row.business_id, { distance: row.distance_meters, state: row.state ?? null });
-    }
-
-    const visitorState = normalize(coordinates.state);
-    const tierForDistance = (distance: number, branchState: string | null) => {
-      if (distance <= 5_000) return 0;
-      if (distance <= 10_000) return 1;
-      if (distance <= 15_000) return 2;
-      if (distance <= 25_000) return 3;
-      if (distance <= 50_000) return 4;
-      if (distance <= 100_000) return 5;
-      if (visitorState && normalize(branchState) === visitorState) return 7;
-      return distance <= 250_000 ? 8 : 9;
-    };
-    const city = normalize(coordinates.city);
-    const candidates: Array<{ id: string; tier: number; distance: number | null }> = [
-      ...[...closest.entries()].map(([id, item]) => ({
-        id,
-        tier: tierForDistance(item.distance, item.state),
-        distance: item.distance,
-      })),
-    ];
-    const fallbackTiers = new Map<string, number>();
-    for (const row of countryRows) {
-      if (!row.business_id || closest.has(row.business_id)) continue;
-      const tier = city && normalize(row.city) === city && (!visitorState || normalize(row.state) === visitorState)
-        ? 6
-        : visitorState && normalize(row.state) === visitorState
-          ? 7
-          : 10;
-      const current = fallbackTiers.get(row.business_id);
-      if (current === undefined || tier < current) fallbackTiers.set(row.business_id, tier);
-    }
-    for (const [id, tier] of fallbackTiers) candidates.push({ id, tier, distance: null });
-    candidates.sort((a, b) =>
-      a.tier - b.tier ||
-      (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY) ||
-      a.id.localeCompare(b.id),
-    );
-
-    const order: Record<string, number> = {};
-    const distances: Record<string, number> = {};
-    for (const item of candidates) {
-      if (order[item.id] !== undefined) continue;
-      order[item.id] = Object.keys(order).length;
-      if (item.distance !== null) distances[item.id] = item.distance;
-    }
-
-    setNearbyBusinessOrder(order);
-    setNearbyBusinessDistance(distances);
-  }, []);
-
 
   const setManualLocation = useCallback(async (value: ManualBusinessLocation) => {
     const city = value.city.trim();
@@ -233,7 +131,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     try { window.sessionStorage.setItem(SESSION_MANUAL_LOCATION_KEY, JSON.stringify(saved)); } catch { /* Session preference remains in memory. */ }
     try { window.sessionStorage.removeItem(SESSION_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
 
-    await loadNearbyBusinessOrder(saved);
     try {
       const response = await fetch("/api/location/preference", {
         method: "POST",
@@ -250,11 +147,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         }),
       });
       if (!response.ok) throw new Error("Location preference could not be saved.");
-      router.refresh();
+      refreshDiscoveryFromFirstPage(router);
     } catch {
       setError("Your location is active for this session, but could not be saved for server discovery. Please try again.");
     }
-  }, [loadNearbyBusinessOrder, router]);
+  }, [router]);
 
   const clearLocation = useCallback(async () => {
     try {
@@ -270,11 +167,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setLocation(null);
     setManualLocationState(null);
     setLocationName(null);
-    setNearbyBusinessOrder({});
-    setNearbyBusinessDistance({});
     setStatus("idle");
     setError(null);
-    router.refresh();
+    refreshDiscoveryFromFirstPage(router);
   }, [router]);
 
   const requestLocation = useCallback(() => {
@@ -307,7 +202,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             setManualLocationState(null);
             try { window.sessionStorage.removeItem(SESSION_MANUAL_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
             setStatus("granted");
-            await loadNearbyBusinessOrder(enrichedLocation);
             try {
               const preferenceResponse = await fetch("/api/location/preference", {
                 method: "POST",
@@ -322,7 +216,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
                 }),
               });
               if (!preferenceResponse.ok) throw new Error("GPS preference could not be saved.");
-              router.refresh();
+              refreshDiscoveryFromFirstPage(router);
             } catch {
               setError("GPS was detected, but server discovery could not save your country preference. Please retry location access.");
             }
@@ -345,7 +239,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         { enableHighAccuracy: false, timeout: 12_000, maximumAge: 5 * 60_000 },
       );
     });
-  }, [loadNearbyBusinessOrder, router]);
+  }, [router]);
 
   useEffect(() => {
     const savedLocation = readSessionLocation();
@@ -356,7 +250,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setLocation(savedLocation);
         setLocationName(savedLocation.displayName ?? "Current GPS location");
         setStatus("granted");
-        void loadNearbyBusinessOrder(savedLocation);
       } else if ((savedManualLocation?.city || savedManualLocation?.state || savedManualLocation?.country)) {
         void setManualLocation(savedManualLocation);
       } else {
@@ -404,7 +297,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(restoreTimer);
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [loadNearbyBusinessOrder, requestLocation, setManualLocation]);
+  }, [requestLocation, setManualLocation]);
 
   const value = useMemo(
     () => ({
@@ -413,13 +306,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       locationName,
       setManualLocation,
       clearLocation,
-      nearbyBusinessOrder,
-      nearbyBusinessDistance,
       status,
       error,
       requestLocation,
     }),
-    [location, manualLocation, locationName, setManualLocation, clearLocation, nearbyBusinessOrder, nearbyBusinessDistance, status, error, requestLocation],
+    [location, manualLocation, locationName, setManualLocation, clearLocation, status, error, requestLocation],
   );
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
