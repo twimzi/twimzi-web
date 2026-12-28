@@ -16,6 +16,7 @@ type Business = {
   business_type: string | null;
   city: string | null;
   state: string | null;
+  country: string | null;
   website?: string | null;
 };
 
@@ -60,14 +61,25 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
   }
   const allowedIds = await getServerAllowedBusinessIds(supabase);
   const priority = await getServerLocationPriority(supabase);
+  const cityMatches = all.filter((business) => slugPart(business.city || "") === slugPart(citySlug));
+  const countries = new Set(
+    cityMatches.map((business) => business.country?.trim().toLowerCase()).filter((country): country is string => Boolean(country)),
+  );
+  // This route does not encode a country. Never combine same-named cities across countries.
+  if (countries.size !== 1) {
+    return { businesses: [] as Business[], city: "", state: "" };
+  }
+  const [country] = countries;
   const businesses = sortBusinessesByLocation(
-    all.filter((business) => categorySlug(business.business_type || "") === categorySlug(category) && (!allowedIds || allowedIds.has(business.id))),
+    cityMatches.filter((business) =>
+      business.country?.trim().toLowerCase() === country
+      && categorySlug(business.business_type || "") === categorySlug(category)
+      && (!allowedIds || allowedIds.has(business.id)),
+    ),
     priority,
   );
-  const matchedCity = businesses.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.city
-    || all.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.city
-    || titleCase(citySlug);
-  const matchedState = businesses[0]?.state || all.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.state || "";
+  const matchedCity = cityMatches[0]?.city || titleCase(citySlug);
+  const matchedState = businesses[0]?.state || cityMatches[0]?.state || "";
 
   return { businesses, city: matchedCity, state: matchedState };
 }
