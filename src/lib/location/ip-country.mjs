@@ -13,9 +13,9 @@ function clean(value, max = 100) {
  * Cloudflare headers are accepted only alongside CF-Ray; Vercel headers are
  * platform-prefixed. Never infer location from a user-agent or raw IP here.
  */
-export function resolveIpDiscoveryLocation(headers) {
+export function resolveIpDiscoveryLocation(headers, options = {}) {
   const cfCountry = clean(headers.get("cf-ipcountry"), 2).toUpperCase();
-  const isCloudflare = Boolean(cfCountry && headers.get("cf-ray"));
+  const isCloudflare = options.trustCloudflare === true && Boolean(cfCountry && headers.get("cf-ray"));
   const vercelCountry = clean(headers.get("x-vercel-ip-country"), 2).toUpperCase();
   const countryCode = isCloudflare ? cfCountry : vercelCountry;
   if (!/^[A-Z]{2}$/.test(countryCode) || countryCode === "XX" || countryCode === "T1") {
