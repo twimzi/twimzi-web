@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical,
     languages: {
-      "en-IN": siteConfig.url,
+      en: siteConfig.url,
       "hi-IN": `${siteConfig.url}/hi`,
       "pa-IN": canonical,
       "x-default": siteConfig.url,

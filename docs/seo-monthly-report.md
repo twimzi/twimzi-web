@@ -34,7 +34,7 @@ Use Search Console Performance → Search results → Queries. Filter by query a
 | free business listing Ludhiana | | | | | /free-business-listing-ludhiana | |
 | free business listing India | | | | | /add-business | |
 | manufacturers in Ludhiana | | | | | /manufacturers-in-ludhiana | |
-| business directory Ludhiana | | | | | /businesses/location/ludhiana-punjab | |
+| business directory Ludhiana | | | | | /businesses/location/ludhiana-punjab-india | |
 | B2B marketplace India | | | | | / | |
 
 ### Index coverage and sitemap

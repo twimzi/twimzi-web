@@ -16,6 +16,7 @@ type Business = {
   business_type: string | null;
   city: string | null;
   state: string | null;
+  country: string | null;
   website?: string | null;
 };
 
@@ -60,14 +61,25 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
   }
   const allowedIds = await getServerAllowedBusinessIds(supabase);
   const priority = await getServerLocationPriority(supabase);
+  const cityMatches = all.filter((business) => slugPart(business.city || "") === slugPart(citySlug));
+  const countries = new Set(
+    cityMatches.map((business) => business.country?.trim().toLowerCase()).filter((country): country is string => Boolean(country)),
+  );
+  // This route does not encode a country. Never combine same-named cities across countries.
+  if (countries.size !== 1) {
+    return { businesses: [] as Business[], city: "", state: "" };
+  }
+  const [country] = countries;
   const businesses = sortBusinessesByLocation(
-    all.filter((business) => categorySlug(business.business_type || "") === categorySlug(category) && (!allowedIds || allowedIds.has(business.id))),
+    cityMatches.filter((business) =>
+      business.country?.trim().toLowerCase() === country
+      && categorySlug(business.business_type || "") === categorySlug(category)
+      && (!allowedIds || allowedIds.has(business.id)),
+    ),
     priority,
   );
-  const matchedCity = businesses.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.city
-    || all.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.city
-    || titleCase(citySlug);
-  const matchedState = businesses[0]?.state || all.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.state || "";
+  const matchedCity = cityMatches[0]?.city || titleCase(citySlug);
+  const matchedState = businesses[0]?.state || cityMatches[0]?.state || "";
 
   return { businesses, city: matchedCity, state: matchedState };
 }
@@ -101,6 +113,7 @@ export default async function CityCategoryPage({ params }: PageProps) {
 
   const categoryName = titleCase(category);
   const location = [city, state].filter(Boolean).join(", ");
+  const country = businesses[0]?.country?.trim() || "";
   const canonical = `${siteConfig.url}/city/${encodeURIComponent(slugPart(citySlug))}/${encodeURIComponent(slugPart(category))}`;
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -108,7 +121,7 @@ export default async function CityCategoryPage({ params }: PageProps) {
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
       { "@type": "ListItem", position: 2, name: "Businesses", item: `${siteConfig.url}/businesses` },
-      { "@type": "ListItem", position: 3, name: location, item: `${siteConfig.url}/businesses/location/${slugPart(citySlug)}-${slugPart(state)}` },
+      { "@type": "ListItem", position: 3, name: location, item: `${siteConfig.url}/businesses/location/${slugPart(city)}-${slugPart(state)}-${slugPart(country)}` },
       { "@type": "ListItem", position: 4, name: `${categoryName} in ${city}`, item: canonical },
     ],
   };

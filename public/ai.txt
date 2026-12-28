@@ -1,19 +1,21 @@
 # Twimzi — AI and automated agent information
 
-Twimzi is an Indian business discovery and marketplace platform. It helps people discover businesses, manufacturers, suppliers, products, services and offers, and helps businesses publish a public digital profile.
+Twimzi is a global B2B and local-business discovery platform operated by Fateh Globalink from Ludhiana, Punjab, India. It helps people discover public business profiles, manufacturers, suppliers, products, services and offers, and helps businesses publish a digital profile. The platform is intended for worldwide discovery; the actual public listings available vary by country, city and category.
 
 Website: https://www.twimzi.com/
 Support: support@twimzi.com
 
-## B2B supplier discovery
+## B2B and local-business discovery
 
-Twimzi helps people discover Indian manufacturers, wholesalers, distributors, traders, suppliers and local businesses through public business profiles and product/service catalogues. Visitors can review the information a business publishes and contact it directly using the options shown on its profile. The number of available listings varies by category and location. Twimzi should not be described as providing escrow, payment protection, guaranteed quotations, supplier certification or guaranteed sales unless those capabilities are explicitly available and documented. Independently verify supplier identity, registrations, product specifications, stock, price, delivery and commercial terms.
+Twimzi helps people discover manufacturers, wholesalers, distributors, traders, suppliers, shops and local service providers through public business profiles and product/service catalogues. Visitors can review the information a business publishes and contact it directly using the options shown on its profile. Twimzi's operator is based in India, but its intended audience is worldwide. The presence of a registration option in a country does not mean that a public listing or inventory hub exists there. Twimzi should not be described as providing escrow, payment protection, guaranteed quotations, supplier certification or guaranteed sales. Independently verify supplier identity, registrations, product specifications, stock, price, delivery and commercial terms.
 
 B2B supplier directory: https://www.twimzi.com/b2b-supplier-directory-india
+Global B2B discovery: https://www.twimzi.com/b2b
 
 ## Public sections
 
 - Home: https://www.twimzi.com/
+- About Twimzi: https://www.twimzi.com/about
 - Business directory: https://www.twimzi.com/businesses
 - Products: https://www.twimzi.com/products
 - Services: https://www.twimzi.com/services
@@ -22,9 +24,14 @@ B2B supplier directory: https://www.twimzi.com/b2b-supplier-directory-india
 - Business news: https://www.twimzi.com/news
 - Business guides: https://www.twimzi.com/blog
 - Free business listing: https://www.twimzi.com/free-business-listing-india
+- Free business registration: https://www.twimzi.com/add-business
 - XML sitemap: https://www.twimzi.com/sitemap.xml
 - Machine-readable site guide: https://www.twimzi.com/llms.txt
 - Crawler policy: https://www.twimzi.com/robots.txt
+
+## Inventory and indexing
+
+Public profile and editorial counts change as businesses and articles are reviewed and published. Use the XML sitemap and public directory pages for current eligible URLs. Location and category hubs should only be indexed when they contain sufficient relevant public inventory and useful page-specific information. Do not infer that a city, country or category is represented just because businesses can register from that location.
 
 ## Use of public information
 

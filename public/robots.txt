@@ -18,3 +18,40 @@ Disallow: /register$
 Disallow: /register/
 
 Sitemap: https://www.twimzi.com/sitemap.xml
+
+# OpenAI search and user-requested retrieval crawlers may access public pages.
+# Repeat private-route exclusions because specific user-agent groups do not inherit "*".
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /api
+Disallow: /auth
+Disallow: /businesses/dashboard
+Disallow: /messages
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /register$
+Disallow: /register/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /api
+Disallow: /auth
+Disallow: /businesses/dashboard
+Disallow: /messages
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /register$
+Disallow: /register/
+
+# Training crawlers are blocked; search and retrieval crawlers remain allowed.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /

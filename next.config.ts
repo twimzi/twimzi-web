@@ -33,9 +33,7 @@ const securityHeaders = [
       "form-action 'self'",
       "frame-ancestors 'none'",
       "object-src 'none'",
-      `script-src 'self' 'unsafe-inline'${
-        isProduction ? "" : " 'unsafe-eval'"
-      } https://*.googleapis.com https://*.googletagmanager.com https://*.google-analytics.com https://*.firebaseapp.com`,
+      `script-src 'self' 'unsafe-inline'${isProduction ? "" : " 'unsafe-eval'"} https://*.googleapis.com https://*.googletagmanager.com https://*.google-analytics.com https://*.firebaseapp.com`,
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data: https://fonts.googleapis.com https://fonts.gstatic.com",
       "img-src 'self' data: blob: https: https://*.supabase.co",
@@ -88,6 +86,17 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "twimzi.com",
+          },
+        ],
+        destination: "https://www.twimzi.com/:path*",
+        permanent: true,
+      },
       {
         source: "/services/digital-business-profile",
         destination: "/platform/digital-business-identity",

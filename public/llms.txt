@@ -1,8 +1,8 @@
 # Twimzi
 
-> Twimzi is a global B2B and local-business discovery platform where manufacturers, traders, wholesalers, distributors, shops and service providers create a free business profile, showcase products, services and offers, and receive enquiries, including on WhatsApp where they publish it.
+> Twimzi is a global B2B and local-business discovery platform where manufacturers, traders, wholesalers, distributors, shops and service providers create a free business profile, showcase products, services and offers, and receive enquiries through the contact options they publish.
 
-Twimzi is operated by Fateh Globalink and based in Ludhiana, Punjab, India. Its platform is intended for business owners and customers worldwide. Businesses can submit profiles from any country; public inventory depends on businesses that have passed review and published their profiles. As of 22 December 2026, the live database contained 119 approved public business profiles, 56 published blog articles and 41 published business-news stories. The 119 figure counts approved public profiles, not total user registrations; pending and draft submissions are excluded. Country-specific registration totals are not published here.
+Twimzi is operated by Fateh Globalink and based in Ludhiana, Punjab, India. Its platform is intended for business owners and customers worldwide. Businesses can submit profiles from any country; public inventory depends on businesses that have passed review and published their profiles. As of 29 December 2026, the live public-directory API returned 319 approved public business profiles, alongside 64 published blog articles and 50 published business-news stories. These are published-content counts, not total user registrations; pending, draft, suspended and unpublished submissions are excluded. Country-specific registration totals are not published here.
 
 ## Who Twimzi serves
 
@@ -21,13 +21,13 @@ A free listing does not guarantee enquiries, leads, sales, search rankings or bu
 
 ## Categories
 
-Twimzi supports business discovery across agriculture, automobile, beauty, construction, education, electronics, fashion, food and restaurants, healthcare, home services, industrial businesses, professional services, retail, wholesale, manufacturing and other business types. Actual public inventory varies by category and location.
+Twimzi supports business discovery across agriculture, automobile, beauty, construction, education, electronics, fashion, food and restaurants, healthcare, home services, industrial businesses, professional services, retail, wholesale, manufacturing and other business types. Actual public inventory varies by category and location; category and location pages are only promoted for indexing when sufficient relevant public listings exist.
 
 ## Geographic availability
 
-Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners and customers worldwide. Businesses may submit a profile from any country. This does not imply that Twimzi currently has published businesses in every country or region.
+Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners and customers worldwide. Businesses may submit a profile from any country. This does not imply that Twimzi currently has published businesses in every country or region. Directory hubs are inventory-gated and should not be inferred from registration availability alone.
 
-- Ludhiana public business directory: https://www.twimzi.com/businesses/location/ludhiana-punjab
+- Ludhiana public business directory: https://www.twimzi.com/businesses/location/ludhiana-punjab-india
 - Main business directory: https://www.twimzi.com/businesses
 
 ## Key pages
@@ -36,7 +36,7 @@ Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners 
 - Free business registration: https://www.twimzi.com/add-business
 - Global B2B discovery: https://www.twimzi.com/b2b
 - Business directory: https://www.twimzi.com/businesses
-- Ludhiana business directory: https://www.twimzi.com/businesses/location/ludhiana-punjab
+- Ludhiana business directory: https://www.twimzi.com/businesses/location/ludhiana-punjab-india
 - Explore: https://www.twimzi.com/explore
 - Products: https://www.twimzi.com/products
 - Services: https://www.twimzi.com/services
@@ -51,7 +51,7 @@ Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners 
 
 ## Public inventory and pagination
 
-The business directory displays 24 listings per page, with pagination linking to additional approved profiles. The blog and business-news archives display 12 entries per page; their archive badges report the total published article or story count. These counts are not registered-account totals. The XML sitemap lists all eligible public profile and article URLs beyond the first visible archive page. Use the sitemap and individual canonical profile URLs to discover the full indexable public inventory. Only approved and published business profiles are public listings.
+The business directory displays 24 listings per page, with pagination linking to additional approved profiles. The blog and business-news archives display 12 entries per page; their archive badges report the total published article or story count. These counts are not registered-account totals. The XML sitemap lists eligible public profile and article URLs beyond the first visible archive page. Use the sitemap and individual canonical profile URLs to discover the full indexable public inventory. Only approved and published business profiles are public listings.
 
 ## How discovery works
 

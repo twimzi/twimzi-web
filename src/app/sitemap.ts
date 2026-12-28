@@ -31,6 +31,7 @@ type BusinessLocation = {
   business_id: string;
   city: string;
   state: string;
+  country: string;
 };
 
 type PublicCityCategoryBusiness = {
@@ -41,6 +42,7 @@ type PublicCityCategoryBusiness = {
   business_type: string | null;
   city: string | null;
   state: string | null;
+  country: string | null;
 };
 
 type PublicCategory = {
@@ -91,7 +93,7 @@ function getCategorySlug(category: PublicCategory): string {
 }
 
 function getLocationSlug(location: BusinessLocation): string {
-  return `${slugPart(canonicalCity(location.city))}-${slugPart(location.state)}`;
+  return `${slugPart(canonicalCity(location.city))}-${slugPart(location.state)}-${slugPart(location.country)}`;
 }
 
 function getPluralCategorySlug(value: string): string {
@@ -119,7 +121,7 @@ function createPublicSupabaseClient() {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const languageAlternates = {
-    "en-IN": siteConfig.url,
+    en: siteConfig.url,
     "hi-IN": `${siteConfig.url}/hi`,
     "pa-IN": `${siteConfig.url}/pa`,
     "x-default": siteConfig.url,
@@ -140,7 +142,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const seoLandingPages: MetadataRoute.Sitemap = [];
   const directoryBusinesses: PublicCityCategoryBusiness[] = [];
   const locationBusinessIds = new Map<string, Set<string>>();
-  const cityCategoryCounts = new Map<string, { city: string; category: string; businessIds: Set<string> }>();
+  const cityCategoryCounts = new Map<string, { city: string; category: string; businessIds: Set<string>; countries: Set<string> }>();
 
   try {
     const supabase = createPublicSupabaseClient();
@@ -345,20 +347,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const candidates = data as PublicCityCategoryBusiness[];
       directoryBusinesses.push(...candidates);
       for (const item of candidates) {
-        if (item.id && item.city?.trim() && item.state?.trim()) {
-          const locationSlug = getLocationSlug({ business_id: item.id, city: item.city, state: item.state });
+        if (item.id && item.city?.trim() && item.state?.trim() && item.country?.trim()) {
+          const locationSlug = getLocationSlug({ business_id: item.id, city: item.city, state: item.state, country: item.country });
           const businessIds = locationBusinessIds.get(locationSlug) ?? new Set<string>();
           businessIds.add(item.id);
           locationBusinessIds.set(locationSlug, businessIds);
         }
         const businessIdentity = item.id || item.slug || item.business_name || "";
-        if (!businessIdentity || !item.city?.trim() || !item.business_type?.trim()) continue;
+        if (!businessIdentity || !item.city?.trim() || !item.business_type?.trim() || !item.country?.trim()) continue;
         if (slugPart(item.business_type) === "other") continue;
         const city = slugPart(canonicalCity(item.city));
         const category = getPluralCategorySlug(item.business_type);
         const key = `${city}/${category}`;
-        const existing = cityCategoryCounts.get(key) ?? { city, category, businessIds: new Set<string>() };
+        const existing = cityCategoryCounts.get(key) ?? { city, category, businessIds: new Set<string>(), countries: new Set<string>() };
         existing.businessIds.add(businessIdentity);
+        existing.countries.add(item.country.trim().toLowerCase());
         cityCategoryCounts.set(key, existing);
       }
 
@@ -414,7 +417,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const cityCategoryPages: MetadataRoute.Sitemap = [...cityCategoryCounts.values()]
-    .filter((item) => item.businessIds.size >= 5)
+    .filter((item) => item.businessIds.size >= 5 && item.countries.size === 1)
     .map((item) => ({
       url: `${siteConfig.url}/city/${encodeURIComponent(item.city)}/${encodeURIComponent(item.category)}`,
       changeFrequency: "weekly",

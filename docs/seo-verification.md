@@ -42,7 +42,7 @@ Do not paste the full HTML meta tag into the environment value. Enter only the c
 4. For HTML-tag verification, copy only the token from the \`content\` attribute and add it as \`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION\`.
 5. Redeploy, then confirm the verification meta tag appears in the homepage HTML.
 6. In Search Console → Sitemaps, submit \`https://www.twimzi.com/sitemap.xml\`.
-7. Use URL Inspection on \`/\`, \`/add-business\`, \`/businesses\`, \`/businesses/location/ludhiana-punjab\` and a public business profile.
+7. Use URL Inspection on \`/\`, \`/add-business\`, \`/businesses\`, \`/businesses/location/ludhiana-punjab-india\` and a public business profile.
 8. Review Page indexing and Crawl stats weekly. Do not request indexing for private or noindex pages.
 
 ## Verify Bing Webmaster Tools
