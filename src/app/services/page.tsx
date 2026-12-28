@@ -6,6 +6,7 @@ import { ArrowRight, Clock3, Search, Store, Wrench } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
+import { getServerAllowedBusinessIds } from "@/lib/location/server-ranking";
 
 export const metadata: Metadata = {
   title: "Business Services & Local Professionals | Twimzi",
@@ -229,13 +230,33 @@ export default async function ServicesPage({
 
   const supabase = await createSupabaseServerClient();
 
-  const { data, error } = await supabase.rpc("get_public_services", {
-    p_search: search || null,
-    p_limit: 100,
-    p_offset: 0,
-  });
+  const [allowedBusinessIds, serviceResult] = await Promise.all([
+    getServerAllowedBusinessIds(supabase),
+    (async () => {
+      const rows: Service[] = [];
+      let firstError: typeof import("@supabase/supabase-js").PostgrestError | null = null;
+      for (let offset = 0; ; offset += 100) {
+        const { data, error } = await supabase.rpc("get_public_services", {
+          p_search: search || null,
+          p_limit: 100,
+          p_offset: offset,
+        });
+        if (error) {
+          firstError = error;
+          break;
+        }
+        if (!Array.isArray(data)) break;
+        rows.push(...(data as Service[]));
+        if (data.length < 100) break;
+      }
+      return { rows, error: firstError };
+    })(),
+  ]);
 
-  const services = (data ?? []) as Service[];
+  const error = serviceResult.error;
+  const services = allowedBusinessIds
+    ? serviceResult.rows.filter((service) => allowedBusinessIds.has(service.business_id))
+    : serviceResult.rows;
 
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-[var(--color-background)]">
