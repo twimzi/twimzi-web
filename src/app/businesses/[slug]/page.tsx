@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
