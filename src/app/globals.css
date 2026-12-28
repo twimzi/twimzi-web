@@ -2304,7 +2304,7 @@ body > main,
 
 /* MOBILE ACCESSIBILITY BASELINE — shared responsive invariants */
 :root { --twimzi-touch-target: 44px; }
-button, [role="button"], input[type="button"], input[type="submit"], select { min-height: var(--twimzi-touch-target); min-width: var(--twimzi-touch-target); }
+button, [role="button"], input:not([type="hidden"]), select, textarea { min-height: var(--twimzi-touch-target); min-width: var(--twimzi-touch-target); }
 button, [role="button"], header a[href] { -webkit-tap-highlight-color: rgba(13,148,136,.12); }
 header button, header a[href] { min-height: var(--twimzi-touch-target); min-width: var(--twimzi-touch-target); }
 .header-location-row > div { min-width: 0; }
