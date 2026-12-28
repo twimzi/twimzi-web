@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { MapPin, Search, X } from "lucide-react";
+import { LocateFixed, MapPin, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useTwimziLocation } from "@/components/location/location-provider";
 
@@ -59,7 +59,7 @@ export function CityLocationSelector() {
         </button>
         {status !== "granted" ? (
           <button type="button" onClick={() => void requestLocation()} title="Use GPS location" aria-label="Use GPS location" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-light)]">
-            <Search className="h-4 w-4" />
+            <LocateFixed className="h-4 w-4" />
           </button>
         ) : null}
       </div>

@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Search,
   Plus,
   MessageCircle,
   UserRound,
@@ -134,17 +133,6 @@ export function Header() {
   const idleClass =
     "text-[var(--color-text-secondary)] hover:bg-[var(--color-secondary)] hover:text-[var(--color-text)]";
 
-  const searchAction = (
-    <Link
-      href="/explore"
-      onClick={closeMenus}
-      aria-label="Search businesses and products"
-      title="Search"
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"
-    >
-      <Search aria-hidden="true" className="h-[19px] w-[19px]" strokeWidth={1.9} />
-    </Link>
-  );
 
   const messagesAction = isAuthenticated ? (
     <Link
@@ -241,7 +229,6 @@ export function Header() {
 
           <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
             {locationAction}
-            {searchAction}
             {messagesAction}
             {!isSessionLoading && (isAuthenticated ? <>{listingAction}{profileMenu}</> : (
               <>
@@ -297,7 +284,6 @@ export function Header() {
 
         <div className="ml-auto hidden min-w-0 flex-1 items-center justify-end gap-1.5 xl:flex 2xl:gap-2">
           {locationAction}
-          {searchAction}
           {messagesAction}
           {!isSessionLoading && (isAuthenticated ? listingAction : <>{profileMenu}<Link href="/add-business" onClick={closeMenus} className="twimzi-gradient-button inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-full px-4 py-2 text-xs font-bold !text-white shadow-sm transition hover:brightness-110 2xl:px-5 2xl:text-sm"><Plus className="h-4 w-4" /> Free Listing</Link></>)}
           {!isSessionLoading && isAuthenticated ? profileMenu : null}
@@ -305,7 +291,6 @@ export function Header() {
 
         <div className="ml-auto flex min-w-0 shrink-0 items-center gap-0.5 xl:hidden">
           {locationAction}
-          {searchAction}
           {messagesAction}
           {!isSessionLoading && (isAuthenticated ? (
             <>
