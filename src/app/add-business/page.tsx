@@ -817,8 +817,7 @@ export default function AddBusiness() {
       setErrorMessage("Business name must be 120 characters or fewer. Move additional details into About your business.");
       return;
     }
-    if (/[\r
-]/.test(businessName) || /[.!?].{2,}/.test(normalizedBusinessName)) {
+    if (/[\r\n]/.test(businessName) || /[.!?].{2,}/.test(normalizedBusinessName)) {
       setErrorMessage("Enter only the business name here. Move sentences and promotional details into About your business.");
       return;
     }
