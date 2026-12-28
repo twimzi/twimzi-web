@@ -142,7 +142,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const seoLandingPages: MetadataRoute.Sitemap = [];
   const directoryBusinesses: PublicCityCategoryBusiness[] = [];
   const locationBusinessIds = new Map<string, Set<string>>();
-  const cityCategoryCounts = new Map<string, { city: string; category: string; businessIds: Set<string> }>();
+  const cityCategoryCounts = new Map<string, { city: string; category: string; businessIds: Set<string>; countries: Set<string> }>();
 
   try {
     const supabase = createPublicSupabaseClient();
@@ -354,13 +354,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           locationBusinessIds.set(locationSlug, businessIds);
         }
         const businessIdentity = item.id || item.slug || item.business_name || "";
-        if (!businessIdentity || !item.city?.trim() || !item.business_type?.trim()) continue;
+        if (!businessIdentity || !item.city?.trim() || !item.business_type?.trim() || !item.country?.trim()) continue;
         if (slugPart(item.business_type) === "other") continue;
         const city = slugPart(canonicalCity(item.city));
         const category = getPluralCategorySlug(item.business_type);
         const key = `${city}/${category}`;
-        const existing = cityCategoryCounts.get(key) ?? { city, category, businessIds: new Set<string>() };
+        const existing = cityCategoryCounts.get(key) ?? { city, category, businessIds: new Set<string>(), countries: new Set<string>() };
         existing.businessIds.add(businessIdentity);
+        existing.countries.add(item.country.trim().toLowerCase());
         cityCategoryCounts.set(key, existing);
       }
 
@@ -416,7 +417,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const cityCategoryPages: MetadataRoute.Sitemap = [...cityCategoryCounts.values()]
-    .filter((item) => item.businessIds.size >= 5)
+    .filter((item) => item.businessIds.size >= 5 && item.countries.size === 1)
     .map((item) => ({
       url: `${siteConfig.url}/city/${encodeURIComponent(item.city)}/${encodeURIComponent(item.category)}`,
       changeFrequency: "weekly",
