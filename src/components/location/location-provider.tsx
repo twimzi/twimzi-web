@@ -164,7 +164,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     const country = value.country?.trim() ?? "";
     if (!city && !state && !country) return;
     const supabase = createSupabaseBrowserClient();
-    const { data, error: locationError } = await supabase.rpc("get_public_business_locations");
+    const { data, error: locationError } = await supabase.rpc("get_public_business_locations_v2");
     if (locationError || !Array.isArray(data)) {
       setError("We could not load businesses for that location. Please try again.");
       return;
