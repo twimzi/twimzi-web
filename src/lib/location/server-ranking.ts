@@ -71,6 +71,7 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
   const requestHeaders = await headers();
   return resolveIpDiscoveryLocation(requestHeaders, {
     trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
+    trustVercel: process.env.VERCEL === "1",
   }) ?? {};
 }
 
