@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getDiscoveryDistanceTier, matchesDiscoveryCountry, resolveIpDiscoveryLocation } from "@/lib/location/ip-country.mjs";
+import { matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
+import { resolveIpDiscoveryLocationWithFallback } from "@/lib/location/ip-country-server.mjs";
 import { selectPhotonCityCoordinates } from "@/lib/location/geocoding.mjs";
 
 const LOCATION_COOKIE = "twimzi-discovery-location";
@@ -60,175 +61,21 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
       if (parsed.worldwide === true) return null;
       const hasGps = validCoordinates(parsed);
       const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
-      return hasGps || hasPlace ? parsed : {};
+      if (hasGps || hasPlace) return parsed;
+      // Ignore stale/empty preference cookies and recover the current IP country.
+    } catch {
+      // Ignore malformed preference cookies and recover the current IP country.
+    }
+  }
+
+  const requestHeaders = await headers();
+  return await resolveIpDiscoveryLocationWithFallback(requestHeaders, {
+    trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
+    trustVercel: process.env.VERCEL === "1",
+  }) ?? {};
     } catch {
       return {};
     }
   }
 
-  // No explicit preference: use only country/region headers injected by a
-  // trusted hosting edge. If the platform provides no trustworthy country,
-  // fail closed rather than silently mixing businesses from other countries.
-  const requestHeaders = await headers();
-  return resolveIpDiscoveryLocation(requestHeaders, {
-    trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
-    trustVercel: process.env.VERCEL === "1",
-  }) ?? {};
-}
 
-/**
- * An explicit worldwide cookie returns null (no country restriction). Otherwise
- * a saved GPS/manual preference or trusted edge-derived IP country is applied.
- * Missing country data and lookup failures fail closed to an empty set so
- * foreign-country businesses are never silently used as a fallback.
- */
-export async function getServerAllowedBusinessIds(
-  supabase: SupabaseServerClient,
-): Promise<Set<string> | null> {
-  const location = await getServerDiscoveryLocation();
-  if (!location) return null;
-  if (!location.country?.trim() && !location.countryCode?.trim()) return new Set();
-
-  const { data, error } = await supabase.rpc("get_public_business_locations_v2");
-  if (error || !Array.isArray(data)) return new Set();
-
-  return new Set(
-    (data as PublicLocation[])
-      .filter((row) => matchesDiscoveryCountry(row, location))
-      .map((row) => row.business_id)
-      .filter(Boolean),
-  );
-}
-
-/**
- * Ranks same-country GPS branches by exact haversine distance in the requested
- * 0-5, 5-10, 10-15, 15-25, 25-50 and 50-100 km bands. Beyond 100 km, the
- * visitor's state comes first, then other states by measured distance.
- * Businesses without an in-country GPS branch follow by same-city, same-state
- * and remaining-country tiers; no adjacency is inferred from hard-coded names.
- */
-async function getRankingCoordinates(location: DiscoveryLocation) {
-  if (validCoordinates(location)) {
-    return { latitude: location.latitude as number, longitude: location.longitude as number };
-  }
-  if (location.source !== "ip" || !location.city?.trim() || !location.countryCode?.trim()) return null;
-
-  try {
-    const countryName = location.country || new Intl.DisplayNames(["en"], { type: "region" }).of(location.countryCode);
-    const query = [location.city, location.state, countryName].filter(Boolean).join(", ");
-    const url = new URL("https://photon.komoot.io/api/");
-    url.searchParams.set("q", query);
-    url.searchParams.set("limit", "8");
-    url.searchParams.set("lang", "en");
-    const response = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": "Twimzi-Discovery/1.0" },
-      signal: AbortSignal.timeout(3500),
-      next: { revalidate: 86400 },
-    });
-    if (!response.ok) return null;
-    const payload = await response.json() as { features?: unknown[] };
-    return selectPhotonCityCoordinates(payload.features ?? [], location);
-  } catch {
-    // City/state ranking remains available when the external city lookup is down.
-    return null;
-  }
-}
-
-export async function getServerLocationPriority(
-  supabase: SupabaseServerClient,
-): Promise<Map<string, number>> {
-  const location = await getServerDiscoveryLocation();
-  if (!location || (!location.country?.trim() && !location.countryCode?.trim())) return new Map();
-
-  const { data: locationData, error: locationError } = await supabase.rpc("get_public_business_locations_v2");
-  if (locationError || !Array.isArray(locationData)) return new Map();
-
-  const countryLocations = (locationData as PublicLocation[]).filter((row) => matchesDiscoveryCountry(row, location));
-  const allowedCountryIds = new Set(countryLocations.map((row) => row.business_id));
-  if (allowedCountryIds.size === 0) return new Map();
-
-  const countryNames = new Set(countryLocations.map((item) => normalize(item.country)).filter(Boolean));
-  const closestDistanceByBusiness = new Map<string, { distance: number; state: string | null }>();
-  const rankingCoordinates = await getRankingCoordinates(location);
-  if (rankingCoordinates) {
-    for (let offset = 0; ; offset += GPS_PAGE_SIZE) {
-      const { data, error } = await supabase.rpc("get_nearby_public_business_branches", {
-        p_latitude: rankingCoordinates.latitude,
-        p_longitude: rankingCoordinates.longitude,
-        p_search: null,
-        p_limit: GPS_PAGE_SIZE,
-        p_offset: offset,
-      });
-      if (error || !Array.isArray(data)) break;
-
-      for (const row of data as NearbyBranch[]) {
-        if (!row.business_id || !Number.isFinite(row.distance_meters)) continue;
-        if (!allowedCountryIds.has(row.business_id)) continue;
-        const rowCountry = normalize(row.country);
-        if (!rowCountry || !countryNames.has(rowCountry)) continue;
-
-        const current = closestDistanceByBusiness.get(row.business_id);
-        if (!current || row.distance_meters < current.distance) {
-          closestDistanceByBusiness.set(row.business_id, { distance: row.distance_meters, state: row.state ?? null });
-        }
-      }
-      if (data.length < GPS_PAGE_SIZE) break;
-    }
-  }
-
-  const visitorState = normalize(location.state);
-  const city = normalize(location.city);
-  const candidates: Array<{ businessId: string; tier: number; distance: number | null }> = [
-    ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => ({
-      businessId,
-      distance: item.distance,
-      tier: getDiscoveryDistanceTier(item.distance, item.state, visitorState),
-    })),
-  ];
-
-  // No-coordinate same-city businesses follow the measured 0-100 km bands.
-  // Same-state records follow the measured remainder of that state; other
-  // country-only records are always last and never receive a fake distance.
-  const fallbackRanks = new Map<string, number>();
-  for (const row of countryLocations) {
-    if (!row.business_id || closestDistanceByBusiness.has(row.business_id)) continue;
-    const tier = city && normalize(row.city) === city && (!visitorState || normalize(row.state) === visitorState)
-      ? 6
-      : visitorState && normalize(row.state) === visitorState
-        ? 7
-        : 10;
-    const current = fallbackRanks.get(row.business_id);
-    if (current === undefined || tier < current) fallbackRanks.set(row.business_id, tier);
-  }
-  for (const [businessId, tier] of fallbackRanks) {
-    candidates.push({ businessId, tier, distance: null });
-  }
-
-  candidates.sort((a, b) =>
-    a.tier - b.tier ||
-    (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY) ||
-    a.businessId.localeCompare(b.businessId),
-  );
-
-  const priority = new Map<string, number>();
-  for (const item of candidates) {
-    if (!priority.has(item.businessId)) priority.set(item.businessId, priority.size);
-  }
-  return priority;
-}
-
-export function sortBusinessesByLocation<T extends { id: string }>(
-  businesses: T[],
-  priority: Map<string, number>,
-): T[] {
-  if (priority.size === 0) return businesses;
-  return businesses
-    .map((business, index) => ({ business, index, rank: priority.get(business.id) }))
-    .sort((a, b) => {
-      if (a.rank !== undefined && b.rank !== undefined) return a.rank - b.rank || a.index - b.index;
-      if (a.rank !== undefined) return -1;
-      if (b.rank !== undefined) return 1;
-      return a.index - b.index;
-    })
-    .map(({ business }) => business);
-}
