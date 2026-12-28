@@ -13,7 +13,9 @@ type Props = {
   country: string;
   onCityChange: (value: string) => void;
   onStateChange: (value: string) => void;
-  onCountryChange: (value: string) => void;\n  onCountryCodeChange: (value: string) => void;\n  onCitySelect: (value: { geonameId: number; admin1Id: string | null } | null) => void;
+  onCountryChange: (value: string) => void;
+  onCountryCodeChange: (value: string) => void;
+  onCitySelect: (value: { geonameId: number; admin1Id: string | null } | null) => void;
 };
 
 const fieldClass = "min-h-12 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10";
@@ -69,7 +71,8 @@ export function GlobalLocationFields({ city, state, country, onCityChange, onSta
   }, [city, countryCode, selectedAdmin]);
 
   const chooseCity = (item: City) => {
-    onCityChange(item.name);\n    onCitySelect({ geonameId: item.geoname_id, admin1Id: item.admin1_id });
+    onCityChange(item.name);
+    onCitySelect({ geonameId: item.geoname_id, admin1Id: item.admin1_id });
     const region = admin1.find((entry) => entry.id === item.admin1_id);
     if (region) onStateChange(region.name);
     setSuggestions([]);
