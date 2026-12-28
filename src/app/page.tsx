@@ -60,9 +60,9 @@ function isFeaturedPlacementActive(business: Business): boolean {
     (!business.featured_until || Date.parse(business.featured_until) > Date.now());
 }
 
-async function getPreviewStories(): Promise<CommunityStory[]> {
+async function getPreviewStories(allowedBusinessIds: Set<string> | null): Promise<CommunityStory[]> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_business_stories", { p_limit: 12 });
+  const { data, error } = await supabase.rpc("get_public_business_stories", { p_limit: 100 });
   if (error || !data) return [];
 
   return (data as Array<{
@@ -75,6 +75,7 @@ async function getPreviewStories(): Promise<CommunityStory[]> {
     business_id: string;
     created_at: string;
   }>).flatMap((story) => {
+    if (allowedBusinessIds && !allowedBusinessIds.has(story.business_id)) return [];
     if (!story.media_object_path || !story.media_mime_type?.startsWith("image/")) return [];
     return [{
       id: story.id,
@@ -85,15 +86,15 @@ async function getPreviewStories(): Promise<CommunityStory[]> {
       businessUrl: story.business_slug ? `/businesses/${story.business_slug}` : `/businesses/${story.business_id}`,
       createdAt: story.created_at,
     }];
-  });
+  }).slice(0, 12);
 }
 
 export default async function HomePage() {
   const supabase = await createSupabaseServerClient();
-  const [businessRows, { data: categoryData, error: categoryError }, { data: locationData }, stories, locationPriority, discoveryLocation] = await Promise.all([
+  const [businessRows, { data: categoryData, error: categoryError }, { data: locationData }, locationPriority, discoveryLocation] = await Promise.all([
     (async () => {
       const rows: Business[] = [];
-      for (let offset = 0; offset < 1000; offset += 100) {
+      for (let offset = 0; ; offset += 100) {
         const { data, error } = await supabase.rpc("get_public_businesses", {
           p_search: null, p_limit: 100, p_offset: offset,
         });
@@ -105,7 +106,6 @@ export default async function HomePage() {
     })(),
     supabase.rpc("get_public_categories"),
     supabase.rpc("get_public_business_locations_v2"),
-    getPreviewStories(),
     getServerLocationPriority(supabase),
     getServerDiscoveryLocation(),
   ]);
@@ -119,6 +119,7 @@ export default async function HomePage() {
       ? normalizeLocation(item.country_code) === selectedCountryCode
       : normalizeLocation(item.country) === selectedCountry).map((item) => item.business_id))
     : null;
+  const stories = await getPreviewStories(allowedBusinessIds);
   const countryFilteredRows = allowedBusinessIds ? businessRows.filter((business) => allowedBusinessIds.has(business.id)) : businessRows;
   const businesses = sortBusinessesByLocation(countryFilteredRows, locationPriority);
   const categories = (categoryData ?? []) as Category[];

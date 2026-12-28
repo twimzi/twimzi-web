@@ -27,11 +27,15 @@ export async function POST(request: NextRequest) {
   const city = typeof payload.city === "string" ? payload.city.trim().slice(0, 100) : "";
   const state = typeof payload.state === "string" ? payload.state.trim().slice(0, 100) : "";
   const country = typeof payload.country === "string" ? payload.country.trim().slice(0, 100) : "";
-  const countryCode = typeof payload.countryCode === "string" ? payload.countryCode.trim().toUpperCase().slice(0, 2) : "";
+  const rawCountryCode = typeof payload.countryCode === "string" ? payload.countryCode.trim().toUpperCase() : "";
+  const countryCode = /^[A-Z]{2}$/.test(rawCountryCode) ? rawCountryCode : "";
   const level = payload.level === "country" || payload.level === "state" ? payload.level : "city";
-  if (!validGps && !city && !state && !country) {
+  const hasPlace = Boolean(city || state || country || countryCode);
+
+  if (!validGps && !hasPlace) {
     return NextResponse.json({ error: "A valid GPS coordinate or location is required." }, { status: 400 });
   }
+
   const value = JSON.stringify({
     ...(validGps ? { latitude, longitude } : {}),
     ...(city ? { city } : {}),
@@ -43,14 +47,23 @@ export async function POST(request: NextRequest) {
   });
   const response = NextResponse.json({ saved: true });
   response.cookies.set(COOKIE_NAME, value, {
-    httpOnly: true, secure: process.env.NODE_ENV === "production",
-    sameSite: "lax", path: "/", maxAge: 60 * 60 * 12,
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 12,
   });
   return response;
 }
 
 export async function DELETE() {
   const response = NextResponse.json({ cleared: true });
-  response.cookies.set(COOKIE_NAME, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
+  response.cookies.set(COOKIE_NAME, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
   return response;
 }
