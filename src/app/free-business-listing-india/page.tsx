@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl, DEFAULT_SOCIAL_IMAGE_URL } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { StructuredData } from "@/components/seo/structured-data";
 import { CheckCircle2, Store, Users, Megaphone } from "lucide-react";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     url: "https://www.twimzi.com/free-business-listing-india",
     title: "Free Business Listing in India | Twimzi",
     description: "Create a free business listing in India on Twimzi. Add your company profile, location, products and services to help customers and business buyers discover you.",
+    images: [getSocialImageUrl()],
   },
   twitter: {
     card: "summary_large_image",
