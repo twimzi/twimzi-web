@@ -331,6 +331,11 @@ export default async function Explore({
       </section>
 
       <Container>
+        {allowedBusinessIds !== null && allowedBusinessIds.size === 0 ? (
+          <p role="status" className="mt-8 rounded-xl border border-dashed border-[var(--color-border)] p-5 text-sm text-[var(--color-text-muted)]">
+            No public businesses can currently be shown for this country. Twimzi will not fill discovery with businesses from other countries.
+          </p>
+        ) : null}
         {search || locationSearch ? (
           <section className="py-12">
             <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
