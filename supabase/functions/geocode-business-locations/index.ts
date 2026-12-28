@@ -8,6 +8,7 @@ type Branch = BranchGeocodeAddress & {
   longitude: number | null;
   is_active: boolean;
   deleted_at: string | null;
+  updated_at: string;
 };
 
 function json(body: Record<string, unknown>, status = 200) {
@@ -86,7 +87,7 @@ Deno.serve(async (request) => {
     if (index > 0) await delay(1100);
     try {
       const { data: branchData, error: branchError } = await supabase.from("business_branches")
-        .select("id,address_line_1,address_line_2,landmark,city,state,country,postal_code,location_country_code,latitude,longitude,is_active,deleted_at")
+        .select("id,address_line_1,address_line_2,landmark,city,state,country,postal_code,location_country_code,latitude,longitude,is_active,deleted_at,updated_at")
         .eq("id", job.branch_id).maybeSingle();
       if (branchError) throw new Error("Could not read branch location.");
       const branch = branchData as Branch | null;
@@ -98,7 +99,7 @@ Deno.serve(async (request) => {
         results.push({ branch_id: job.branch_id, status: "cancelled" });
         continue;
       }
-      if (branch.latitude !== null || branch.longitude !== null) {
+      if (branch.latitude !== null && branch.longitude !== null) {
         await supabase.from("business_location_geocode_queue").update({
           status: "completed", locked_at: null, completed_at: new Date().toISOString(), updated_at: new Date().toISOString(),
         }).eq("id", job.queue_id);
@@ -106,6 +107,8 @@ Deno.serve(async (request) => {
         results.push({ branch_id: job.branch_id, status: "already_has_coordinates" });
         continue;
       }
+
+      if (branch.latitude !== null || branch.longitude !== null) throw new Error("Branch has a partial coordinate pair; manual data repair is required.");
 
       const candidate = await geocode(branch);
       const now = new Date().toISOString();
@@ -120,6 +123,7 @@ Deno.serve(async (request) => {
         .eq("id", job.branch_id)
         .is("latitude", null)
         .is("longitude", null)
+        .eq("updated_at", branch.updated_at)
         .select("id")
         .maybeSingle();
       if (updateError) throw new Error("Could not save geocoded coordinates.");
