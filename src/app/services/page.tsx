@@ -234,7 +234,7 @@ export default async function ServicesPage({
     getServerAllowedBusinessIds(supabase),
     (async () => {
       const rows: Service[] = [];
-      let firstError: typeof import("@supabase/supabase-js").PostgrestError | null = null;
+      let firstError: { message: string } | null = null;
       for (let offset = 0; ; offset += 100) {
         const { data, error } = await supabase.rpc("get_public_services", {
           p_search: search || null,
