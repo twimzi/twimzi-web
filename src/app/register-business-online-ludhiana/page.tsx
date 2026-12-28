@@ -4,13 +4,13 @@ import { EditorialLandingPage } from "@/components/seo/editorial-landing-page";
 
 export const metadata: Metadata = {
   title: "Register a Business Online in Ludhiana | Twimzi",
-  description: "Learn how to register your business online in Ludhiana with a free Twimzi profile. Share business details, products and services with local customers.",
+  description: "Learn how Ludhiana businesses can submit a free Twimzi profile on a global B2B and local-business discovery platform.",
   alternates: { canonical: "/register-business-online-ludhiana" },
   openGraph: {
     type: "website",
     url: "/register-business-online-ludhiana",
     title: "Register a Business Online in Ludhiana | Twimzi",
-    description: "A practical guide to creating a free business profile on Twimzi for customers and buyers discovering businesses in Ludhiana.",
+    description: "A practical guide to creating a free profile for a Ludhiana business on Twimzi, a platform designed for local and worldwide business discovery.",
     images: getSocialImageMetadata(),
   },
   twitter: {
@@ -55,7 +55,7 @@ const sections = [
   {
     heading: "Who can register?",
     paragraphs: [
-      "The platform is intended for a broad range of Indian businesses, including local shops, cafés, restaurants, salons, boutiques, hotels, manufacturers, traders, wholesalers, distributors, professionals and service providers. A business should select the category that best describes its actual activity and provide details that customers can verify.",
+      "Twimzi is a global B2B and local-business discovery platform operated from Ludhiana, Punjab, India. This guide focuses on Ludhiana businesses, while business owners elsewhere can also submit profiles. Eligible businesses include local shops, cafés, restaurants, salons, boutiques, hotels, manufacturers, traders, wholesalers, distributors, professionals and service providers. Choose the category that best describes the actual activity and provide details customers can verify.",
       "For B2B businesses, describe the product categories and manufacturing or supply activities accurately. Buyers should be able to understand whether you manufacture goods, trade them, distribute them or provide a service. Do not describe a reseller as a manufacturer unless that is accurate."
     ]
   },
@@ -70,7 +70,7 @@ const sections = [
     heading: "A practical checklist for local visibility",
     paragraphs: [
       "An online listing is one part of a broader local presence. Keep the business name and contact information consistent across your website, social profiles and business directories. Link to your Twimzi profile from your website or social pages where appropriate. Share useful updates rather than repeating the same promotional message, and make sure the business description answers the questions customers commonly ask.",
-      "Twimzi's initial city focus is Ludhiana, with planned expansion towards Jalandhar, Amritsar, Patiala and Mohali. The public directory grows as eligible businesses submit profiles and listings become available. A profile does not guarantee enquiries, rankings or sales, so continue to use the channels that work for your business."
+      "Twimzi is designed for worldwide business discovery and is operated from Ludhiana, Punjab, India. This guide focuses on businesses in Ludhiana; business owners in other countries can also submit a profile. Public directory coverage depends on approved inventory in each location. A profile does not guarantee enquiries, rankings or sales, so continue to use the channels that work for your business."
     ]
   }
 ];
