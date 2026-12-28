@@ -25,7 +25,7 @@ export type UserLocation = {
 
 type LocationStatus = "loading" | "idle" | "granted" | "denied" | "unavailable" | "error";
 
-export type ManualBusinessLocation = { city: string; state: string };
+export type ManualBusinessLocation = { city: string; state: string; country?: string; countryCode?: string; level?: "city" | "state" | "country"; displayName?: string };
 
 type LocationContextValue = {
   location: UserLocation | null;
@@ -161,38 +161,43 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const setManualLocation = useCallback(async (value: ManualBusinessLocation) => {
     const city = value.city.trim();
     const state = value.state.trim();
-    if (!city || !state) return;
+    const country = value.country?.trim() ?? "";
+    if (!city && !state && !country) return;
     const supabase = createSupabaseBrowserClient();
     const { data, error: locationError } = await supabase.rpc("get_public_business_locations");
     if (locationError || !Array.isArray(data)) {
       setError("We could not load businesses for that location. Please try again.");
       return;
     }
-    const rows = data as Array<{ business_id: string; city: string | null; state: string | null }>;
-    const normalized = (text: string) => text.trim().toLocaleLowerCase();
-    const exactCity = rows.filter((row) => normalized(row.city ?? "") === normalized(city) && normalized(row.state ?? "") === normalized(state));
-    const sameState = rows.filter((row) => normalized(row.state ?? "") === normalized(state) && !exactCity.some((match) => match.business_id === row.business_id));
+    const rows = data as Array<{ business_id: string; city: string | null; state: string | null; country?: string | null }>;
+    const normalized = (text: string | null | undefined) => (text ?? "").trim().toLocaleLowerCase();
+    const matches = rows.filter((row) => {
+      if (value.level === "country") return !!country && normalized(row.country) === normalized(country);
+      if (value.level === "state") return !!state && normalized(row.state) === normalized(state) &&
+        (!country || !row.country || normalized(row.country) === normalized(country));
+      return !!city && normalized(row.city) === normalized(city) &&
+        (!state || normalized(row.state) === normalized(state)) &&
+        (!country || !row.country || normalized(row.country) === normalized(country));
+    });
     const order: Record<string, number> = {};
-    let rank = 0;
-    for (const row of [...exactCity, ...sameState]) {
-      if (row.business_id && order[row.business_id] === undefined) order[row.business_id] = rank++;
-    }
+    matches.forEach((row, index) => { if (row.business_id && order[row.business_id] === undefined) order[row.business_id] = index; });
     setLocation(null);
     setLocationName(null);
     setNearbyBusinessDistance({});
     setNearbyBusinessOrder(order);
-    setManualLocationState({ city, state });
+    setManualLocationState({ ...value, city, state, country, displayName: value.displayName || [city, state, country].filter(Boolean).join(", ") });
     setStatus("idle");
     setError(null);
-    try { window.sessionStorage.setItem(SESSION_MANUAL_LOCATION_KEY, JSON.stringify({ city, state })); } catch { /* Session preference remains in memory. */ }
+    const saved = { ...value, city, state, country };
+    try { window.sessionStorage.setItem(SESSION_MANUAL_LOCATION_KEY, JSON.stringify(saved)); } catch { /* Session preference remains in memory. */ }
     try {
       await fetch("/api/location/preference", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ city, state }),
+        body: JSON.stringify(saved),
       });
       router.refresh();
-    } catch { /* Client-side ranking remains available if the preference cookie cannot be saved. */ }
+    } catch { /* Client-side ranking remains available if the location preference cookie cannot be saved. */ }
     try { window.sessionStorage.removeItem(SESSION_LOCATION_KEY); } catch { /* Ignore unavailable storage. */ }
   }, [router]);
 
@@ -272,7 +277,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setLocationName(savedLocation.displayName ?? "Current GPS location");
         setStatus("granted");
         void loadNearbyBusinessOrder(savedLocation);
-      } else if (savedManualLocation?.city && savedManualLocation?.state) {
+      } else if ((savedManualLocation?.city || savedManualLocation?.state || savedManualLocation?.country)) {
         void setManualLocation(savedManualLocation);
       } else {
         setStatus("idle");
