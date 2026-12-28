@@ -62,7 +62,7 @@ function isFeaturedPlacementActive(business: Business): boolean {
 
 async function getPreviewStories(allowedBusinessIds: Set<string> | null): Promise<CommunityStory[]> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_business_stories", { p_limit: 12 });
+  const { data, error } = await supabase.rpc("get_public_business_stories", { p_limit: 100 });
   if (error || !data) return [];
 
   return (data as Array<{
@@ -86,7 +86,7 @@ async function getPreviewStories(allowedBusinessIds: Set<string> | null): Promis
       businessUrl: story.business_slug ? `/businesses/${story.business_slug}` : `/businesses/${story.business_id}`,
       createdAt: story.created_at,
     }];
-  });
+  }).slice(0, 12);
 }
 
 export default async function HomePage() {
