@@ -13,6 +13,7 @@ export async function GET() {
     trustVercel: process.env.VERCEL === "1",
   }));
   return NextResponse.json({
+    mode: location && (location.countryCode || location.country) ? "country" : "worldwide",
     location: location && (location.countryCode || location.country)
       ? {
           country: location.country ?? "",
