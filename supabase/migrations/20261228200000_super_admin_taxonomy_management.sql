@@ -13,6 +13,13 @@ ALTER TABLE public.business_types
   ADD COLUMN IF NOT EXISTS created_by uuid REFERENCES auth.users(id),
   ADD COLUMN IF NOT EXISTS updated_by uuid REFERENCES auth.users(id);
 
+ALTER TABLE public.business_types ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Anyone can read active business types" ON public.business_types;
+CREATE POLICY "Anyone can read active business types"
+  ON public.business_types FOR SELECT TO anon, authenticated
+  USING (is_active = true AND deleted_at IS NULL);
+GRANT SELECT ON public.business_types TO anon, authenticated;
+
 ALTER TABLE public.product_categories
   ADD COLUMN IF NOT EXISTS category_code text,
   ADD COLUMN IF NOT EXISTS icon_name text,
@@ -141,7 +148,7 @@ BEGIN
   IF nullif(btrim(p_name),'') IS NULL THEN RAISE EXCEPTION 'Name is required'; END IF;
   IF coalesce(p_sort_order,0) < 0 THEN RAISE EXCEPTION 'Sort order cannot be negative'; END IF;
   v_slug := nullif(lower(regexp_replace(coalesce(nullif(btrim(p_slug),''),p_name), '[^a-zA-Z0-9]+', '-', 'g')),'');
-  v_slug := trim(both '-' from v_slug);
+  v_slug := nullif(trim(both '-' from v_slug), '');
 
   IF p_parent_id IS NOT NULL AND p_type='product' THEN
     IF p_parent_id=p_id OR NOT EXISTS (
