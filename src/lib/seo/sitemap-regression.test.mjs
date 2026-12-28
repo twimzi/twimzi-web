@@ -119,6 +119,13 @@ test("Ludhiana editorial pages preserve global entity clarity and canonical link
   assert.ok(config.includes('destination: "/businesses/location/ludhiana-punjab-india"'));
 });
 
+test("catch-all Other category is excluded from search indexing", () => {
+  const sitemap = read("src/app/sitemap.ts");
+  const categoryPage = read("src/app/businesses/category/[slug]/page.tsx");
+  assert.ok(sitemap.includes('slug === "other"'));
+  assert.ok(categoryPage.includes('categoryCanonicalSlug !== "other"'));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
