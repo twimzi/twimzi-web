@@ -32,7 +32,7 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
       (parsed.latitude as number) <= 90 &&
       (parsed.longitude as number) >= -180 &&
       (parsed.longitude as number) <= 180;
-    const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim());
+    const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
     return hasGps || hasPlace ? parsed : null;
   } catch {
     return null;
@@ -97,7 +97,7 @@ export async function getServerLocationPriority(
 
   const country = normalize(location.country);
   const countryCode = normalize(location.countryCode);
-  if (country) {
+  if (country || countryCode) {
     for (let offset = 0; offset < 1000; offset += 100) {
       const { data, error } = await supabase.rpc("get_public_businesses_with_location", {
         p_search: null,
@@ -108,7 +108,7 @@ export async function getServerLocationPriority(
       if (error || !Array.isArray(data)) break;
       const rows = data as Array<{ id: string; country?: string | null }>;
       for (const row of rows) {
-        if (normalize(row.country) === country) add(row.id);
+        if ((countryCode && normalize(row.country) === country) || (!countryCode && normalize(row.country) === country)) add(row.id);
       }
       if (rows.length < 100) break;
     }
