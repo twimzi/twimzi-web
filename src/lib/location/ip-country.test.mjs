@@ -51,3 +51,15 @@ test("location changes reset pagination but preserve search and filters", () => 
   assert.equal(getFirstPageDiscoveryUrl("https://www.twimzi.com/businesses?q=plumber&city=Leeds&page=6#results"), "/businesses?q=plumber&city=Leeds#results");
   assert.equal(getFirstPageDiscoveryUrl("https://www.twimzi.com/explore?page=2"), "/explore");
 });
+
+test("distance ranking uses universal distance bands without regional adjacency rules", () => {
+  assert.equal(getDiscoveryDistanceTier(4_999, "Punjab", "Punjab"), 0);
+  assert.equal(getDiscoveryDistanceTier(7_000, "Punjab", "Punjab"), 1);
+  assert.equal(getDiscoveryDistanceTier(14_000, "Punjab", "Punjab"), 2);
+  assert.equal(getDiscoveryDistanceTier(24_000, "Punjab", "Punjab"), 3);
+  assert.equal(getDiscoveryDistanceTier(49_000, "Punjab", "Punjab"), 4);
+  assert.equal(getDiscoveryDistanceTier(99_000, "Punjab", "Punjab"), 5);
+  assert.equal(getDiscoveryDistanceTier(150_000, "Punjab", "Punjab"), 7);
+  assert.equal(getDiscoveryDistanceTier(150_000, "Haryana", "Punjab"), 8);
+  assert.equal(getDiscoveryDistanceTier(300_000, "Haryana", "Punjab"), 9);
+});
