@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
-import { compareDiscoveryCandidates, getDiscoveryLocalityTier, matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
+import { compareDiscoveryCandidates, getDiscoveryLocalityTier, isValidDiscoveryCountryCode, matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
 import { resolveIpDiscoveryLocationWithFallback } from "@/lib/location/ip-country-server.mjs";
 import { selectPhotonCityCoordinates } from "@/lib/location/geocoding.mjs";
 
