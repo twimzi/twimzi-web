@@ -11,3 +11,6 @@ export function matchesDiscoveryCountry(row: { country_code?: string | null; cou
 export function getFirstPageDiscoveryUrl(input: string): string;
 
 export function getDiscoveryDistanceTier(distanceMeters: number, branchState?: string | null, visitorState?: string | null): number;
+
+export function getDiscoveryLocalityTier(businessCity?: string | null, businessState?: string | null, visitorCity?: string | null, visitorState?: string | null): number;
+export function compareDiscoveryCandidates(a: { id: string; tier: number; distance: number | null }, b: { id: string; tier: number; distance: number | null }): number;
