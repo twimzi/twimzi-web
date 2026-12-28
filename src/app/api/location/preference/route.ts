@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";\nimport { isValidDiscoveryCountryCode } from "@/lib/location/ip-country.mjs";
+import { NextRequest, NextResponse } from "next/server";
+import { isValidDiscoveryCountryCode } from "@/lib/location/ip-country.mjs";
 
 export const dynamic = "force-dynamic";
 const COOKIE_NAME = "twimzi-discovery-location";
