@@ -10,6 +10,7 @@ type DiscoveryLocation = {
   city?: string;
   state?: string;
   country?: string;
+  countryCode?: string;
 };
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
@@ -18,7 +19,7 @@ function normalize(value: string | null | undefined) {
   return (value ?? "").trim().toLocaleLowerCase();
 }
 
-async function readDiscoveryLocation(): Promise<DiscoveryLocation | null> {
+export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | null> {
   const store = await cookies();
   const raw = store.get(LOCATION_COOKIE)?.value;
   if (!raw) return null;
@@ -46,7 +47,7 @@ async function readDiscoveryLocation(): Promise<DiscoveryLocation | null> {
 export async function getServerLocationPriority(
   supabase: SupabaseServerClient,
 ): Promise<Map<string, number>> {
-  const location = await readDiscoveryLocation();
+  const location = await getServerDiscoveryLocation();
   if (!location) return new Map();
 
   const priority = new Map<string, number>();
@@ -76,9 +77,9 @@ export async function getServerLocationPriority(
   }
 
   if (location.city || location.state) {
-    const { data, error } = await supabase.rpc("get_public_business_locations");
+    const { data, error } = await supabase.rpc("get_public_business_locations_v2");
     if (!error && Array.isArray(data)) {
-      const rows = data as Array<{ business_id: string; city: string | null; state: string | null }>;
+      const rows = data as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>;
       const city = normalize(location.city);
       const state = normalize(location.state);
       if (city) {
@@ -95,6 +96,7 @@ export async function getServerLocationPriority(
   }
 
   const country = normalize(location.country);
+  const countryCode = normalize(location.countryCode);
   if (country) {
     for (let offset = 0; offset < 1000; offset += 100) {
       const { data, error } = await supabase.rpc("get_public_businesses_with_location", {
