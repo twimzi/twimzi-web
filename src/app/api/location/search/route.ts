@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseCoordinatePair } from "@/lib/location/geocoding.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,8 @@ export async function GET(request: NextRequest) {
       const country = p.country?.trim() ?? "";
       const state = p.state?.trim() ?? "";
       const city = (p.city || p.district || p.county || (p.type === "city" ? p.name : "") || "").trim();
-      const countryCode = p.countrycode?.toUpperCase() ?? "";
+      const rawCountryCode = p.countrycode?.trim().toUpperCase() ?? "";
+      const countryCode = /^[A-Z]{2}$/.test(rawCountryCode) ? rawCountryCode : "";
       const level = p.type === "country" || (!city && !state && country) ? "country"
         : p.type === "state" || (!city && state) ? "state" : "city";
       const selectedCity = level === "city" ? city || p.name?.trim() || "" : "";
@@ -51,8 +53,7 @@ export async function GET(request: NextRequest) {
         : level === "state" ? [selectedState, country].filter(Boolean).join(", ")
         : [selectedCity, state, country].filter(Boolean).join(", ");
       const coordinates = feature.geometry?.coordinates;
-      const longitude = coordinates?.[0];
-      const latitude = coordinates?.[1];
+      const coordinatePair = parseCoordinatePair(coordinates?.[1], coordinates?.[0]);
       return [{
         id: [level, selectedCity, selectedState, country, countryCode].join("|").toLowerCase(),
         label,
@@ -61,7 +62,7 @@ export async function GET(request: NextRequest) {
         state: selectedState,
         country,
         countryCode,
-        ...(Number.isFinite(latitude) && Number.isFinite(longitude) ? { latitude, longitude } : {}),
+        ...(coordinatePair ? coordinatePair : {}),
       }];
     });
 
