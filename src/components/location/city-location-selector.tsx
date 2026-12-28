@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { LocateFixed, MapPin, Search, X } from "lucide-react";
 import { useTwimziLocation, type ManualBusinessLocation } from "@/components/location/location-provider";
 
@@ -12,7 +11,6 @@ type Suggestion = ManualBusinessLocation & {
 };
 
 export function CityLocationSelector() {
-  const router = useRouter();
   const { manualLocation, locationName, status, requestLocation, setManualLocation, clearLocation, setWorldwideLocation } = useTwimziLocation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
