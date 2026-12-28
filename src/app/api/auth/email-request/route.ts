@@ -104,10 +104,18 @@ export async function POST(request: NextRequest) {
   const rateLimiter = createClient(supabaseUrl, rateLimitApiKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
-  const { data: limitRows, error: limitError } = await rateLimiter.rpc(
-    "consume_auth_email_rate_limit",
-    { p_email_key: emailKey, p_ip_key: ipKey },
-  );
+  let limitRows: unknown = null;
+  let limitError: unknown = null;
+  try {
+    const result = await rateLimiter.rpc(
+      "consume_auth_email_rate_limit",
+      { p_email_key: emailKey, p_ip_key: ipKey },
+    );
+    limitRows = result.data;
+    limitError = result.error;
+  } catch {
+    return json({ error: "Email verification is temporarily unavailable. Please try again later." }, 503);
+  }
   const limit = Array.isArray(limitRows) ? limitRows[0] as {
     allowed?: boolean;
     retry_after_seconds?: number;
@@ -148,41 +156,45 @@ export async function POST(request: NextRequest) {
   });
 
   let authError: { status?: number; code?: string } | null = null;
-  if (purpose === "password_reset") {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: getAuthRedirect(request, "/update-password"),
-    });
-    authError = error;
-  } else if (purpose === "password_signup") {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password: body.password as string,
-      options: {
-        data: {
-          full_name: (body.fullName as string).trim(),
-          twimzi_terms_accepted: true,
-          twimzi_terms_accepted_at: new Date().toISOString(),
-        },
-        emailRedirectTo: getAuthRedirect(request, getSafeNextPath(body.nextPath)),
-      },
-    });
-    authError = error;
-  } else {
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: purpose === "signup",
-        ...(purpose === "signup" ? {
+  try {
+    if (purpose === "password_reset") {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: getAuthRedirect(request, "/update-password"),
+      });
+      authError = error;
+    } else if (purpose === "password_signup") {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password: body.password as string,
+        options: {
           data: {
+            full_name: (body.fullName as string).trim(),
             twimzi_terms_accepted: true,
-            twimzi_terms_version: body.termsVersion,
             twimzi_terms_accepted_at: new Date().toISOString(),
-            twimzi_privacy_policy_version: body.termsVersion,
           },
-        } : {}),
-      },
-    });
-    authError = error;
+          emailRedirectTo: getAuthRedirect(request, getSafeNextPath(body.nextPath)),
+        },
+      });
+      authError = error;
+    } else {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: purpose === "signup",
+          ...(purpose === "signup" ? {
+            data: {
+              twimzi_terms_accepted: true,
+              twimzi_terms_version: body.termsVersion,
+              twimzi_terms_accepted_at: new Date().toISOString(),
+              twimzi_privacy_policy_version: body.termsVersion,
+            },
+          } : {}),
+        },
+      });
+      authError = error;
+    }
+  } catch {
+    return json({ error: "We could not send the email right now. Please try again later." }, 502);
   }
 
   if (authError) {
