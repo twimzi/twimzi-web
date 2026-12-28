@@ -128,3 +128,29 @@ export function sortBusinessesByLocation<T extends { id: string }>(
     })
     .map(({ business }) => business);
 }
+
+/**
+ * Returns the business IDs allowed by the visitor's selected country.
+ * A missing country preference means global discovery; a failed location
+ * lookup fails closed so listings from another country are never leaked.
+ */
+export async function getServerAllowedBusinessIds(
+  supabase: SupabaseServerClient,
+): Promise<Set<string> | null> {
+  const location = await getServerDiscoveryLocation();
+  const countryCode = normalize(location?.countryCode);
+  const country = normalize(location?.country);
+  if (!countryCode && !country) return null;
+
+  const { data, error } = await supabase.rpc("get_public_business_locations_v2");
+  if (error || !Array.isArray(data)) return new Set();
+
+  return new Set(
+    (data as PublicLocation[])
+      .filter((row) => countryCode
+        ? normalize(row.country_code) === countryCode
+        : normalize(row.country) === country)
+      .map((row) => row.business_id)
+      .filter(Boolean),
+  );
+}
