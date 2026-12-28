@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveIpDiscoveryLocation, matchesDiscoveryCountry } from "./ip-country.mjs";
+import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl } from "./ip-country.mjs";
 
 test("detects UK country and approximate city from Cloudflare edge headers", () => {
   const headers = new Headers({ "cf-ipcountry": "GB", "cf-ray": "abc-LHR", "cf-ipcity": "London", "cf-region": "England" });
@@ -42,4 +42,9 @@ test("country matching isolates India, United Kingdom and Bangladesh listings", 
 test("country-name fallback is used only when a listing has no country code", () => {
   assert.equal(matchesDiscoveryCountry({ country: "India", country_code: null }, { countryCode: "IN", country: "India" }), true);
   assert.equal(matchesDiscoveryCountry({ country: "United Kingdom", country_code: "GB" }, { countryCode: "IN", country: "India" }), false);
+});
+
+test("location changes reset pagination but preserve search and filters", () => {
+  assert.equal(getFirstPageDiscoveryUrl("https://www.twimzi.com/businesses?q=plumber&city=Leeds&page=6#results"), "/businesses?q=plumber&city=Leeds#results");
+  assert.equal(getFirstPageDiscoveryUrl("https://www.twimzi.com/explore?page=2"), "/explore");
 });
