@@ -37,6 +37,8 @@ function getAuthRedirect(request: NextRequest, nextPath: string): string {
   const hostname = request.nextUrl.hostname.toLowerCase();
   const origin = hostname === "localhost" || hostname === "127.0.0.1"
     ? request.nextUrl.origin
+    : hostname === "0.0.0.0"
+      ? `http://localhost:${request.nextUrl.port || "3000"}`
     : "https://www.twimzi.com";
   const redirect = new URL("/auth/callback", origin);
   redirect.searchParams.set("next", nextPath);
