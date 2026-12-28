@@ -1,0 +1,39 @@
+const COUNTRY_NAMES = {
+  GB: "United Kingdom", IN: "India", BD: "Bangladesh", US: "United States",
+  CA: "Canada", AU: "Australia", NZ: "New Zealand", AE: "United Arab Emirates",
+  SG: "Singapore", PK: "Pakistan", NP: "Nepal", LK: "Sri Lanka",
+};
+
+function clean(value, max = 100) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+/**
+ * Read only platform geo headers that are normally overwritten by the edge.
+ * Cloudflare headers are accepted only alongside CF-Ray; Vercel headers are
+ * platform-prefixed. Never infer location from a user-agent or raw IP here.
+ */
+export function resolveIpDiscoveryLocation(headers) {
+  const cfCountry = clean(headers.get("cf-ipcountry"), 2).toUpperCase();
+  const isCloudflare = Boolean(cfCountry && headers.get("cf-ray"));
+  const vercelCountry = clean(headers.get("x-vercel-ip-country"), 2).toUpperCase();
+  const countryCode = isCloudflare ? cfCountry : vercelCountry;
+  if (!/^[A-Z]{2}$/.test(countryCode) || countryCode === "XX" || countryCode === "T1") {
+    return null;
+  }
+
+  const city = isCloudflare
+    ? clean(headers.get("cf-ipcity"))
+    : clean(headers.get("x-vercel-ip-city"));
+  const state = isCloudflare
+    ? clean(headers.get("cf-region"))
+    : clean(headers.get("x-vercel-ip-country-region"));
+  return {
+    countryCode,
+    country: COUNTRY_NAMES[countryCode] ?? "",
+    ...(city ? { city } : {}),
+    ...(state ? { state } : {}),
+    source: "ip",
+    approximate: true,
+  };
+}
