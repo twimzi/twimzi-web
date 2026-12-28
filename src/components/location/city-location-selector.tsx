@@ -20,7 +20,7 @@ export function CityLocationSelector() {
   const [selected, setSelected] = useState<Suggestion | null>(null);
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
-  const [ipCountryName, setIpCountryName] = useState<string | null>(null);
+  const [ipCountryName, setIpCountryName] = useState<string | null>("Detecting location…");
 
   useEffect(() => {
     if (!open || query.trim().length < 2) return;
@@ -53,7 +53,7 @@ export function CityLocationSelector() {
       .then((payload: { mode?: string; location?: { country?: string; countryCode?: string } | null } | null) => {
         if (active) setIpCountryName(payload?.location?.country || payload?.location?.countryCode || (payload?.mode === "worldwide" ? "Worldwide" : null));
       })
-      .catch(() => { if (active) setIpCountryName(null); });
+      .catch(() => { if (active) setIpCountryName("Worldwide"); });
     return () => { active = false; };
   }, []);
 
@@ -61,7 +61,7 @@ export function CityLocationSelector() {
     if (manualLocation?.displayName) return manualLocation.displayName;
     if (manualLocation) return [manualLocation.city, manualLocation.state, manualLocation.country].filter(Boolean).join(", ");
     if (status === "granted") return locationName ?? "Current GPS location";
-    return ipCountryName ?? "Your country";
+    return ipCountryName ?? "Worldwide";
   }, [manualLocation, locationName, status, ipCountryName]);
 
   const returnToCountryDefault = async () => {
