@@ -20,6 +20,13 @@ function coordinateFallback(latitude: number, longitude: number): ReverseGeocode
     return result("Ludhiana", "Punjab", "India", "IN");
   }
 
+  if (latitude >= 23.65 && latitude <= 23.96 && longitude >= 90.25 && longitude <= 90.55) {
+    return result("Dhaka", "Dhaka Division", "Bangladesh", "BD");
+  }
+  if (latitude >= 20.5 && latitude <= 26.7 && longitude >= 88.0 && longitude <= 92.7) {
+    return result("", "Dhaka Division", "Bangladesh", "BD");
+  }
+
   // Country-level fallback ensures valid Indian GPS coordinates never become
   // an unscoped discovery request when external reverse-geocoders are down.
   if (latitude >= 6.5 && latitude <= 35.7 && longitude >= 68.0 && longitude <= 97.5) {
@@ -30,13 +37,6 @@ function coordinateFallback(latitude: number, longitude: number): ReverseGeocode
       latitude >= 30.2 && latitude <= 33.3 && longitude >= 75.5 && longitude <= 79.0 ? "Himachal Pradesh" :
       "";
     return result("", state, "India", "IN");
-  }
-
-  if (latitude >= 23.65 && latitude <= 23.96 && longitude >= 90.25 && longitude <= 90.55) {
-    return result("Dhaka", "Dhaka Division", "Bangladesh", "BD");
-  }
-  if (latitude >= 20.5 && latitude <= 26.7 && longitude >= 88.0 && longitude <= 92.7) {
-    return result("", "Dhaka Division", "Bangladesh", "BD");
   }
 
   return null;
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
     bigDataUrl.searchParams.set("localityLanguage", "en");
     const bigData = await fetchJson(bigDataUrl, "Twimzi-Discovery/1.0");
     if (bigData) {
-      const city = String(bigData.city || bigData.locality || bigData.localityInfo && "").trim();
+      const city = String(bigData.city || bigData.locality || "").trim();
       const state = String(bigData.principalSubdivision || "").trim();
       const country = String(bigData.countryName || "").trim();
       const countryCode = String(bigData.countryCode || "").trim().toUpperCase();
