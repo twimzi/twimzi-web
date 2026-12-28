@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.117.1";
-import { buildPhotonQuery, parsePhotonCandidate, type BranchGeocodeAddress } from "./geocode-utils.ts";
+import { buildPhotonQuery, matchesBranchPlace, parsePhotonCandidate, type BranchGeocodeAddress } from "./geocode-utils.ts";
 
 type QueueJob = { queue_id: string; branch_id: string; attempts: number };
 type Branch = BranchGeocodeAddress & {
@@ -53,7 +53,7 @@ async function geocode(branch: Branch) {
   const features = Array.isArray(payload.features) ? payload.features : [];
   for (const feature of features) {
     const candidate = parsePhotonCandidate(feature, branch);
-    if (candidate) return candidate;
+    if (candidate && matchesBranchPlace(candidate, branch)) return candidate;
   }
   throw new Error("No geocoding result matched the branch country. Coordinates were not changed.");
 }
