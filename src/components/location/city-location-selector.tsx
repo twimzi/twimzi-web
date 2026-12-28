@@ -67,7 +67,7 @@ export function CityLocationSelector() {
   const returnToCountryDefault = async () => {
     setApplying(true);
     try {
-      await clearLocation();
+      if (!(await clearLocation())) throw new Error("The saved location could not be cleared.");
       const response = await fetch("/api/location/status", { cache: "no-store" });
       if (response.ok) {
         const payload = await response.json() as { mode?: string; location?: { country?: string; countryCode?: string } | null };
