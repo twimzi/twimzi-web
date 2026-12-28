@@ -12,6 +12,7 @@ import {
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
+import { getServerAllowedBusinessIds } from "@/lib/location/server-ranking";
 
 export const metadata: Metadata = {
   title: "Business Offers, Deals & Promotions | Twimzi",
@@ -346,28 +347,59 @@ export default async function OffersPage({
    * get_active_offers() requires a specific business_id, so it is
    * intentionally not used for global offer discovery.
    */
-  const [
-    { data: offersData, error: offersError },
-    { data: businessesData, error: businessesError },
-  ] = await Promise.all([
-    supabase
-      .from("offers")
-      .select("id,business_id,title,slug,short_description,description,coupon_code,offer_type,discount_type,discount_value,minimum_order_amount,maximum_discount_amount,redemption_limit,redemption_count,per_user_limit,start_at,end_at,visibility,status,priority,is_featured,terms_conditions,created_at,is_active,deleted_at")
-      .eq("is_active", true)
-      .eq("status", "active")
-      .is("deleted_at", null)
-      .order("is_featured", { ascending: false })
-      .order("priority", { ascending: false })
-      .order("start_at", { ascending: false }),
-
-    supabase.rpc("get_public_businesses", {
-      p_search: null,
-      p_limit: 100,
-      p_offset: 0,
-    }),
+  const [allowedBusinessIds, offerResult, businessResult] = await Promise.all([
+    getServerAllowedBusinessIds(supabase),
+    (async () => {
+      const rows: Record<string, unknown>[] = [];
+      let firstError: typeof import("@supabase/supabase-js").PostgrestError | null = null;
+      for (let offset = 0; ; offset += 100) {
+        const { data, error } = await supabase
+          .from("offers")
+          .select("id,business_id,title,slug,short_description,description,coupon_code,offer_type,discount_type,discount_value,minimum_order_amount,maximum_discount_amount,redemption_limit,redemption_count,per_user_limit,start_at,end_at,visibility,status,priority,is_featured,terms_conditions,created_at,is_active,deleted_at")
+          .eq("is_active", true)
+          .eq("status", "active")
+          .is("deleted_at", null)
+          .order("is_featured", { ascending: false })
+          .order("priority", { ascending: false })
+          .order("start_at", { ascending: false })
+          .range(offset, offset + 99);
+        if (error) {
+          firstError = error;
+          break;
+        }
+        if (!Array.isArray(data)) break;
+        rows.push(...(data as Record<string, unknown>[]));
+        if (data.length < 100) break;
+      }
+      return { rows, error: firstError };
+    })(),
+    (async () => {
+      const rows: Business[] = [];
+      let firstError: typeof import("@supabase/supabase-js").PostgrestError | null = null;
+      for (let offset = 0; ; offset += 100) {
+        const { data, error } = await supabase.rpc("get_public_businesses", {
+          p_search: null,
+          p_limit: 100,
+          p_offset: offset,
+        });
+        if (error) {
+          firstError = error;
+          break;
+        }
+        if (!Array.isArray(data)) break;
+        rows.push(...(data as Business[]));
+        if (data.length < 100) break;
+      }
+      return { rows, error: firstError };
+    })(),
   ]);
 
-  const rawOffers = (offersData ?? []) as Record<string, unknown>[];
+  const offersError = offerResult.error;
+  const businessesError = businessResult.error;
+  const offersBusinessIds = allowedBusinessIds;
+  const rawOffers = offersBusinessIds
+    ? offerResult.rows.filter((offer) => offersBusinessIds.has(String(offer.business_id ?? "")))
+    : offerResult.rows;
 
   let offers = rawOffers
     .map(normalizeOffer)
@@ -407,7 +439,7 @@ export default async function OffersPage({
     );
   });
 
-  const businesses = (businessesData ?? []) as Business[];
+  const businesses = businessResult.rows;
 
   const businessesById = new Map(
     businesses.map((business) => [business.id, business]),
