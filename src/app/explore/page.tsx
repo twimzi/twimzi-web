@@ -27,15 +27,15 @@ import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesB
 
 export const metadata: Metadata = {
   title: "Explore Local Businesses, Products & Services | Twimzi",
-  description: "Find local businesses, manufacturers, traders, products and services across India. Explore business categories and discover providers on Twimzi.",
+  description: "Find local businesses, manufacturers, traders, products and services worldwide. Explore business categories and discover providers on Twimzi.",
   alternates: { canonical: "/explore" },
   openGraph: {
     type: "website",
     url: "/explore",
-    title: "Explore Businesses Across India | Twimzi",
-    description: "Find local businesses, manufacturers, traders, products and services across India. Explore business categories and discover providers on Twimzi.",
+    title: "Explore Businesses Worldwide | Twimzi",
+    description: "Find local businesses, manufacturers, traders, products and services worldwide. Explore business categories and discover providers on Twimzi.",
   },
-  twitter: { card: "summary_large_image", title: "Explore Local Businesses, Products & Services | Twimzi", description: "Find local businesses, manufacturers, traders, products and services across India. Explore business categories and discover providers on Twimzi." },
+  twitter: { card: "summary_large_image", title: "Explore Local Businesses, Products & Services | Twimzi", description: "Find local businesses, manufacturers, traders, products and services worldwide. Explore business categories and discover providers on Twimzi." },
 };
 
 type SearchParams = {
