@@ -101,7 +101,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<LocationStatus>("loading");
   const [error, setError] = useState<string | null>(null);
 
-  const loadNearbyBusinessOrder = useCallback(async (coordinates: Pick<UserLocation, "latitude" | "longitude"> & Partial<Pick<UserLocation, "city" | "state" | "country" | "countryCode">>) => {
+  const loadNearbyBusinessOrder = useCallback(async (coordinates: Partial<Pick<UserLocation, "latitude" | "longitude" | "city" | "state" | "country" | "countryCode">>) => {
     const hasCountry = Boolean(coordinates.countryCode?.trim() || coordinates.country?.trim());
     if (!hasCountry) {
       setNearbyBusinessOrder({});
