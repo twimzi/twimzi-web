@@ -435,6 +435,7 @@ export default async function BusinessesPage({
     : (businessesResult.data ?? []) as Business[];
   const locationByBusinessId = new Map<string, { city: string | null; state: string | null; country: string | null }>();
   for (const item of publicLocations) {
+    if (allowedBusinessIds && !allowedBusinessIds.has(item.business_id)) continue;
     if (!locationByBusinessId.has(item.business_id)) locationByBusinessId.set(item.business_id, item);
   }
   const businessesWithLocation = countryFiltered.map((business) => {
