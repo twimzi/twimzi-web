@@ -1,8 +1,7 @@
-import { createHmac } from "node:crypto";
-import { isIP } from "node:net";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { createRateLimitHash, getTrustedClientIp, normalizeEmailAddress } from "@/lib/auth/email-rate-limit.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,27 +24,6 @@ function json(body: unknown, status = 200, extraHeaders: Record<string, string> 
   });
 }
 
-function getTrustedClientIp(request: NextRequest): string | null {
-  let candidate: string | null = null;
-
-  if (process.env.VERCEL === "1") {
-    candidate = request.headers.get("x-real-ip");
-  } else if (process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true") {
-    candidate = request.headers.get("cf-connecting-ip");
-  } else if (process.env.TWIMZI_TRUST_HOSTING_X_FORWARDED_FOR === "true") {
-    candidate = request.headers.get("x-real-ip") ??
-      request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ??
-      null;
-  }
-
-  const normalized = candidate?.trim() ?? "";
-  return normalized && isIP(normalized) ? normalized : null;
-}
-
-function hmacKey(secret: string, scope: "email" | "ip", value: string): string {
-  return createHmac("sha256", secret).update(`${scope}:${value}`).digest("hex");
-}
-
 function getRecoveryRedirect(request: NextRequest): string {
   const hostname = request.nextUrl.hostname.toLowerCase();
   const origin = hostname === "localhost" || hostname === "127.0.0.1"
@@ -62,7 +40,7 @@ export async function POST(request: NextRequest) {
     return json({ error: "Invalid request." }, 400);
   }
 
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const email = normalizeEmailAddress(body.email);
   const purpose = body.purpose;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return json({ error: "Enter a valid email address." }, 400);
@@ -83,9 +61,13 @@ export async function POST(request: NextRequest) {
     return json({ error: "Email verification is temporarily unavailable. Please try again later." }, 503);
   }
 
-  const clientIp = getTrustedClientIp(request);
-  const emailKey = hmacKey(hmacSecret, "email", email);
-  const ipKey = clientIp ? hmacKey(hmacSecret, "ip", clientIp) : null;
+  const clientIp = getTrustedClientIp(request.headers, {
+    vercel: process.env.VERCEL === "1",
+    cloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
+    hosting: process.env.TWIMZI_TRUST_HOSTING_X_FORWARDED_FOR === "true",
+  });
+  const emailKey = createRateLimitHash(hmacSecret, "email", email);
+  const ipKey = clientIp ? createRateLimitHash(hmacSecret, "ip", clientIp) : null;
 
   const rateLimiter = createClient(supabaseUrl, rateLimitApiKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
