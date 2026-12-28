@@ -37,3 +37,12 @@ export function resolveIpDiscoveryLocation(headers) {
     approximate: true,
   };
 }
+
+export function matchesDiscoveryCountry(row, location) {
+  const code = clean(location?.countryCode).toUpperCase();
+  const country = clean(location?.country).toLocaleLowerCase();
+  const rowCode = clean(row?.country_code).toUpperCase();
+  const rowCountry = clean(row?.country).toLocaleLowerCase();
+  if (code) return rowCode === code || (!rowCode && Boolean(country) && rowCountry === country);
+  return Boolean(country) && rowCountry === country;
+}
