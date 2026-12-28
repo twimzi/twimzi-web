@@ -91,7 +91,7 @@ export default async function HtmlSitemapPage() {
     .filter((entry) => {
       const path = new URL(entry.url).pathname;
       // Do not expose routes explicitly excluded from crawling or authentication.
-      return path !== "/add-business" && !/^\/(login|admin|dashboard)(\/|$)/.test(path);
+      return !/^\/(login|admin|super-admin|dashboard|messages|auth|api)(\/|$)/.test(path);
     })
     .map((entry) => ({
       label:

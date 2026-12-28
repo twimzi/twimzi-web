@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -40,11 +41,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: canonical,
       type: "article",
       siteName: siteConfig.name,
+      images: getSocialImageMetadata(),
     },
     twitter: {
       card: "summary_large_image",
       title: capability.seoTitle,
       description: capability.metaDescription,
+      images: [getSocialImageUrl()],
     },
   };
 }

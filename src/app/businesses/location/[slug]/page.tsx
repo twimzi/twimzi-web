@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -118,8 +119,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: title.length <= 60 ? title : `${title.slice(0, 59).trimEnd()}…`,
     description,
     alternates: { canonical },
-    openGraph: { title, description, url: canonical, type: "website" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { title, description, url: canonical, type: "website", images: getSocialImageMetadata() },
+    twitter: { card: "summary_large_image", title, description, images: [getSocialImageUrl()] },
   };
 }
 

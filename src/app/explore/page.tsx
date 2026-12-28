@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import {
   BriefcaseBusiness,
@@ -34,8 +35,9 @@ export const metadata: Metadata = {
     url: "/explore",
     title: "Explore Businesses Worldwide | Twimzi",
     description: "Find local businesses, manufacturers, traders, products and services worldwide. Explore business categories and discover providers on Twimzi.",
+    images: getSocialImageMetadata(),
   },
-  twitter: { card: "summary_large_image", title: "Explore Local Businesses, Products & Services | Twimzi", description: "Find local businesses, manufacturers, traders, products and services worldwide. Explore business categories and discover providers on Twimzi." },
+  twitter: { card: "summary_large_image", title: "Explore Local Businesses, Products & Services | Twimzi", description: "Find local businesses, manufacturers, traders, products and services worldwide. Explore business categories and discover providers on Twimzi.", images: [getSocialImageUrl()] },
 };
 
 type SearchParams = {

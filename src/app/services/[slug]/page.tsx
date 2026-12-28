@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Check, Clock3, Store, Wrench } from "lucide-react";
@@ -136,13 +137,13 @@ export async function generateMetadata({
       description,
       type: "website",
       url: canonicalUrl,
-      images: [{ url: service.thumbnail_url || "/twimzi-logo.png", alt: `${name} on Twimzi` }],
+      images: getSocialImageMetadata(service.thumbnail_url, `${name} on Twimzi`),
     },
     twitter: {
       card: "summary_large_image",
       title: fitSeoTitle(`${name} | Twimzi`),
       description,
-      images: [service.thumbnail_url || "/twimzi-logo.png"],
+      images: [getSocialImageUrl(service.thumbnail_url)],
     },
   };
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { StructuredData } from "@/components/seo/structured-data";
@@ -33,13 +34,13 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title,
     description,
-    images: [{ url: "/twimzi-logo.png", width: 1200, height: 630, alt: "Twimzi भारत बिज़नेस डायरेक्टरी" }],
+    images: getSocialImageMetadata(undefined, "Twimzi भारत बिज़नेस डायरेक्टरी"),
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/twimzi-logo.png"],
+    images: [getSocialImageUrl()],
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
 };

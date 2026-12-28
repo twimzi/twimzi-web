@@ -1,6 +1,7 @@
 
 import Image from "next/image";
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -50,11 +51,13 @@ export async function generateMetadata({
       url: canonical,
       title: "Global Business Directory | Twimzi",
       description,
+      images: getSocialImageMetadata(),
     },
     twitter: {
       card: "summary_large_image",
       title: "Global Business Directory: Find Local Businesses | Twimzi",
       description,
+      images: [getSocialImageUrl()],
     },
   };
 }

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -600,7 +601,7 @@ export async function generateMetadata({
   const media = await getBusinessMedia(business.id);
   const coverImage = getStoragePublicUrl(media?.cover_bucket_name ?? null, media?.cover_object_path ?? null, media?.cover_is_public ?? null);
   const logoImage = getStoragePublicUrl(media?.logo_bucket_name ?? null, media?.logo_object_path ?? null, media?.logo_is_public ?? null);
-  const socialImage = coverImage || logoImage || "/twimzi-logo.png";
+  const socialImage = getSocialImageUrl(coverImage || logoImage);
 
   return {
     title: pageTitle,
@@ -613,7 +614,7 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website",
-      images: [{ url: socialImage, alt: `${business.business_name} business profile` }],
+      images: getSocialImageMetadata(socialImage, `${business.business_name} business profile`),
     },
     twitter: { card: "summary_large_image", title: pageTitle, description, images: [socialImage] },
   };
