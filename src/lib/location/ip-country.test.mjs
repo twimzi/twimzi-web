@@ -10,9 +10,9 @@ test("detects UK country and approximate city from trusted Cloudflare edge heade
 });
 
 test("detects India, UK and Bangladesh from Vercel country headers", () => {
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "IN" })).countryCode, "IN");
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "BD" })).countryCode, "BD");
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "GB" })).country, "United Kingdom");
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "IN" }), { trustVercel: true }).countryCode, "IN");
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "BD" }), { trustVercel: true }).countryCode, "BD");
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "GB" }), { trustVercel: true }).country, "United Kingdom");
 });
 
 test("rejects Cloudflare geo headers unless the deployment explicitly trusts its proxy", () => {
@@ -22,8 +22,8 @@ test("rejects Cloudflare geo headers unless the deployment explicitly trusts its
 });
 
 test("rejects unknown and Tor country codes", () => {
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "XX" })), null);
-  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "T1" })), null);
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "XX" }), { trustVercel: true }), null);
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "T1" }), { trustVercel: true }), null);
 });
 
 test("does not use arbitrary forwarded country headers", () => {
@@ -62,4 +62,8 @@ test("distance ranking uses universal distance bands without regional adjacency 
   assert.equal(getDiscoveryDistanceTier(150_000, "Punjab", "Punjab"), 7);
   assert.equal(getDiscoveryDistanceTier(150_000, "Haryana", "Punjab"), 8);
   assert.equal(getDiscoveryDistanceTier(300_000, "Haryana", "Punjab"), 9);
+});
+
+test("does not trust Vercel geo headers when running outside Vercel", () => {
+  assert.equal(resolveIpDiscoveryLocation(new Headers({ "x-vercel-ip-country": "GB" })), null);
 });
