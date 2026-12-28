@@ -11,7 +11,7 @@ type Suggestion = ManualBusinessLocation & {
 };
 
 export function CityLocationSelector() {
-  const { manualLocation, locationName, status, requestLocation, setManualLocation } = useTwimziLocation();
+  const { manualLocation, locationName, status, requestLocation, setManualLocation, clearLocation } = useTwimziLocation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -101,6 +101,9 @@ export function CityLocationSelector() {
             <button type="button" onClick={() => { setQuery(""); setSelected(null); void requestLocation(); setOpen(false); }} className="h-10 rounded-xl border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">Use GPS</button>
           </div>
           <p className="mt-3 text-[11px] leading-4 text-[var(--color-text-muted)]">Your choice is saved for this browser session. You can change it anytime.</p>
+          {manualLocation || status === "granted" ? (
+            <button type="button" onClick={() => { void clearLocation(); setOpen(false); }} className="mt-2 text-xs font-semibold text-[var(--color-text-secondary)] underline underline-offset-2 hover:text-[var(--color-primary)]">Clear location and return to default discovery</button>
+          ) : null}
         </div>
       ) : null}
     </div>
