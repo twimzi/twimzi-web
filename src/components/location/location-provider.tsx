@@ -167,37 +167,42 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       if (distance <= 25_000) return 3;
       if (distance <= 50_000) return 4;
       if (distance <= 100_000) return 5;
-      if (visitorState && normalize(branchState) === visitorState) return 6;
-      return distance <= 250_000 ? 7 : 8;
+      if (visitorState && normalize(branchState) === visitorState) return 7;
+      return distance <= 250_000 ? 8 : 9;
     };
-    const order: Record<string, number> = {};
-    const distances: Record<string, number> = {};
-    const add = (id: string, distance?: number) => {
-      if (!id || order[id] !== undefined) return;
-      order[id] = Object.keys(order).length;
-      if (distance !== undefined) distances[id] = distance;
-    };
-
-    [...closest.entries()]
-      .map(([id, item]) => ({ id, ...item, tier: tierForDistance(item.distance, item.state) }))
-      .sort((a, b) => a.tier - b.tier || a.distance - b.distance || a.id.localeCompare(b.id))
-      .forEach((item) => add(item.id, item.distance));
-
     const city = normalize(coordinates.city);
+    const candidates: Array<{ id: string; tier: number; distance: number | null }> = [
+      ...[...closest.entries()].map(([id, item]) => ({
+        id,
+        tier: tierForDistance(item.distance, item.state),
+        distance: item.distance,
+      })),
+    ];
     const fallbackTiers = new Map<string, number>();
     for (const row of countryRows) {
       if (!row.business_id || closest.has(row.business_id)) continue;
       const tier = city && normalize(row.city) === city && (!visitorState || normalize(row.state) === visitorState)
-        ? 9
+        ? 6
         : visitorState && normalize(row.state) === visitorState
-          ? 10
-          : 11;
+          ? 7
+          : 10;
       const current = fallbackTiers.get(row.business_id);
       if (current === undefined || tier < current) fallbackTiers.set(row.business_id, tier);
     }
-    [...fallbackTiers.entries()]
-      .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))
-      .forEach(([id]) => add(id));
+    for (const [id, tier] of fallbackTiers) candidates.push({ id, tier, distance: null });
+    candidates.sort((a, b) =>
+      a.tier - b.tier ||
+      (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY) ||
+      a.id.localeCompare(b.id),
+    );
+
+    const order: Record<string, number> = {};
+    const distances: Record<string, number> = {};
+    for (const item of candidates) {
+      if (order[item.id] !== undefined) continue;
+      order[item.id] = Object.keys(order).length;
+      if (item.distance !== null) distances[item.id] = item.distance;
+    }
 
     setNearbyBusinessOrder(order);
     setNearbyBusinessDistance(distances);
