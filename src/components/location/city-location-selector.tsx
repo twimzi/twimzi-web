@@ -48,7 +48,7 @@ export function CityLocationSelector() {
   const activeLabel = useMemo(() => {
     if (manualLocation?.displayName) return manualLocation.displayName;
     if (manualLocation) return [manualLocation.city, manualLocation.state, manualLocation.country].filter(Boolean).join(", ");
-    return status === "granted" ? (locationName ?? "Current GPS location") : "Choose location";
+    return status === "granted" ? (locationName ?? "Current GPS location") : "Your country";
   }, [manualLocation, locationName, status]);
 
   const applyWorldwide = async () => {
