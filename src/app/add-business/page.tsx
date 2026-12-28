@@ -1426,7 +1426,8 @@ export default function AddBusiness() {
                     onStateChange={(value) => { setState(value); setLocationAdmin1Id(null); setLocationCityGeonameId(null); }}
                     onCountryChange={(value) => { setCountry(value); setPostalCode(""); }}
                     onCountryCodeChange={setLocationCountryCode}
-                    onCitySelect={(value) => { setLocationCityGeonameId(value?.geonameId ?? null); setLocationAdmin1Id(value?.admin1Id ?? null); }}
+                    onCitySelect={(value) => { setLocationCityGeonameId(value?.geonameId ?? null); if (value?.admin1Id) setLocationAdmin1Id(value.admin1Id); }}
+                    onAdmin1Select={setLocationAdmin1Id}
                   />
 
                   <div>
