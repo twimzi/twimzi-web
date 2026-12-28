@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
+import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 type Business = {
   id: string;
@@ -56,7 +57,12 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
     if (batch.length < pageSize) break;
     offset += pageSize;
   }
-  const businesses = all.filter((business) => categorySlug(business.business_type || "") === categorySlug(category));
+  const allowedIds = await getServerAllowedBusinessIds(supabase);
+  const priority = await getServerLocationPriority(supabase);
+  const businesses = sortBusinessesByLocation(
+    all.filter((business) => categorySlug(business.business_type || "") === categorySlug(category) && (!allowedIds || allowedIds.has(business.id))),
+    priority,
+  );
   const matchedCity = businesses.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.city
     || all.find((business) => slugPart(business.city || "") === slugPart(citySlug))?.city
     || titleCase(citySlug);
