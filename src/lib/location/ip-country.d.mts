@@ -14,4 +14,5 @@ export function getDiscoveryDistanceTier(distanceMeters: number, branchState?: s
 
 export function getDiscoveryLocalityTier(businessCity?: string | null, businessState?: string | null, visitorCity?: string | null, visitorState?: string | null): number;
 export function compareDiscoveryCandidates(a: { id: string; tier: number; distance: number | null }, b: { id: string; tier: number; distance: number | null }): number;
-\nexport function isValidDiscoveryCountryCode(value: string | null | undefined): boolean;\n
+
+export function isValidDiscoveryCountryCode(value: string | null | undefined): boolean;
