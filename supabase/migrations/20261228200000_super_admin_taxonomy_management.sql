@@ -143,6 +143,32 @@ BEGIN
   v_slug := nullif(lower(regexp_replace(coalesce(nullif(btrim(p_slug),''),p_name), '[^a-zA-Z0-9]+', '-', 'g')),'');
   v_slug := trim(both '-' from v_slug);
 
+  IF p_parent_id IS NOT NULL AND p_type='product' THEN
+    IF p_parent_id=p_id OR NOT EXISTS (
+      SELECT 1 FROM public.product_categories pc WHERE pc.id=p_parent_id
+        AND pc.deleted_at IS NULL AND pc.is_active
+    ) THEN RAISE EXCEPTION 'Choose an active product parent category'; END IF;
+    IF p_id IS NOT NULL AND EXISTS (
+      WITH RECURSIVE descendants(id) AS (
+        SELECT pc.id FROM public.product_categories pc WHERE pc.parent_category_id=p_id AND pc.deleted_at IS NULL
+        UNION ALL
+        SELECT child.id FROM public.product_categories child JOIN descendants d ON child.parent_category_id=d.id WHERE child.deleted_at IS NULL
+      ) SELECT 1 FROM descendants WHERE id=p_parent_id
+    ) THEN RAISE EXCEPTION 'A category cannot be moved below its own descendant'; END IF;
+  ELSIF p_parent_id IS NOT NULL AND p_type IN ('business','service','offer') THEN
+    IF p_parent_id=p_id OR NOT EXISTS (
+      SELECT 1 FROM public.categories c WHERE c.id=p_parent_id
+        AND c.category_type=p_type AND c.deleted_at IS NULL AND c.is_active
+    ) THEN RAISE EXCEPTION 'Choose an active parent in the same category type'; END IF;
+    IF p_id IS NOT NULL AND EXISTS (
+      WITH RECURSIVE descendants(id) AS (
+        SELECT c.id FROM public.categories c WHERE c.parent_id=p_id AND c.category_type=p_type AND c.deleted_at IS NULL
+        UNION ALL
+        SELECT child.id FROM public.categories child JOIN descendants d ON child.parent_id=d.id WHERE child.category_type=p_type AND child.deleted_at IS NULL
+      ) SELECT 1 FROM descendants WHERE id=p_parent_id
+    ) THEN RAISE EXCEPTION 'A category cannot be moved below its own descendant'; END IF;
+  END IF;
+
   IF p_type='business_type' THEN
     IF nullif(btrim(p_code),'') IS NULL THEN RAISE EXCEPTION 'Business type code is required'; END IF;
     IF p_id IS NULL THEN
@@ -217,7 +243,10 @@ BEGIN
       RAISE EXCEPTION 'Move or delete child categories first';
     END IF;
     IF p_type='business' THEN
-      SELECT count(*) INTO v_usage FROM public.business_categories WHERE category_id=p_id AND deleted_at IS NULL;
+      SELECT
+        (SELECT count(*) FROM public.business_categories WHERE category_id=p_id AND deleted_at IS NULL)
+        + (SELECT count(*) FROM public.products WHERE category_id=p_id AND deleted_at IS NULL)
+      INTO v_usage;
     ELSIF p_type='service' THEN
       SELECT count(*) INTO v_usage FROM public.services WHERE category_id=p_id AND deleted_at IS NULL;
     ELSE
