@@ -60,8 +60,9 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
       const parsed = JSON.parse(raw) as DiscoveryLocation;
       if (parsed.worldwide === true) return null;
       const hasGps = validCoordinates(parsed);
-      const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
-      if (hasGps || hasPlace) return parsed;
+      const countryCode = isValidDiscoveryCountryCode(parsed.countryCode) ? parsed.countryCode?.trim().toUpperCase() : undefined;
+      const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || countryCode);
+      if (hasGps || hasPlace) return { ...parsed, countryCode };
       // Empty or stale preference cookies must not suppress IP-country discovery.
     } catch {
       // Ignore malformed cookies and resolve the visitor's IP country instead.
