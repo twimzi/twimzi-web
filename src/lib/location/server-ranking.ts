@@ -5,15 +5,6 @@ const LOCATION_COOKIE = "twimzi-discovery-location";
 const GPS_PAGE_SIZE = 100;
 const NEARBY_STATE_LIMIT_METERS = 250_000;
 
-// State-only listings have no coordinates to measure. Keep known adjacent
-// Indian states in the nearby-state band rather than dropping them after every
-// far-away city. Coordinate-backed branches still use exact distance bands.
-const NEARBY_STATES_BY_COUNTRY_AND_STATE: Record<string, Record<string, string[]>> = {
-  IN: {
-    punjab: ["haryana", "himachal pradesh", "rajasthan", "jammu and kashmir", "jammu & kashmir", "chandigarh"],
-  },
-};
-
 type DiscoveryLocation = {
   latitude?: number;
   longitude?: number;
@@ -21,6 +12,9 @@ type DiscoveryLocation = {
   state?: string;
   country?: string;
   countryCode?: string;
+  worldwide?: boolean;
+  source?: "ip" | "gps" | "manual";
+  approximate?: boolean;
 };
 
 type PublicLocation = {
@@ -55,14 +49,6 @@ function validCoordinates(location: DiscoveryLocation) {
     (location.longitude as number) <= 180;
 }
 
-function isNearbyState(location: DiscoveryLocation, branchState: string | null | undefined) {
-  const countryCode = normalize(location.countryCode).toUpperCase();
-  const visitorState = normalize(location.state);
-  const candidateState = normalize(branchState);
-  if (!countryCode || !visitorState || !candidateState || visitorState === candidateState) return false;
-  return (NEARBY_STATES_BY_COUNTRY_AND_STATE[countryCode]?.[visitorState] ?? []).includes(candidateState);
-}
-
 function matchesCountry(row: PublicLocation, location: DiscoveryLocation) {
   const code = normalize(location.countryCode);
   const country = normalize(location.country);
@@ -91,6 +77,7 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
 
   try {
     const parsed = JSON.parse(raw) as DiscoveryLocation;
+    if (parsed.worldwide === true) return null;
     const hasGps = validCoordinates(parsed);
     const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
     return hasGps || hasPlace ? parsed : {};
@@ -190,9 +177,7 @@ export async function getServerLocationPriority(
       ? 6
       : visitorState && normalize(row.state) === visitorState
         ? 7
-        : isNearbyState(location, row.state)
-          ? 8
-          : 10;
+        : 10;
     const current = fallbackRanks.get(row.business_id);
     if (current === undefined || tier < current) fallbackRanks.set(row.business_id, tier);
   }
