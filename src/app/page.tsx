@@ -15,7 +15,15 @@ const shareAlt = "Twimzi — Discover local. Grow worldwide. Businesses, product
 export const metadata: Metadata = {
   title: "Twimzi | Discover Local Businesses Worldwide",
   description: "Discover local businesses, explore nearby places, and connect with trusted services anywhere in the world.",
-  alternates: { canonical: "https://www.twimzi.com" },
+  alternates: {
+    canonical: "https://www.twimzi.com",
+    languages: {
+      en: "https://www.twimzi.com",
+      "hi-IN": "https://www.twimzi.com/hi",
+      "pa-IN": "https://www.twimzi.com/pa",
+      "x-default": "https://www.twimzi.com",
+    },
+  },
   openGraph: {
     type: "website",
     url: "https://www.twimzi.com",
