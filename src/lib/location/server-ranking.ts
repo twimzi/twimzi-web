@@ -62,9 +62,9 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
       const hasGps = validCoordinates(parsed);
       const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
       if (hasGps || hasPlace) return parsed;
-      // Ignore stale/empty preference cookies and recover the current IP country.
+      // Empty or stale preference cookies must not suppress IP-country discovery.
     } catch {
-      // Ignore malformed preference cookies and recover the current IP country.
+      // Ignore malformed cookies and resolve the visitor's IP country instead.
     }
   }
 
@@ -73,9 +73,5 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
     trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
     trustVercel: process.env.VERCEL === "1",
   }) ?? {};
-    } catch {
-      return {};
-    }
-  }
-
+}
 
