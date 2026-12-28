@@ -13,10 +13,25 @@ type DiscoveryLocation = {
   countryCode?: string;
 };
 
+type PublicLocation = {
+  business_id: string;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  country_code: string | null;
+};
+
 type SupabaseServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
 function normalize(value: string | null | undefined) {
   return (value ?? "").trim().toLocaleLowerCase();
+}
+
+function sameCountry(row: PublicLocation, location: DiscoveryLocation) {
+  const code = normalize(location.countryCode);
+  const country = normalize(location.country);
+  if (code) return normalize(row.country_code) === code;
+  return !country || normalize(row.country) === country;
 }
 
 export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | null> {
@@ -39,11 +54,7 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
   }
 }
 
-/**
- * Builds a stable, server-side priority map before result pagination:
- * nearby GPS branches, same city, then same state. Unmatched rows retain
- * their database relevance order.
- */
+/** Prioritizes nearby GPS branches, then matching city/state/country listings. */
 export async function getServerLocationPriority(
   supabase: SupabaseServerClient,
 ): Promise<Map<string, number>> {
@@ -55,9 +66,13 @@ export async function getServerLocationPriority(
     if (id && !priority.has(id)) priority.set(id, priority.size);
   };
 
+  const { data: locationData, error: locationError } = await supabase.rpc("get_public_business_locations_v2");
+  const locations = !locationError && Array.isArray(locationData) ? locationData as PublicLocation[] : [];
+  const countryLocations = locations.filter((row) => sameCountry(row, location));
+
   const hasGps = Number.isFinite(location.latitude) && Number.isFinite(location.longitude);
   if (hasGps) {
-    for (let offset = 0; offset < 1000; offset += 100) {
+    for (let offset = 0; ; offset += 100) {
       const { data, error } = await supabase.rpc("get_nearby_public_business_branches", {
         p_latitude: location.latitude,
         p_longitude: location.longitude,
@@ -66,52 +81,32 @@ export async function getServerLocationPriority(
         p_offset: offset,
       });
       if (error || !Array.isArray(data)) break;
-      const rows = data as Array<{ business_id: string; distance_meters: number }>;
+      const rows = data as Array<{ business_id: string; distance_meters: number; country?: string | null }>;
       for (const row of rows) {
-        if (Number.isFinite(row.distance_meters) && row.distance_meters <= LOCAL_RADIUS_METERS) {
-          add(row.business_id);
-        }
+        if (
+          Number.isFinite(row.distance_meters) &&
+          row.distance_meters <= LOCAL_RADIUS_METERS &&
+          (!location.country && !location.countryCode || normalize(row.country) === normalize(location.country))
+        ) add(row.business_id);
       }
       if (rows.length < 100) break;
     }
   }
 
-  if (location.city || location.state) {
-    const { data, error } = await supabase.rpc("get_public_business_locations_v2");
-    if (!error && Array.isArray(data)) {
-      const rows = data as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>;
-      const city = normalize(location.city);
-      const state = normalize(location.state);
-      if (city) {
-        for (const row of rows) {
-          if (normalize(row.city) === city && (!state || normalize(row.state) === state)) add(row.business_id);
-        }
-      }
-      if (state) {
-        for (const row of rows) {
-          if (normalize(row.state) === state) add(row.business_id);
-        }
-      }
+  const city = normalize(location.city);
+  const state = normalize(location.state);
+  if (city) {
+    for (const row of countryLocations) {
+      if (normalize(row.city) === city && (!state || normalize(row.state) === state)) add(row.business_id);
     }
   }
-
-  const country = normalize(location.country);
-  const countryCode = normalize(location.countryCode);
-  if (country || countryCode) {
-    for (let offset = 0; offset < 1000; offset += 100) {
-      const { data, error } = await supabase.rpc("get_public_businesses_with_location", {
-        p_search: null,
-        p_location: null,
-        p_limit: 100,
-        p_offset: offset,
-      });
-      if (error || !Array.isArray(data)) break;
-      const rows = data as Array<{ id: string; country?: string | null }>;
-      for (const row of rows) {
-        if ((countryCode && normalize(row.country) === country) || (!countryCode && normalize(row.country) === country)) add(row.id);
-      }
-      if (rows.length < 100) break;
+  if (state) {
+    for (const row of countryLocations) {
+      if (normalize(row.state) === state) add(row.business_id);
     }
+  }
+  if (location.country || location.countryCode) {
+    for (const row of countryLocations) add(row.business_id);
   }
 
   return priority;
