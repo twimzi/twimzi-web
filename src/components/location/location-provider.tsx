@@ -11,6 +11,7 @@ import {
 } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { getFirstPageDiscoveryUrl } from "@/lib/location/ip-country.mjs";
 
 export type UserLocation = {
   latitude: number;
@@ -50,9 +51,8 @@ const AUTO_REQUEST_DELAY_MS = 10_000;
 function refreshDiscoveryFromFirstPage(router: ReturnType<typeof useRouter>) {
   const url = new URL(window.location.href);
   const hadPage = url.searchParams.has("page");
-  url.searchParams.delete("page");
   if (hadPage) {
-    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
+    router.replace(getFirstPageDiscoveryUrl(window.location.href), { scroll: false });
   } else {
     router.refresh();
   }
