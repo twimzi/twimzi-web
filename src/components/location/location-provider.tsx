@@ -34,7 +34,7 @@ type LocationContextValue = {
   manualLocation: ManualBusinessLocation | null;
   locationName: string | null;
   setManualLocation: (value: ManualBusinessLocation) => Promise<void>;
-  clearLocation: () => Promise<void>;
+  clearLocation: () => Promise<boolean>;
   nearbyBusinessOrder: Record<string, number>;
   nearbyBusinessDistance: Record<string, number>;
   status: LocationStatus;
@@ -251,7 +251,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
   }, [loadNearbyBusinessOrder, router]);
 
-  const clearLocation = useCallback(async () => {
+  const clearLocation = useCallback(async (): Promise<boolean> => {
     try {
       const response = await fetch("/api/location/preference", { method: "DELETE" });
       if (!response.ok) throw new Error("Location preference could not be cleared.");
