@@ -232,7 +232,7 @@ AS $function$
     WHERE bb.business_id = b.id
       AND bb.is_active = true
       AND bb.deleted_at IS NULL
-    ORDER BY bb.is_head_office DESC, bb.created_at ASC
+    ORDER BY bb.is_head_office DESC, bb.created_at ASC, bb.id ASC
     LIMIT 1
   ) br ON true
   WHERE b.is_active = true
@@ -313,7 +313,7 @@ AS $function$
     WHERE bb.business_id = b.id
       AND bb.is_active = true
       AND bb.deleted_at IS NULL
-    ORDER BY bb.is_head_office DESC, bb.created_at ASC
+    ORDER BY bb.is_head_office DESC, bb.created_at ASC, bb.id ASC
     LIMIT 1
   ) br ON true
   WHERE b.is_active = true
