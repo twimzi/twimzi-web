@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseCoordinatePair } from "@/lib/location/geocoding.mjs";
+import { dedupeLocationSuggestions } from "@/lib/location/suggestions.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -66,9 +67,7 @@ export async function GET(request: NextRequest) {
       }];
     });
 
-    const unique = new Map<string, (typeof suggestions)[number]>();
-    for (const item of suggestions) if (!unique.has(item.id)) unique.set(item.id, item);
-    return NextResponse.json({ suggestions: [...unique.values()].slice(0, 12) });
+    return NextResponse.json({ suggestions: dedupeLocationSuggestions(suggestions).slice(0, 12) });
   } catch {
     return NextResponse.json({ suggestions: [] });
   }
