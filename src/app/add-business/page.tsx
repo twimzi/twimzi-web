@@ -1418,7 +1418,7 @@ export default function AddBusiness() {
                     </div>
                   </div>
 
-                  <div className="grid gap-5 sm:grid-col<GlobalLocationFields
+                  <GlobalLocationFields
                     city={city}
                     state={state}
                     country={country}
