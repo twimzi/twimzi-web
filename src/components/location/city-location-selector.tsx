@@ -20,6 +20,7 @@ export function CityLocationSelector() {
   const [selected, setSelected] = useState<Suggestion | null>(null);
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
+  const [ipCountryName, setIpCountryName] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || query.trim().length < 2) return;
@@ -45,23 +46,35 @@ export function CityLocationSelector() {
     };
   }, [open, query]);
 
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/location/status", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((payload: { location?: { country?: string; countryCode?: string } | null } | null) => {
+        if (active) setIpCountryName(payload?.location?.country || payload?.location?.countryCode || null);
+      })
+      .catch(() => { if (active) setIpCountryName(null); });
+    return () => { active = false; };
+  }, []);
+
   const activeLabel = useMemo(() => {
     if (manualLocation?.displayName) return manualLocation.displayName;
     if (manualLocation) return [manualLocation.city, manualLocation.state, manualLocation.country].filter(Boolean).join(", ");
-    return status === "granted" ? (locationName ?? "Current GPS location") : "Your country";
-  }, [manualLocation, locationName, status]);
+    if (status === "granted") return locationName ?? "Current GPS location";
+    return ipCountryName ?? "Your country";
+  }, [manualLocation, locationName, status, ipCountryName]);
 
   const returnToCountryDefault = async () => {
     setApplying(true);
     try {
-      const response = await fetch("/api/location/preference", { method: "DELETE" });
-      if (!response.ok) throw new Error("Country default could not be restored.");
-      window.sessionStorage.removeItem("twimzi-user-location-v1");
-      window.sessionStorage.removeItem("twimzi-manual-location-v1");
-      const url = new URL(window.location.href);
-      url.searchParams.delete("page");
-      router.replace(url.pathname + url.search + url.hash, { scroll: false });
-      router.refresh();
+      await clearLocation();
+      const response = await fetch("/api/location/status", { cache: "no-store" });
+      if (response.ok) {
+        const payload = await response.json() as { location?: { country?: string; countryCode?: string } | null };
+        setIpCountryName(payload.location?.country || payload.location?.countryCode || null);
+      }
+      setQuery("");
+      setSelected(null);
       setOpen(false);
     } finally {
       setApplying(false);
@@ -111,7 +124,7 @@ export function CityLocationSelector() {
         ) : null}
       </div>
       {open ? (
-        <div className="absolute right-0 top-[calc(100%+10px)] z-[80] w-[min(390px,calc(100vw-2rem))] rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-2xl">
+        <div className="absolute right-0 top-[calc(100%+10px)] z-[80] w-[min(340px,calc(100vw-2rem))] max-h-[min(72vh,560px)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-[0_12px_36px_rgba(15,23,42,0.16)]">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-[var(--color-text)]">Set your discovery location</p>

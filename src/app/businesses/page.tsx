@@ -113,6 +113,7 @@ type PublicMedia = {
 type BusinessCardData = Business & {
   logoUrl: string | null;
   coverUrl: string | null;
+  distanceMeters?: number;
 };
 
 function getStoragePublicUrl(
@@ -349,6 +350,13 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
               <MapPin className="h-4 w-4 shrink-0 text-[var(--color-primary)]" />
               <span className="truncate">{location}</span>
             </div>
+          ) : null}
+          {typeof business.distanceMeters === "number" && Number.isFinite(business.distanceMeters) ? (
+            <p className="mt-1.5 pl-6 text-xs font-medium text-[var(--color-text-muted)]">
+              Approx. {business.distanceMeters < 1000
+                ? `${Math.round(business.distanceMeters)} m away`
+                : `${(business.distanceMeters / 1000).toFixed(1)} km away`}
+            </p>
           ) : null}
         </div>
       </Link>

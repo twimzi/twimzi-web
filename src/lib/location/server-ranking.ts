@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getDiscoveryDistanceTier, matchesDiscoveryCountry, resolveIpDiscoveryLocation } from "@/lib/location/ip-country.mjs";
+import { matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
+import { resolveIpDiscoveryLocationWithFallback } from "@/lib/location/ip-country-server.mjs";
 import { selectPhotonCityCoordinates } from "@/lib/location/geocoding.mjs";
 
 const LOCATION_COOKIE = "twimzi-discovery-location";
@@ -60,17 +61,14 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
       if (parsed.worldwide === true) return null;
       const hasGps = validCoordinates(parsed);
       const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
-      return hasGps || hasPlace ? parsed : {};
+      if (hasGps || hasPlace) return parsed;
+      // Empty or stale preference cookies must not suppress IP-country discovery.
     } catch {
-      return {};
+      // Ignore malformed cookies and resolve the visitor's IP country instead.
     }
   }
-
-  // No explicit preference: use only country/region headers injected by a
-  // trusted hosting edge. If the platform provides no trustworthy country,
-  // fail closed rather than silently mixing businesses from other countries.
   const requestHeaders = await headers();
-  return resolveIpDiscoveryLocation(requestHeaders, {
+  return await resolveIpDiscoveryLocationWithFallback(requestHeaders, {
     trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
     trustVercel: process.env.VERCEL === "1",
   }) ?? {};
@@ -136,7 +134,7 @@ async function getRankingCoordinates(location: DiscoveryLocation) {
 
 export async function getServerLocationPriority(
   supabase: SupabaseServerClient,
-): Promise<Map<string, number>> {
+): Promise<Map<string, number> & { distances?: Map<string, number> }> {
   const location = await getServerDiscoveryLocation();
   if (!location || (!location.country?.trim() && !location.countryCode?.trim())) return new Map();
 
@@ -182,7 +180,7 @@ export async function getServerLocationPriority(
     ...[...closestDistanceByBusiness.entries()].map(([businessId, item]) => ({
       businessId,
       distance: item.distance,
-      tier: getDiscoveryDistanceTier(item.distance, item.state, visitorState),
+      tier: 0,
     })),
   ];
 
@@ -205,12 +203,15 @@ export async function getServerLocationPriority(
   }
 
   candidates.sort((a, b) =>
-    a.tier - b.tier ||
     (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY) ||
+    a.tier - b.tier ||
     a.businessId.localeCompare(b.businessId),
   );
 
-  const priority = new Map<string, number>();
+  const priority = new Map<string, number>() as Map<string, number> & { distances?: Map<string, number> };
+  priority.distances = new Map(
+    [...closestDistanceByBusiness.entries()].map(([businessId, item]) => [businessId, item.distance]),
+  );
   for (const item of candidates) {
     if (!priority.has(item.businessId)) priority.set(item.businessId, priority.size);
   }
@@ -219,8 +220,8 @@ export async function getServerLocationPriority(
 
 export function sortBusinessesByLocation<T extends { id: string }>(
   businesses: T[],
-  priority: Map<string, number>,
-): T[] {
+  priority: Map<string, number> & { distances?: Map<string, number> },
+): Array<T & { distanceMeters?: number }> {
   if (priority.size === 0) return businesses;
   return businesses
     .map((business, index) => ({ business, index, rank: priority.get(business.id) }))
@@ -230,5 +231,8 @@ export function sortBusinessesByLocation<T extends { id: string }>(
       if (b.rank !== undefined) return 1;
       return a.index - b.index;
     })
-    .map(({ business }) => business);
+    .map(({ business }) => ({
+      ...business,
+      ...(priority.distances?.has(business.id) ? { distanceMeters: priority.distances.get(business.id) } : {}),
+    }));
 }

@@ -172,21 +172,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
 
     const visitorState = normalize(coordinates.state);
-    const tierForDistance = (distance: number, branchState: string | null) => {
-      if (distance <= 5_000) return 0;
-      if (distance <= 10_000) return 1;
-      if (distance <= 15_000) return 2;
-      if (distance <= 25_000) return 3;
-      if (distance <= 50_000) return 4;
-      if (distance <= 100_000) return 5;
-      if (visitorState && normalize(branchState) === visitorState) return 7;
-      return distance <= 250_000 ? 8 : 9;
-    };
     const city = normalize(coordinates.city);
     const candidates: Array<{ id: string; tier: number; distance: number | null }> = [
       ...[...closest.entries()].map(([id, item]) => ({
         id,
-        tier: tierForDistance(item.distance, item.state),
+        tier: 0,
         distance: item.distance,
       })),
     ];
@@ -203,8 +193,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
     for (const [id, tier] of fallbackTiers) candidates.push({ id, tier, distance: null });
     candidates.sort((a, b) =>
-      a.tier - b.tier ||
       (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY) ||
+      a.tier - b.tier ||
       a.id.localeCompare(b.id),
     );
 
