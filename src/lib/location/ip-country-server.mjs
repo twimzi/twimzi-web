@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { createHash } from "node:crypto";
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 500;
@@ -86,10 +87,11 @@ async function fetchProvider(url, parse) {
 }
 
 async function lookupIpCountry(ip) {
+  const cacheKey = createHash("sha256").update(ip).digest("hex");
   const now = Date.now();
-  const cached = resultCache.get(ip);
+  const cached = resultCache.get(cacheKey);
   if (cached && cached.expiresAt > now) return cached.value;
-  if (inFlight.has(ip)) return inFlight.get(ip);
+  if (inFlight.has(cacheKey)) return inFlight.get(cacheKey);
 
   const task = (async () => {
     const first = await fetchProvider(
@@ -106,11 +108,11 @@ async function lookupIpCountry(ip) {
     );
     if (second) {
       if (resultCache.size >= MAX_CACHE_ENTRIES) resultCache.delete(resultCache.keys().next().value);
-      resultCache.set(ip, { value: second, expiresAt: Date.now() + CACHE_TTL_MS });
+      resultCache.set(cacheKey, { value: second, expiresAt: Date.now() + CACHE_TTL_MS });
     }
     return second;
-  })().finally(() => inFlight.delete(ip));
-  inFlight.set(ip, task);
+  })().finally(() => inFlight.delete(cacheKey));
+  inFlight.set(cacheKey, task);
   return task;
 }
 
