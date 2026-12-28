@@ -67,6 +67,17 @@ test("non-www host permanently redirects to the canonical www host", () => {
   assert.ok(config.includes("permanent: true"));
 });
 
+test("location sitemap URLs include country and match page canonicals", () => {
+  const sitemap = read("src/app/sitemap.ts");
+  const locationPage = read("src/app/businesses/location/[slug]/page.tsx");
+  const llms = read("public/llms.txt");
+  assert.ok(sitemap.includes("slugPart(location.country)"));
+  assert.ok(sitemap.includes("item.country?.trim()"));
+  assert.ok(locationPage.includes("slugPart(location.country)"));
+  assert.ok(llms.includes("/businesses/location/ludhiana-punjab-india"));
+  assert.ok(!llms.includes("/businesses/location/ludhiana-punjab\n"));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
