@@ -308,7 +308,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             setStatus("granted");
             await loadNearbyBusinessOrder(enrichedLocation);
             try {
-              await fetch("/api/location/preference", {
+              const preferenceResponse = await fetch("/api/location/preference", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -320,8 +320,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
                   countryCode: enrichedLocation.countryCode,
                 }),
               });
+              if (!preferenceResponse.ok) throw new Error("GPS preference could not be saved.");
               router.refresh();
-            } catch { /* Client-side ranking remains available if the preference cookie cannot be saved. */ }
+            } catch {
+              setError("GPS was detected, but server discovery could not save your country preference. Please retry location access.");
+            }
             resolve(enrichedLocation);
           })();
         },
