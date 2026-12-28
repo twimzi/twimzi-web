@@ -20,11 +20,7 @@ export function CityLocationSelector() {
   const [applying, setApplying] = useState(false);
 
   useEffect(() => {
-    if (!open || query.trim().length < 2) {
-      setSuggestions([]);
-      setLoading(false);
-      return;
-    }
+    if (!open || query.trim().length < 2) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);
@@ -93,12 +89,12 @@ export function CityLocationSelector() {
           <div className="mt-2 max-h-64 overflow-y-auto">
             {loading ? <p className="px-3 py-3 text-xs text-slate-500">Searching locations…</p> : null}
             {!loading && query.trim().length >= 2 && suggestions.length === 0 ? <p className="px-3 py-3 text-xs text-slate-500">No matching locations found. Try another spelling.</p> : null}
-            {suggestions.map((item) => (
+            {query.trim().length >= 2 ? suggestions.map((item) => (
               <button key={item.id} type="button" onClick={() => setSelected(item)} className={`block w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-teal-50 ${selected?.id === item.id ? "bg-teal-50 ring-1 ring-teal-200" : ""}`}>
                 <span className="block text-sm font-semibold text-slate-800">{item.label}</span>
                 <span className="mt-0.5 block text-[11px] capitalize text-slate-500">{item.level}</span>
               </button>
-            ))}
+            )) : null}
           </div>
           <div className="mt-3 flex gap-2">
             <button type="button" disabled={!selected || applying} onClick={() => void apply()} className="h-10 flex-1 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white disabled:opacity-50">{applying ? "Applying…" : "Apply location"}</button>
