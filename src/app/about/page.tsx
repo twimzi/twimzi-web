@@ -14,13 +14,15 @@ export const metadata: Metadata = {
     type: "website",
     url: "/about",
     title: "About Twimzi | Global Business Discovery Platform",
-    description: "Meet Twimzi, a global B2B and local-business discovery platform operated by Fateh Globalink from Ludhiana, Punjab, India. Explore how manufacturers, suppliers, local businesses and buyers connect.",
+    description: "Meet Twimzi, a global B2B and local-business discovery platform operated by Fateh Globalink. Explore how manufacturers, suppliers, local businesses and buyers connect worldwide.",
+    images: [{ url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg", width: 1200, height: 630, type: "image/jpeg", alt: "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers." }],
   },
   twitter: {
     card: "summary_large_image",
     title: "About Twimzi | Global Business Discovery Platform",
     description:
       "Learn how Twimzi connects global B2B discovery with local-business profiles for manufacturers, traders, wholesalers, distributors, shops and service providers.",
+    images: ["https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg"],
   },
 };
 

@@ -16,9 +16,9 @@ export const siteConfig = {
   },
 
   seo: {
-    title: "Twimzi — Global B2B & Local-Business Discovery Platform",
+    title: "Twimzi | Discover Local Businesses Worldwide",
     description:
-      "Discover manufacturers, traders, wholesalers, distributors, shops and service providers worldwide. Create a free business profile, showcase products and services, and receive enquiries on Twimzi.",
+      "Discover local businesses, explore nearby places, and connect with trusted services anywhere in the world.",
     keywords: [
       "Twimzi",
       "Twimzi.com",

@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   title: "Business Offers, Deals & Promotions | Twimzi",
   description: "Explore current promotions published by businesses on Twimzi. Review discounts, validity and terms, then contact the seller to confirm availability before purchase.",
   alternates: { canonical: "/offers" },
-  openGraph: { type: "website", url: "/offers", title: "Business Offers, Deals & Promotions | Twimzi", description: "Explore current promotions published by businesses on Twimzi. Review discounts, validity and terms, then contact the seller to confirm availability before purchase." },
-  twitter: { card: "summary_large_image", title: "Business Offers, Deals & Promotions | Twimzi", description: "Explore current promotions published by businesses on Twimzi. Review discounts, validity and terms, then contact the seller to confirm availability before purchase." },
+  openGraph: { type: "website", url: "/offers", title: "Business Offers, Deals & Promotions | Twimzi", description: "Explore current promotions published by businesses on Twimzi. Review discounts, validity and terms, then contact the seller to confirm availability before purchase.", images: [{ url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg", width: 1200, height: 630, type: "image/jpeg", alt: "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers." }] },
+  twitter: { card: "summary_large_image", title: "Business Offers, Deals & Promotions | Twimzi", description: "Explore current promotions published by businesses on Twimzi. Review discounts, validity and terms, then contact the seller to confirm availability before purchase.", images: ["https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg"] },
 };
 
 type Offer = {
