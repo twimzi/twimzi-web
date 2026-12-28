@@ -76,9 +76,9 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
     const parsed = JSON.parse(raw) as DiscoveryLocation;
     const hasGps = validCoordinates(parsed);
     const hasPlace = Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim() || parsed.countryCode?.trim());
-    return hasGps || hasPlace ? parsed : null;
+    return hasGps || hasPlace ? parsed : {};
   } catch {
-    return null;
+    return {};
   }
 }
 
