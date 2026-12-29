@@ -221,7 +221,7 @@ export default async function CommunityPage({
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0D9488]">Community feed</p>
-                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#020D3A]">Latest from businesses</h2>
+                <h2 className="twimzi-unified-section-title mt-1 font-extrabold tracking-tight text-[#020D3A]">Latest from businesses</h2>
                 <p className="mt-1 text-sm leading-6 text-[#64748B]">Public updates and conversations from across Twimzi.</p>
               </div>
               <span className="inline-flex items-center gap-2 rounded-full border border-[#DCE8FF] bg-[#F1F6FF] px-3.5 py-2 text-xs font-bold text-[#0D9488]">
@@ -262,14 +262,14 @@ export default async function CommunityPage({
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-3xl border border-[#E4E9F3] bg-white shadow-[0_12px_36px_rgba(27,49,88,0.06)]">
+            <div className="twimzi-unified-card overflow-hidden shadow-sm">
               <div className="h-1.5 bg-gradient-to-r from-[#0D9488] via-[#0D9488] to-[#F97316]" />
               <div className="p-5">
                 <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#0D9488]">Made for local discovery</p>
                 <h2 className="mt-2 text-xl font-extrabold leading-tight text-[#020D3A]">Good things happen when businesses share.</h2>
                 <p className="mt-2 text-sm leading-6 text-[#64748B]">Follow stories, explore business updates and keep up with offers from your community.</p>
                 <div className="mt-5 flex items-center justify-between border-t border-[#EEF1F7] pt-4">
-                  <span className="text-sm font-semibold text-[#344365]">Explore the feed</span>
+                  <span className="twimzi-card-button text-sm font-semibold text-[#344365]">Explore the feed</span>
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F6FF] text-[#0D9488]" aria-hidden="true">→</span>
                 </div>
               </div>
