@@ -228,6 +228,8 @@ AS $function$
       OR (length(s.q) >= 3 AND (
         lower(b.business_name) OPERATOR(extensions.%) lower(s.q)
         OR lower(b.business_type) OPERATOR(extensions.%) lower(s.q)
+        OR extensions.word_similarity(lower(s.q), lower(b.business_name)) >= 0.4
+        OR extensions.word_similarity(lower(s.q), lower(coalesce(b.business_type, ''))) >= 0.4
       ))
       OR EXISTS (
         SELECT 1 FROM public.business_categories bc
@@ -236,18 +238,27 @@ AS $function$
           AND c.is_active = true AND c.deleted_at IS NULL
           AND (
             c.category_name ILIKE '%' || s.q || '%'
-            OR (length(s.q) >= 3 AND lower(c.category_name) OPERATOR(extensions.%) lower(s.q))
+            OR (length(s.q) >= 3 AND (
+              lower(c.category_name) OPERATOR(extensions.%) lower(s.q)
+              OR extensions.word_similarity(lower(s.q), lower(c.category_name)) >= 0.4
+            ))
           )
       )
       OR EXISTS (
         SELECT 1 FROM public.products p
         WHERE p.business_id = b.id AND p.is_active = true AND p.deleted_at IS NULL
-          AND (p.search_vector @@ s.tsq OR (length(s.q) >= 3 AND lower(p.product_name) OPERATOR(extensions.%) lower(s.q)))
+          AND (p.search_vector @@ s.tsq OR (length(s.q) >= 3 AND (
+            lower(p.product_name) OPERATOR(extensions.%) lower(s.q)
+            OR extensions.word_similarity(lower(s.q), lower(p.product_name)) >= 0.4
+          )))
       )
       OR EXISTS (
         SELECT 1 FROM public.services sv
         WHERE sv.business_id = b.id AND sv.is_active = true AND sv.deleted_at IS NULL
-          AND (sv.search_vector @@ s.tsq OR (length(s.q) >= 3 AND lower(sv.service_name) OPERATOR(extensions.%) lower(s.q)))
+          AND (sv.search_vector @@ s.tsq OR (length(s.q) >= 3 AND (
+            lower(sv.service_name) OPERATOR(extensions.%) lower(s.q)
+            OR extensions.word_similarity(lower(s.q), lower(sv.service_name)) >= 0.4
+          )))
       )
       OR EXISTS (
         SELECT 1 FROM public.business_branches br_search
@@ -277,6 +288,9 @@ AS $function$
         lower(coalesce(br.city, '')) OPERATOR(extensions.%) lower(s.location_q)
         OR lower(coalesce(br.state, '')) OPERATOR(extensions.%) lower(s.location_q)
         OR lower(coalesce(br.country, '')) OPERATOR(extensions.%) lower(s.location_q)
+        OR extensions.word_similarity(lower(s.location_q), lower(coalesce(br.city, ''))) >= 0.4
+        OR extensions.word_similarity(lower(s.location_q), lower(coalesce(br.state, ''))) >= 0.4
+        OR extensions.word_similarity(lower(s.location_q), lower(coalesce(br.country, ''))) >= 0.4
       ))
     )
   ORDER BY
