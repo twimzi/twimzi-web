@@ -30,6 +30,7 @@ type CommunityPost = {
   location_country?: string | null;
   business_name: string;
   business_slug: string | null;
+  business_type?: string | null;
   imageUrl?: string | null;
   imageUrls?: string[];
 };
