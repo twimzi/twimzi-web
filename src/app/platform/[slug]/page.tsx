@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonical = `${siteConfig.url}/platform/${capability.slug}`;
 
   return {
-    title: capability.seoTitle,
-    description: capability.metaDescription,
+    title: stripMarkdown(capability.seoTitle),
+    description: stripMarkdown(capability.metaDescription),
     keywords: capability.keywords,
     alternates: { canonical },
     openGraph: {
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: "summary_large_image",
       title: capability.seoTitle,
       description: capability.metaDescription,
-      images: [getSocialImageUrl()],
+      images: [getAbsoluteSocialImageUrl()],
     },
   };
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DEFAULT_SOCIAL_IMAGE_URL, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
+import { DEFAULT_SOCIAL_IMAGE_URL, getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -97,24 +97,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) return { title: "Article not found | Twimzi" };
-  const title = post.meta_title?.trim() || post.title;
-  const pageTitle = fitMetaTitle(`${title.replace(/(?:\s*\|\s*Twimzi)+$/i, "")} | Twimzi`);
-  const description = post.meta_description?.trim() || post.excerpt;
-  const image = getSocialImageUrl(post.featured_image_url || DEFAULT_COVER);
+  const title = stripMarkdown(post.meta_title?.trim() || post.title);
+  const pageTitle = stripMarkdown(fitMetaTitle(`${title.replace(/(?:\s*\|\s*Twimzi)+$/i, "")} | Twimzi`));
+  const description = stripMarkdown(post.meta_description?.trim() || post.excerpt);
+  const image = getAbsoluteSocialImageUrl(post.featured_image_url || DEFAULT_COVER);
   return {
     title: pageTitle,
     description,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: "article",
+      siteName: siteConfig.name,
       url: `/blog/${post.slug}`,
       title: pageTitle,
       description,
       publishedTime: post.published_at ?? post.created_at,
       modifiedTime: post.updated_at,
-      images: [{ url: image, alt: post.title }],
+      images: getSocialImageMetadata(image, stripMarkdown(post.title)),
     },
-    twitter: { card: "summary_large_image", title: pageTitle, description, images: [image] },
+    twitter: { card: "summary_large_image", title: pageTitle, description, images: getSocialImageMetadata(image, stripMarkdown(post.title)) },
   };
 }
 

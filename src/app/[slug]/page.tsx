@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -89,16 +90,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const businesses = await getBusinesses(page);
   const canonical = `${siteConfig.url}/${page.slug}`;
   const canIndex = isSeoDirectoryIndexable(page, businesses.length);
-  const title = fitTitle(page.title);
-  const description = fitDescription(page.description);
+  const title = stripMarkdown(fitTitle(page.title));
+  const description = stripMarkdown(fitDescription(page.description));
 
   return {
     title,
     description,
     alternates: { canonical },
     robots: canIndex ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { type: "website", url: canonical, title, description },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { type: "website", url: canonical, title, description, siteName: siteConfig.name, images: getSocialImageMetadata() },
+    twitter: { card: "summary_large_image", title, description, images: [getAbsoluteSocialImageUrl()] },
   };
 }
 

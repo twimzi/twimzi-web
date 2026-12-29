@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -88,19 +88,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const allowedIds = await getServerAllowedBusinessIds(supabase);
   const visibleBusinesses = Array.isArray(businesses) ? (businesses as Business[]).filter((business) => !allowedIds || allowedIds.has(business.id)) : [];
   const canIndex = categoryCanonicalSlug !== "other" && visibleBusinesses.length >= 5;
-  const title = fitMetaTitle(`${category.category_name} Businesses | Twimzi`);
-  const description = fitMetaDescription(
+  const title = stripMarkdown(fitMetaTitle(`${category.category_name} Businesses | Twimzi`));
+  const description = stripMarkdown(fitMetaDescription(
     category.description?.trim() ||
     `Discover ${category.category_name.toLowerCase()} businesses and service providers worldwide. Review public profiles, explore business details and contact listed companies directly on Twimzi. Public listings vary by location.`,
-  );
+  ));
 
   return {
     title,
     description,
     alternates: { canonical },
     robots: canIndex ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title, description, url: canonical, type: "website", images: getSocialImageMetadata() },
-    twitter: { card: "summary_large_image", title, description, images: [getSocialImageUrl()] },
+    openGraph: { title: stripMarkdown(title), description: stripMarkdown(description), url: canonical, type: "website", siteName: siteConfig.name, images: getSocialImageMetadata() },
+    twitter: { card: "summary_large_image", title: stripMarkdown(title), description: stripMarkdown(description), images: [getAbsoluteSocialImageUrl()] },
   };
 }
 

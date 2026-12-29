@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -110,17 +110,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const canonical = `${siteConfig.url}/businesses/location/${encodeURIComponent(slugPart(slug))}`;
-  const title = `Businesses in ${location} | Twimzi`;
-  const description = fitLocationDescription(
+  const title = stripMarkdown(`Businesses in ${location} | Twimzi`);
+  const description = stripMarkdown(fitLocationDescription(
     `Discover ${businesses.length} public business listings in ${location}. Explore local companies, services, shops and suppliers, review their profiles and connect through Twimzi.`,
-  );
+  ));
 
   return {
     title: title.length <= 60 ? title : `${title.slice(0, 59).trimEnd()}…`,
     description,
     alternates: { canonical },
-    openGraph: { title, description, url: canonical, type: "website", images: getSocialImageMetadata() },
-    twitter: { card: "summary_large_image", title, description, images: [getSocialImageUrl()] },
+    openGraph: { title: stripMarkdown(title), description: stripMarkdown(description), url: canonical, type: "website", siteName: siteConfig.name, images: getSocialImageMetadata() },
+    twitter: { card: "summary_large_image", title: stripMarkdown(title), description: stripMarkdown(description), images: [getAbsoluteSocialImageUrl()] },
   };
 }
 

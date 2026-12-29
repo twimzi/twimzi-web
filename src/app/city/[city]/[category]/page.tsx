@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -93,16 +93,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const categoryName = titleCase(category);
   const location = [city, state].filter(Boolean).join(", ");
-  const title = `${categoryName} in ${city} – Business Directory | Twimzi`;
-  const description = `Discover ${businesses.length} public ${categoryName.toLowerCase()} businesses in ${location}. Explore business profiles and connect with providers on Twimzi.`;
+  const title = stripMarkdown(`${categoryName} in ${city} – Business Directory | Twimzi`);
+  const description = stripMarkdown(`Discover ${businesses.length} public ${categoryName.toLowerCase()} businesses in ${location}. Explore business profiles and connect with providers on Twimzi.`);
   const canonical = `${siteConfig.url}/city/${encodeURIComponent(slugPart(citySlug))}/${encodeURIComponent(slugPart(category))}`;
 
   return {
     title,
     description,
     alternates: { canonical },
-    openGraph: { type: "website", url: canonical, title, description, images: getSocialImageMetadata() },
-    twitter: { card: "summary_large_image", title, description, images: [getSocialImageUrl()] },
+    openGraph: { type: "website", url: canonical, title: stripMarkdown(title), description: stripMarkdown(description), siteName: siteConfig.name, images: getSocialImageMetadata() },
+    twitter: { card: "summary_large_image", title: stripMarkdown(title), description: stripMarkdown(description), images: [getAbsoluteSocialImageUrl()] },
   };
 }
 

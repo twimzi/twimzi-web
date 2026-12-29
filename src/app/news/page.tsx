@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, CalendarDays, CheckCircle2,
@@ -24,25 +25,27 @@ export async function generateMetadata({
   if (page > 1 && !query) canonicalParams.set("page", String(page));
   const canonicalQuery = canonicalParams.toString();
   const canonical = canonicalQuery ? `/news?${canonicalQuery}` : "/news";
-  const description =
-    "Business news for companies and entrepreneurs. Explore trade, exports, manufacturing and policy updates with clear summaries and original sources.";
+  const description = stripMarkdown(
+    "Business news for companies and entrepreneurs. Explore trade, exports, manufacturing and policy updates with clear summaries and original sources.",
+  );
 
   return {
-    title: "Business News: Trade, Manufacturing & Policy | Twimzi",
+    title: stripMarkdown("Business News: Trade, Manufacturing & Policy | Twimzi"),
     description,
     alternates: { canonical },
     openGraph: {
       type: "website",
+      siteName: "Twimzi",
       url: canonical,
-      title: "Twimzi Business News & Insights",
+      title: stripMarkdown("Twimzi Business News & Insights"),
       description,
-      images: [{ url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg", width: 1200, height: 630, type: "image/jpeg", alt: "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers." }],
+      images: getSocialImageMetadata(),
     },
     twitter: {
       card: "summary_large_image",
       title: "Business News: Trade, Manufacturing & Policy | Twimzi",
       description,
-      images: ["https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg"],
+      images: [getAbsoluteSocialImageUrl()],
     },
   };
 }
