@@ -71,7 +71,7 @@ async function getPost(slug: string): Promise<BlogPost | null> {
   return (data as BlogPost | null) ?? null;
 }
 
-async function getRelatedPosts(post: BlogPost): Promise<Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "featured_image_url" | "published_at" | "created_at">[]> {
+async function getRelatedPosts(post: BlogPost): Promise<Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "featured_image_url" | "published_at" | "created_at" | "location_city" | "location_state" | "location_country">[]> {
   const supabase = getPublicClient();
   if (!supabase) return [];
 
@@ -93,7 +93,7 @@ async function getRelatedPosts(post: BlogPost): Promise<Pick<BlogPost, "id" | "t
     return [];
   }
 
-  const posts = (data ?? []) as Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "featured_image_url" | "published_at" | "created_at">[];
+  const posts = (data ?? []) as Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "featured_image_url" | "published_at" | "created_at" | "location_city" | "location_state" | "location_country">[];
   return relatedSlugs.map((relatedSlug) => posts.find((item) => item.slug === relatedSlug)).filter((item): item is typeof posts[number] => Boolean(item));
 }
 
