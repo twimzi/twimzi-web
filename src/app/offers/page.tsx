@@ -461,7 +461,7 @@ export default async function OffersPage({
               Offer Discovery
             </div>
 
-            <h1 className="twimzi-gradient-heading mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="twimzi-unified-page-title twimzi-gradient-heading mt-3 font-bold">
               Discover Offers on Twimzi
             </h1>
 
