@@ -276,7 +276,7 @@ export default function BusinessProductsDashboardPage() {
     const { data, error: productsError } = await supabase
       .from("products")
       .select(
-        "id, business_id, product_category_id, product_code, product_name, sku, brand, model, short_description, description, keywords, hashtags, selling_price, mrp, cost_price, stock_quantity, minimum_stock, thumbnail_url, is_active, is_featured, created_at, updated_at, deleted_at",
+        "id, business_id, product_category_id, product_code, product_name, sku, brand, model, short_description, description, keywords, hashtags, selling_price, currency_id, mrp, cost_price, stock_quantity, minimum_stock, thumbnail_url, is_active, is_featured, created_at, updated_at, deleted_at",
       )
       .eq("business_id", businessId)
       .is("deleted_at", null)
@@ -1072,7 +1072,7 @@ export default function BusinessProductsDashboardPage() {
                         <div>
                           <p className="text-xs text-slate-500">Price</p>
                           <p className="mt-0.5 text-sm font-semibold text-slate-900">
-                            {formatPrice(product.selling_price)}
+                            {formatPrice(product.selling_price, currencies.find((currency) => currency.id === product.currency_id)?.code)}
                           </p>
                         </div>
 
