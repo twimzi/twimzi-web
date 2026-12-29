@@ -1214,7 +1214,7 @@ export default function AddBusiness() {
   }
 
   return (
-    <main>
+    <main className="twimzi-add-business-page">
       <PageHero
         eyebrow="For businesses"
         title="Create your Twimzi business presence."
@@ -1277,15 +1277,15 @@ export default function AddBusiness() {
                   <span>I have read and agree to Twimzi&apos;s <Link href="/terms-and-conditions" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Terms &amp; Conditions</Link> and acknowledge the <Link href="/privacy-policy" target="_blank" className="font-semibold text-[var(--color-primary)] underline">Privacy Policy</Link>. Acceptance is required to create or use an account for business registration.</span>
                 </label>
               </section>
-              <aside className="relative isolate flex min-h-[560px] flex-col justify-between overflow-hidden rounded-3xl bg-[#11152F] p-7 text-white shadow-[0_24px_70px_rgba(35,29,91,0.22)] sm:p-9">
+              <aside className="relative isolate flex min-h-[420px] flex-col justify-between overflow-hidden rounded-2xl bg-[#11152F] p-6 text-white shadow-[0_24px_70px_rgba(35,29,91,0.22)] sm:p-7">
                 <div aria-hidden="true" className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#7548E8]/50 blur-3xl" />
                 <div aria-hidden="true" className="absolute -bottom-28 -left-20 -z-10 h-72 w-72 rounded-full bg-[#12C9D5]/30 blur-3xl" />
                 <div>
                   <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-cyan-100"><span className="h-2 w-2 rounded-full bg-[#36D5CE]" /> YOUR BUSINESS, DISCOVERED</span>
-                  <h2 className="mt-6 max-w-md text-3xl font-bold leading-tight sm:text-4xl">Give your business a place to <span className="bg-gradient-to-r from-[#B79BFF] to-[#48E0DD] bg-clip-text text-transparent">get noticed.</span></h2>
+                  <h2 className="mt-5 max-w-md text-2xl font-bold leading-tight sm:text-3xl">Give your business a place to <span className="bg-gradient-to-r from-[#B79BFF] to-[#48E0DD] bg-clip-text text-transparent">get noticed.</span></h2>
                   <p className="mt-4 max-w-md text-sm leading-7 text-slate-300">Create your free Twimzi business profile and bring your story, products and services together in one place.</p>
                 </div>
-                <div className="relative my-9 rounded-2xl border border-white/15 bg-white/[0.08] p-5 backdrop-blur-sm">
+                <div className="relative my-7 rounded-2xl border border-white/15 bg-white/[0.08] p-4 backdrop-blur-sm">
                   <div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">Your business profile</span><span className="rounded-full bg-emerald-300/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-200">YOUR SPACE TO GROW</span></div>
                   <div className="mt-5 flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-[#A78BFA] to-[#22D3D1] text-xl font-bold text-[#15152F]">B</div><div><div className="h-3 w-32 rounded-full bg-white/80" /><div className="mt-2 h-2 w-20 rounded-full bg-white/30" /></div></div>
                   <div className="mt-5 grid grid-cols-3 gap-2"><div className="rounded-xl bg-white/10 p-3"><span className="text-lg">🏪</span><p className="mt-2 text-[11px] font-medium text-slate-200">Business</p></div><div className="rounded-xl bg-white/10 p-3"><span className="text-lg">📦</span><p className="mt-2 text-[11px] font-medium text-slate-200">Products</p></div><div className="rounded-xl bg-white/10 p-3"><span className="text-lg">📍</span><p className="mt-2 text-[11px] font-medium text-slate-200">Location</p></div></div>

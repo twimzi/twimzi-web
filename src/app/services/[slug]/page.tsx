@@ -216,7 +216,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   };
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-50">
+    <main className="twimzi-catalog-detail twimzi-service-detail min-h-[calc(100vh-4rem)] bg-slate-50">
       <StructuredData data={serviceSchema} />
       <StructuredData data={breadcrumbSchema} />
       <section className="border-b border-slate-200 bg-white">
@@ -243,7 +243,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="relative aspect-square overflow-hidden bg-slate-100 sm:aspect-[4/3]">
+            <div className="twimzi-detail-hero-media relative aspect-square overflow-hidden bg-slate-100 sm:aspect-[4/3]">
               {service.thumbnail_url ? <Image src={service.thumbnail_url} alt={`${name} service`} fill priority sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover" /> : <div className="absolute inset-0 flex items-center justify-center"><div className="flex h-32 w-32 items-center justify-center rounded-[2rem] bg-white text-slate-400 shadow-sm"><Wrench className="h-16 w-16" /></div></div>}
 
               <div className="absolute left-4 top-4 flex flex-wrap gap-2">

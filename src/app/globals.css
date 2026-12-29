@@ -2959,3 +2959,18 @@ main .rounded-2xl.border.p-8 { padding:1rem!important; }
   -webkit-line-clamp:unset;
   -webkit-box-orient:initial;
 }
+
+
+/* Approved compact registration and auth shells. */
+.twimzi-add-business-page aside { min-height:26.25rem; }
+.twimzi-auth-page { min-height:calc(100vh - 8rem); }
+.twimzi-auth-card { border-radius:1rem!important;padding:1.5rem!important; }
+@media(min-width:640px){.twimzi-auth-card{padding:2rem!important;}}
+
+/* Shared Product, Service and Offer detail geometry. */
+.twimzi-catalog-detail .twimzi-detail-hero-media {
+  max-height:26rem;
+  border-radius:1rem;
+}
+.twimzi-catalog-detail .grid.gap-8 { gap:1.5rem!important; }
+.twimzi-catalog-detail .mt-8 { margin-top:1.5rem!important; }

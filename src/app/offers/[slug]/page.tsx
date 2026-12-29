@@ -400,7 +400,7 @@ export default async function OfferDetailPage({ params }: PageProps) {
   };
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-50">
+    <main className="twimzi-catalog-detail twimzi-offer-detail min-h-[calc(100vh-4rem)] bg-slate-50">
       <StructuredData data={offerSchema} />
       <StructuredData data={breadcrumbSchema} />
 
@@ -428,7 +428,7 @@ export default async function OfferDetailPage({ params }: PageProps) {
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="relative flex min-h-[360px] items-center justify-center overflow-hidden bg-slate-100 p-8 sm:min-h-[480px]">
+            <div className="twimzi-detail-hero-media relative flex min-h-[320px] items-center justify-center overflow-hidden bg-slate-100 p-6 sm:min-h-[380px]">
               <div className="text-center">
                 <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-3xl bg-white text-slate-500 shadow-sm">
                   <Gift className="h-14 w-14" />
