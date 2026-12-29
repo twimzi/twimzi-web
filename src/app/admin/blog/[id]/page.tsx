@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import BlogCoverUpload from "@/components/blog/blog-cover-upload";
+import { EditorialLocationFields } from "@/components/admin/editorial-location-fields";
+import { getEditorialLocationFields } from "@/lib/content/editorial-location.mjs";
 
 async function requireSuperAdmin() {
   const supabase = await createSupabaseServerClient();
@@ -32,6 +34,7 @@ async function updateBlogPost(formData: FormData) {
   if (status !== "draft" && status !== "published") throw new Error("Invalid publication status.");
 
   const supabase = await requireSuperAdmin();
+  const locationFields = await getEditorialLocationFields(supabase, formData);
   const { data: existingPost, error: lookupError } = await supabase
     .from("blog_posts")
     .select("status, published_at, slug")
@@ -57,6 +60,7 @@ async function updateBlogPost(formData: FormData) {
     meta_description: metaDescription || null,
     status,
     published_at: publishedAt,
+    ...locationFields,
   }).eq("id", id);
 
   if (error) throw new Error(error.code === "23505" ? "That slug is already used by another article." : error.message);
@@ -95,6 +99,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
         <div><label htmlFor="content" className="text-sm font-bold">Article content *</label><textarea id="content" name="content" required minLength={50} rows={16} defaultValue={post.content} className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm leading-6" /><p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">Separate paragraphs with blank lines. Use ## and ### for headings. Add clickable links with [link text](https://example.com), paste a full https:// URL, or use a simple HTML anchor. Unsafe link protocols are disabled.</p></div>
         <div><label className="text-sm font-bold">Cover photo</label><BlogCoverUpload initialValue={post.featured_image_url ?? ""} /></div>
         <div className="grid gap-5 sm:grid-cols-2"><div><label htmlFor="meta_title" className="text-sm font-bold">SEO title</label><input id="meta_title" name="meta_title" maxLength={180} defaultValue={post.meta_title ?? ""} className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm" /></div><div><label htmlFor="meta_description" className="text-sm font-bold">SEO description</label><textarea id="meta_description" name="meta_description" maxLength={320} rows={3} defaultValue={post.meta_description ?? ""} className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm" /></div></div>
+        <EditorialLocationFields initialCity={post.location_city} initialState={post.location_state} initialCountry={post.location_country} initialCountryCode={post.location_country_code} initialAdmin1Id={post.location_admin1_id} initialCityGeonameId={post.location_city_geoname_id} />
         <div><label htmlFor="status" className="text-sm font-bold">Status</label><select id="status" name="status" defaultValue={post.status} className="mt-2 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm"><option value="draft">Draft</option><option value="published">Published</option></select></div>
         <div className="flex flex-wrap gap-3"><button type="submit" className="rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white">Save changes</button><Link href="/admin/blog" className="rounded-xl border border-[var(--color-border)] px-5 py-3 text-sm font-bold">Cancel</Link></div>
       </form>
