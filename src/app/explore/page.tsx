@@ -98,7 +98,7 @@ type BusinessLocation = {
 
 // Every catalog surface formats the stored amount with its own stored ISO currency.
 function formatSearchPrice(value: number | null, currencyCode: string | null) {
-  return formatMoney(value, currencyCode) ?? (value === null ? null : "Currency not set");
+  return formatMoney(value, currencyCode);
 }
 
 const quickLinks = [
