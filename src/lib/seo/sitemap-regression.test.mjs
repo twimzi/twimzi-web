@@ -197,6 +197,8 @@ test("indexable city, category, location and country hubs require five quality p
   assert.ok(sitemap.includes("businessIds.size >= 5"));
   assert.ok(countryPage.includes("qualityBusinesses.length < 5"));
   assert.ok(countryPage.includes("not an exhaustive national business register"));
+  assert.ok(countryPage.includes('from("location_countries")'));
+  assert.ok(countryPage.includes("p_location: country.name"));
 });
 
 test("homepage links to country hubs only from distinct quality business counts", () => {
