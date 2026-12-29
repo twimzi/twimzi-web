@@ -3,6 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import BlogCoverUpload from "@/components/blog/blog-cover-upload";
+import { EditorialLocationFields } from "@/components/admin/editorial-location-fields";
+import { getEditorialLocationFields } from "@/lib/content/editorial-location";
 
 type BlogPost = {
   id: string;
@@ -46,6 +48,7 @@ async function createBlogPost(formData: FormData) {
   if (status !== "draft" && status !== "published") throw new Error("Invalid publication status.");
 
   const { supabase, user } = await requireSuperAdmin();
+  const locationFields = await getEditorialLocationFields(supabase, formData);
   const { error } = await supabase.from("blog_posts").insert({
     title, slug, excerpt, content,
     featured_image_url: featuredImageUrl || null,
@@ -54,6 +57,7 @@ async function createBlogPost(formData: FormData) {
     status,
     author_id: user.id,
     published_at: status === "published" ? new Date().toISOString() : null,
+    ...locationFields,
   });
   if (error) throw new Error(error.code === "23505" ? "That slug is already in use. Choose another." : error.message);
   revalidatePath("/blog");
@@ -152,6 +156,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Pr
                 <textarea id="meta_description" name="meta_description" maxLength={320} rows={3} className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm outline-none focus:border-[var(--color-primary)]" placeholder="A clear description for search results." />
               </div>
             </div>
+            <EditorialLocationFields />
             <div>
               <label htmlFor="status" className="text-sm font-bold">Save as</label>
               <select id="status" name="status" defaultValue="draft" className="mt-2 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--color-primary)]">
