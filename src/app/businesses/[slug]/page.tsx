@@ -594,7 +594,7 @@ export async function generateMetadata({
   const description = stripMarkdown(fitSeoDescription(`${business.business_name} — ${descriptionParts.join(" ")}`));
   const pageTitle = stripMarkdown(fitSeoTitle(
     `${business.business_name}${locationLabel ? ` | ${locationLabel}` : ""} | Twimzi`,
-  );
+  ));
 
   const businessPath = `/businesses/${business.slug || business.id}`;
   const canonicalUrl = new URL(businessPath, siteConfig.url).toString();
@@ -614,6 +614,7 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website",
+      siteName: siteConfig.name,
       images: getSocialImageMetadata(socialImage, `${business.business_name} business profile`),
     },
     twitter: { card: "summary_large_image", title: pageTitle, description, images: getSocialImageMetadata(socialImage, `${business.business_name} business profile`) },
