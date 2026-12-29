@@ -135,6 +135,25 @@ test("generic Other category is hidden from public discovery navigation", () => 
   assert.ok(directory.includes('category.category_name.trim().toLowerCase() !== "other"'));
 });
 
+test("Explore search spans businesses, products, services, categories and country-disambiguated places", () => {
+  const page = read("src/app/explore/page.tsx");
+  const hero = read("src/components/home/hero-section.tsx");
+  const migration = read("supabase/migrations/20261229200000_worldwide_typo_tolerant_search.sql");
+  assert.ok(page.includes('rpc("get_public_businesses_with_location"'));
+  assert.ok(page.includes('rpc("get_public_products"'));
+  assert.ok(page.includes('rpc("get_public_services"'));
+  assert.ok(page.includes('rpc("get_public_business_locations_v2"'));
+  assert.ok(page.includes("getPlaceResults"));
+  assert.ok(page.includes("place.country"));
+  assert.ok(page.includes("business.country"));
+  assert.ok(hero.includes("products, services or categories"));
+  assert.ok(hero.includes("City, region or country"));
+  assert.ok(migration.includes("extensions.gin_trgm_ops"));
+  assert.ok(migration.includes("websearch_to_tsquery('simple'"));
+  assert.ok(migration.includes("public.product_categories"));
+  assert.ok(migration.includes("public.business_branches"));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
