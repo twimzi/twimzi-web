@@ -2974,7 +2974,7 @@ main .rounded-2xl.border.p-8 { padding:1rem!important; }
 
 
 /* Compact the profile's all-empty Content Showcase state without hiding features. */
-.twimzi-business-profile-page .twimzi-business-content section.p-10 {
+.twimzi-business-profile-page .twimzi-business-content > .grid > div > section.p-10 {
   padding:1.25rem!important;
 }
 .twimzi-business-profile-page .twimzi-business-content section.p-10 > div:first-child {
