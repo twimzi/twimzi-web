@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl, getDiscoveryDistanceTier, getDiscoveryLocalityTier, compareDiscoveryCandidates, isValidDiscoveryCountryCode, isSearchCrawlerUserAgent } from "./ip-country.mjs";
+import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl, getDiscoveryDistanceTier, getDiscoveryLocalityTier, compareDiscoveryCandidates, isValidDiscoveryCountryCode, isSearchCrawlerUserAgent, shouldApplyCountryFilter } from "./ip-country.mjs";
 
 test("detects UK country and approximate city from trusted Cloudflare edge headers", () => {
   const headers = new Headers({ "cf-ipcountry": "GB", "cf-ray": "abc-LHR", "cf-ipcity": "London", "cf-region": "England" });
@@ -114,4 +114,11 @@ test("search and answer-engine crawlers are not constrained to their IP country"
   ]) assert.equal(isSearchCrawlerUserAgent(userAgent), true, userAgent);
   assert.equal(isSearchCrawlerUserAgent("Mozilla/5.0 Chrome/159 Safari/537.36"), false);
   assert.equal(isSearchCrawlerUserAgent(""), false);
+});
+
+test("country filtering is bypassed for crawlers unless an explicit location is present", () => {
+  assert.equal(shouldApplyCountryFilter("Googlebot/2.1", false), false);
+  assert.equal(shouldApplyCountryFilter("OAI-SearchBot/1.0", false), false);
+  assert.equal(shouldApplyCountryFilter("Mozilla/5.0", false), true);
+  assert.equal(shouldApplyCountryFilter("Googlebot/2.1", true), true);
 });
