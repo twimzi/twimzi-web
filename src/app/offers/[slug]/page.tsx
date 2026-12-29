@@ -261,6 +261,7 @@ export async function generateMetadata({
       title,
       description,
       type: "website",
+      siteName: siteConfig.name,
       url: canonicalUrl,
       images: getSocialImageMetadata(),
     },
