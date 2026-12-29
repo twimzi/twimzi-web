@@ -23,3 +23,14 @@ test("database guards preserve unchanged legacy values instead of bulk-rewriting
   assert.ok(!migration.includes("UPDATE public.profiles"));
   assert.ok(!migration.includes("UPDATE public.admin_contact_bank"));
 });
+
+test("legacy E.164 backfill covers contact-bank records with dry-run and explicit production write guards", () => {
+  const script = readFileSync("scripts/normalize-legacy-phone-numbers.mjs", "utf8");
+  assert.ok(script.includes('const apply = process.argv.includes("--apply")'));
+  assert.ok(script.includes('const confirmProduction = process.argv.includes("--confirm-production")'));
+  assert.ok(script.includes('process.env.ALLOW_LEGACY_PHONE_WRITE === "true"'));
+  assert.ok(script.includes('fetchAll("admin_contact_bank", "id,phone,country,archived_at")'));
+  assert.ok(script.includes("admin_contact_bank: contactStats"));
+  assert.ok(script.includes("Only valid, unambiguous numbers are normalized"));
+  assert.ok(script.includes("Raw numbers are never printed"));
+});
