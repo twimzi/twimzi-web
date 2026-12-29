@@ -55,6 +55,7 @@ LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path TO 'pg_catalog', 'public', 'extensions', 'pg_temp'
+SET pg_trgm.similarity_threshold TO '0.2'
 AS $function$
   WITH search AS (
     SELECT
@@ -173,6 +174,7 @@ LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path TO 'pg_catalog', 'public', 'extensions', 'pg_temp'
+SET pg_trgm.similarity_threshold TO '0.2'
 AS $function$
   WITH search AS (
     SELECT
@@ -307,6 +309,7 @@ LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path TO 'pg_catalog', 'public', 'extensions', 'pg_temp'
+SET pg_trgm.similarity_threshold TO '0.2'
 AS $function$
   WITH search AS (
     SELECT
@@ -389,6 +392,7 @@ LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path TO 'pg_catalog', 'public', 'extensions', 'pg_temp'
+SET pg_trgm.similarity_threshold TO '0.2'
 AS $function$
   WITH search AS (
     SELECT
