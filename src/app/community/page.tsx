@@ -51,7 +51,7 @@ export const metadata: Metadata = {
 
 async function getCommunityStories(): Promise<CommunityStory[]> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_business_stories_v2", {
+  const { data, error } = await supabase.rpc("get_public_business_stories_with_location", {
     p_limit: 24,
   });
 
@@ -94,7 +94,7 @@ async function getCommunityPosts(
   search: string,
 ): Promise<BusinessPost[]> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_community_posts_v2", {
+  const { data, error } = await supabase.rpc("get_public_community_posts_with_location", {
     p_search: search || null,
     p_limit: 100,
     p_offset: 0,
