@@ -37,7 +37,7 @@ export function getPhoneCountryCodeForName(value) {
   const upper = input.toUpperCase();
   const countries = getCountries();
   if (/^[A-Z]{2}$/.test(upper) && countries.includes(upper)) return upper;
-  const normalize = (text) => text.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase();
+  const normalize = (text) => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
   const needle = normalize(input);
   const aliases = new Map([
     ["united states of america", "US"],
