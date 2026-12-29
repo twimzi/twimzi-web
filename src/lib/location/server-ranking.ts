@@ -1,4 +1,5 @@
 import { cookies, headers } from "next/headers";
+import { cache } from "react";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 import { compareDiscoveryCandidates, getDiscoveryLocalityTier, shouldApplyCountryFilter, isValidDiscoveryCountryCode, matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
 import { resolveIpDiscoveryLocationWithFallback } from "@/lib/location/ip-country-server.mjs";
@@ -51,6 +52,13 @@ function validCoordinates(location: DiscoveryLocation) {
     (location.longitude as number) <= 180;
 }
 
+
+const getServerDiscoveryLocationForRequest = cache(async () => getServerDiscoveryLocation());
+
+const getPublicBusinessLocations = cache(async (supabase: SupabaseServerClient): Promise<PublicLocation[] | null> => {
+  const { data, error } = await supabase.rpc("get_public_business_locations_v2");
+  return error || !Array.isArray(data) ? null : data as PublicLocation[];
+});
 
 export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | null> {
   const store = await cookies();
@@ -106,15 +114,15 @@ export async function getServerAllowedBusinessIds(
     return null;
   }
 
-  const location = await getServerDiscoveryLocation();
+  const location = await getServerDiscoveryLocationForRequest();
   if (!location) return null;
   if (!location.country?.trim() && !location.countryCode?.trim()) return null;
 
-  const { data, error } = await supabase.rpc("get_public_business_locations_v2");
-  if (error || !Array.isArray(data)) return new Set();
+  const data = await getPublicBusinessLocations(supabase);
+  if (!data) return new Set();
 
   return new Set(
-    (data as PublicLocation[])
+    data
       .filter((row) => matchesDiscoveryCountry(row, location))
       .map((row) => row.business_id)
       .filter(Boolean),
@@ -161,10 +169,10 @@ export async function getServerLocationPriority(
   const location = await getServerDiscoveryLocation();
   if (!location || (!location.country?.trim() && !location.countryCode?.trim())) return new Map();
 
-  const { data: locationData, error: locationError } = await supabase.rpc("get_public_business_locations_v2");
-  if (locationError || !Array.isArray(locationData)) return new Map();
+  const locationData = await getPublicBusinessLocations(supabase);
+  if (!locationData) return new Map();
 
-  const countryLocations = (locationData as PublicLocation[]).filter((row) => matchesDiscoveryCountry(row, location));
+  const countryLocations = locationData.filter((row) => matchesDiscoveryCountry(row, location));
   const allowedCountryIds = new Set(countryLocations.map((row) => row.business_id));
   if (allowedCountryIds.size === 0) return new Map();
 
