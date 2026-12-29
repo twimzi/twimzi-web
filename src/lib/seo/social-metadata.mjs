@@ -14,8 +14,8 @@ export function stripMarkdown(value) {
     .replace(/<[^>]*>/g, " ")
     .replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, "")
     .replace(/^\s*[-*_]{3,}\s*$/gm, " ")
-    .replace(/(**|__|~~|\*|_|\x60)/g, "")
-    .replace(/\\([\\`*_{}\[\]()#+.!>-])/g, "$1")
+    .replace(/(\*\*|__|~~|\*|_|\x60)/g, "")
+    .replace(/\\([\\\x60*_{}\[\]()#+.!>-])/g, "$1")
     .replace(/[\t\r\n]+/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim();
