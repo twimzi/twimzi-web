@@ -23,7 +23,7 @@ type Business = {
   business_name: string;
 };
 
-type CurrencyOption = { id: string; code: string; name: string; symbol: string };
+type CurrencyOption = { id: string; code: string; name: string; symbol: string | null };
 
 type Service = {
   id: string;
