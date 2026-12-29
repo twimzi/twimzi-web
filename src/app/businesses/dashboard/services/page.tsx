@@ -259,7 +259,7 @@ export default function BusinessServicesDashboardPage() {
     const { data, error: servicesError } = await supabase
       .from("services")
       .select(
-        "id, business_id, service_code, service_name, slug, short_description, description, keywords, hashtags, duration_minutes, price, pricing_type, thumbnail_url, booking_required, home_service_available, service_radius_km, is_featured, is_active, created_at, updated_at, deleted_at",
+        "id, business_id, service_code, service_name, slug, short_description, description, keywords, hashtags, duration_minutes, price, currency_id, pricing_type, thumbnail_url, booking_required, home_service_available, service_radius_km, is_featured, is_active, created_at, updated_at, deleted_at",
       )
       .eq("business_id", businessId)
       .is("deleted_at", null)
@@ -875,7 +875,7 @@ export default function BusinessServicesDashboardPage() {
                     <div>
                       <p className="text-xs text-slate-500">Price</p>
                       <p className="mt-0.5 text-sm font-semibold text-slate-900">
-                        {formatPrice(service.price, service.pricing_type)}
+                        {formatPrice(service.price, service.pricing_type, currencies.find((currency) => currency.id === service.currency_id)?.code)}
                       </p>
                     </div>
 
