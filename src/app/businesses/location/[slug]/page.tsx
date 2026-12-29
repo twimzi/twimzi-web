@@ -110,7 +110,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const canonical = `${siteConfig.url}/businesses/location/${encodeURIComponent(slugPart(slug))}`;
-  const title = `Businesses in ${location} | Twimzi`;
+  const title = stripMarkdown(`Businesses in ${location} | Twimzi`);
   const description = stripMarkdown(fitLocationDescription(
     `Discover ${businesses.length} public business listings in ${location}. Explore local companies, services, shops and suppliers, review their profiles and connect through Twimzi.`,
   ));
