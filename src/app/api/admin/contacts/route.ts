@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getPhoneCountryCodeForName, normalizePhoneNumber } from "@/lib/phone/phone-number.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -14,25 +15,30 @@ async function adminClient() {
 
 const clean = (value: unknown, max = 500) => typeof value === "string" ? value.trim().slice(0, max) : "";
 function normalizePhoneKey(value: unknown) {
-  const digits = clean(value, 40).replace(/\D/g, "");
-  if (!digits) return null;
-  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(-10);
-  if (digits.length === 11 && digits.startsWith("0")) return digits.slice(-10);
-  return digits;
+  const phone = clean(value, 40);
+  return /^\+[1-9]\d{7,14}$/.test(phone) ? phone : null;
 }
-function normalize(payload: Record<string, unknown>) {
+function normalize(payload: Record<string, unknown>, allowUnchangedLegacyPhone = false) {
   const full_name = clean(payload.full_name, 160);
   const email = clean(payload.email, 254).toLowerCase();
-  const phone = clean(payload.phone, 40);
+  const phoneInput = clean(payload.phone, 40);
+  const country = clean(payload.country, 100);
+  const phoneCountryCode = clean(payload.phone_country_code, 2).toUpperCase() || getPhoneCountryCodeForName(country);
+  const normalizedPhone = phoneInput
+    ? normalizePhoneNumber(phoneInput, phoneInput.startsWith("+") ? undefined : phoneCountryCode)
+    : null;
   if (!full_name) throw new Error("Contact name is required.");
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email address.");
-  if (phone && phone.replace(/\D/g, "").length < 7) throw new Error("Enter a valid phone number.");
+  if (phoneInput && !normalizedPhone && !allowUnchangedLegacyPhone) {
+    throw new Error("Choose the phone's country and enter a valid number. New contacts must use a valid international number.");
+  }
+  const phone = normalizedPhone ?? (allowUnchangedLegacyPhone ? phoneInput : null);
   const tags = Array.isArray(payload.tags) ? payload.tags.map((tag) => clean(tag, 40)).filter(Boolean).slice(0, 30) : clean(payload.tags, 500).split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, 30);
   const emailConsent = payload.email_marketing_consent === true;
   const whatsappConsent = payload.whatsapp_marketing_consent === true;
   return {
     full_name, company_name: clean(payload.company_name, 180) || null, email: email || null, phone: phone || null,
-    city: clean(payload.city, 100) || null, state: clean(payload.state, 100) || null, country: clean(payload.country, 100) || null,
+    city: clean(payload.city, 100) || null, state: clean(payload.state, 100) || null, country: country || null,
     contact_type: ["business","manufacturer","trader","professional","supplier","customer","partner","other"].includes(String(payload.contact_type)) ? String(payload.contact_type) : "other",
     source: clean(payload.source, 180) || null, source_type: ["manual_contact_add", "lead_generator", "user_self_register"].includes(String(payload.source_type)) ? String(payload.source_type) : "manual_contact_add", tags, notes: clean(payload.notes, 5000) || null,
     email_marketing_consent: emailConsent, email_consent_at: emailConsent ? clean(payload.email_consent_at, 80) || new Date().toISOString() : null,
@@ -72,7 +78,10 @@ export async function POST(request: Request) {
   if ("error" in auth) return auth.error;
   try {
     const payload = await request.json();
-    const record = normalize(payload);
+    const existingResult = await auth.supabase.from("admin_contact_bank").select("phone").eq("id", id).maybeSingle();
+    if (existingResult.error || !existingResult.data) return NextResponse.json({ error: "Contact could not be loaded for safe update." }, { status: 404 });
+    const incomingPhone = clean(payload.phone, 40);
+    const record = normalize(payload, existingResult.data.phone === incomingPhone);
     let duplicate = null;
     if (record.email) {
       const { data, error } = await auth.supabase.from("admin_contact_bank_review").select("id,full_name,email,phone").eq("normalized_email", record.email).limit(1);
@@ -81,7 +90,7 @@ export async function POST(request: Request) {
     }
     const phoneKey = normalizePhoneKey(record.phone);
     if (!duplicate && phoneKey) {
-      const { data, error } = await auth.supabase.from("admin_contact_bank_review").select("id,full_name,email,phone").eq("normalized_phone", phoneKey).limit(1);
+      const { data, error } = await auth.supabase.from("admin_contact_bank").select("id,full_name,email,phone").eq("phone", phoneKey).is("archived_at", null).limit(1);
       if (error) return NextResponse.json({ error: "Could not verify whether this phone number is already registered." }, { status: 500 });
       duplicate = data?.[0] ?? null;
     }
@@ -135,7 +144,7 @@ export async function PATCH(request: Request) {
     }
     const phoneKey = normalizePhoneKey(record.phone);
     if (!duplicate && phoneKey) {
-      const { data, error } = await auth.supabase.from("admin_contact_bank_review").select("id,full_name,email,phone").eq("normalized_phone", phoneKey).neq("id", id).limit(1);
+      const { data, error } = await auth.supabase.from("admin_contact_bank").select("id,full_name,email,phone").eq("phone", phoneKey).neq("id", id).is("archived_at", null).limit(1);
       if (error) return NextResponse.json({ error: "Could not verify whether this phone number is already registered." }, { status: 500 });
       duplicate = data?.[0] ?? null;
     }
