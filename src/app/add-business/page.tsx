@@ -290,7 +290,7 @@ export default function AddBusiness() {
         termsAccepted: true,
         businessName, businessType, contactName, contactEmail, leadCaptureConsent,
         addressLine1, addressLine2, landmark, city, state, country, postalCode,
-        latitude, longitude, description, keywords, hashtags, phone, phoneCountryCode, website,
+        latitude, longitude, description, keywords, hashtags, phone, phoneCountryCode, phoneCountryManuallyChanged, website,
       }));
       const redirectTo = new URL("/auth/callback", window.location.origin);
       redirectTo.searchParams.set("next", "/add-business");
@@ -342,6 +342,7 @@ export default function AddBusiness() {
         if (draft.termsAccepted === true) setTermsAccepted(true);
         if (typeof draft.phone === "string") setPhone(draft.phone);
         if (typeof draft.phoneCountryCode === "string" && /^[A-Z]{2}$/.test(draft.phoneCountryCode)) setPhoneCountryCode(draft.phoneCountryCode);
+        if (draft.phoneCountryManuallyChanged === true) setPhoneCountryManuallyChanged(true);
         if (typeof draft.website === "string") setWebsite(draft.website);
         if (typeof draft.latitude === "number") setLatitude(draft.latitude);
         if (typeof draft.longitude === "number") setLongitude(draft.longitude);
@@ -1576,7 +1577,7 @@ export default function AddBusiness() {
                 </article>
               ))}
             </div>
-            <p className="mt-5 text-sm leading-7 text-[var(--color-text-secondary)]">Start with the <Link href="/businesses/location/ludhiana-punjab" className="font-semibold text-[var(--color-primary)] underline">Ludhiana business directory</Link> or <Link href="/about" className="font-semibold text-[var(--color-primary)] underline">learn about Twimzi</Link>.</p>
+            <p className="mt-5 text-sm leading-7 text-[var(--color-text-secondary)]">Start with the <Link href="/businesses/location/ludhiana-punjab-india" className="font-semibold text-[var(--color-primary)] underline">Ludhiana business directory</Link> or <Link href="/about" className="font-semibold text-[var(--color-primary)] underline">learn about Twimzi</Link>.</p>
           </div>
         </section>
       </Container>
