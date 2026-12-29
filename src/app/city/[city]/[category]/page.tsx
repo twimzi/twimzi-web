@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
+import { isQualityDirectoryBusiness } from "@/lib/seo/programmatic-directory";
 import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 type Business = {
@@ -18,6 +19,7 @@ type Business = {
   state: string | null;
   country: string | null;
   website?: string | null;
+  profile_completion?: number | null;
 };
 
 type PageProps = { params: Promise<{ city: string; category: string }> };
@@ -37,7 +39,7 @@ function titleCase(value: string) {
 
 async function getCityCategoryBusinesses(citySlug: string, category: string) {
   if (categorySlug(category) === "other") {
-    return { businesses: [] as Business[], city: "", state: "" };
+    return { businesses: [] as Business[], city: "", state: "", qualityCount: 0 };
   }
   const supabase = await createSupabaseServerClient();
   const all: Business[] = [];
@@ -85,13 +87,13 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
   const matchedCity = cityMatches[0]?.city || titleCase(citySlug);
   const matchedState = businesses[0]?.state || cityMatches[0]?.state || "";
 
-  return { businesses, city: matchedCity, state: matchedState };
+  return { businesses, city: matchedCity, state: matchedState, qualityCount: businesses.filter(isQualityDirectoryBusiness).length };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { city: citySlug, category } = await params;
-  const { businesses, city, state } = await getCityCategoryBusinesses(citySlug, category);
-  if (businesses.length < 5 || !city) {
+  const { businesses, city, state, qualityCount } = await getCityCategoryBusinesses(citySlug, category);
+  if (qualityCount < 5 || !city) {
     return { title: "Business listings not found | Twimzi", robots: { index: false, follow: true } };
   }
 
