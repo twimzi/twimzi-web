@@ -271,9 +271,9 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
   const verified = isVerified(business);
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)] transition duration-200 hover:-translate-y-1 hover:border-[var(--color-primary)]/30 hover:shadow-[var(--shadow-lg)]">
+    <article className="twimzi-unified-card group border shadow-[var(--shadow-sm)]">
       <Link href={getBusinessHref(business)} className="block">
-        <div className="relative flex h-44 items-center justify-center overflow-hidden bg-[var(--color-secondary)]">
+        <div className="twimzi-unified-card-media">
           {business.coverUrl ? (
             <>
               <Image
@@ -322,10 +322,10 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
           ) : null}
         </div>
 
-        <div className="p-5">
+        <div className="twimzi-unified-card-body">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="line-clamp-2 text-lg font-bold leading-6 text-[var(--color-text)] transition group-hover:text-[var(--color-primary-dark)]">
+              <h2 className="twimzi-unified-card-title transition group-hover:text-[var(--color-primary-dark)]">
                 {business.business_name}
               </h2>
 
@@ -523,7 +523,7 @@ export default async function BusinessesPage({
         <section className="py-8 sm:py-12">
           <form
             method="get"
-            className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-md)] sm:flex sm:items-center sm:gap-3 sm:p-4"
+            className="twimzi-unified-search border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-md)] sm:p-4"
           >
             {categoryId ? (
               <input type="hidden" name="category" value={categoryId} />
