@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
-import { compareDiscoveryCandidates, getDiscoveryLocalityTier, isSearchCrawlerUserAgent, isValidDiscoveryCountryCode, matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
+import { compareDiscoveryCandidates, getDiscoveryLocalityTier, shouldApplyCountryFilter, isValidDiscoveryCountryCode, matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
 import { resolveIpDiscoveryLocationWithFallback } from "@/lib/location/ip-country-server.mjs";
 import { selectPhotonCityCoordinates } from "@/lib/location/geocoding.mjs";
 
@@ -102,7 +102,7 @@ export async function getServerAllowedBusinessIds(
     }
   }
   const requestHeaders = await headers();
-  if (!hasExplicitPreference && isSearchCrawlerUserAgent(requestHeaders.get("user-agent"))) {
+  if (!shouldApplyCountryFilter(requestHeaders.get("user-agent"), hasExplicitPreference)) {
     return null;
   }
 
