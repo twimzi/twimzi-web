@@ -1,6 +1,6 @@
 "use client";
 
-import { isE164PhoneNumber } from "@/lib/phone/phone-number.mjs";
+import { getE164ContactLinks } from "@/lib/phone/contact-links.mjs";
 import { MessageCircle, Phone } from "lucide-react";
 
 type Props = {
@@ -9,16 +9,15 @@ type Props = {
 };
 
 export function BusinessE164ContactActions({ phone, whatsappNumber }: Props) {
-  const validPhone = isE164PhoneNumber(phone);
-  const validWhatsApp = isE164PhoneNumber(whatsappNumber);
+  const { phoneHref, whatsappHref } = getE164ContactLinks(phone, whatsappNumber);
 
-  if (!validPhone && !validWhatsApp) return null;
+  if (!phoneHref && !whatsappHref) return null;
 
   return (
     <>
-      {validPhone ? (
+      {phoneHref ? (
         <a
-          href={`tel:${phone}`}
+          href={phoneHref}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
           aria-label="Call this business"
         >
@@ -26,9 +25,9 @@ export function BusinessE164ContactActions({ phone, whatsappNumber }: Props) {
           Call
         </a>
       ) : null}
-      {validWhatsApp ? (
+      {whatsappHref ? (
         <a
-          href={`https://wa.me/${whatsappNumber!.slice(1)}`}
+          href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
