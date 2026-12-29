@@ -32,6 +32,8 @@ type BusinessPost = {
   location_country_code?: string | null;
   imageUrl?: string | null;
   imageUrls?: string[];
+  business_name?: string | null;
+  business_slug?: string | null;
 };
 
 type BusinessPostCardProps = {
@@ -539,139 +541,38 @@ export default function BusinessPostCard({
     post.published_at || post.created_at,
   );
 
+  const businessName = post.business_name?.trim() || "Twimzi business";
+  const businessUrl = post.business_slug ? "/businesses/" + post.business_slug : "/businesses/" + post.business_id;
+  const businessInitials = businessName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "T";
+  const locationLabel = [post.location_city, post.location_state, post.location_country].filter(Boolean).join(", ");
+
   return (
-    <article id={!isDetail ? `community-post-${post.id}` : undefined} className="twimzi-unified-card border border-slate-200 bg-white">
-      <div className="twimzi-unified-card-body">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {post.is_pinned && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#1879FD]">
-                <PinIcon />
-                Pinned
-              </span>
-            )}
-
-            {post.is_featured && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-700">
-                <StarIcon />
-                Featured
-              </span>
-            )}
-
-            {post.post_type && (
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-600">
-                {post.post_type}
-              </span>
-            )}
-          </div>
-
-          {isBusinessOwner && (
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-              <Link href="/businesses/dashboard/posts" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50" aria-label="Edit post in business dashboard"><Pencil className="h-3.5 w-3.5" /> Edit</Link>
-              <button type="button" onClick={() => void handleDeletePost()} disabled={deleteLoading} className="inline-flex items-center gap-1.5 rounded-lg border border-red-100 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50" aria-label="Delete post"><Trash2 className="h-3.5 w-3.5" /> {deleteLoading ? "Deleting" : "Delete"}</button>
-            </div>
-          )}
-
-          {publishedDate && (
-            <time
-              dateTime={post.published_at || post.created_at}
-              className="shrink-0 text-xs text-slate-400"
-            >
-              {publishedDate}
-            </time>
-          )}
-          {post.location_city || post.location_country ? (
-            <span className="w-full text-xs text-slate-500">
-              {[post.location_city, post.location_state, post.location_country].filter(Boolean).join(", ")}
-            </span>
-          ) : null}
+    <article id={!isDetail ? "community-post-" + post.id : undefined} className="twimzi-unified-card twimzi-community-feed-card border border-slate-200 bg-white">
+      <div className="twimzi-community-feed-header">
+        <Link href={businessUrl} className="flex min-w-0 items-center gap-3" aria-label={"View " + businessName}>
+          <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-100 to-orange-100 text-sm font-bold text-teal-800 ring-1 ring-slate-200">{businessInitials}</span>
+          <span className="min-w-0"><span className="block truncate text-[15px] font-bold leading-5 text-[#020D3A]">{businessName}</span><span className="mt-0.5 block truncate text-[13px] leading-5 text-slate-500">{[locationLabel, publishedDate].filter(Boolean).join(" · ") || "Business update"}</span></span>
+        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          {post.is_pinned && <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-[#1879FD]"><PinIcon /> Pinned</span>}
+          {post.is_featured && <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-1 text-xs font-semibold text-purple-700"><StarIcon /> Featured</span>}
+          {isBusinessOwner && <div className="flex items-center gap-1.5"><Link href="/businesses/dashboard/posts" className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50" aria-label="Edit post in business dashboard"><Pencil className="h-3.5 w-3.5" /> Edit</Link><button type="button" onClick={() => void handleDeletePost()} disabled={deleteLoading} className="inline-flex items-center gap-1 rounded-lg border border-red-100 px-2.5 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50" aria-label="Delete post"><Trash2 className="h-3.5 w-3.5" /> {deleteLoading ? "Deleting" : "Delete"}</button></div>}
         </div>
-
-        <div className="mt-4">
-          {isDetail && post.imageUrls?.length ? (
-            <div className="space-y-3">
-              {post.imageUrls.map((imageUrl, index) => (
-                <div key={`${imageUrl}-${index}`} className="twimzi-community-post-media-detail">
-                  <img src={imageUrl} alt={post.title || "Business post image"} loading={index === 0 ? "eager" : "lazy"} />
-                </div>
-              ))}
-            </div>
-          ) : post.imageUrl ? (
-            <Link href={postUrl} className="twimzi-unified-card-media twimzi-community-post-media block rounded-2xl" aria-label={post.title ? `Open post: ${post.title}` : "Open business post"}>
-              <img src={post.imageUrl} alt={post.title || "Business post"} loading="lazy" />
-            </Link>
-          ) : (
-            <Link href={postUrl} className="twimzi-unified-card-media twimzi-community-post-media flex rounded-2xl" aria-label="Open business post">
-              <span className="m-auto text-sm font-semibold text-slate-400">Business update</span>
-            </Link>
-          )}
-          {post.title && <Link href={postUrl} className="mt-4 block"><h3 className="twimzi-unified-card-title text-[#020D3A] transition hover:text-teal-700">{post.title}</h3></Link>}
-          {post.short_description && (isDetail ? <p className="twimzi-card-body-copy mt-3 font-medium leading-6 text-slate-600">{post.short_description}</p> : <Link href={postUrl} className="block"><p className="twimzi-card-body-copy mt-3 font-medium leading-6 text-slate-600">{post.short_description}</p></Link>)}
-          {post.description && (isDetail ? <p className="twimzi-card-body-copy mt-3 whitespace-pre-line leading-7 text-slate-500">{post.description}</p> : <Link href={postUrl} className="block"><p className="twimzi-card-body-copy mt-3 line-clamp-5 whitespace-pre-line leading-7 text-slate-500">{post.description}</p></Link>)}
-          {!isDetail && <Link href={postUrl} className="twimzi-card-button mt-4 inline-flex font-semibold text-teal-700">View full post <span className="ml-1" aria-hidden="true">→</span></Link>}
+      </div>
+      {post.post_type && <div className="px-4 pt-2 sm:px-5"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-600">{post.post_type}</span></div>}
+      {isDetail && post.imageUrls?.length ? <div className="twimzi-community-feed-media-list">{post.imageUrls.map((imageUrl, index) => <div key={imageUrl + "-" + index} className="twimzi-community-post-media-detail"><img src={imageUrl} alt={post.title || "Business post image"} loading={index === 0 ? "eager" : "lazy"} /></div>)}</div> : post.imageUrl ? <Link href={postUrl} className="twimzi-community-post-media block" aria-label={post.title ? "Open post: " + post.title : "Open business post"}><img src={post.imageUrl} alt={post.title || "Business post"} loading="lazy" /></Link> : <Link href={postUrl} className="twimzi-community-post-media flex" aria-label="Open business post"><span className="m-auto text-sm font-semibold text-slate-400">Business update</span></Link>}
+      <div className="twimzi-community-feed-content">
+        <div className="flex items-center gap-1 border-b border-slate-100 pb-3">
+          <button type="button" onClick={handleLike} disabled={likeLoading} className={"inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition " + (liked ? "bg-red-50 text-red-600" : "text-slate-600 hover:bg-slate-50") + " disabled:cursor-not-allowed disabled:opacity-50"} aria-label={liked ? "Unlike post" : "Like post"}><HeartIcon filled={liked} /><span>{likeCount}</span></button>
+          <button type="button" onClick={openComments} className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" aria-label="View comments"><CommentIcon /><span>{post.comment_count ?? 0}</span></button>
+          <button type="button" onClick={handleShare} disabled={shareLoading} className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50" aria-label="Share post"><ShareIcon /><span>{shareCount}</span></button>
+          <button type="button" onClick={handleSave} disabled={saveLoading} className={"ml-auto inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition " + (saved ? "bg-blue-50 text-[#1879FD]" : "text-slate-600 hover:bg-slate-50") + " disabled:cursor-not-allowed disabled:opacity-50"} aria-label={saved ? "Unsave post" : "Save post"}><BookmarkIcon filled={saved} /><span>{saveCount}</span></button>
         </div>
-
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-          <button
-            type="button"
-            onClick={handleLike}
-            disabled={likeLoading}
-            className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 twimzi-card-button font-semibold transition ${
-              liked
-                ? "bg-red-50 text-red-600"
-                : "text-slate-600 hover:bg-slate-50"
-            } disabled:cursor-not-allowed disabled:opacity-50`}
-            aria-label={liked ? "Unlike post" : "Like post"}
-          >
-            <HeartIcon filled={liked} />
-            <span>{likeCount}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={openComments}
-            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-            aria-label="View comments"
-          >
-            <CommentIcon />
-            <span>{post.comment_count ?? 0}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleShare}
-            disabled={shareLoading}
-            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-            aria-label="Share post"
-          >
-            <ShareIcon />
-            <span>{shareCount}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saveLoading}
-            className={`ml-auto inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${
-              saved
-                ? "bg-blue-50 text-[#1879FD]"
-                : "text-slate-600 hover:bg-slate-50"
-            } disabled:cursor-not-allowed disabled:opacity-50`}
-            aria-label={saved ? "Unsave post" : "Save post"}
-          >
-            <BookmarkIcon filled={saved} />
-            <span>{saveCount}</span>
-          </button>
-        </div>
-
-        {message && (
-          <p
-            className="mt-3 text-xs font-medium text-slate-500"
-            role="status"
-          >
-            {message}
-          </p>
-        )}
+        {post.title && <Link href={postUrl} className="mt-3 block"><h3 className="twimzi-unified-card-title text-[#020D3A] transition hover:text-teal-700">{post.title}</h3></Link>}
+        {post.short_description && (isDetail ? <p className="twimzi-card-body-copy mt-2 font-medium leading-6 text-slate-600">{post.short_description}</p> : <Link href={postUrl} className="block"><p className="twimzi-card-body-copy mt-2 font-medium leading-6 text-slate-600">{post.short_description}</p></Link>)}
+        {post.description && (isDetail ? <p className="twimzi-card-body-copy mt-2 whitespace-pre-line leading-7 text-slate-500">{post.description}</p> : <Link href={postUrl} className="block"><p className="twimzi-card-body-copy mt-2 line-clamp-5 whitespace-pre-line leading-7 text-slate-500">{post.description}</p></Link>)}
+        {!isDetail && <Link href={postUrl} className="twimzi-card-button mt-3 inline-flex font-semibold text-teal-700">View full post <span className="ml-1" aria-hidden="true">→</span></Link>}
+        {message && <p className="mt-3 text-xs font-medium text-slate-500" role="status">{message}</p>}
       </div>
     </article>
   );
