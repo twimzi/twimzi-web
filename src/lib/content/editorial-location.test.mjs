@@ -6,23 +6,20 @@ function createFakeSupabase(rows) {
   return {
     from(table) {
       let filters = {};
-      return {
-        select() {
-          return {
-            eq(column, value) {
-              filters[column] = value;
-              return {
-                async maybeSingle() {
-                  const row = (rows[table] ?? []).find((item) =>
-                    Object.entries(filters).every(([key, expected]) => item[key] === expected)
-                  );
-                  return { data: row ?? null, error: null };
-                },
-              };
-            },
-          };
+      const builder = {
+        select() { return builder; },
+        eq(column, value) {
+          filters[column] = value;
+          return builder;
+        },
+        async maybeSingle() {
+          const row = (rows[table] ?? []).find((item) =>
+            Object.entries(filters).every(([key, expected]) => item[key] === expected)
+          );
+          return { data: row ?? null, error: null };
         },
       };
+      return builder;
     },
   };
 }
