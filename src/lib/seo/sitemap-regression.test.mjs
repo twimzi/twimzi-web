@@ -178,6 +178,19 @@ test("product and service pricing use explicit stored ISO currencies worldwide",
   assert.ok(currencyMigration.includes("get_public_services_with_currency"));
 });
 
+test("public business call and WhatsApp actions only use validated E.164 contact values", () => {
+  const page = read("src/app/businesses/[slug]/page.tsx");
+  const component = read("src/components/business/business-e164-contact-actions.tsx");
+  const helper = read("src/lib/phone/contact-links.mjs");
+  const migration = read("supabase/migrations/20261229230000_public_business_e164_contact.sql");
+  assert.ok(page.includes('rpc("get_public_business_contact"'));
+  assert.ok(page.includes("<BusinessE164ContactActions"));
+  assert.ok(component.includes("getE164ContactLinks"));
+  assert.ok(helper.includes('"tel:" + validPhone'));
+  assert.ok(helper.includes('"https://wa.me/" + validWhatsApp.slice(1)'));
+  assert.ok(migration.includes("business_status = 'approved'"));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
