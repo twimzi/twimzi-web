@@ -2736,3 +2736,48 @@ html, body { max-width: 100%; overflow-x: clip; }
 .twimzi-unified-search :where(div.relative, label:has(> svg)) > input[name="q"] {
   padding-inline-start: 3rem !important;
 }
+
+
+/* Explicit shared type contract for Offers and Community cards. */
+#main-content .twimzi-unified-card .twimzi-unified-card-title {
+  font-size: var(--twimzi-card-title-size) !important;
+  line-height: var(--twimzi-card-title-line-height) !important;
+}
+#main-content .twimzi-unified-card .twimzi-card-body-copy {
+  font-size: 0.9375rem !important;
+  line-height: 1.6;
+}
+#main-content .twimzi-unified-card .twimzi-card-meta {
+  font-size: 0.8125rem !important;
+  line-height: 1.4;
+}
+#main-content .twimzi-unified-card .twimzi-card-button {
+  font-size: 0.875rem !important;
+}
+#main-content .twimzi-offers-empty-state {
+  border-radius: var(--twimzi-card-radius) !important;
+  padding: clamp(1.5rem, 4vw, 2rem) !important;
+  align-items: center;
+  text-align: center;
+}
+#main-content .twimzi-offers-empty-state > * {
+  text-align: center;
+}
+#main-content .twimzi-unified-section-title {
+  font-size: var(--twimzi-font-h2) !important;
+  line-height: var(--twimzi-line-heading) !important;
+}
+#main-content .twimzi-community-page .twimzi-unified-card {
+  border-radius: var(--twimzi-card-radius) !important;
+}
+#main-content .twimzi-community-page .twimzi-unified-card-body {
+  padding: var(--twimzi-card-padding) !important;
+}
+#main-content .twimzi-community-page .twimzi-unified-card-media {
+  border-radius: var(--twimzi-card-radius) var(--twimzi-card-radius) 0 0;
+}
+@media (max-width: 639px) {
+  #main-content .twimzi-community-page .twimzi-unified-card-body {
+    padding: 1rem !important;
+  }
+}
