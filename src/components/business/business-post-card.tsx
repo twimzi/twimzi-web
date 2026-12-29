@@ -599,7 +599,7 @@ export default function BusinessPostCard({
               : "Open business post"
           }
         >
-          <div className="twimzi-unified-card-media rounded-none">
+          <div className="twimzi-unified-card-media rounded-t-2xl">
             {post.imageUrl ? (
               <img
                 src={post.imageUrl}
@@ -620,18 +620,18 @@ export default function BusinessPostCard({
           )}
 
           {post.short_description && (
-            <p className="mt-3 text-sm font-medium leading-6 text-slate-600">
+            <p className="twimzi-card-body-copy mt-3 font-medium leading-6 text-slate-600">
               {post.short_description}
             </p>
           )}
 
           {post.description && (
-            <p className="mt-3 line-clamp-5 whitespace-pre-line text-sm leading-7 text-slate-500">
+            <p className="twimzi-card-body-copy mt-3 line-clamp-5 whitespace-pre-line leading-7 text-slate-500">
               {post.description}
             </p>
           )}
 
-          <span className="mt-4 inline-flex text-sm font-semibold text-[#1879FD]">
+          <span className="twimzi-card-button mt-4 inline-flex font-semibold text-[#1879FD]">
             View full post
             <span className="ml-1" aria-hidden="true">
               →
@@ -644,7 +644,7 @@ export default function BusinessPostCard({
             type="button"
             onClick={handleLike}
             disabled={likeLoading}
-            className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 twimzi-card-button font-semibold transition ${
               liked
                 ? "bg-red-50 text-red-600"
                 : "text-slate-600 hover:bg-slate-50"
