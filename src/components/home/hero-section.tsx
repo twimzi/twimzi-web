@@ -59,14 +59,14 @@ export function HeroSection({ interestingItems = fallbackItems }: HeroSectionPro
         <div className="twimzi-hero-search rounded-2xl border border-white/90 bg-white/95 p-1.5 shadow-[0_10px_30px_rgba(38,74,145,.08)]">
           <form action="/explore" method="get" className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_190px_136px]">
             <div className="relative min-w-0">
-              <label className="sr-only" htmlFor="hero-search">Search businesses, products or services</label>
+              <label className="sr-only" htmlFor="hero-search">Search businesses, products, services or categories</label>
               <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={19} />
-              <input id="hero-search" name="q" type="search" className="h-13 w-full min-w-0 rounded-xl border border-slate-200 bg-white pl-11 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-500 focus:border-blue-300 focus:ring-2 focus:ring-blue-200/70" placeholder="Search businesses, products or services" />
+              <input id="hero-search" name="q" type="search" className="h-13 w-full min-w-0 rounded-xl border border-slate-200 bg-white pl-11 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-500 focus:border-blue-300 focus:ring-2 focus:ring-blue-200/70" placeholder="Search businesses, products, services or categories" />
             </div>
             <div className="relative min-w-0">
               <label className="sr-only" htmlFor="hero-location">Your location</label>
               <MapPin aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
-              <input id="hero-location" name="location" type="text" className="h-13 w-full min-w-0 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-500 focus:border-blue-300 focus:ring-2 focus:ring-blue-200/70" placeholder="Your location" />
+              <input id="hero-location" name="location" type="text" className="h-13 w-full min-w-0 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-500 focus:border-blue-300 focus:ring-2 focus:ring-blue-200/70" placeholder="City, region or country" />
             </div>
             <Button type="submit" className="h-13 w-full rounded-xl">Search</Button>
           </form>
