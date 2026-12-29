@@ -23,13 +23,10 @@ const discoverLinks = [
 
 const businessLinks = [
   { label: "Add Your Business", href: "/add-business" },
-  { label: "Register a Business in Ludhiana", href: "/register-business-online-ludhiana" },
-  { label: "Free Business Listing in Ludhiana", href: "/free-business-listing-ludhiana" },
-  { label: "Businesses in Ludhiana", href: "/businesses/location/ludhiana-punjab-india" },
-  { label: "Manufacturers in Ludhiana", href: "/manufacturers-in-ludhiana" },
+  { label: "Free Business Listing", href: "/add-business" },
+  { label: "Promote an Offer", href: "/offers" },
   { label: "Twimzi vs IndiaMART", href: "/twimzi-vs-indiamart" },
   { label: "Twimzi vs Justdial", href: "/twimzi-vs-justdial" },
-  { label: "Promote an Offer", href: "/offers" },
   { label: "Contact Us", href: "/contact" },
 ];
 
@@ -38,6 +35,13 @@ const companyLinks = [
   { label: "Contact Form", href: "/contact" },
   { label: "Support", href: "/contact" },
   { label: "Login", href: "/login" },
+];
+
+const localLinks = [
+  { label: "Register a Business in Ludhiana", href: "/register-business-online-ludhiana" },
+  { label: "Free Business Listing in Ludhiana", href: "/free-business-listing-ludhiana" },
+  { label: "Businesses in Ludhiana", href: "/businesses/location/ludhiana-punjab-india" },
+  { label: "Manufacturers in Ludhiana", href: "/manufacturers-in-ludhiana" },
 ];
 
 const socialLinks = [
@@ -49,11 +53,6 @@ const socialLinks = [
   {
     label: "Facebook",
     href: "https://www.facebook.com/profile.php?id=61595903981246",
-    platform: "facebook",
-  },
-  {
-    label: "Facebook Page",
-    href: "https://www.facebook.com/profile.php?id=61595944959562",
     platform: "facebook",
   },
   {
@@ -115,76 +114,27 @@ export function Footer() {
   }
 
   return (
-    <footer className="border-t border-white/10 bg-[#020D3A] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.25fr_.85fr_.85fr_1.15fr] lg:gap-10">
-          {/* Brand */}
-          <div>
-            <Link
-              href="/"
-              className="inline-flex items-center rounded-lg text-2xl font-bold tracking-tight text-white transition hover:text-cyan-300"
-            >
-              Twimzi
-            </Link>
-
-            <p className="mt-4 max-w-xs text-sm leading-7 text-slate-300">
-              Global B2B and local-business discovery platform for manufacturers, traders, wholesalers, distributors, shops and service providers worldwide.
-            </p>
-
-            <a
-              href="mailto:support@twimzi.com"
-              className="mt-5 inline-flex items-center gap-2 rounded-lg px-2 py-1 -ml-2 text-sm font-semibold text-cyan-300 transition hover:bg-white hover:text-cyan-200"
-            >
-              <Mail className="h-4 w-4" />
-              support@twimzi.com
-            </a>
-
-            <div className="mt-6">
-              <p className="text-sm font-semibold text-white">
-                Follow Twimzi
-              </p>
-
-              <div className="mt-3 flex flex-wrap gap-2">
+    <footer className="twimzi-site-footer border-t border-white/10 bg-[#020D3A] text-white">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+        <div className="grid grid-cols-2 items-start gap-x-6 gap-y-8 sm:gap-x-8 sm:gap-y-9 lg:grid-cols-[1.25fr_1fr_1fr_.85fr_1.55fr] lg:gap-x-9 lg:gap-y-8">
+          <div className="col-span-2 min-w-0 lg:col-span-1">
+            <Link href="/" aria-label="Twimzi home" className="inline-flex min-h-11 items-center rounded-lg text-2xl font-bold tracking-tight text-white transition hover:text-cyan-300">Twimzi</Link>
+            <p className="mt-3 max-w-xs text-sm leading-6 text-slate-300">Global B2B and local-business discovery platform for manufacturers, traders, wholesalers, distributors, shops and service providers worldwide.</p>
+            <a href="mailto:support@twimzi.com" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-cyan-300 transition hover:text-orange-300"><Mail className="h-4 w-4" />support@twimzi.com</a>
+            <div className="mt-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-200">Follow Twimzi</p>
+              <div className="mt-2 flex flex-wrap gap-2">
                 {socialLinks.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Visit Twimzi on ${link.label}`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-light)] hover:text-cyan-200"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="grid h-5 w-5 place-items-center text-cyan-300"
-                    >
+                  <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={"Visit Twimzi on " + link.label}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-cyan-300/70 hover:bg-white/5 hover:text-white">
+                    <span aria-hidden="true" className="grid h-5 w-5 place-items-center text-cyan-300">
                       {link.platform === "instagram" ? (
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="h-4 w-4"
-                        >
-                          <rect x="3" y="3" width="18" height="18" rx="5" />
-                          <circle cx="12" cy="12" r="4" />
-                          <circle
-                            cx="17.5"
-                            cy="6.5"
-                            r="0.75"
-                            fill="currentColor"
-                            stroke="none"
-                          />
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                          <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
                         </svg>
-                      ) : link.platform === "linkedin" ? (
-                        <span className="text-sm font-extrabold leading-none">in</span>
-                      ) : link.platform === "x" ? (
-                        <span className="text-base font-bold leading-none">𝕏</span>
-                      ) : (
-                        <span className="text-lg font-bold leading-none">f</span>
-                      )}
+                      ) : link.platform === "linkedin" ? <span className="text-sm font-extrabold leading-none">in</span>
+                      : link.platform === "x" ? <span className="text-base font-bold leading-none">𝕏</span>
+                      : <span className="text-lg font-bold leading-none">f</span>}
                     </span>
                     {link.label}
                   </a>
@@ -192,105 +142,30 @@ export function Footer() {
               </div>
             </div>
           </div>
-
-          {/* Discover */}
-          <div>
-            <h2 className="text-sm font-bold text-white">
-              Discover
-            </h2>
-
-            <ul className="mt-5 space-y-3">
-              {discoverLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex text-sm text-slate-300 transition hover:translate-x-0.5 hover:text-cyan-200"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Business / Company */}
-          <div>
-            <h2 className="text-sm font-bold text-white">
-              For Business
-            </h2>
-
-            <ul className="mt-5 space-y-3">
-              {businessLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex text-sm text-slate-300 transition hover:translate-x-0.5 hover:text-cyan-200"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            <h2 className="mt-9 text-sm font-bold text-white">
-              Company
-            </h2>
-
-            <ul className="mt-5 space-y-3">
-              {companyLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex text-sm text-slate-300 transition hover:translate-x-0.5 hover:text-cyan-200"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h2 className="text-sm font-bold text-white">
-              Legal & Policies
-            </h2>
-
-            <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              {legalLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex items-center text-sm text-slate-300 transition hover:text-cyan-200"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <nav aria-label="Discover">
+            <h2 className="twimzi-footer-heading">Discover</h2>
+            <ul className="mt-2.5 space-y-0.5">{discoverLinks.map((link) => <li key={link.href}><Link href={link.href} className="twimzi-footer-link">{link.label}</Link></li>)}</ul>
+          </nav>
+          <nav aria-label="For Business">
+            <h2 className="twimzi-footer-heading">For Business</h2>
+            <ul className="mt-2.5 space-y-0.5">{businessLinks.map((link) => <li key={link.label}><Link href={link.href} className="twimzi-footer-link">{link.label}</Link></li>)}</ul>
+          </nav>
+          <nav aria-label="Company">
+            <h2 className="twimzi-footer-heading">Company</h2>
+            <ul className="mt-2.5 space-y-0.5">{companyLinks.map((link) => <li key={link.label}><Link href={link.href} className="twimzi-footer-link">{link.label}</Link></li>)}</ul>
+            <h3 className="twimzi-footer-subheading mt-5">Popular in Ludhiana</h3>
+            <ul className="mt-1 space-y-0.5">{localLinks.map((link) => <li key={link.href}><Link href={link.href} className="twimzi-footer-link">{link.label}</Link></li>)}</ul>
+          </nav>
+          <nav className="col-span-2 min-w-0 lg:col-span-1" aria-label="Legal and policies">
+            <h2 className="twimzi-footer-heading">Legal &amp; Policies</h2>
+            <ul className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-0.5">{legalLinks.map((link) => <li key={link.href}><Link href={link.href} className="twimzi-footer-link">{link.label}</Link></li>)}</ul>
+          </nav>
         </div>
-
-        {/* Bottom */}
-        <div className="mt-14 flex flex-col gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-slate-400">
-            © {new Date().getFullYear()} Twimzi. All rights reserved.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-5">
-            <Link
-              href="/sitemap"
-              className="text-sm font-semibold text-slate-300 transition hover:text-cyan-300"
-            >
-              HTML Sitemap
-            </Link>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-slate-300 transition hover:text-cyan-300"
-            >
-              Back to top
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
+        <div className="mt-9 flex flex-col gap-2.5 border-t border-white/15 pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-slate-400">© {new Date().getFullYear()} Twimzi. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <Link href="/sitemap" className="twimzi-footer-bottom-link">HTML Sitemap</Link>
+            <Link href="/" className="twimzi-footer-bottom-link">Back to top <ArrowUpRight className="h-4 w-4" /></Link>
           </div>
         </div>
       </div>
