@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CalendarDays, ExternalLink, Newspaper, Sparkles } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -34,6 +34,10 @@ type NewsItem = {
   key_figures: { label?: string; value?: string; context?: string }[] | null;
   faq: { question?: string; answer?: string }[] | null;
   related_links: { title?: string; url?: string; publisher?: string }[] | null;
+  location_city: string | null;
+  location_state: string | null;
+  location_country: string | null;
+  location_country_code: string | null;
 };
 
 function getClient() {
@@ -47,7 +51,7 @@ async function getNews(slug: string): Promise<NewsItem | null> {
   if (!supabase) return null;
   const { data, error } = await supabase
     .from("business_news")
-    .select("id,title,slug,category,summary,content,source_name,source_url,featured_image_url,meta_title,meta_description,published_at,reading_time_minutes,editorial_updated_at,primary_keyword,secondary_keywords,key_takeaways,business_impact,action_points,key_figures,faq,related_links")
+    .select("id,title,slug,category,summary,content,source_name,source_url,featured_image_url,meta_title,meta_description,published_at,reading_time_minutes,editorial_updated_at,primary_keyword,secondary_keywords,key_takeaways,business_impact,action_points,key_figures,faq,related_links,location_city,location_state,location_country,location_country_code")
     .eq("slug", slug)
     .eq("status", "published")
     .lte("published_at", new Date().toISOString())
@@ -61,7 +65,7 @@ async function getRelatedNews(category: string, excludeSlug: string) {
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("business_news")
-    .select("id,title,slug,summary,category,published_at")
+    .select("id,title,slug,summary,category,published_at,location_city,location_state,location_country")
     .eq("category", category)
     .neq("slug", excludeSlug)
     .eq("status", "published")
@@ -91,9 +95,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const item = await getNews(slug);
   if (!item) return { title: "News update not found | Twimzi" };
-  const sourceTitle = stripMarkdown((item.meta_title?.trim() || item.title).replace(/(?:\s*\|\s*Twimzi)+$/i, "").trim());
+  const sourceTitle = (item.meta_title?.trim() || item.title).replace(/(?:\s*\|\s*Twimzi)+$/i, "").trim();
   const title = fitMetaText(sourceTitle, 60);
-  const description = stripMarkdown(fitMetaText(item.meta_description?.trim() || item.summary, 160));
+  const description = fitMetaText(item.meta_description?.trim() || item.summary, 160);
   return {
     title,
     description,
@@ -111,7 +115,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       card: "summary_large_image",
       title,
       description,
-      images: getSocialImageMetadata(item.featured_image_url, stripMarkdown(item.title)),
+      images: [getSocialImageUrl(item.featured_image_url)],
     },
   };
 }
@@ -204,19 +208,12 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
   const faqStructuredData = item.faq?.length ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: item.faq.map((entry) => ({ "@type": "Question", name: entry.question, acceptedAnswer: { "@type": "Answer", text: entry.answer } })) } : null;
   const breadcrumbStructuredData = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url }, { "@type": "ListItem", position: 2, name: "Business News", item: `${siteConfig.url}/news` }, { "@type": "ListItem", position: 3, name: item.title, item: url }] };
   const articleText = `${item.title} ${item.summary} ${item.content}`.toLowerCase();
-  const categoryLinkOptions = [
-    { terms: ["salon", "beauty parlour", "hair studio"], href: "/salons-in-ludhiana", label: "Explore salons in Ludhiana" },
-    { terms: ["cafe", "coffee shop", "restaurant"], href: "/cafes-in-ludhiana", label: "Explore cafés in Ludhiana" },
-    { terms: ["boutique", "fashion", "apparel"], href: "/boutiques-in-ludhiana", label: "Explore boutiques in Ludhiana" },
-    { terms: ["hotel", "hospitality", "accommodation"], href: "/hotels-in-ludhiana", label: "Explore hotels in Ludhiana" },
-    { terms: ["hosiery", "knitwear"], href: "/hosiery-manufacturers-in-ludhiana", label: "Find hosiery manufacturers in Ludhiana" },
-    { terms: ["bicycle", "cycle parts", "bike parts"], href: "/bicycle-parts-manufacturers-in-ludhiana", label: "Find bicycle-parts manufacturers in Ludhiana" },
-    { terms: ["manufacturer", "factory", "supplier", "wholesaler"], href: "/manufacturers-in-ludhiana", label: "Find manufacturers in Ludhiana" },
-    { terms: ["trader", "trading", "distributor"], href: "/traders-in-ludhiana", label: "Find traders in Ludhiana" },
-  ];
-  const contextualCategoryLink = categoryLinkOptions.find((option) =>
-    option.terms.some((term) => articleText.includes(term)),
-  ) ?? { href: "/businesses/location/ludhiana-punjab", label: "Explore businesses in Ludhiana" };
+  const contextualCategoryLink = item.location_city && item.location_country
+    ? {
+        href: "/explore?location=" + encodeURIComponent([item.location_city, item.location_state, item.location_country].filter(Boolean).join(", ")),
+        label: "Explore businesses in " + item.location_city + ", " + item.location_country,
+      }
+    : { href: "/businesses", label: "Explore businesses on Twimzi" };
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -229,6 +226,17 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
     dateModified: item.editorial_updated_at ?? item.published_at,
     mainEntityOfPage: url,
     image: item.featured_image_url ? [item.featured_image_url] : undefined,
+    inLanguage: "en",
+    contentLocation: item.location_city || item.location_country ? {
+      "@type": "Place",
+      name: [item.location_city, item.location_state, item.location_country].filter(Boolean).join(", "),
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: item.location_city || undefined,
+        addressRegion: item.location_state || undefined,
+        addressCountry: item.location_country_code || item.location_country || undefined,
+      },
+    } : undefined,
     author: { "@type": "Organization", name: "Twimzi Business Desk", url: siteConfig.url },
     publisher: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
     isBasedOn: item.source_url,
@@ -258,9 +266,10 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
               {item.title}
             </h1>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
-              <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-[#1879FD]" />{new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(new Date(item.published_at))}</span>
+              <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-[#1879FD]" />{new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(item.published_at))}</span>
+              {item.location_city || item.location_country ? <span>{[item.location_city, item.location_state, item.location_country].filter(Boolean).join(", ")}</span> : null}
               <span>By Twimzi Business Desk</span>
-              <span>{wordCount.toLocaleString("en-IN")} words · {item.reading_time_minutes} min read</span>
+              <span>{wordCount.toLocaleString("en")} words · {item.reading_time_minutes} min read</span>
               <span className="w-full"><NewsActions item={{slug:item.slug,title:item.title,summary:item.summary,category:item.category,publishedAt:item.published_at,url:`/news/${item.slug}`}} /></span>
             </div>
             <p className="news-summary mt-7 rounded-2xl border-l-4 border-[#05CDFC] bg-[#F0FBFF] px-5 py-4 text-lg leading-8 text-[#344365]">
@@ -297,7 +306,7 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
             Read original announcement <ExternalLink className="h-4 w-4" />
           </a>
         </section>
-        {relatedNews.length > 0 && <section className="mt-10"><p className="text-xs font-extrabold uppercase tracking-[.15em] text-[#7000D6]">Continue exploring</p><h2 className="mt-2 text-2xl font-extrabold text-[#263d70]">Related business news</h2><div className="mt-5 grid gap-4 md:grid-cols-3">{relatedNews.map((story) => <article key={story.id} className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-200 hover:shadow-md"><p className="text-xs font-semibold text-slate-500">{story.category} · {new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date(story.published_at))}</p><h3 className="mt-3 font-extrabold leading-snug text-[#263d70]"><Link href={`/news/${story.slug}`} className="hover:text-[#1455C7]">{story.title}</Link></h3><p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{story.summary}</p><Link href={`/news/${story.slug}`} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#1879FD]">Read story <ArrowUpRight className="h-4 w-4"/></Link></article>)}</div></section>}
+        {relatedNews.length > 0 && <section className="mt-10"><p className="text-xs font-extrabold uppercase tracking-[.15em] text-[#7000D6]">Continue exploring</p><h2 className="mt-2 text-2xl font-extrabold text-[#263d70]">Related business news</h2><div className="mt-5 grid gap-4 md:grid-cols-3">{relatedNews.map((story) => <article key={story.id} className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-200 hover:shadow-md"><p className="text-xs font-semibold text-slate-500">{story.category} · {new Intl.DateTimeFormat("en",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(story.published_at))}</p>{story.location_city || story.location_country ? <p className="mt-1 text-xs text-slate-500">{[story.location_city, story.location_state, story.location_country].filter(Boolean).join(", ")}</p> : null}<h3 className="mt-3 font-extrabold leading-snug text-[#263d70]"><Link href={`/news/${story.slug}`} className="hover:text-[#1455C7]">{story.title}</Link></h3><p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{story.summary}</p><Link href={`/news/${story.slug}`} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#1879FD]">Read story <ArrowUpRight className="h-4 w-4"/></Link></article>)}</div></section>}
         <p className="mt-7 text-xs leading-6 text-slate-500">Editorial note: This is an independent summary prepared by Twimzi from the linked source. It is not legal, tax, investment or export-compliance advice. Confirm current requirements with the relevant authority before acting.</p>
         <section className="mt-9 rounded-[24px] border border-[#DCEBFF] bg-gradient-to-br from-[#F1E9FF] via-[#EEF5FF] to-[#EAFBFF] p-6 sm:p-8">
           <h2 className="text-xl font-extrabold text-[#263d70]">Discover businesses on Twimzi</h2>
