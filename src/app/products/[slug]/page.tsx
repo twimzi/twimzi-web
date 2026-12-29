@@ -136,7 +136,7 @@ export async function generateMetadata({
     product.short_description?.trim() ||
     product.description?.trim() ||
     `${name}${business ? ` from ${business}` : ""} on Twimzi.`,
-  );
+  ));
 
   const canonicalSlug = product.slug?.trim() || product.id;
   const canonicalUrl = new URL(`/products/${encodeURIComponent(canonicalSlug)}`, siteConfig.url).toString();
