@@ -7,6 +7,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatMoney } from "@/lib/format/price.mjs";
 import { siteConfig } from "@/config/site";
 
 type Product = {
@@ -39,20 +40,9 @@ type PageProps = {
   }>;
 };
 
-function formatNumber(value: number) {
-  return new Intl.NumberFormat("en", {
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
 function formatPrice(value: number | null, currencyCode: string | null) {
-  if (value === null || value === undefined || value <= 0) {
-    return "Contact for price";
-  }
-
-  if (!currencyCode) return "Currency not set";
-  try { return new Intl.NumberFormat("en", { style: "currency", currency: currencyCode, maximumFractionDigits: 2 }).format(value); }
-  catch { return currencyCode + " " + formatNumber(value); }
+  if (value === null || value === undefined || value <= 0) return "Contact for price";
+  return formatMoney(value, currencyCode) ?? "Contact for price";
 }
 
 function getDiscountPercent(product: Product) {

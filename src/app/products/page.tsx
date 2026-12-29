@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Package, Search, Store, Tag } from "lucide-react";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatMoney } from "@/lib/format/price.mjs";
 import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 import { getServerAllowedBusinessIds } from "@/lib/location/server-ranking";
@@ -55,20 +56,9 @@ type SearchParams = {
   q?: string;
 };
 
-function formatNumber(value: number) {
-  return new Intl.NumberFormat("en", {
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
 function formatPrice(value: number | null, currencyCode: string | null) {
-  if (value === null || value === undefined || value <= 0) {
-    return "Contact for price";
-  }
-
-  if (!currencyCode) return "Currency not set";
-  try { return new Intl.NumberFormat("en", { style: "currency", currency: currencyCode, maximumFractionDigits: 2 }).format(value); }
-  catch { return currencyCode + " " + formatNumber(value); }
+  if (value === null || value === undefined || value <= 0) return "Contact for price";
+  return formatMoney(value, currencyCode) ?? "Contact for price";
 }
 
 function getProductInitial(productName: string | null) {

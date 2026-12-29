@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { DEFAULT_SOCIAL_IMAGE_URL, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { siteConfig } from "@/config/site";
 import BlogEngagement from "@/components/blog/blog-engagement";
 import BlogImage from "@/components/blog/blog-image";
+import MarkdownContent from "@/components/content/markdown-content";
 
 // Always read the latest published blog data and featured images from Supabase.
 export const dynamic = "force-dynamic";
@@ -129,177 +129,6 @@ function formatDate(value: string | null) {
 
 function readingTime(content: string) {
   return Math.max(1, Math.ceil(content.trim().split(/\s+/).length / 220));
-}
-
-function renderContent(content: string) {
-  const lines = content.replace(/\r\n?/g, "\n").split("\n");
-  const elements: ReactNode[] = [];
-  let index = 0;
-
-  const isBlockStart = (line: string) =>
-    /^(#{1,3})\s+/.test(line.trim()) ||
-    /^[-*]\s+/.test(line.trim()) ||
-    /^\d+[.)]\s+/.test(line.trim()) ||
-    /^>\s?/.test(line.trim()) ||
-    /^---+$/.test(line.trim());
-
-  while (index < lines.length) {
-    const current = lines[index].trim();
-    if (!current) { index += 1; continue; }
-    const key = index;
-    const heading = current.match(/^(#{1,3})\s+(.+)$/);
-    if (heading) {
-      const title = heading[2].trim();
-      if (heading[1].length <= 2) {
-        elements.push(<h2 id={`section-${key}`} key={key} className="scroll-mt-24 mt-12 border-b border-purple-200 pb-3 text-2xl font-extrabold tracking-tight bg-gradient-to-r from-[#8E07FB] via-[#1879FD] to-[#05CDFC] bg-clip-text text-transparent sm:text-3xl">{title}</h2>);
-      } else {
-        elements.push(<h3 id={`section-${key}`} key={key} className="scroll-mt-24 mt-8 text-xl font-extrabold tracking-tight text-[#7000D6] sm:text-2xl">{title}</h3>);
-      }
-      index += 1;
-      continue;
-    }
-    if (/^---+$/.test(current)) {
-      elements.push(<hr key={key} className="my-8 border-slate-200" />);
-      index += 1;
-      continue;
-    }
-    if (/^>\s?/.test(current)) {
-      const quote: string[] = [];
-      while (index < lines.length && /^>\s?/.test(lines[index].trim())) {
-        quote.push(lines[index].trim().replace(/^>\s?/, ""));
-        index += 1;
-      }
-      elements.push(<blockquote key={key} className="my-7 rounded-r-xl border-l-4 border-[#8E07FB] bg-gradient-to-r from-[#F5ECFF] via-[#EFF5FF] to-[#EAFBFF] px-5 py-4 text-base leading-8 text-[#020D3A]">{renderInline(quote.join(" "), String(key))}</blockquote>);
-      continue;
-    }
-    if (/^[-*]\s+/.test(current)) {
-      const items: string[] = [];
-      while (index < lines.length) {
-        const line = lines[index].trim();
-        if (/^[-*]\s+/.test(line)) {
-          items.push(line.replace(/^[-*]\s+/, ""));
-          index += 1;
-          continue;
-        }
-        if (!line) {
-          let next = index;
-          while (next < lines.length && !lines[next].trim()) next += 1;
-          if (next < lines.length && /^[-*]\s+/.test(lines[next].trim())) {
-            index = next;
-            continue;
-          }
-        }
-        break;
-      }
-      elements.push(<ul key={key} className="my-5 space-y-3 pl-1">{items.map((item, itemIndex) => <li key={itemIndex} className="flex gap-3 text-[16px] leading-8 text-[#344365] sm:text-[17px]"><span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-gradient-to-br from-[#8E07FB] via-[#1879FD] to-[#05CDFC]" /><span>{renderInline(item, `${key}-${itemIndex}`)}</span></li>)}</ul>);
-      continue;
-    }
-    if (/^\d+[.)]\s+/.test(current)) {
-      const items: string[] = [];
-      while (index < lines.length) {
-        const line = lines[index].trim();
-        if (/^\d+[.)]\s+/.test(line)) {
-          items.push(line.replace(/^\d+[.)]\s+/, ""));
-          index += 1;
-          continue;
-        }
-        if (!line) {
-          let next = index;
-          while (next < lines.length && !lines[next].trim()) next += 1;
-          if (next < lines.length && /^\d+[.)]\s+/.test(lines[next].trim())) {
-            index = next;
-            continue;
-          }
-        }
-        break;
-      }
-      elements.push(<ol key={key} className="my-5 space-y-3 pl-1">{items.map((item, itemIndex) => <li key={itemIndex} className="flex gap-3 text-[16px] leading-8 text-[#344365] sm:text-[17px]"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8E07FB] to-[#1879FD] text-xs font-extrabold text-white shadow-sm">{itemIndex + 1}</span><span>{renderInline(item, `${key}-${itemIndex}`)}</span></li>)}</ol>);
-      continue;
-    }
-    const paragraph: string[] = [];
-    while (index < lines.length) {
-      const line = lines[index].trim();
-      if (!line || isBlockStart(line)) break;
-      paragraph.push(line);
-      index += 1;
-    }
-    if (paragraph.length) {
-      elements.push(<p key={key} className="blog-article-paragraph my-6 text-[16px] leading-8 text-[#344365] sm:text-[17px]">{renderInline(paragraph.join(" "), String(key))}</p>);
-    } else {
-      index += 1;
-    }
-  }
-  return elements;
-}
-
-function isSafeBlogHref(href: string) {
-  const value = href.trim();
-  if (!value) return false;
-  if (/^(https?:|mailto:|tel:)/i.test(value)) return true;
-  return value.startsWith("/") && !value.startsWith("//") || value.startsWith("#");
-}
-
-function renderInline(text: string, key: string): ReactNode[] {
-  // Scan tokens in source order so Markdown emphasis works inside ordinary
-  // paragraphs and alongside links, rather than only when it is a whole node.
-  const tokenPattern = /\*\*[^*]+?\*\*|\*[^*\n]+?\*|\[[^\]]+\]\((?:[^()]|\([^()]*\))+\)|<https?:\/\/[^>\s]+>|<a\s+href=(["'])(.*?)\1[^>]*>.*?<\/a>|https?:\/\/[^\s<>]+/gi;
-  const nodes: ReactNode[] = [];
-  let cursor = 0;
-  let tokenIndex = 0;
-
-  const pushPlainText = (value: string) => {
-    if (!value) return;
-    const emphasisPattern = /(\*\*[^*]+?\*\*|\*[^*\n]+?\*)/g;
-    let plainCursor = 0;
-    for (const match of value.matchAll(emphasisPattern)) {
-      const offset = match.index ?? 0;
-      if (offset > plainCursor) nodes.push(value.slice(plainCursor, offset));
-      const token = match[0];
-      if (token.startsWith("**")) {
-        nodes.push(<strong key={key + "-strong-" + tokenIndex++} className="bg-gradient-to-r from-[#8E07FB] via-[#1879FD] to-[#05CDFC] bg-clip-text font-extrabold text-transparent">{token.slice(2, -2)}</strong>);
-      } else {
-        nodes.push(<em key={key + "-em-" + tokenIndex++} className="italic text-[#344365]">{token.slice(1, -1)}</em>);
-      }
-      plainCursor = offset + token.length;
-    }
-    if (plainCursor < value.length) nodes.push(value.slice(plainCursor));
-  };
-
-  for (const match of text.matchAll(tokenPattern)) {
-    const offset = match.index ?? 0;
-    const token = match[0];
-    if (offset > cursor) pushPlainText(text.slice(cursor, offset));
-
-    const markdownLink = token.match(/^\[([^\]]+)\]\((.+)\)$/);
-    const htmlAnchor = token.match(/^<a\s+href=(["'])(.*?)\1[^>]*>(.*?)<\/a>$/i);
-    if (token.startsWith("**") && token.endsWith("**")) {
-      nodes.push(<strong key={key + "-strong-" + tokenIndex++} className="bg-gradient-to-r from-[#8E07FB] via-[#1879FD] to-[#05CDFC] bg-clip-text font-extrabold text-transparent">{token.slice(2, -2)}</strong>);
-    } else if (token.startsWith("*") && token.endsWith("*")) {
-      nodes.push(<em key={key + "-em-" + tokenIndex++} className="italic text-[#344365]">{token.slice(1, -1)}</em>);
-    } else if (markdownLink || htmlAnchor) {
-      const label = markdownLink?.[1] ?? htmlAnchor?.[3]?.replace(/<[^>]*>/g, "").trim() ?? "";
-      const destination = (markdownLink?.[2] ?? htmlAnchor?.[2] ?? "").replace(/^\s*<|>\s*$/g, "").trim().replace(/\s+["'][^"']*["']$/, "");
-      if (!isSafeBlogHref(destination)) {
-        nodes.push(label);
-      } else {
-        const external = /^https?:\/\//i.test(destination);
-        nodes.push(<a key={key + "-link-" + tokenIndex++} href={destination} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="break-words font-bold text-[#1879FD] underline decoration-[#05CDFC] underline-offset-4 hover:text-[#8E07FB] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1879FD]">{label || destination}</a>);
-      }
-    } else {
-      const autoLink = token.match(/^<((?:https?:\/\/)[^>]+)>$/i);
-      const rawUrl = autoLink?.[1] ?? token;
-      if (/^https?:\/\//i.test(rawUrl)) {
-        const cleanUrl = rawUrl.replace(/[.,;!?]+$/, "");
-        nodes.push(<a key={key + "-url-" + tokenIndex++} href={cleanUrl} target="_blank" rel="noopener noreferrer" className="break-words font-bold text-[#1879FD] underline decoration-[#05CDFC] underline-offset-4 hover:text-[#8E07FB] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1879FD]">{cleanUrl}{rawUrl.slice(cleanUrl.length)}</a>);
-      } else {
-        pushPlainText(token);
-      }
-    }
-    cursor = offset + token.length;
-  }
-
-  if (cursor < text.length) pushPlainText(text.slice(cursor));
-  return nodes;
 }
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -426,7 +255,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
               <p className="mt-2 text-sm leading-6 text-slate-700">Clear steps, key details and practical information to help you make informed business decisions.</p>
               {sections.length > 0 && <nav aria-label="Table of contents" className="mt-3"><ul className="space-y-2">{sections.map((section) => <li key={section.id}><a href={`#${section.id}`} className="text-sm font-semibold text-blue-700 underline decoration-blue-200 underline-offset-4 hover:text-blue-900">{section.title}</a></li>)}</ul></nav>}
             </div>
-            <div className="blog-article-content">{renderContent(post.content)}</div>
+            <div className="blog-article-content"><MarkdownContent content={post.content} /></div>
             <div className="mt-12 border-t border-slate-200 pt-6 text-sm leading-6 text-slate-500">
               <strong className="text-slate-700">Editorial note:</strong> Information is provided for general educational purposes. Verify current requirements with the relevant official authority before acting.
             </div>

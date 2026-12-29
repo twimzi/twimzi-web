@@ -7,6 +7,7 @@ import { createClient } from "@supabase/supabase-js";
 import { siteConfig } from "@/config/site";
 import { NewsActions } from "@/components/news/news-actions";
 import NewsCoverImage from "@/components/news/news-cover-image";
+import MarkdownContent from "@/components/content/markdown-content";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -120,84 +121,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-function renderInline(text: string) {
-  const tokenPattern = /(\[[^\]]+\]\((?:https?:\/\/[^)]+|\/[^)]+)\)|https?:\/\/[^\s)]+|\*\*.*?\*\*|\*.*?\*|__.*?__)/g;
-  const parts = text.split(tokenPattern);
-  return parts.map((part, index) => {
-    const markdownLink = part.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)]+)\)$/);
-    if (markdownLink) {
-      const href = markdownLink[2];
-      const external = /^https?:\/\//i.test(href);
-      return <a key={index} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className="font-semibold text-[#1455C7] underline decoration-[#8FC5FF] underline-offset-4 hover:text-[#7000D6]">{markdownLink[1]}</a>;
-    }
-    if (/^https?:\/\//i.test(part)) {
-      const cleanUrl = part.replace(/[.,!?;:]+$/, "");
-      const trailing = part.slice(cleanUrl.length);
-      return <span key={index}><a href={cleanUrl} target="_blank" rel="noopener noreferrer" className="break-all font-semibold text-[#1455C7] underline underline-offset-4 hover:text-[#7000D6]">{cleanUrl}</a>{trailing}</span>;
-    }
-    if ((part.startsWith("**") && part.endsWith("**")) || (part.startsWith("__") && part.endsWith("__"))) {
-      return <strong key={index} className="font-bold text-[#263d70]">{part.slice(2, -2)}</strong>;
-    }
-    if (part.startsWith("*") && part.endsWith("*")) {
-      return <em key={index} className="font-medium text-[#7000D6]">{part.slice(1, -1)}</em>;
-    }
-    return part;
-  });
-}
-function renderMarkdown(content: string) {
-  return content.replace(/\r\n?/g, "\n").split(/\n\s*\n/).map((block, index) => {
-    const value = block.trim();
-    if (!value) return null;
-    if (value.startsWith("### ")) {
-      return (
-        <h3 key={index} className="mt-8 flex items-start gap-3 text-xl font-bold leading-snug text-[#263d70]">
-          <span className="mt-1.5 h-5 w-1 shrink-0 rounded-full bg-[#05CDFC]" />
-          {renderInline(value.slice(4))}
-        </h3>
-      );
-    }
-    if (value.startsWith("## ")) {
-      return (
-        <h2 key={index} className="mt-11 border-l-4 border-[#8E07FB] bg-gradient-to-r from-[#F3E8FF] via-[#EEF4FF] to-transparent py-3 pl-4 text-2xl font-extrabold leading-tight text-[#263d70] sm:text-[1.7rem]">
-          {renderInline(value.slice(3))}
-        </h2>
-      );
-    }
-    if (value.startsWith("> ")) {
-      return (
-        <blockquote key={index} className="my-7 rounded-r-2xl border-l-4 border-[#1879FD] bg-[#E8F2FF] px-5 py-4 text-base font-medium leading-8 text-[#263d70]">
-          {renderInline(value.replace(/^>\s?/gm, "").replace(/\n/g, " "))}
-        </blockquote>
-      );
-    }
-    if (/^[-*]\s+/.test(value)) {
-      return (
-        <ul key={index} className="my-6 space-y-3 pl-1">
-          {value.split("\n").map((line, itemIndex) => (
-            <li key={itemIndex} className="flex items-start gap-3 text-base leading-8 text-slate-700">
-              <span className="mt-[13px] h-2 w-2 shrink-0 rounded-full bg-gradient-to-r from-[#8E07FB] to-[#1879FD]" />
-              <span>{renderInline(line.replace(/^[-*]\s+/, ""))}</span>
-            </li>
-          ))}
-        </ul>
-      );
-    }
-    if (/^\d+\.\s+/.test(value)) {
-      return (
-        <ol key={index} className="my-6 space-y-3 pl-1">
-          {value.split("\n").map((line, itemIndex) => (
-            <li key={itemIndex} className="flex items-start gap-3 text-base leading-8 text-slate-700">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F3E8FF] text-xs font-extrabold text-[#7000D6]">{itemIndex + 1}</span>
-              <span>{renderInline(line.replace(/^\d+\.\s+/, ""))}</span>
-            </li>
-          ))}
-        </ol>
-      );
-    }
-    return <p key={index} className="my-5 text-[1.02rem] leading-[2] text-slate-700">{renderInline(value.replace(/\n/g, " "))}</p>;
-  });
-}
-
 export default async function BusinessNewsArticle({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const item = await getNews(slug);
@@ -292,7 +215,7 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
               <p className="mt-1 text-sm font-semibold text-[#344365]">The story, explained</p>
             </div>
           </div>
-          <div className="px-6 py-5 sm:px-9 sm:py-8">{renderMarkdown(item.content)}</div>
+          <div className="px-6 py-5 sm:px-9 sm:py-8"><MarkdownContent content={item.content} /></div>
         </section>
         {item.business_impact && <section className="mt-8 rounded-[24px] border border-[#DCEBFF] bg-gradient-to-br from-[#F0F7FF] to-white p-6 sm:p-8"><p className="text-xs font-extrabold uppercase tracking-[.15em] text-[#1879FD]">What it means for business</p><h2 className="mt-2 text-2xl font-extrabold text-[#263d70]">Business impact</h2><p className="mt-4 whitespace-pre-line text-[15px] leading-8 text-slate-700">{item.business_impact}</p></section>}
         {item.action_points && item.action_points.length > 0 && <section className="mt-7 rounded-[24px] border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-6 sm:p-8"><p className="text-xs font-extrabold uppercase tracking-[.15em] text-emerald-700">Practical next steps</p><h2 className="mt-2 text-2xl font-extrabold text-[#263d70]">What businesses can do now</h2><div className="mt-5 grid gap-3 sm:grid-cols-2">{item.action_points.map((point,index)=><div key={index} className="rounded-2xl border border-emerald-100 bg-white p-4"><div className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-xs font-extrabold text-emerald-800">{index+1}</span><h3 className="font-bold text-[#263d70]">{point.title}</h3></div><p className="mt-2 text-sm leading-6 text-slate-600">{point.detail}</p></div>)}</div></section>}

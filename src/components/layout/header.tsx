@@ -32,6 +32,7 @@ const mainNavigation = [
   { label: "Business News", href: "/news" },
 ] as const;
 
+// Keep the shared location action width-constrained; its label truncates instead of wrapping.
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
@@ -227,7 +228,7 @@ export function Header() {
               <Link href="/news" onClick={closeMenus} className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition hover:text-[#6D28D9] text-[#586477]`}>Business News</Link>
           </nav>
 
-          <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
+          <div className="ml-auto flex min-w-0 max-w-full shrink items-center gap-1 sm:gap-2">
             {locationAction}
             {messagesAction}
             {!isSessionLoading && (isAuthenticated ? <>{listingAction}{profileMenu}</> : (
@@ -319,7 +320,7 @@ export function Header() {
       </div>
 
       <div className="header-location-row px-4 pb-3 xl:hidden">
-        <div className="mx-auto w-full max-w-[1600px]">{locationAction}</div>
+        <div className="mx-auto w-full max-w-[1600px] [&>div]:min-w-0 [&>div>button]:min-w-0 [&>div>button>span]:truncate">{locationAction}</div>
       </div>
 
       {isMobileMenuOpen && (

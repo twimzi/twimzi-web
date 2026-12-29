@@ -97,6 +97,9 @@ export default function AddBusiness() {
   const [state, setState] = useState("");
   const [country, setCountry] = useState("India");
   const [locationCountryCode, setLocationCountryCode] = useState("IN");
+  const [draftHydrated, setDraftHydrated] = useState(false);
+  const registrationLocationTouchedRef = useRef(false);
+  const phoneInputTouchedRef = useRef(false);
   const [locationAdmin1Id, setLocationAdmin1Id] = useState<string | null>(null);
   const [locationCityGeonameId, setLocationCityGeonameId] = useState<number | null>(null);
   const [postalCode, setPostalCode] = useState("");
@@ -315,7 +318,6 @@ export default function AddBusiness() {
           window.localStorage.getItem("twimzi-business-registration-draft") ??
           window.sessionStorage.getItem("twimzi-business-registration-draft");
         if (!saved) return;
-
         const draft = JSON.parse(saved) as Record<string, unknown>;
         const savedAt = typeof draft.savedAt === "number" ? draft.savedAt : Date.now();
         if (typeof draft.analyticsSessionId === "string") setAnalyticsSessionId(draft.analyticsSessionId);
@@ -324,6 +326,7 @@ export default function AddBusiness() {
           window.sessionStorage.removeItem("twimzi-business-registration-draft");
           return;
         }
+        registrationLocationTouchedRef.current = true;
         if (typeof draft.businessName === "string") setBusinessName(draft.businessName);
         if (typeof draft.businessType === "string") setBusinessType(draft.businessType);
         if (typeof draft.addressLine1 === "string") setAddressLine1(draft.addressLine1);
@@ -352,11 +355,30 @@ export default function AddBusiness() {
       } catch {
         window.localStorage.removeItem("twimzi-business-registration-draft");
         window.sessionStorage.removeItem("twimzi-business-registration-draft");
+      } finally {
+        setDraftHydrated(true);
       }
     }, 0);
 
     return () => window.clearTimeout(timeoutId);
   }, []);
+
+  useEffect(() => {
+    if (!draftHydrated || phoneCountryManuallyChanged) return;
+    let active = true;
+    void fetch("/api/location/status", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((payload: { location?: { country?: string; countryCode?: string } | null } | null) => {
+        const detectedCountry = payload?.location?.country?.trim();
+        const detectedCode = payload?.location?.countryCode?.trim().toUpperCase();
+        if (!active || registrationLocationTouchedRef.current || phoneInputTouchedRef.current || !detectedCountry || !detectedCode || !/^[A-Z]{2}$/.test(detectedCode)) return;
+        setCountry(detectedCountry);
+        setLocationCountryCode(detectedCode);
+        setPhoneCountryCode(detectedCode);
+      })
+      .catch(() => { /* Keep the explicit India default when IP country detection is unavailable. */ });
+    return () => { active = false; };
+  }, [draftHydrated, phoneCountryManuallyChanged]);
 
   useEffect(() => {
     if (!leadCaptureConsent) return;
@@ -1428,9 +1450,9 @@ export default function AddBusiness() {
                     city={city}
                     state={state}
                     country={country}
-                    onCityChange={(value) => { setCity(value); if (!value) setLocationCityGeonameId(null); }}
-                    onStateChange={(value) => { setState(value); setLocationAdmin1Id(null); setLocationCityGeonameId(null); }}
-                    onCountryChange={(value) => { setCountry(value); setPostalCode(""); }}
+                    onCityChange={(value) => { registrationLocationTouchedRef.current = true; setCity(value); if (!value) setLocationCityGeonameId(null); }}
+                    onStateChange={(value) => { registrationLocationTouchedRef.current = true; setState(value); setLocationAdmin1Id(null); setLocationCityGeonameId(null); }}
+                    onCountryChange={(value) => { registrationLocationTouchedRef.current = true; setCountry(value); setPostalCode(""); }}
                     onCountryCodeChange={(value) => { setLocationCountryCode(value); if (!phoneCountryManuallyChanged) setPhoneCountryCode(value); }}
                     onCitySelect={(value) => { setLocationCityGeonameId(value?.geonameId ?? null); if (value?.admin1Id) setLocationAdmin1Id(value.admin1Id); }}
                     onAdmin1Select={setLocationAdmin1Id}
@@ -1497,8 +1519,8 @@ export default function AddBusiness() {
                 value={phone}
                 countryCode={phoneCountryCode}
                 required
-                onValueChange={(value) => { setPhone(value); setErrorMessage(""); }}
-                onCountryCodeChange={(value) => { setPhoneCountryCode(value); setPhoneCountryManuallyChanged(true); setErrorMessage(""); }}
+                onValueChange={(value) => { phoneInputTouchedRef.current = true; setPhone(value); setErrorMessage(""); }}
+                onCountryCodeChange={(value) => { phoneInputTouchedRef.current = true; setPhoneCountryCode(value); setPhoneCountryManuallyChanged(true); setErrorMessage(""); }}
               />
 
               </>)}

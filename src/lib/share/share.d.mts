@@ -1,0 +1,2 @@
+export function absoluteShareUrl(value: string, origin: string): string;
+export function shareOrCopy(args: { share?: ((data: {title?: string; text?: string; url: string}) => Promise<void>) | undefined; clipboard: { writeText: (value: string) => Promise<void> }; title?: string; text?: string; url: string }): Promise<{ status: "shared" | "copied" | "cancelled" | "manual-copy"; url: string }>;

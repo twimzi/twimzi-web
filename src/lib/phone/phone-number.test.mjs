@@ -10,7 +10,9 @@ test("normalizes valid national numbers to E.164 using the selected country", ()
 
 test("accepts valid international E.164 input and rejects country mismatch", () => {
   assert.equal(normalizePhoneNumber("+919876543210", "IN"), "+919876543210");
-  assert.equal(normalizePhoneNumber("+14155552671", "GB"), null);
+  assert.equal(normalizePhoneNumber("+14155552671", "GB"), "+14155552671");
+  assert.equal(normalizePhoneNumber("+442079460018", "IN"), "+442079460018");
+  assert.equal(normalizePhoneNumber("020 7946 0018", "IN"), "+912079460018");
   assert.equal(normalizePhoneNumber("+14155552671", "US"), "+14155552671");
 });
 

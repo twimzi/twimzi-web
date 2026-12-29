@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LocateFixed, LoaderCircle, MapPin, Search, X } from "lucide-react";
 import { useTwimziLocation, type ManualBusinessLocation } from "@/components/location/location-provider";
+import { getDiscoveryLocationLabel } from "@/lib/location/location-label.mjs";
 
 type Suggestion = ManualBusinessLocation & {
   id: string;
@@ -18,7 +19,7 @@ export function CityLocationSelector() {
   const [selected, setSelected] = useState<Suggestion | null>(null);
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
-  const [ipCountryName, setIpCountryName] = useState<string | null>("Detecting location…");
+  const [ipCountryName, setIpCountryName] = useState<string>("Checking country…");
 
   useEffect(() => {
     if (!open || query.trim().length < 2) return;
@@ -48,10 +49,10 @@ export function CityLocationSelector() {
     let active = true;
     void fetch("/api/location/status", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
-      .then((payload: { mode?: string; location?: { country?: string; countryCode?: string } | null } | null) => {
-        if (active) setIpCountryName(payload?.location?.country || payload?.location?.countryCode || (payload?.mode === "worldwide" ? "Worldwide" : null));
+      .then((payload: { reason?: string; location?: { country?: string; countryCode?: string } | null } | null) => {
+        if (active) setIpCountryName(getDiscoveryLocationLabel(payload));
       })
-      .catch(() => { if (active) setIpCountryName("Worldwide"); });
+      .catch(() => { if (active) setIpCountryName("Location service unavailable"); });
     return () => { active = false; };
   }, []);
 
@@ -73,7 +74,7 @@ export function CityLocationSelector() {
     if (manualLocation?.displayName) return manualLocation.displayName;
     if (manualLocation) return [manualLocation.city, manualLocation.state, manualLocation.country].filter(Boolean).join(", ");
     if (status === "granted") return locationName ?? "Current GPS location";
-    return ipCountryName ?? "Worldwide";
+    return ipCountryName;
   }, [manualLocation, locationName, status, ipCountryName]);
 
   const returnToCountryDefault = async () => {
@@ -82,8 +83,8 @@ export function CityLocationSelector() {
       if (!(await clearLocation())) return;
       const response = await fetch("/api/location/status", { cache: "no-store" });
       if (response.ok) {
-        const payload = await response.json() as { mode?: string; location?: { country?: string; countryCode?: string } | null };
-        setIpCountryName(payload.location?.country || payload.location?.countryCode || (payload.mode === "worldwide" ? "Worldwide" : null));
+        const payload = await response.json() as { reason?: string; location?: { country?: string; countryCode?: string } | null };
+        setIpCountryName(getDiscoveryLocationLabel(payload));
       }
       setQuery("");
       setSelected(null);

@@ -12,7 +12,7 @@ export function normalizePhoneNumber(value, defaultCountry) {
   try {
     const parsed = parsePhoneNumberFromString(input, region);
     if (!parsed || !parsed.isValid()) return null;
-    if (region && parsed.country !== region) return null;
+    if (!input.startsWith("+") && region && parsed.country !== region) return null;
     const e164 = parsed.number;
     return /^\+[1-9]\d{7,14}$/.test(e164) ? e164 : null;
   } catch {
