@@ -129,7 +129,11 @@ export default async function HomePage() {
   const stories = await getPreviewStories(allowedBusinessIds);
   const countryFilteredRows = allowedBusinessIds ? businessRows.filter((business) => allowedBusinessIds.has(business.id)) : businessRows;
   const businesses = sortBusinessesByLocation(countryFilteredRows, locationPriority);
-  const categories = (categoryData ?? []) as Category[];
+  const categories = ((categoryData ?? []) as Category[]).filter((category) =>
+    category.category_code.trim().toLowerCase() !== "other"
+    && category.category_name.trim().toLowerCase() !== "other"
+    && category.slug?.trim().toLowerCase() !== "other",
+  );
   const locationCounts = new Map<string, { city: string; state: string; country: string; count: number }>();
   for (const item of locationRows) {
     if (!item.city?.trim() || !item.state?.trim() || !item.country?.trim()) continue;

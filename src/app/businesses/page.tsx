@@ -425,9 +425,13 @@ export default async function BusinessesPage({
   ]);
 
   const categories = (categoriesResult.data ?? []) as Category[];
-  const sortedCategories = [...categories].sort(
-    (a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999),
-  );
+  const sortedCategories = categories
+    .filter((category) =>
+      category.category_code.trim().toLowerCase() !== "other"
+      && category.category_name.trim().toLowerCase() !== "other"
+      && category.slug?.trim().toLowerCase() !== "other",
+    )
+    .sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999));
   const selectedCategory = sortedCategories.find(
     (category) => category.id === categoryId,
   );
