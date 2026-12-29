@@ -257,7 +257,7 @@ function OfferCard({
         </h2>
 
         {offer.short_description || offer.description ? (
-          <p className="mt-3 line-clamp-3 min-h-15 text-sm leading-5 text-[var(--color-text-secondary)]">
+          <p className="mt-3 line-clamp-3 min-h-15 twimzi-card-body-copy text-sm leading-6 text-[var(--color-text-secondary)]">
             {offer.short_description || offer.description}
           </p>
         ) : null}
@@ -266,7 +266,7 @@ function OfferCard({
           <div className="mt-4 flex items-center gap-2 rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-soft)] px-3 py-2.5">
             <Tag className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]" />
 
-            <span className="text-xs font-medium text-[var(--color-text-muted)]">
+            <span className="twimzi-card-meta text-xs font-medium text-[var(--color-text-muted)]">
               Code
             </span>
 
@@ -278,9 +278,9 @@ function OfferCard({
 
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-[var(--color-surface-soft)] p-3">
-            <p className="text-xs text-[var(--color-text-muted)]">Starts</p>
+            <p className="twimzi-card-meta text-xs text-[var(--color-text-muted)]">Starts</p>
 
-            <p className="mt-1 text-sm font-semibold text-[var(--color-text)]">
+            <p className="twimzi-card-body-copy mt-1 text-sm font-semibold text-[var(--color-text)]">
               {formatDate(offer.start_at)}
             </p>
           </div>
@@ -295,12 +295,12 @@ function OfferCard({
         </div>
 
         {offer.minimum_order_amount !== null ? (
-          <p className="mt-3 text-xs text-[var(--color-text-muted)]">
+          <p className="twimzi-card-meta mt-3 text-xs text-[var(--color-text-muted)]">
             Minimum order: {formatMoney(offer.minimum_order_amount)}
           </p>
         ) : null}
 
-        <div className="mt-4 flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
+        <div className="twimzi-card-meta mt-4 flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
           <Clock3 className="h-3.5 w-3.5" />
           Valid until {formatDateTime(offer.end_at)}
         </div>
@@ -308,7 +308,7 @@ function OfferCard({
         <div className="mt-4 border-t border-[var(--color-border-light)] pt-4">
           <Link
             href={getBusinessHref(business)}
-            className="relative z-20 flex items-center justify-between gap-3 text-sm font-semibold text-[var(--color-text)] transition group-hover:text-[var(--color-primary-dark)]"
+            className="twimzi-card-button relative z-20 flex items-center justify-between gap-3 text-sm font-semibold text-[var(--color-text)] transition group-hover:text-[var(--color-primary-dark)]"
           >
             <span className="flex min-w-0 items-center gap-2">
               <Store className="h-4 w-4 shrink-0 text-[var(--color-text-light)]" />
@@ -542,16 +542,16 @@ export default async function OffersPage({
             </div>
 
             {offers.length === 0 ? (
-              <div className="mt-8 rounded-2xl border border-[var(--color-border)] bg-white p-10 text-center shadow-sm">
+              <div className="twimzi-unified-card twimzi-offers-empty-state mt-8 items-center p-6 text-center sm:p-8">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-primary-light)] text-[var(--color-text-muted)]">
                   <Gift className="h-6 w-6" />
                 </div>
 
-                <h2 className="mt-4 text-lg font-bold text-[var(--color-text)]">
+                <h2 className="twimzi-unified-card-title mt-4 text-center text-[var(--color-text)]">
                   No active offers found
                 </h2>
 
-                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--color-text-muted)]">
+                <p className="twimzi-card-body-copy mx-auto mt-2 max-w-md text-center leading-6 text-[var(--color-text-muted)]">
                   {search
                     ? "Try a different offer name, discount, or coupon code."
                     : "There are no active public offers available yet."}
@@ -560,7 +560,7 @@ export default async function OffersPage({
                 {search ? (
                   <Link
                     href="/offers"
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--color-primary-dark)]"
+                    className="twimzi-card-button mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--color-primary-dark)]"
                   >
                     View all offers
                     <ArrowRight className="h-4 w-4" />
