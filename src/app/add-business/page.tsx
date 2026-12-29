@@ -18,6 +18,8 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { GlobalLocationFields } from "@/components/location/global-location-fields";
 import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 import { getAnalyticsAttribution, getAnalyticsSessionId, setAnalyticsSessionId, trackAnalyticsEvent, trackRegistrationDiagnostic } from "@/lib/analytics";
+import { normalizePhoneNumber } from "@/lib/phone/phone-number.mjs";
+import { InternationalPhoneField } from "@/components/forms/international-phone-field";
 
 type MediaKind = "logo" | "cover" | "gallery";
 
@@ -123,6 +125,8 @@ export default function AddBusiness() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const TERMS_VERSION = "2026-12-19";
   const [phone, setPhone] = useState("");
+  const [phoneCountryCode, setPhoneCountryCode] = useState("IN");
+  const [phoneCountryManuallyChanged, setPhoneCountryManuallyChanged] = useState(false);
   const [website, setWebsite] = useState("");
 
   const [logo, setLogo] = useState<SelectedImage | null>(null);
@@ -286,7 +290,7 @@ export default function AddBusiness() {
         termsAccepted: true,
         businessName, businessType, contactName, contactEmail, leadCaptureConsent,
         addressLine1, addressLine2, landmark, city, state, country, postalCode,
-        latitude, longitude, description, keywords, hashtags, phone, website,
+        latitude, longitude, description, keywords, hashtags, phone, phoneCountryCode, website,
       }));
       const redirectTo = new URL("/auth/callback", window.location.origin);
       redirectTo.searchParams.set("next", "/add-business");
@@ -337,6 +341,7 @@ export default function AddBusiness() {
         if (draft.leadCaptureConsent === true) setLeadCaptureConsent(true);
         if (draft.termsAccepted === true) setTermsAccepted(true);
         if (typeof draft.phone === "string") setPhone(draft.phone);
+        if (typeof draft.phoneCountryCode === "string" && /^[A-Z]{2}$/.test(draft.phoneCountryCode)) setPhoneCountryCode(draft.phoneCountryCode);
         if (typeof draft.website === "string") setWebsite(draft.website);
         if (typeof draft.latitude === "number") setLatitude(draft.latitude);
         if (typeof draft.longitude === "number") setLongitude(draft.longitude);
@@ -857,14 +862,9 @@ export default function AddBusiness() {
       return;
     }
 
-    const normalizedPhone = phone.trim();
+    const normalizedPhone = normalizePhoneNumber(phone, phoneCountryCode);
     if (!normalizedPhone) {
-      setErrorMessage("Business mobile number is required.");
-      return;
-    }
-    const phoneDigits = normalizedPhone.replace(/\D/g, "");
-    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
-      setErrorMessage("Enter a valid mobile number with 7 to 15 digits.");
+      setErrorMessage("Enter a valid phone number for the selected country. It will be saved in international E.164 format.");
       return;
     }
     const normalizedWebsite = website.trim()
@@ -1430,7 +1430,7 @@ export default function AddBusiness() {
                     onCityChange={(value) => { setCity(value); if (!value) setLocationCityGeonameId(null); }}
                     onStateChange={(value) => { setState(value); setLocationAdmin1Id(null); setLocationCityGeonameId(null); }}
                     onCountryChange={(value) => { setCountry(value); setPostalCode(""); }}
-                    onCountryCodeChange={setLocationCountryCode}
+                    onCountryCodeChange={(value) => { setLocationCountryCode(value); if (!phoneCountryManuallyChanged) setPhoneCountryCode(value); }}
                     onCitySelect={(value) => { setLocationCityGeonameId(value?.geonameId ?? null); if (value?.admin1Id) setLocationAdmin1Id(value.admin1Id); }}
                     onAdmin1Select={setLocationAdmin1Id}
                   />
@@ -1490,30 +1490,15 @@ export default function AddBusiness() {
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="phone"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Business phone *
-                </label>
-
-                <input
-                  id="phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(event) => {
-                    setPhone(event.target.value);
-                    setErrorMessage("");
-                  }}
-                  placeholder="+91 XXXXX XXXXX"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  required
-                  aria-required="true"
-                  className="min-h-12 w-full rounded-xl border border-[var(--color-border)] px-4 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
-                />
-              </div>
+              <InternationalPhoneField
+                id="phone"
+                label="Business phone"
+                value={phone}
+                countryCode={phoneCountryCode}
+                required
+                onValueChange={(value) => { setPhone(value); setErrorMessage(""); }}
+                onCountryCodeChange={(value) => { setPhoneCountryCode(value); setPhoneCountryManuallyChanged(true); setErrorMessage(""); }}
+              />>
 
               </>)}
 
