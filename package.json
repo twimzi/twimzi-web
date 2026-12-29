@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "phone:normalize-legacy": "node scripts/normalize-legacy-phone-numbers.mjs",
-    "test:location": "node --test src/lib/location/*.test.mjs src/lib/auth/*.test.mjs src/lib/seo/*.test.mjs src/lib/phone/*.test.mjs src/lib/analytics/*.test.mjs src/lib/search/*.test.mjs src/lib/content/*.test.mjs"
+    "test:location": "node --test src/lib/location/*.test.mjs src/lib/auth/*.test.mjs src/lib/seo/*.test.mjs src/lib/phone/*.test.mjs src/lib/analytics/*.test.mjs src/lib/search/*.test.mjs src/lib/content/*.test.mjs src/lib/format/*.test.mjs src/lib/share/*.test.mjs src/components/blog/*.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
