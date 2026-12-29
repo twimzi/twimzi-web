@@ -260,7 +260,7 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center text-sm text-amber-900">Business news is temporarily unavailable. Please try again shortly.</div>
         ) : featured ? (
           <>
-            <article className="twimzi-unified-card group border border-slate-200/80 bg-white lg:grid lg:grid-cols-[1.08fr_.92fr]">
+            <article className="twimzi-unified-card twimzi-unified-card-featured group border border-slate-200/80 bg-white lg:grid lg:grid-cols-[1.08fr_.92fr]">
               <Link href={`/news/${featured.slug}`} className="twimzi-unified-card-media relative block" aria-label={`Read ${featured.title}`}>
                 {featured.featured_image_url ? (
                   <NewsCoverImage src={featured.featured_image_url} alt={featured.title} category={featured.category} featured className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]" />
