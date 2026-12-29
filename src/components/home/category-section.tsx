@@ -174,6 +174,7 @@ type PublicLocation = {
   city: string;
   state: string;
   country: string;
+  countryCode: string;
   count: number;
 };
 
@@ -183,6 +184,30 @@ function slugPart(value: string) {
 
 function canonicalCity(value: string) {
   return value.trim().toLowerCase() === "bengaluru" ? "Bangalore" : value.trim();
+}
+
+type PublicCountry = { country: string; countryCode: string; count: number };
+
+function CountryTicker({ countries }: { countries: PublicCountry[] }) {
+  const eligibleCountries = countries.filter((country) => country.count >= 5).slice(0, 20);
+  if (eligibleCountries.length === 0) return null;
+
+  return (
+    <div className="mt-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">Explore countries with quality public inventory</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {eligibleCountries.map((country) => (
+          <Link
+            key={country.countryCode}
+            href={`/businesses/country/${encodeURIComponent(`${slugPart(country.country)}-${country.countryCode.toLowerCase()}`)}`}
+            className="inline-flex min-h-10 items-center rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          >
+            {country.country} <span className="ml-2 text-xs text-[var(--color-text-muted)]">{country.count}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function CityTicker({ locations }: { locations: PublicLocation[] }) {
@@ -226,10 +251,12 @@ function CityTicker({ locations }: { locations: PublicLocation[] }) {
 export function CategorySection({
   categories,
   locations,
+  countries,
   error = false,
 }: {
   categories: Category[];
   locations: PublicLocation[];
+  countries: PublicCountry[];
   error?: boolean;
 }) {
   const sortedCategories = [...categories]
@@ -245,6 +272,7 @@ export function CategorySection({
     <section className="twimzi-home-section bg-white py-16 sm:py-20">
       <Container>
         <CityTicker locations={locations} />
+        <CountryTicker countries={countries} />
         <SectionHeading
           eyebrow="Discover"
           title="Explore by category"
