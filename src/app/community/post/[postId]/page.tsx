@@ -8,6 +8,8 @@ type CommunityPost = {
   id: string;
   business_id: string;
   category_id: string | null;
+  category_name?: string | null;
+  category_slug?: string | null;
   post_type: string | null;
   title: string | null;
   slug: string | null;
@@ -45,15 +47,20 @@ type PageProps = { params: Promise<{ postId: string }> };
 
 async function getPost(postId: string): Promise<CommunityPost | null> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_community_posts_with_location", {
-    p_search: null,
-    p_limit: 100,
-    p_offset: 0,
-  });
-  if (error || !data) return null;
-
-  const posts = data as CommunityPost[];
-  const post = posts.find((item) => item.id === postId);
+  let post: CommunityPost | undefined;
+  let offset = 0;
+  while (!post) {
+    const { data, error } = await supabase.rpc("get_public_community_posts_with_location", {
+      p_search: null,
+      p_limit: 100,
+      p_offset: offset,
+    });
+    if (error || !data) return null;
+    const posts = data as CommunityPost[];
+    post = posts.find((item) => item.id === postId);
+    if (post || posts.length < 100) break;
+    offset += 100;
+  }
   if (!post) return null;
 
   const { data: links } = await supabase
@@ -112,17 +119,18 @@ export default async function CommunityPostDetailPage({ params }: PageProps) {
   return (
     <main className="min-h-screen bg-[#F7F8FC] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
-        <Link href="/community" className="mb-6 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-teal-200 hover:text-teal-700">
+        <Link href={`/community#community-post-${post.id}`} className="mb-6 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-teal-200 hover:text-teal-700">
           <span aria-hidden="true">←</span> Back to community
         </Link>
         <article className="twimzi-unified-card overflow-hidden bg-white">
           <header className="twimzi-unified-card-body border-b border-slate-100">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-teal-700">Community post</p>
-            <h1 className="twimzi-unified-card-title mt-2 text-[#020D3A]">{post.title || "Business update"}</h1>
+            <h1 className="mt-2 text-[clamp(1.75rem,3vw,2rem)] font-bold leading-tight tracking-tight text-[#020D3A]">{post.title || "Business update"}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
               <Link href={businessHref} className="font-semibold text-teal-700 hover:underline">{post.business_name}</Link>
               <time dateTime={post.published_at || post.created_at}>{new Date(post.published_at || post.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time>
               {location ? <span>{location}</span> : null}
+              {post.category_name ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold">{post.category_name}</span> : post.category_id ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold">Category</span> : null}
               {post.post_type ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize">{post.post_type}</span> : null}
               {post.is_pinned ? <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">Pinned</span> : null}
               {post.is_featured ? <span className="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700">Featured</span> : null}

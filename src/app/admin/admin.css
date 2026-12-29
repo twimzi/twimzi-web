@@ -249,3 +249,11 @@
 .twimzi-admin-shell :where(.overflow-hidden.rounded-2xl,.rounded-xl.border) { min-width: 0; }
 .twimzi-admin-shell td :where(.flex,.inline-flex) { min-width: 0; }
 .twimzi-admin-shell td :where(button,a) { white-space: normal; overflow-wrap: anywhere; }
+
+
+/* Approved shared card scale; retain compact admin control sizing. */
+.twimzi-admin-shell .twimzi-card,
+.twimzi-admin-shell section.rounded-2xl,
+.twimzi-admin-shell .rounded-2xl.border,
+.twimzi-admin-shell .rounded-3xl.border { border-radius:1rem!important; }
+.twimzi-admin-shell .twimzi-card { padding:1rem; }

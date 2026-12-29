@@ -681,6 +681,10 @@ export default async function BusinessDetailPage({
     notFound();
   }
 
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const canViewBusinessContact = Boolean(user);
+
   const [media, gallery, products, services, offers, posts, locationResult, contactResult] = await Promise.all([
     getBusinessMedia(business.id),
     getBusinessGallery(business.id),
@@ -688,17 +692,14 @@ export default async function BusinessDetailPage({
     getServices(business.id),
     getOffers(business.id),
     getPosts(business.id),
-    createSupabaseServerClient().then((client) =>
-      client.rpc("get_public_business_location", { p_business_id: business.id }),
-    ),
-    createSupabaseServerClient().then((client) =>
-      client.rpc("get_public_business_contact", { p_business_id: business.id }),
-    ),
+    supabase.rpc("get_public_business_location", { p_business_id: business.id }),
+    canViewBusinessContact
+      ? supabase.rpc("get_public_business_contact", { p_business_id: business.id })
+      : Promise.resolve({ data: [] }),
   ]);
 
   const publicContact = (contactResult.data?.[0] ?? null) as BusinessContact | null;
   const businessLocation = (locationResult.data?.[0] ?? null) as BusinessLocation | null;
-  const supabase = await createSupabaseServerClient();
   const [relatedResult, hubCountResult] = await Promise.all([
     supabase.rpc("get_public_related_businesses", { p_business_id: business.id, p_limit: 4 }),
     supabase.rpc("get_public_location_hub_counts", {
@@ -862,10 +863,10 @@ export default async function BusinessDetailPage({
     <>
       <StructuredData data={structuredData} />
       <StructuredData data={breadcrumbSchema} />
-      <main className="min-h-screen bg-[var(--color-background)]">
+      <main className="twimzi-business-profile-page min-h-screen bg-[var(--color-background)]">
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div className="relative h-64 overflow-hidden bg-[var(--color-surface-muted)] sm:h-80 lg:h-[380px]" style={{ position: "relative", height: "clamp(16rem, 24vw, 23.75rem)", minHeight: "16rem", maxHeight: "23.75rem", overflow: "hidden" }}>
+        <div className="twimzi-business-cover relative h-64 overflow-hidden bg-[var(--color-surface-muted)] sm:h-80 lg:h-[380px]" style={{ position: "relative", height: "clamp(16rem, 24vw, 23.75rem)", minHeight: "16rem", maxHeight: "23.75rem", overflow: "hidden" }}>
           {coverUrl ? (
             <>
               {/* Use the cover as a true full-width background; do not render a narrow contained copy over it. */}
@@ -890,10 +891,10 @@ export default async function BusinessDetailPage({
         </div>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative -mt-20 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xl sm:-mt-24 sm:p-7">
+          <div className="twimzi-business-identity relative -mt-20 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xl sm:-mt-24 sm:p-7">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-                <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--color-surface)] bg-[var(--color-surface)] shadow-lg sm:h-36 sm:w-36">
+                <div className="twimzi-business-logo flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--color-surface)] bg-[var(--color-surface)] shadow-lg sm:h-36 sm:w-36">
                   {logoUrl ? (
                     <Image
                       src={logoUrl}
@@ -972,8 +973,13 @@ export default async function BusinessDetailPage({
 
               <div className="flex flex-wrap gap-3">
                 <BusinessFollowButton businessId={business.id} />
-                <BusinessE164ContactActions phone={publicContact?.phone} whatsappNumber={publicContact?.whatsapp_number} />
-
+                {canViewBusinessContact ? (
+                  <BusinessE164ContactActions phone={publicContact?.phone} whatsappNumber={publicContact?.whatsapp_number} />
+                ) : (
+                  <Link href={`/login?next=${encodeURIComponent(`/businesses/${business.slug || business.id}`)}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary-light)] px-5 text-sm font-semibold text-[var(--color-primary-dark)] transition hover:bg-[var(--color-primary)] hover:text-white">
+                    Sign in to view contact details
+                  </Link>
+                )}
                 <MessageBusinessButton businessId={business.id} />
 
                 {website && (
@@ -1007,7 +1013,7 @@ export default async function BusinessDetailPage({
       </nav>
 
       {/* CONTENT */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <section className="twimzi-business-content mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-6">
             {/* SELECTED POST */}

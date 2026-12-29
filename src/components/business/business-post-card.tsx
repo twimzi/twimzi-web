@@ -540,7 +540,7 @@ export default function BusinessPostCard({
   );
 
   return (
-    <article className="twimzi-unified-card border border-slate-200 bg-white">
+    <article id={!isDetail ? `community-post-${post.id}` : undefined} className="twimzi-unified-card border border-slate-200 bg-white">
       <div className="twimzi-unified-card-body">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
