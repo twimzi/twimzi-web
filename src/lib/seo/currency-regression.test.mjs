@@ -58,3 +58,13 @@ test("currency RPCs join the actual stored currency and do not backfill legacy v
   assert.ok(!migration.includes("UPDATE public.products"));
   assert.ok(!migration.includes("UPDATE public.services"));
 });
+
+test("worldwide explore search uses stored product and service currencies", () => {
+  const explore = read("src/app/explore/page.tsx");
+  assert.ok(explore.includes("get_public_products_with_currency"));
+  assert.ok(explore.includes("get_public_services_with_currency"));
+  assert.ok(explore.includes("formatSearchPrice(product.selling_price, product.currency_code)"));
+  assert.ok(explore.includes("formatSearchPrice(service.price, service.currency_code)"));
+  assert.ok(!explore.includes('"INR"'));
+  assert.ok(!explore.includes("₹"));
+});
