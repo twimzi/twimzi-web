@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Check, Clock3, Store, Wrench } from "lucide-react";
@@ -117,10 +117,10 @@ export async function generateMetadata({
     };
   }
 
-  const name = service.service_name?.trim() || "Service";
+  const name = stripMarkdown(service.service_name?.trim() || "Service");
   const business = service.business_name?.trim();
 
-  const description = fitSeoDescription(
+  const description = stripMarkdown(fitSeoDescription(
     service.short_description?.trim() ||
     service.description?.trim() ||
     `${name}${business ? ` from ${business}` : ""} on Twimzi.`,
@@ -129,7 +129,7 @@ export async function generateMetadata({
   const canonicalUrl = new URL(`/services/${service.slug}`, siteConfig.url).toString();
 
   return {
-    title: fitSeoTitle(`${name} | Twimzi`),
+    title: stripMarkdown(fitSeoTitle(`${name} | Twimzi`)),
     description,
     alternates: { canonical: canonicalUrl },
     openGraph: {
@@ -143,7 +143,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: fitSeoTitle(`${name} | Twimzi`),
       description,
-      images: [getSocialImageUrl(service.thumbnail_url)],
+      images: getSocialImageMetadata(service.thumbnail_url, `${name} on Twimzi`),
     },
   };
 }
