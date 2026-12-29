@@ -36,6 +36,20 @@ test("public blog and news pages display location metadata and emit Place schema
   assert.ok(migration.includes("REFERENCES public.location_cities(geoname_id)"));
 });
 
+test("business profile internal links use country-qualified inventory-gated locations", () => {
+  const businessPage = read("src/app/businesses/[slug]/page.tsx");
+  assert.ok(businessPage.includes('rpc("get_public_related_businesses"'));
+  assert.ok(businessPage.includes('rpc("get_public_location_hub_counts"'));
+  assert.ok(businessPage.includes("hubCounts?.location_count ?? 0) >= 5"));
+  assert.ok(businessPage.includes("hubCounts?.category_count ?? 0) >= 5"));
+  assert.ok(businessPage.includes("hubCounts?.city_country_count ?? 0) === 1"));
+  assert.ok(businessPage.includes("hubCounts?.city_state_count ?? 0) === 1"));
+  assert.ok(businessPage.includes("toSlug(businessLocation.country)"));
+  assert.ok(businessPage.includes("/explore?location="));
+  assert.ok(!businessPage.includes("get_public_businesses_with_location"));
+  assert.ok(!businessPage.includes("ludhiana"));
+});
+
 test("global blog and news articles do not route every reader to Ludhiana doorway pages", () => {
   const newsArticle = read("src/app/news/[slug]/page.tsx");
   const blogArticle = read("src/app/blog/[slug]/page.tsx");
