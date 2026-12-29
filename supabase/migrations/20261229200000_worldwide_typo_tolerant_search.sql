@@ -86,6 +86,8 @@ AS $function$
       OR (length(s.q) >= 3 AND (
         lower(b.business_name) OPERATOR(extensions.%) lower(s.q)
         OR lower(b.business_type) OPERATOR(extensions.%) lower(s.q)
+        OR extensions.word_similarity(lower(s.q), lower(b.business_name)) >= 0.4
+        OR extensions.word_similarity(lower(s.q), lower(coalesce(b.business_type, ''))) >= 0.4
       ))
       OR EXISTS (
         SELECT 1
@@ -96,7 +98,10 @@ AS $function$
           AND c.is_active = true AND c.deleted_at IS NULL
           AND (
             c.category_name ILIKE '%' || s.q || '%'
-            OR (length(s.q) >= 3 AND lower(c.category_name) OPERATOR(extensions.%) lower(s.q))
+            OR (length(s.q) >= 3 AND (
+              lower(c.category_name) OPERATOR(extensions.%) lower(s.q)
+              OR extensions.word_similarity(lower(s.q), lower(c.category_name)) >= 0.4
+            ))
           )
       )
       OR EXISTS (
@@ -104,7 +109,10 @@ AS $function$
         WHERE p.business_id = b.id AND p.is_active = true AND p.deleted_at IS NULL
           AND (
             p.search_vector @@ s.tsq
-            OR (length(s.q) >= 3 AND lower(p.product_name) OPERATOR(extensions.%) lower(s.q))
+            OR (length(s.q) >= 3 AND (
+              lower(p.product_name) OPERATOR(extensions.%) lower(s.q)
+              OR extensions.word_similarity(lower(s.q), lower(p.product_name)) >= 0.4
+            ))
           )
       )
       OR EXISTS (
@@ -112,7 +120,10 @@ AS $function$
         WHERE sv.business_id = b.id AND sv.is_active = true AND sv.deleted_at IS NULL
           AND (
             sv.search_vector @@ s.tsq
-            OR (length(s.q) >= 3 AND lower(sv.service_name) OPERATOR(extensions.%) lower(s.q))
+            OR (length(s.q) >= 3 AND (
+              lower(sv.service_name) OPERATOR(extensions.%) lower(s.q)
+              OR extensions.word_similarity(lower(s.q), lower(sv.service_name)) >= 0.4
+            ))
           )
       )
       OR EXISTS (
@@ -141,7 +152,9 @@ AS $function$
     CASE WHEN s.q IS NULL THEN 0 ELSE
       greatest(
         extensions.similarity(lower(b.business_name), lower(s.q)),
-        extensions.similarity(lower(coalesce(b.business_type, '')), lower(s.q))
+        extensions.similarity(lower(coalesce(b.business_type, '')), lower(s.q)),
+        extensions.word_similarity(lower(s.q), lower(b.business_name)),
+        extensions.word_similarity(lower(s.q), lower(coalesce(b.business_type, '')))
       )
     END DESC,
     coalesce(b.is_featured, false) DESC,
@@ -247,6 +260,9 @@ AS $function$
               lower(coalesce(br_search.city, '')) OPERATOR(extensions.%) lower(s.q)
               OR lower(coalesce(br_search.state, '')) OPERATOR(extensions.%) lower(s.q)
               OR lower(coalesce(br_search.country, '')) OPERATOR(extensions.%) lower(s.q)
+              OR extensions.word_similarity(lower(s.q), lower(coalesce(br_search.city, ''))) >= 0.4
+              OR extensions.word_similarity(lower(s.q), lower(coalesce(br_search.state, ''))) >= 0.4
+              OR extensions.word_similarity(lower(s.q), lower(coalesce(br_search.country, ''))) >= 0.4
             ))
           )
       )
@@ -355,6 +371,10 @@ AS $function$
         OR lower(coalesce(p.brand, '')) OPERATOR(extensions.%) lower(s.q)
         OR lower(coalesce(p.model, '')) OPERATOR(extensions.%) lower(s.q)
         OR lower(b.business_name) OPERATOR(extensions.%) lower(s.q)
+        OR extensions.word_similarity(lower(s.q), lower(p.product_name)) >= 0.4
+        OR extensions.word_similarity(lower(s.q), lower(coalesce(p.brand, ''))) >= 0.4
+        OR extensions.word_similarity(lower(s.q), lower(coalesce(p.model, ''))) >= 0.4
+        OR extensions.word_similarity(lower(s.q), lower(b.business_name)) >= 0.4
       ))
     )
   ORDER BY
@@ -368,7 +388,10 @@ AS $function$
       greatest(
         extensions.similarity(lower(p.product_name), lower(s.q)),
         extensions.similarity(lower(coalesce(p.brand, '')), lower(s.q)),
-        extensions.similarity(lower(coalesce(p.model, '')), lower(s.q))
+        extensions.similarity(lower(coalesce(p.model, '')), lower(s.q)),
+        extensions.word_similarity(lower(s.q), lower(p.product_name)),
+        extensions.word_similarity(lower(s.q), lower(coalesce(p.brand, ''))),
+        extensions.word_similarity(lower(s.q), lower(coalesce(p.model, '')))
       )
     END DESC,
     p.is_featured DESC, p.product_name ASC, p.id ASC
@@ -432,6 +455,8 @@ AS $function$
       OR (length(s.q) >= 3 AND (
         lower(sv.service_name) OPERATOR(extensions.%) lower(s.q)
         OR lower(b.business_name) OPERATOR(extensions.%) lower(s.q)
+        OR extensions.word_similarity(lower(s.q), lower(sv.service_name)) >= 0.4
+        OR extensions.word_similarity(lower(s.q), lower(b.business_name)) >= 0.4
       ))
     )
   ORDER BY
@@ -443,7 +468,9 @@ AS $function$
     CASE WHEN s.q IS NULL THEN 0 ELSE
       greatest(
         extensions.similarity(lower(sv.service_name), lower(s.q)),
-        extensions.similarity(lower(b.business_name), lower(s.q))
+        extensions.similarity(lower(b.business_name), lower(s.q)),
+        extensions.word_similarity(lower(s.q), lower(sv.service_name)),
+        extensions.word_similarity(lower(s.q), lower(b.business_name))
       )
     END DESC,
     sv.is_featured DESC, sv.service_name ASC, sv.id ASC
