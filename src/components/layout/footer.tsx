@@ -37,6 +37,13 @@ const companyLinks = [
   { label: "Login", href: "/login" },
 ];
 
+const localLinks = [
+  { label: "Register a Business in Ludhiana", href: "/register-business-online-ludhiana" },
+  { label: "Free Business Listing in Ludhiana", href: "/free-business-listing-ludhiana" },
+  { label: "Businesses in Ludhiana", href: "/businesses/location/ludhiana-punjab-india" },
+  { label: "Manufacturers in Ludhiana", href: "/manufacturers-in-ludhiana" },
+];
+
 const socialLinks = [
   {
     label: "Instagram",
@@ -146,6 +153,8 @@ export function Footer() {
           <nav aria-label="Company">
             <h2 className="twimzi-footer-heading">Company</h2>
             <ul className="mt-2.5 space-y-0.5">{companyLinks.map((link) => <li key={link.label}><Link href={link.href} className="twimzi-footer-link">{link.label}</Link></li>)}</ul>
+            <h3 className="twimzi-footer-subheading mt-5">Popular in Ludhiana</h3>
+            <ul className="mt-1 space-y-0.5">{localLinks.map((link) => <li key={link.href}><Link href={link.href} className="twimzi-footer-link">{link.label}</Link></li>)}</ul>
           </nav>
           <nav className="col-span-2 min-w-0 lg:col-span-1" aria-label="Legal and policies">
             <h2 className="twimzi-footer-heading">Legal &amp; Policies</h2>
