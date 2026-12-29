@@ -212,11 +212,24 @@ test("homepage links to country hubs only from distinct quality business counts"
   assert.ok(categories.includes("/businesses/country/"));
 });
 
-test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
+test("AI discovery files identify Twimzi globally and publish the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
-  assert.ok(llms.includes("As of 29 December 2026, the live public-directory API returned 319 approved public business profiles"));
-  assert.ok(llms.includes("64 published blog articles and 50 published business-news stories"));
-  assert.ok(ai.includes("global B2B and local-business discovery platform"));
-  assert.ok(!ai.includes("Twimzi is an Indian business discovery and marketplace platform"));
+  for (const source of [llms, ai]) {
+    assert.ok(source.includes("One Earth, Every Business, One Platform"));
+    assert.ok(source.includes("362 approved public business profiles"));
+    assert.ok(source.includes("28 countries"));
+    assert.ok(source.includes("161"));
+    assert.ok(source.includes("251"));
+    assert.ok(source.includes("13 city/state/country"));
+    assert.ok(source.includes("21 category"));
+    assert.ok(source.includes("no city/category hubs") || source.includes("no city/category"));
+    assert.ok(source.includes("3 country hubs"));
+    assert.ok(!source.includes("319 approved public"));
+    assert.ok(!source.includes("24 countries"));
+  }
+  assert.ok(llms.includes("64 published blog articles"));
+  assert.ok(llms.includes("50 published business-news stories"));
+  assert.ok(ai.includes("India (165 quality profiles), China (27) and United States (25)"));
 });
+
