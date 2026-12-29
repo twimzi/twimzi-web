@@ -7,7 +7,8 @@ test("database guards require E.164 on inserts and changed phone values across a
   assert.ok(migration.includes("public.enforce_e164_phone_write()"));
   assert.ok(migration.includes("new_phone IS DISTINCT FROM old_phone"));
   assert.ok(migration.includes("new_whatsapp IS DISTINCT FROM old_whatsapp"));
-  assert.equal((migration.match(/\^\\\\\+\[1-9\]\[0-9\]\{7,14\}\$/g) || []).length, 2);
+  assert.ok(migration.includes("new_phone !~ '^\\+[1-9][0-9]{7,14}$'"));
+  assert.ok(migration.includes("new_whatsapp !~ '^\\+[1-9][0-9]{7,14}$'"));
   assert.ok(migration.includes("ON public.businesses"));
   assert.ok(migration.includes("ON public.profiles"));
   assert.ok(migration.includes("ON public.admin_contact_bank"));
