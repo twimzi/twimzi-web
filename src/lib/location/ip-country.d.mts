@@ -16,3 +16,4 @@ export function getDiscoveryLocalityTier(businessCity?: string | null, businessS
 export function compareDiscoveryCandidates(a: { id: string; tier: number; distance: number | null }, b: { id: string; tier: number; distance: number | null }): number;
 
 export function isValidDiscoveryCountryCode(value: string | null | undefined): boolean;
+export function isSearchCrawlerUserAgent(value: string | null | undefined): boolean;
