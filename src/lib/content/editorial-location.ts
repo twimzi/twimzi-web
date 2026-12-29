@@ -1,4 +1,5 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+type SupabaseServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
 export type EditorialLocationFields = {
   location_city: string | null;
@@ -10,7 +11,7 @@ export type EditorialLocationFields = {
 };
 
 export async function getEditorialLocationFields(
-  supabase: SupabaseClient,
+  supabase: SupabaseServerClient,
   formData: FormData,
 ): Promise<EditorialLocationFields> {
   let city = String(formData.get("location_city") ?? "").trim();
