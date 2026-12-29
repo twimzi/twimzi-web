@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
-import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
+import { getBusinessSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -584,15 +584,15 @@ export async function generateMetadata({
     ? [location.city, location.state].filter(Boolean).join(", ")
     : "";
 
-  const suppliedDescription = business.description?.trim() ?? "";
+  const suppliedDescription = stripMarkdown(business.description ?? "");
   const descriptionParts = [
     suppliedDescription.length >= 70 ? suppliedDescription : "",
     business.business_type ? `Category: ${business.business_type}.` : "",
     locationLabel ? `Located in ${locationLabel}.` : "",
     "Explore its products, services, offers and contact information on Twimzi.",
   ].filter(Boolean);
-  const description = fitSeoDescription(`${business.business_name} — ${descriptionParts.join(" ")}`);
-  const pageTitle = fitSeoTitle(
+  const description = stripMarkdown(fitSeoDescription(`${business.business_name} — ${descriptionParts.join(" ")}`));
+  const pageTitle = stripMarkdown(fitSeoTitle(
     `${business.business_name}${locationLabel ? ` | ${locationLabel}` : ""} | Twimzi`,
   );
 
@@ -601,7 +601,7 @@ export async function generateMetadata({
   const media = await getBusinessMedia(business.id);
   const coverImage = getStoragePublicUrl(media?.cover_bucket_name ?? null, media?.cover_object_path ?? null, media?.cover_is_public ?? null);
   const logoImage = getStoragePublicUrl(media?.logo_bucket_name ?? null, media?.logo_object_path ?? null, media?.logo_is_public ?? null);
-  const socialImage = getSocialImageUrl(coverImage || logoImage);
+  const socialImage = getBusinessSocialImageUrl(coverImage || logoImage);
 
   return {
     title: pageTitle,
@@ -616,7 +616,7 @@ export async function generateMetadata({
       type: "website",
       images: getSocialImageMetadata(socialImage, `${business.business_name} business profile`),
     },
-    twitter: { card: "summary_large_image", title: pageTitle, description, images: [socialImage] },
+    twitter: { card: "summary_large_image", title: pageTitle, description, images: getSocialImageMetadata(socialImage, `${business.business_name} business profile`) },
   };
 }
 
