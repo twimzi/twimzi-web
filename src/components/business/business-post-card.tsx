@@ -606,8 +606,8 @@ export default function BusinessPostCard({
             </Link>
           )}
           {post.title && <Link href={postUrl} className="mt-4 block"><h3 className="twimzi-unified-card-title text-[#020D3A] transition hover:text-teal-700">{post.title}</h3></Link>}
-          {post.short_description && <p className="twimzi-card-body-copy mt-3 font-medium leading-6 text-slate-600">{post.short_description}</p>}
-          {post.description && <p className={`twimzi-card-body-copy mt-3 whitespace-pre-line leading-7 text-slate-500 ${isDetail ? "" : "line-clamp-5"}`}>{post.description}</p>}
+          {post.short_description && (isDetail ? <p className="twimzi-card-body-copy mt-3 font-medium leading-6 text-slate-600">{post.short_description}</p> : <Link href={postUrl} className="block"><p className="twimzi-card-body-copy mt-3 font-medium leading-6 text-slate-600">{post.short_description}</p></Link>)}
+          {post.description && (isDetail ? <p className="twimzi-card-body-copy mt-3 whitespace-pre-line leading-7 text-slate-500">{post.description}</p> : <Link href={postUrl} className="block"><p className="twimzi-card-body-copy mt-3 line-clamp-5 whitespace-pre-line leading-7 text-slate-500">{post.description}</p></Link>)}
           {!isDetail && <Link href={postUrl} className="twimzi-card-button mt-4 inline-flex font-semibold text-teal-700">View full post <span className="ml-1" aria-hidden="true">→</span></Link>}
         </div>
 
