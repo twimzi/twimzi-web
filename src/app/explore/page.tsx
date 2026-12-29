@@ -25,6 +25,7 @@ import { GlobalNetworkGlobe } from "@/components/home/global-network-globe";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
+import { getPlaceResults, searchTextMatches } from "@/lib/search/fuzzy-search.mjs";
 
 export const metadata: Metadata = {
   title: "Explore Local Businesses, Products & Services | Twimzi",
@@ -90,9 +91,7 @@ type ServiceSearchResult = {
 type BusinessLocation = {
   business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null;
 };
-type PlaceResult = {
-  key: string; city: string; state: string; country: string; countryCode: string; businessCount: number;
-};
+
 
 const quickLinks = [
   {
@@ -269,52 +268,6 @@ function getBusinessLocation(business: Business) {
   return [business.city, business.state, business.country]
     .filter((value) => value?.trim())
     .join(", ");
-}
-
-function normalizeSearchText(value: string) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-}
-
-function getTrigrams(value: string) {
-  const normalized = "  " + normalizeSearchText(value) + " ";
-  const result = new Set<string>();
-  for (let index = 0; index <= normalized.length - 3; index += 1) result.add(normalized.slice(index, index + 3));
-  return result;
-}
-
-function searchTextMatches(value: string | null | undefined, query: string) {
-  if (!value?.trim() || !query.trim()) return false;
-  const text = normalizeSearchText(value);
-  const needle = normalizeSearchText(query);
-  if (text.includes(needle)) return true;
-  if (needle.length < 3) return false;
-  const left = getTrigrams(text);
-  const right = getTrigrams(needle);
-  let overlap = 0;
-  for (const item of left) if (right.has(item)) overlap += 1;
-  return overlap / Math.max(1, left.size + right.size - overlap) >= 0.24;
-}
-
-function getPlaceResults(rows: BusinessLocation[], query: string, allowedIds: Set<string> | null): PlaceResult[] {
-  if (!query.trim()) return [];
-  const grouped = new Map<string, { city: string; state: string; country: string; countryCode: string; businessIds: Set<string> }>();
-  for (const row of rows) {
-    if (allowedIds !== null && !allowedIds.has(row.business_id)) continue;
-    const city = row.city?.trim() || "";
-    const state = row.state?.trim() || "";
-    const country = row.country?.trim() || "";
-    const countryCode = row.country_code?.trim().toUpperCase() || "";
-    if (!city || !country || ![city, state, country].some((part) => searchTextMatches(part, query))) continue;
-    const key = [city, state, countryCode || country.toLowerCase()].join("|").toLowerCase();
-    const existing = grouped.get(key) ?? { city, state, country, countryCode, businessIds: new Set<string>() };
-    existing.businessIds.add(row.business_id);
-    grouped.set(key, existing);
-  }
-  return [...grouped.entries()]
-    .map(([key, value]) => ({ key, city: value.city, state: value.state, country: value.country, countryCode: value.countryCode, businessCount: value.businessIds.size }))
-    .filter((place) => place.businessCount >= 5)
-    .sort((a, b) => b.businessCount - a.businessCount || a.city.localeCompare(b.city))
-    .slice(0, 8);
 }
 
 export default async function Explore({
