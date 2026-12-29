@@ -2831,3 +2831,131 @@ html, body { max-width: 100%; overflow-x: clip; }
   object-fit: contain;
   object-position: center;
 }
+
+
+/* Approved UI alignment: shared public design tokens and compact spacing. */
+:root {
+  --twimzi-font-h1: clamp(1.875rem, 3vw, 2.5rem);
+  --twimzi-font-h2: clamp(1.5rem, 2.2vw, 2rem);
+  --twimzi-font-h3: 1.25rem;
+  --twimzi-font-h4: 1.125rem;
+  --twimzi-font-body: .9375rem;
+  --twimzi-font-control: .875rem;
+  --twimzi-font-caption: .8125rem;
+  --twimzi-font-table: .8125rem;
+  --twimzi-card-radius: 1rem;
+  --twimzi-control-radius: .75rem;
+  --twimzi-control-height: 3rem;
+  --twimzi-section-gap: clamp(1.5rem, 3vw, 2rem);
+  --twimzi-card-padding: clamp(1rem, 1.7vw, 1.25rem);
+}
+body { font-size: var(--twimzi-font-body); line-height: 1.6; }
+main :where(h1) { font-size:var(--twimzi-font-h1);line-height:1.15;font-weight:700;letter-spacing:-.035em;text-wrap:balance; }
+main :where(h2) { font-size:var(--twimzi-font-h2);line-height:1.2;font-weight:700;letter-spacing:-.03em; }
+main :where(h3) { font-size:var(--twimzi-font-h3);line-height:1.3;font-weight:650; }
+main :where(h4) { font-size:var(--twimzi-font-h4);line-height:1.35;font-weight:650; }
+.twimzi-card,.twimzi-unified-card,main section.rounded-2xl.border,main article.rounded-2xl.border { border-radius:var(--twimzi-card-radius); }
+.twimzi-card,.twimzi-unified-card { border-color:var(--color-border); }
+.twimzi-unified-card-body { padding:var(--twimzi-card-padding); }
+.twimzi-unified-card-title { font-size:1.25rem;line-height:1.35;font-weight:700;letter-spacing:-.025em; }
+main :where(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea,[role=search] input) { border-radius:var(--twimzi-control-radius); }
+main :where(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,[role=search] input) { min-height:var(--twimzi-control-height); }
+main :where([role=search] input) { padding-inline:1rem 3rem; }
+main :where([role=search] button,[role=search] svg) { flex-shrink:0; }
+main :where(button,a[role=button]) { font-size:var(--twimzi-font-control); }
+main :where(.twimzi-section-heading) { font-size:var(--twimzi-font-h2); }
+main :where(.twimzi-section-copy) { font-size:var(--twimzi-font-body); }
+main :where(.grid) { min-width:0; }
+main :where(img) { max-width:100%; }
+main :where(.overflow-x-auto) { max-width:100%;overscroll-behavior-x:contain; }
+main :where(.rounded-3xl.border,.rounded-2xl.border) { border-radius:var(--twimzi-card-radius); }
+main :where(.p-8) { padding:1.5rem; }
+main :where(.p-7) { padding:1.25rem; }
+main :where(.p-6) { padding:1.125rem; }
+main :where(.p-5) { padding:1rem; }
+main :where(.gap-8) { gap:1.5rem; }
+main :where(.gap-7) { gap:1.25rem; }
+.twimzi-unified-search { border-radius:.75rem; }
+.twimzi-unified-search input { min-height:3rem; }
+.twimzi-business-profile-page .twimzi-business-cover { height:clamp(10rem,18vw,17.5rem)!important;min-height:10rem!important;max-height:17.5rem!important; }
+.twimzi-business-profile-page .twimzi-business-identity { margin-top:-3.5rem;padding:1rem 1.25rem;border-radius:1rem; }
+.twimzi-business-profile-page .twimzi-business-logo { width:5.5rem;height:5.5rem; }
+.twimzi-business-profile-page .twimzi-business-content { padding-top:1.5rem;padding-bottom:2rem; }
+.twimzi-business-profile-page .twimzi-content-showcase { gap:1rem; }
+.twimzi-business-profile-page .twimzi-content-showcase-empty { padding:1.25rem; }
+@media(max-width:639px) {
+ :root { --twimzi-font-h1:1.875rem;--twimzi-font-h2:1.5rem;--twimzi-card-padding:1rem; }
+ main :where(.p-8) { padding:1.125rem; }
+ main :where(.p-7,.p-6) { padding:1rem; }
+ main :where(.gap-8) { gap:1.25rem; }
+ .twimzi-business-profile-page .twimzi-business-identity { margin-top:-2.75rem;padding:1rem; }
+ .twimzi-business-profile-page .twimzi-business-logo { width:5rem;height:5rem; }
+}
+
+
+/* Final specificity pass: make shared tokens win over legacy utility classes. */
+main h1 { font-size:var(--twimzi-font-h1)!important;line-height:1.15!important; }
+main h2 { font-size:var(--twimzi-font-h2)!important;line-height:1.2!important; }
+main h3 { font-size:var(--twimzi-font-h3)!important;line-height:1.3!important; }
+main h4 { font-size:var(--twimzi-font-h4)!important;line-height:1.35!important; }
+main .twimzi-card,
+main .twimzi-unified-card { border-radius:var(--twimzi-card-radius)!important; }
+main .twimzi-unified-card-body { padding:var(--twimzi-card-padding)!important; }
+main input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+main select,
+main textarea { border-radius:var(--twimzi-control-radius)!important; }
+main input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+main select { min-height:var(--twimzi-control-height)!important; }
+main .twimzi-unified-search { display:flex;align-items:center;gap:.5rem;border-radius:.75rem!important;padding:.25rem; }
+main .twimzi-unified-search input { min-height:3rem!important;height:3rem;border-radius:.5rem!important; }
+main .twimzi-unified-search button { min-height:3rem!important;height:3rem;border-radius:.5rem!important; }
+main .twimzi-unified-card-title { font-size:1.25rem;line-height:1.35; }
+main .twimzi-business-profile-page .twimzi-business-identity { padding:1rem 1.25rem!important; }
+main .twimzi-business-profile-page .twimzi-business-content { padding-top:1.5rem!important;padding-bottom:2rem!important; }
+@media(max-width:639px) {
+ main .twimzi-unified-card-body { padding:1rem!important; }
+ main .twimzi-business-profile-page .twimzi-business-identity { padding:1rem!important; }
+}
+
+
+/* Business profile Content Showcase: preserve every section, remove excess whitespace. */
+.twimzi-business-profile-page .twimzi-business-content > .grid > div > section {
+  padding:1rem!important;
+  border-radius:1rem!important;
+}
+.twimzi-business-profile-page .twimzi-business-content > .grid > div > section > .mt-5 {
+  margin-top:1rem!important;
+}
+.twimzi-business-profile-page .twimzi-business-content > .grid > div > section .grid {
+  row-gap:1rem;
+}
+.twimzi-community-post-detail h1 {
+  font-size:clamp(1.75rem,2.4vw,2rem)!important;
+  line-height:1.2!important;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:unset;
+  overflow:visible;
+}
+.twimzi-business-profile-page h1 {
+  font-size:clamp(1.75rem,2.4vw,2rem)!important;
+}
+
+
+/* Normalize legacy card utilities only when they are used as bordered cards. */
+main .rounded-3xl.border,
+main .rounded-2xl.border { border-radius:1rem!important; }
+main .rounded-3xl.border.p-5,
+main .rounded-3xl.border.p-6,
+main .rounded-3xl.border.p-7,
+main .rounded-3xl.border.p-8,
+main .rounded-2xl.border.p-5,
+main .rounded-2xl.border.p-6,
+main .rounded-2xl.border.p-7,
+main .rounded-2xl.border.p-8 { padding:1rem!important; }
+.twimzi-community-post-detail h1 {
+  display:block;
+  overflow:visible;
+  -webkit-line-clamp:unset;
+  -webkit-box-orient:initial;
+}
