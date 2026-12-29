@@ -27,7 +27,7 @@ type CityLink = { city: string; state: string; country: string; count: number; h
 type TypeCount = { type: string; count: number };
 
 function slugPart(value: string) {
-  return value.trim().toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
 function getCountrySlug(country: Country) {
@@ -39,7 +39,7 @@ function getBusinessUrl(business: Business) {
 }
 
 function fitDescription(value: string) {
-  const normalized = value.replace(/\\s+/g, " ").trim();
+  const normalized = value.replace(/\s+/g, " ").trim();
   if (normalized.length <= 160) return normalized;
   const clipped = normalized.slice(0, 159);
   const boundary = clipped.lastIndexOf(" ");
