@@ -14,6 +14,7 @@ export type CommunityStory = {
   businessName: string;
   businessUrl: string;
   createdAt: string;
+  locationLabel?: string | null;
 };
 
 type Props = {
@@ -24,6 +25,7 @@ type BusinessStoryGroup = {
   key: string;
   businessName: string;
   businessUrl: string;
+  locationLabel?: string | null;
   stories: CommunityStory[];
 };
 
@@ -55,6 +57,7 @@ export default function CommunityStories({ stories }: Props) {
         key,
         businessName: story.businessName,
         businessUrl: story.businessUrl,
+        locationLabel: story.locationLabel,
         stories: [story],
       });
     }
@@ -207,6 +210,7 @@ export default function CommunityStories({ stories }: Props) {
                 <span className="w-full truncate text-xs font-semibold text-[#334155] transition group-hover:text-[#1879FD]">
                   {group.businessName}
                 </span>
+                {group.locationLabel ? <span className="w-full truncate text-[10px] text-slate-500">{group.locationLabel}</span> : null}
                 {locationStatus === "granted" && distanceMeters !== undefined ? (
                   <span className="text-[10px] font-medium text-teal-700">
                     {distanceMeters < 1000
@@ -237,6 +241,7 @@ export default function CommunityStories({ stories }: Props) {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-white">{activeGroup.businessName}</p>
                   <p className="text-xs text-white/75">{formatStoryDate(activeStory.createdAt)}</p>
+                  {activeStory.locationLabel ? <p className="max-w-[220px] truncate text-[10px] text-white/70">{activeStory.locationLabel}</p> : null}
                 </div>
               </div>
               <div className="flex items-center gap-2">
