@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import { DEFAULT_SOCIAL_IMAGE_URL, DEFAULT_SOCIAL_IMAGE_ALT, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { AnalyticsTracker } from "@/components/analytics/analytics-tracker";
@@ -75,7 +76,7 @@ export const metadata: Metadata = {
     default: siteConfig.seo.title,
     template: "%s",
   },
-  description: siteConfig.seo.description,
+  description: stripMarkdown(siteConfig.seo.description),
   keywords: [...siteConfig.seo.keywords],
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
@@ -101,14 +102,14 @@ export const metadata: Metadata = {
     locale: "en",
     url: siteConfig.url,
     siteName: siteConfig.name,
-    title: siteConfig.seo.title,
+    title: stripMarkdown(siteConfig.seo.title),
     description: siteConfig.seo.description,
     images: [{
-      url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg",
+      url: DEFAULT_SOCIAL_IMAGE_URL,
       width: 1200,
       height: 630,
       type: "image/jpeg",
-      alt: "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers.",
+      alt: DEFAULT_SOCIAL_IMAGE_ALT,
     }],
   },
   twitter: {
