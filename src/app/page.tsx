@@ -142,17 +142,23 @@ export default async function HomePage() {
     && category.category_name.trim().toLowerCase() !== "other"
     && category.slug?.trim().toLowerCase() !== "other",
   );
-  const locationCounts = new Map<string, { city: string; state: string; country: string; countryCode: string; count: number }>();
+  const locationCounts = new Map<string, { city: string; state: string; country: string; countryCode: string; businessIds: Set<string> }>();
+  const countryCounts = new Map<string, { country: string; countryCode: string; businessIds: Set<string> }>();
   for (const item of locationRows) {
     if (!item.city?.trim() || !item.state?.trim() || !item.country?.trim() || !item.country_code?.trim()) continue;
     if (!qualityBusinessIds.has(item.business_id)) continue;
     if (allowedBusinessIds && !allowedBusinessIds.has(item.business_id)) continue;
     const key = `${item.city.trim().toLowerCase()}|${item.state.trim().toLowerCase()}|${item.country.trim().toLowerCase()}`;
     const existing = locationCounts.get(key);
-    if (existing) existing.count += 1;
-    else locationCounts.set(key, { city: item.city.trim(), state: item.state.trim(), country: item.country.trim(), countryCode: item.country_code.trim().toUpperCase(), count: 1 });
+    if (existing) existing.businessIds.add(item.business_id);
+    else locationCounts.set(key, { city: item.city.trim(), state: item.state.trim(), country: item.country.trim(), countryCode: item.country_code.trim().toUpperCase(), businessIds: new Set([item.business_id]) });
+    const countryCode = item.country_code.trim().toUpperCase();
+    const countryEntry = countryCounts.get(countryCode) ?? { country: item.country.trim(), countryCode, businessIds: new Set<string>() };
+    countryEntry.businessIds.add(item.business_id);
+    countryCounts.set(countryCode, countryEntry);
   }
-  const publicLocations = [...locationCounts.values()];
+  const publicLocations = [...locationCounts.values()].map(({ businessIds, ...location }) => ({ ...location, count: businessIds.size }));
+  const publicCountries = [...countryCounts.values()].map(({ businessIds, ...country }) => ({ ...country, count: businessIds.size })).filter((country) => country.count >= 5).sort((a, b) => b.count - a.count);
   const featured = businesses.filter(isFeaturedPlacementActive).slice(0, 6);
   const featuredIds = new Set(featured.map((business) => business.id));
   const latest = [...businesses]
@@ -174,7 +180,7 @@ export default async function HomePage() {
       </div>
       <HomePreviewHero />
       <BusinessCta />
-      <CategorySection categories={categories} locations={publicLocations} error={Boolean(categoryError)} />
+      <CategorySection categories={categories} locations={publicLocations} countries={publicCountries} error={Boolean(categoryError)} />
       {hasLocationPreference && allowedBusinessIds?.size === 0 ? (
         <p role="status" className="mx-auto max-w-7xl px-4 py-5 text-sm text-[var(--color-text-muted)] sm:px-6 lg:px-8">
           No public businesses can currently be shown for this country. Twimzi will not fill local discovery with businesses from other countries.
