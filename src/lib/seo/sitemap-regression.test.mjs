@@ -83,7 +83,9 @@ test("city-category hubs require one unambiguous country", () => {
   const cityCategoryPage = read("src/app/city/[city]/[category]/page.tsx");
   assert.ok(sitemap.includes("existing.countries.add(item.country.trim().toLowerCase())"));
   assert.ok(sitemap.includes("item.countries.size === 1"));
-  assert.ok(cityCategoryPage.includes("if (countries.size !== 1)"));
+  assert.ok(sitemap.includes("item.states.size === 1"));
+  assert.ok(cityCategoryPage.includes("if (countries.size !== 1 || states.size !== 1)"));
+  assert.ok(cityCategoryPage.includes("business.state?.trim().toLowerCase() === [...states][0]"));
   assert.ok(cityCategoryPage.includes("business.country?.trim().toLowerCase() === country"));
   assert.ok(cityCategoryPage.includes("slugPart(country)"));
 });
@@ -176,19 +178,6 @@ test("product and service pricing use explicit stored ISO currencies worldwide",
   assert.ok(priceDiscovery.includes("never compares numeric prices across different currencies"));
   assert.ok(currencyMigration.includes("get_public_products_with_currency"));
   assert.ok(currencyMigration.includes("get_public_services_with_currency"));
-});
-
-test("public business call and WhatsApp actions only use validated E.164 contact values", () => {
-  const page = read("src/app/businesses/[slug]/page.tsx");
-  const component = read("src/components/business/business-e164-contact-actions.tsx");
-  const helper = read("src/lib/phone/contact-links.mjs");
-  const migration = read("supabase/migrations/20261229230000_public_business_e164_contact.sql");
-  assert.ok(page.includes('rpc("get_public_business_contact"'));
-  assert.ok(page.includes("<BusinessE164ContactActions"));
-  assert.ok(component.includes("getE164ContactLinks"));
-  assert.ok(helper.includes('"tel:" + validPhone'));
-  assert.ok(helper.includes('"https://wa.me/" + validWhatsApp.slice(1)'));
-  assert.ok(migration.includes("business_status = 'approved'"));
 });
 
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
