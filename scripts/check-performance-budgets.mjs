@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
+import { getWebVitalRating } from "../src/lib/analytics/web-vitals.mjs";
 
 const BUILD_DIR = resolve(".next");
 const PUBLIC_DIR = resolve("public");
@@ -8,6 +9,11 @@ const MAX_TOTAL_CLIENT_JS_GZIP_BYTES = 1_000_000;
 const MAX_SINGLE_CHUNK_GZIP_BYTES = 100_000;
 const MAX_PUBLIC_IMAGE_BYTES = 2_000_000;
 const MAX_FONT_BYTES = 250_000;
+const CORE_WEB_VITAL_TARGETS = [
+  { name: "LCP", metric: "lcp_ms", target: 2500, next: 2501, unit: "ms" },
+  { name: "CLS", metric: "cls", target: 0.1, next: 0.101, unit: "" },
+  { name: "INP", metric: "inp_ms", target: 200, next: 201, unit: "ms" },
+];
 
 function walk(directory) {
   if (!existsSync(directory)) return [];
@@ -20,6 +26,14 @@ function walk(directory) {
 function formatBytes(value) {
   return (value / 1024).toFixed(1) + " KiB";
 }
+
+for (const vital of CORE_WEB_VITAL_TARGETS) {
+  if (getWebVitalRating(vital.metric, vital.target) !== "good"
+    || getWebVitalRating(vital.metric, vital.next) !== "needs-improvement") {
+    throw new Error(vital.name + " field target does not match its Core Web Vitals rating thresholds.");
+  }
+}
+console.log("Core Web Vitals field targets: LCP <= 2500ms, CLS <= 0.10, INP <= 200ms.");
 
 const chunkFiles = walk(join(BUILD_DIR, "static", "chunks")).filter((path) => path.endsWith(".js"));
 if (!chunkFiles.length) throw new Error("No client JavaScript chunks found after production build.");
