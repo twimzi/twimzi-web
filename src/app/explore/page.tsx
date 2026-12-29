@@ -434,7 +434,7 @@ export default async function Explore({
               </div>
             ) : (
               <NearbySortedGrid
-                className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                className="twimzi-unified-card-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
                 businessIds={businesses.map((business) => business.id)}
               >
                 {businesses.map((business) => {
