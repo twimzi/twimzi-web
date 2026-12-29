@@ -214,7 +214,7 @@ export default async function CommunityPage({
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,760px)_280px] xl:justify-center xl:gap-10">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px] xl:justify-center xl:gap-10">
           <div className="mx-auto min-w-0 w-full max-w-[760px]">
             {stories.length > 0 ? (
               <div className="mb-8 twimzi-unified-card p-5 shadow-sm sm:p-6">
