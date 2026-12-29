@@ -130,7 +130,7 @@ export default async function CommunityPostDetailPage({ params }: PageProps) {
               <Link href={businessHref} className="font-semibold text-teal-700 hover:underline">{post.business_name}</Link>
               <time dateTime={post.published_at || post.created_at}>{new Date(post.published_at || post.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time>
               {location ? <span>{location}</span> : null}
-              {post.category_name ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold">{post.category_name}</span> : post.category_id ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold">Category</span> : null}
+              {post.category_name ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold">{post.category_name}</span> }
               {post.post_type ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize">{post.post_type}</span> : null}
               {post.is_pinned ? <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">Pinned</span> : null}
               {post.is_featured ? <span className="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700">Featured</span> : null}
