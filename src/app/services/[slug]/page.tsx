@@ -21,6 +21,8 @@ type Service = {
   description: string | null;
   duration_minutes: number | null;
   price: number | null;
+  currency_code: string | null;
+  currency_symbol: string | null;
   pricing_type: string | null;
   thumbnail_url: string | null;
   booking_required: boolean | null;
@@ -37,13 +39,16 @@ type PageProps = {
   }>;
 };
 
-function formatPrice(value: number | null, pricingType: string | null) {
+function formatPrice(value: number | null, pricingType: string | null, currencyCode: string | null) {
   if (pricingType === "free") return "Free";
   if (pricingType === "price_on_request") return "Contact for pricing";
   if (pricingType === "negotiable") return "Negotiable";
   if (pricingType === "not_applicable") return "—";
   if (value === null || value === undefined) return "Contact for price";
-  const amount = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
+  if (!currencyCode) return "Currency not set";
+  let amount: string;
+  try { amount = new Intl.NumberFormat("en", { style: "currency", currency: currencyCode, maximumFractionDigits: 2 }).format(value); }
+  catch { amount = currencyCode + " " + new Intl.NumberFormat("en").format(value); }
   return pricingType === "starting_from" ? `Starting from ${amount}` : amount;
 }
 
@@ -65,7 +70,7 @@ function formatDuration(value: number | null) {
 async function getService(slug: string): Promise<Service | null> {
   const supabase = await createSupabaseServerClient();
 
-  const { data, error } = await supabase.rpc("get_public_services", {
+  const { data, error } = await supabase.rpc("get_public_services_with_currency", {
     p_search: slug,
     p_limit: 60,
     p_offset: 0,
@@ -187,11 +192,11 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         ...(service.business_slug ? { url: `https://www.twimzi.com/businesses/${service.business_slug}` } : {}),
       },
     } : {}),
-    ...(service.price !== null ? {
+    ...(service.price !== null && Boolean(service.currency_code) ? {
       offers: {
         "@type": "Offer",
         url: serviceUrl,
-        priceCurrency: "INR",
+        priceCurrency: service.currency_code,
         price: service.price,
         availability: "https://schema.org/InStock",
       },
@@ -279,7 +284,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
 
             <div className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="text-3xl font-extrabold text-slate-950">
-                {formatPrice(service.price, service.pricing_type)}
+                {formatPrice(service.price, service.pricing_type, service.currency_code)}
               </p>
 
               {duration ? (
