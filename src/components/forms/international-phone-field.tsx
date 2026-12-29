@@ -55,7 +55,7 @@ export function InternationalPhoneField({
         />
       </div>
       <p className="text-xs text-[var(--color-text-muted)]">
-        Select the number's country. Twimzi validates its national numbering plan and saves it in international E.164 format.
+        Select the country for this number. Twimzi validates its national numbering plan and saves it in international E.164 format.
       </p>
     </div>
   );
