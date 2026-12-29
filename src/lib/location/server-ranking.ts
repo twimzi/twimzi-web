@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
-import { compareDiscoveryCandidates, getDiscoveryLocalityTier, isValidDiscoveryCountryCode, matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
+import { compareDiscoveryCandidates, getDiscoveryLocalityTier, isSearchCrawlerUserAgent, isValidDiscoveryCountryCode, matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
 import { resolveIpDiscoveryLocationWithFallback } from "@/lib/location/ip-country-server.mjs";
 import { selectPhotonCityCoordinates } from "@/lib/location/geocoding.mjs";
 
@@ -84,6 +84,28 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
 export async function getServerAllowedBusinessIds(
   supabase: SupabaseServerClient,
 ): Promise<Set<string> | null> {
+  // IP-derived country is useful for human discovery, but it must never hide
+  // other countries' public inventory from search/answer-engine crawlers.
+  // Preserve a deliberate location cookie if a crawler actually has one.
+  const store = await cookies();
+  const rawPreference = store.get(LOCATION_COOKIE)?.value;
+  let hasExplicitPreference = false;
+  if (rawPreference) {
+    try {
+      const parsed = JSON.parse(rawPreference) as DiscoveryLocation;
+      hasExplicitPreference = parsed.worldwide === true
+        || validCoordinates(parsed)
+        || Boolean(parsed.city?.trim() || parsed.state?.trim() || parsed.country?.trim()
+          || isValidDiscoveryCountryCode(parsed.countryCode));
+    } catch {
+      hasExplicitPreference = false;
+    }
+  }
+  const requestHeaders = await headers();
+  if (!hasExplicitPreference && isSearchCrawlerUserAgent(requestHeaders.get("user-agent"))) {
+    return null;
+  }
+
   const location = await getServerDiscoveryLocation();
   if (!location) return null;
   if (!location.country?.trim() && !location.countryCode?.trim()) return null;
