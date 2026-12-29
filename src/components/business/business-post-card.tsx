@@ -26,6 +26,10 @@ type BusinessPost = {
   comment_count: number;
   share_count: number;
   save_count: number;
+  location_city?: string | null;
+  location_state?: string | null;
+  location_country?: string | null;
+  location_country_code?: string | null;
   imageUrl?: string | null;
 };
 
@@ -578,6 +582,11 @@ export default function BusinessPostCard({
               {publishedDate}
             </time>
           )}
+          {post.location_city || post.location_country ? (
+            <span className="w-full text-xs text-slate-500">
+              {[post.location_city, post.location_state, post.location_country].filter(Boolean).join(", ")}
+            </span>
+          ) : null}
         </div>
 
         <button
