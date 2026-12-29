@@ -530,9 +530,6 @@ export default function BusinessPostCard({
     } finally { setDeleteLoading(false); }
   }
 
-  function openPost() {
-    router.push(postUrl);
-  }
 
   function openComments() {
     router.push(`${postUrl}#comments`);
