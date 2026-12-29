@@ -25,7 +25,7 @@ const businessLinks = [
   { label: "Add Your Business", href: "/add-business" },
   { label: "Register a Business in Ludhiana", href: "/register-business-online-ludhiana" },
   { label: "Free Business Listing in Ludhiana", href: "/free-business-listing-ludhiana" },
-  { label: "Businesses in Ludhiana", href: "/businesses/location/ludhiana-punjab" },
+  { label: "Businesses in Ludhiana", href: "/businesses/location/ludhiana-punjab-india" },
   { label: "Manufacturers in Ludhiana", href: "/manufacturers-in-ludhiana" },
   { label: "Twimzi vs IndiaMART", href: "/twimzi-vs-indiamart" },
   { label: "Twimzi vs Justdial", href: "/twimzi-vs-justdial" },
