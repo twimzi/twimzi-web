@@ -173,7 +173,7 @@ export default async function CommunityPage({
                 <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#0D9488] to-[#F97316]" />
                 Twimzi Community
               </span>
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#020D3A] sm:text-4xl lg:text-[2.75rem]">
+              <h1 className="twimzi-unified-page-title mt-4 font-extrabold text-[#020D3A]">
                 Your community, <span className="bg-gradient-to-r from-[#0D9488] via-[#0D9488] to-[#F97316] bg-clip-text text-transparent">in the loop.</span>
               </h1>
               <p className="mt-3 max-w-xl text-base leading-7 text-[#53627E] sm:text-lg">
@@ -181,7 +181,7 @@ export default async function CommunityPage({
               </p>
             </div>
             <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto lg:items-center">
-              <form method="get" className="flex min-w-0 flex-1 gap-2 rounded-2xl border border-[#E2E8F3] bg-white p-1.5 shadow-[0_8px_30px_rgba(29,54,100,0.06)] lg:w-[390px] lg:flex-none">
+              <form method="get" className="twimzi-unified-search min-w-0 flex-1 border border-[#E2E8F3] bg-white p-1.5 shadow-[0_8px_30px_rgba(29,54,100,0.06)] lg:w-[390px] lg:flex-none">
                 <input
                   type="search"
                   name="q"
