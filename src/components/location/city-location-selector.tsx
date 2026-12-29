@@ -123,7 +123,7 @@ export function CityLocationSelector() {
       <div className="flex min-w-0 items-center gap-1">
         <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label="Choose your discovery location" className="inline-flex min-h-11 min-w-0 w-full shrink items-center justify-start gap-2 rounded-full border border-teal-100/80 bg-white/90 px-3 text-xs font-semibold text-teal-800 shadow-[0_1px_3px_rgba(15,118,110,0.08)] backdrop-blur transition hover:border-teal-200 hover:bg-teal-50 sm:text-sm">
           <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-teal-600" />
-          <span className="min-w-0 flex-1 whitespace-normal break-words text-left leading-4" title={activeLabel}>{activeLabel}</span>
+          <span className="min-w-0 flex-1 truncate whitespace-nowrap text-left leading-4" title={activeLabel}>{activeLabel}</span>
         </button>
         {status !== "granted" ? (
           <button type="button" onClick={() => { setOpen(true); void requestLocation(); }} title="Use GPS location" aria-label="Use GPS location" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-light)]">

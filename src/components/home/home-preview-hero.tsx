@@ -13,10 +13,10 @@ export function HomePreviewHero() {
     <section className="twimzi-home-preview-hero relative isolate w-full min-w-0 overflow-hidden bg-[#F4FAF9] text-[#14243D]">
       <div className="mx-auto grid w-full max-w-7xl min-w-0 grid-cols-1 gap-8 px-4 py-10 sm:gap-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:items-center lg:px-8 lg:py-20">
         <div>
-          <div className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-2 rounded-full border border-[#BDE5DF] bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[#075E56] shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-[#F97316]" /> Global B2B + local-business discovery
+          <div className="twimzi-hero-eyebrow inline-flex min-h-11 rounded-full border border-[#BDE5DF] bg-white py-2 font-bold uppercase text-[#075E56] shadow-sm">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#F97316]" /><span>Global B2B + local-business discovery</span>
           </div>
-          <h1 className="mt-6 max-w-3xl text-[clamp(2.25rem,8vw,3rem)] font-black leading-[1.08] tracking-[-0.04em] sm:text-5xl lg:text-[3.75rem]">
+          <h1 className="twimzi-type-display mt-6 max-w-3xl font-black">
             <span className="block text-[#14243D]">Discover businesses.</span>
             <span className="block text-[#087F75]">Find suppliers.</span>
             <span className="block text-[#C2410C]">Grow together.</span>
@@ -28,11 +28,11 @@ export function HomePreviewHero() {
             <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(180px,.7fr)_auto]">
               <label className="flex min-h-14 items-center gap-3 rounded-xl px-3 focus-within:ring-2 focus-within:ring-[#0D9488]/30">
                 <Search className="shrink-0 text-[#F97316]" size={20} />
-                <input name="q" type="search" placeholder="What are you looking for?" className="w-full bg-transparent text-sm text-[#14243D] outline-none placeholder:text-[#84919E]" />
+                <input name="q" type="search" placeholder="What are you looking for?" className="twimzi-search-input w-full bg-transparent text-sm text-[#14243D] outline-none placeholder:text-[#84919E]" />
               </label>
               <label className="flex min-h-14 items-center gap-3 rounded-xl border border-[#E8EFEE] px-3 focus-within:ring-2 focus-within:ring-[#0D9488]/30">
                 <MapPin className="shrink-0 text-[#F97316]" size={19} />
-                <input name="location" placeholder="City or location" className="w-full bg-transparent text-sm text-[#14243D] outline-none placeholder:text-[#84919E]" />
+                <input name="location" placeholder="City or location" className="twimzi-search-input w-full bg-transparent text-sm text-[#14243D] outline-none placeholder:text-[#84919E]" />
               </label>
               <button type="submit" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-[#C2410C] px-7 text-sm font-bold text-white transition hover:bg-[#9A3412]">
                 Search <ArrowRight size={17} />
