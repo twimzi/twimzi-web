@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import OptimizedImage from "@/components/media/optimized-image";
 import Link from "next/link";
 import { ArrowLeft, Package, Store, Tag } from "lucide-react";
@@ -129,10 +129,10 @@ export async function generateMetadata({
     };
   }
 
-  const name = product.product_name?.trim() || "Product";
+  const name = stripMarkdown(product.product_name?.trim() || "Product");
   const business = product.business_name?.trim();
 
-  const description = fitSeoDescription(
+  const description = stripMarkdown(fitSeoDescription(
     product.short_description?.trim() ||
     product.description?.trim() ||
     `${name}${business ? ` from ${business}` : ""} on Twimzi.`,
@@ -142,7 +142,7 @@ export async function generateMetadata({
   const canonicalUrl = new URL(`/products/${encodeURIComponent(canonicalSlug)}`, siteConfig.url).toString();
 
   return {
-    title: fitSeoTitle(`${name} | Twimzi`),
+    title: stripMarkdown(fitSeoTitle(`${name} | Twimzi`)),
     description,
     alternates: { canonical: canonicalUrl },
     openGraph: {
@@ -156,7 +156,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: fitSeoTitle(`${name} | Twimzi`),
       description,
-      images: [getSocialImageUrl(product.thumbnail_url)],
+      images: getSocialImageMetadata(product.thumbnail_url, name),
     },
   };
 }
