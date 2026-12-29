@@ -13,6 +13,15 @@ function clean(value, max = 100) {
  * Cloudflare headers are accepted only alongside CF-Ray; Vercel headers are
  * platform-prefixed. Never infer location from a user-agent or raw IP here.
  */
+/**
+ * Search and answer-engine crawlers must receive the complete public inventory.
+ * Visitor IP geolocation is a discovery preference, not an indexation boundary.
+ */
+export function isSearchCrawlerUserAgent(value) {
+  const userAgent = typeof value === "string" ? value.slice(0, 500) : "";
+  return /(?:Googlebot|Google-InspectionTool|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Applebot|OAI-SearchBot|ChatGPT-User|ClaudeBot|PerplexityBot|YouBot|cohere-ai|Amazonbot|Bytespider|CCBot|facebookexternalhit|Twitterbot|LinkedInBot)/i.test(userAgent);
+}
+
 export function isValidDiscoveryCountryCode(value) {
   const code = clean(value, 2).toUpperCase();
   return /^[A-Z]{2}$/.test(code) && !["ZZ", "XX", "T1", "A1", "A2", "O1", "EU", "AP"].includes(code);
