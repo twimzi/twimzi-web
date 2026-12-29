@@ -2793,3 +2793,15 @@ html, body { max-width: 100%; overflow-x: clip; }
   padding-left: 3rem !important;
   padding-inline-start: 3rem !important;
 }
+
+
+/* Physical inset fallbacks for discovery search icons and input text. */
+.twimzi-unified-search :where(div.relative, label:has(> svg)) > svg {
+  left: 1rem !important;
+  inset-inline-start: 1rem !important;
+}
+.twimzi-unified-search :where(div.relative, label:has(> svg)) > input[type="search"],
+.twimzi-unified-search :where(div.relative, label:has(> svg)) > input[name="q"] {
+  padding-left: 3rem !important;
+  padding-inline-start: 3rem !important;
+}
