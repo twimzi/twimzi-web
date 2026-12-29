@@ -46,6 +46,10 @@ type BlogPost = {
   featured_image_url: string | null;
   published_at: string | null;
   created_at: string;
+  location_city: string | null;
+  location_state: string | null;
+  location_country: string | null;
+  location_country_code: string | null;
 };
 
 const DEFAULT_COVER = "/images/blog-image-fallback.svg";
@@ -59,7 +63,7 @@ function getPublicClient() {
 
 function formatDate(value: string | null) {
   if (!value) return "Recently published";
-  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 }
 
 export default async function BlogPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
@@ -73,7 +77,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   if (supabase) {
     const { data, error, count } = await supabase
       .from("blog_posts")
-      .select("id,title,slug,excerpt,featured_image_url,published_at,created_at", { count: "exact" })
+      .select("id,title,slug,excerpt,featured_image_url,published_at,created_at,location_city,location_state,location_country,location_country_code", { count: "exact" })
       .eq("status", "published")
       .lte("published_at", new Date().toISOString())
       .order("published_at", { ascending: false })
@@ -125,7 +129,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
               <span className="absolute bottom-5 left-5 rounded-md bg-slate-950/85 px-3 py-1.5 text-xs font-bold text-white">Read the guide <span aria-hidden="true">↗</span></span>
             </Link>
             <div className="flex min-w-0 flex-col items-start justify-center p-6 sm:p-9 lg:p-10 xl:p-12">
-              <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-teal-800"><span className="rounded-full bg-teal-50 px-3 py-1.5">Business insights</span><span className="text-slate-500">{formatDate(featured.published_at ?? featured.created_at)}</span></div>
+              <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-teal-800"><span className="rounded-full bg-teal-50 px-3 py-1.5">Business insights</span><span className="text-slate-500">{formatDate(featured.published_at ?? featured.created_at)}</span>{featured.location_city || featured.location_country ? <span className="text-slate-500">{[featured.location_city, featured.location_state, featured.location_country].filter(Boolean).join(", ")}</span> : null}</div>
               <h3 className="mt-5 text-2xl font-black leading-tight tracking-tight text-slate-950 sm:text-3xl"><Link href={`/blog/${featured.slug}`} className="transition hover:text-teal-700 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">{featured.title}</Link></h3>
               <p className="mt-4 text-base leading-7 text-slate-700">{featured.excerpt}</p>
               <Link href={`/blog/${featured.slug}`} className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-300">Read featured article <span aria-hidden="true">→</span></Link>
@@ -139,7 +143,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
           </div>
         )}
 
-        {remaining.length > 0 && <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{remaining.map((post) => <article key={post.id} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg"><Link href={`/blog/${post.slug}`} className="block h-full"><div className="relative aspect-[16/10] overflow-hidden bg-slate-100"><BlogImage src={post.featured_image_url || DEFAULT_COVER} alt={post.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" /></div><div className="p-6"><p className="text-xs font-bold text-teal-800">{formatDate(post.published_at ?? post.created_at)}</p><h3 className="mt-3 text-xl font-extrabold leading-snug text-slate-950 transition group-hover:text-teal-700">{post.title}</h3><p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-700">{post.excerpt}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-teal-700">Read article <span aria-hidden="true">→</span></span></div></Link></article>)}</div>}
+        {remaining.length > 0 && <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{remaining.map((post) => <article key={post.id} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg"><Link href={`/blog/${post.slug}`} className="block h-full"><div className="relative aspect-[16/10] overflow-hidden bg-slate-100"><BlogImage src={post.featured_image_url || DEFAULT_COVER} alt={post.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" /></div><div className="p-6"><p className="text-xs font-bold text-teal-800">{formatDate(post.published_at ?? post.created_at)}</p>{post.location_city || post.location_country ? <p className="mt-1 text-xs font-medium text-slate-500">{[post.location_city, post.location_state, post.location_country].filter(Boolean).join(", ")}</p> : null}<h3 className="mt-3 text-xl font-extrabold leading-snug text-slate-950 transition group-hover:text-teal-700">{post.title}</h3><p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-700">{post.excerpt}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-teal-700">Read article <span aria-hidden="true">→</span></span></div></Link></article>)}</div>}
 
         {totalPages > 1 && <nav aria-label="Blog pagination" className="mt-10 flex items-center justify-between gap-4 border-t border-slate-200 pt-6"><p className="text-sm text-slate-500">Page {pageNumber} of {totalPages}</p><div className="flex gap-2">{pageNumber > 1 && <Link href={blogPageHref(pageNumber - 1)} rel="prev" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Previous</Link>}{pageNumber < totalPages && <Link href={blogPageHref(pageNumber + 1)} rel="next" className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">Next articles →</Link>}</div></nav>}
       </section>
