@@ -2650,3 +2650,35 @@ html, body { max-width: 100%; overflow-x: clip; }
 #main-content .twimzi-markdown-content :where(th,td) { padding: .625rem .75rem; border: 1px solid var(--color-border); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
 #main-content .twimzi-markdown-content :where(img,video,iframe,figure) { max-width: 100%; height: auto; }
 #main-content .twimzi-markdown-content figcaption { color: var(--color-text-muted); font-size: var(--twimzi-font-caption); }
+
+
+/* Unified discovery/editorial card system — shared by public discovery surfaces. */
+:root {
+  --twimzi-card-radius: 1rem;
+  --twimzi-card-image-height: 12.5rem;
+  --twimzi-card-title-size: 1.25rem;
+  --twimzi-card-title-line-height: 1.35;
+  --twimzi-card-padding: 1.25rem;
+  --twimzi-search-height: 3rem;
+  --twimzi-search-radius: .75rem;
+}
+.twimzi-unified-page-title { font-size: var(--twimzi-font-h1) !important; line-height: 1.2 !important; letter-spacing: -.035em !important; text-wrap: balance; }
+.twimzi-unified-card { display:flex; min-width:0; height:100%; flex-direction:column; overflow:hidden; border-radius:var(--twimzi-card-radius)!important; background:var(--color-surface,#fff); border-color:var(--color-border,#e2e8f0); transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+.twimzi-unified-card:hover { transform:translateY(-2px); border-color:color-mix(in srgb,var(--color-primary,#0d9488) 35%,transparent); box-shadow:var(--shadow-md,0 12px 30px rgb(15 23 42/.09)); }
+.twimzi-unified-card:focus-within { outline:2px solid var(--color-primary,#0d9488); outline-offset:2px; }
+.twimzi-unified-card-media { position:relative; display:flex; width:100%; height:var(--twimzi-card-image-height)!important; min-height:var(--twimzi-card-image-height)!important; max-height:var(--twimzi-card-image-height)!important; flex:0 0 var(--twimzi-card-image-height); align-items:center; justify-content:center; overflow:hidden; aspect-ratio:auto!important; background:var(--color-secondary,#f1f5f9); }
+.twimzi-unified-card-media>img,.twimzi-unified-card-media img,.twimzi-unified-card-media video { width:100%; height:100%; object-fit:cover; }
+.twimzi-unified-card-body { display:flex; min-width:0; flex:1 1 auto; flex-direction:column; padding:var(--twimzi-card-padding)!important; }
+.twimzi-unified-card-title { display:-webkit-box; min-width:0; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; font-size:var(--twimzi-card-title-size)!important; font-weight:700!important; line-height:var(--twimzi-card-title-line-height)!important; letter-spacing:-.02em; overflow-wrap:anywhere; text-wrap:pretty; }
+.twimzi-unified-card :where(p,span,a,code) { min-width:0; overflow-wrap:anywhere; }
+.twimzi-unified-card :where(.truncate) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.twimzi-unified-card :where(.badge,[data-badge]) { font-size:var(--twimzi-font-caption,.75rem); line-height:1.35; }
+.twimzi-unified-card :where(button,a) { max-width:100%; }
+.twimzi-unified-card-grid { align-items:stretch; }
+.twimzi-unified-card-grid>* { min-width:0; height:100%; }
+.twimzi-unified-search { display:flex; min-width:0; max-width:100%; align-items:center; gap:.5rem; border-radius:1rem!important; }
+.twimzi-unified-search input[type="search"],.twimzi-unified-search input[name="q"] { min-width:0; height:var(--twimzi-search-height)!important; border-radius:var(--twimzi-search-radius)!important; font-family:inherit; font-size:var(--twimzi-font-control,.875rem)!important; line-height:1.4; }
+.twimzi-unified-search input::placeholder { opacity:1; color:var(--color-text-muted,#64748b); }
+.twimzi-unified-search button[type="submit"] { min-height:var(--twimzi-search-height)!important; height:var(--twimzi-search-height)!important; border-radius:var(--twimzi-search-radius)!important; padding-inline:1.25rem; font-size:var(--twimzi-font-control,.875rem)!important; font-weight:650; white-space:nowrap; }
+.twimzi-unified-search svg { width:1.125rem; height:1.125rem; flex:0 0 auto; }
+@media(max-width:639px){.twimzi-unified-card-body{padding:1rem!important}.twimzi-unified-search{flex-wrap:wrap}.twimzi-unified-search button[type="submit"]{flex:0 0 auto}}
