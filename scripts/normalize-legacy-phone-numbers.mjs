@@ -73,10 +73,11 @@ for (const row of countryRows) {
 
 const branches = await fetchAll(
   "business_branches",
-  "id,business_id,phone,whatsapp_number,location_country_code,country,is_head_office",
+  "id,business_id,phone,whatsapp_number,location_country_code,country,is_head_office,is_active,deleted_at",
 );
+const activeBranches = branches.filter((row) => row.is_active === true && row.deleted_at === null);
 const branchCountryByBusiness = new Map();
-for (const row of branches) {
+for (const row of activeBranches) {
   const code = String(row.location_country_code ?? "").trim().toUpperCase()
     || countryCodeForName(row.country, countryMap);
   if (!code) continue;
@@ -95,12 +96,13 @@ function businessRegion(row) {
 
 const branchStats = await normalizeTable(
   "business_branches",
-  branches,
+  activeBranches,
   ["phone", "whatsapp_number"],
   (row) => String(row.location_country_code ?? "").trim().toUpperCase() || countryCodeForName(row.country, countryMap),
 );
 
-const businesses = await fetchAll("businesses", "id,phone,whatsapp_number");
+const businesses = (await fetchAll("businesses", "id,phone,whatsapp_number,is_active,deleted_at"))
+  .filter((row) => row.is_active === true && row.deleted_at === null);
 const businessStats = await normalizeTable("businesses", businesses, ["phone", "whatsapp_number"], businessRegion);
 
 const profiles = await fetchAll("profiles", "id,phone,country");
