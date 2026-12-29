@@ -34,6 +34,8 @@ type BusinessPost = {
   imageUrl?: string | null;
   business_name?: string | null;
   business_slug?: string | null;
+  business_type?: string | null;
+  category_name?: string | null;
 };
 
 type SearchParams = {
