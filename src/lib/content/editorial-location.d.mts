@@ -16,6 +16,6 @@ export type EditorialLocationLookupClient = {
   };
 };
 export function getEditorialLocationFields(
-  supabase: EditorialLocationLookupClient,
+  supabase: unknown,
   formData: FormData,
 ): Promise<EditorialLocationFields>;
