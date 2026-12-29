@@ -18,14 +18,14 @@ const supabase = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-async function fetchAll(table, columns) {
+async function fetchAll(table, columns, orderColumn = "id") {
   const rows = [];
   const pageSize = 500;
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await supabase
       .from(table)
       .select(columns)
-      .order("id", { ascending: true })
+      .order(orderColumn, { ascending: true })
       .range(offset, offset + pageSize - 1);
     if (error) throw new Error(`Unable to read ${table}: ${error.message}`);
     rows.push(...(data ?? []));
@@ -64,7 +64,7 @@ async function normalizeTable(table, rows, fields, regionForRow) {
   return stats;
 }
 
-const countryRows = await fetchAll("location_countries", "iso2,name");
+const countryRows = await fetchAll("location_countries", "iso2,name", "iso2");
 const countryMap = new Map();
 for (const row of countryRows) {
   countryMap.set(String(row.name).trim().toLowerCase(), String(row.iso2).trim().toUpperCase());
