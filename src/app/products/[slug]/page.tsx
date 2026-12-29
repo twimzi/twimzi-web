@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
+import { getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import OptimizedImage from "@/components/media/optimized-image";
 import Link from "next/link";
 import { ArrowLeft, Package, Store, Tag } from "lucide-react";
@@ -155,7 +155,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: fitSeoTitle(`${name} | Twimzi`),
+      title: stripMarkdown(fitSeoTitle(`${name} | Twimzi`)),
       description,
       images: getSocialImageMetadata(product.thumbnail_url, name),
     },
