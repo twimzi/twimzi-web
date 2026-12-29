@@ -92,7 +92,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = await getPost(postId);
   if (!post) return { title: "Post not found | Twimzi", robots: { index: false, follow: false } };
   const title = post.title?.trim() || `Update from ${post.business_name}`;
-  const description = (post.short_description || post.description || `A public update from ${post.business_name} on Twimzi.`).replace(/\\s+/g, " ").slice(0, 160);
+  const description = (post.short_description || post.description || `A public update from ${post.business_name} on Twimzi.`).slice(0, 160);
   return {
     title: `${title} | Twimzi Community`,
     description,
