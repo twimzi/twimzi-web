@@ -19,7 +19,6 @@ test("uses the verified absolute 1200x630 social card when an image is missing o
     alt: "Twimzi — discover local businesses worldwide",
     width: 1200,
     height: 630,
-    type: "image/jpeg",
   });
 });
 
