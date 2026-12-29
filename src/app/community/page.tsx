@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Search } from "lucide-react";
 
 import BusinessPostCard from "@/components/business/business-post-card";
 import CommunityStories, { type CommunityStory } from "@/components/community/community-stories";
@@ -182,14 +183,17 @@ export default async function CommunityPage({
             </div>
             <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto lg:items-center">
               <form method="get" className="twimzi-unified-search min-w-0 flex-1 border border-[#E2E8F3] bg-white p-1.5 shadow-[0_8px_30px_rgba(29,54,100,0.06)] lg:w-[390px] lg:flex-none">
-                <input
-                  type="search"
-                  name="q"
-                  defaultValue={search}
-                  placeholder="Search businesses..."
-                  aria-label="Search businesses"
-                  className="h-11 min-w-0 flex-1 rounded-xl border-0 bg-transparent px-3 text-sm text-[#020D3A] outline-none placeholder:text-[#94A3B8] focus:ring-0"
-                />
+                <label className="relative flex min-w-0 flex-1 items-center">
+                  <Search className="pointer-events-none absolute left-3 h-5 w-5 text-slate-400" aria-hidden="true" />
+                  <input
+                    type="search"
+                    name="q"
+                    defaultValue={search}
+                    placeholder="Search businesses..."
+                    aria-label="Search businesses"
+                    className="h-11 min-w-0 w-full flex-1 rounded-xl border-0 bg-transparent py-2 pl-10 pr-3 text-sm text-[#020D3A] outline-none placeholder:text-[#94A3B8] focus:ring-0"
+                  />
+                </label>
                 <button type="submit" className="h-11 shrink-0 rounded-xl bg-gradient-to-r from-[#0D9488] via-[#0D9488] to-[#F97316] px-5 text-sm font-bold text-white shadow-sm transition hover:brightness-105">
                   Search
                 </button>
