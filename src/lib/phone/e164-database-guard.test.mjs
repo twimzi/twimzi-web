@@ -12,6 +12,7 @@ test("database guards require E.164 on inserts and changed phone values across a
   assert.ok(migration.includes("ON public.businesses"));
   assert.ok(migration.includes("ON public.profiles"));
   assert.ok(migration.includes("ON public.admin_contact_bank"));
+  assert.ok(migration.includes("TO anon, authenticated, service_role"));
 });
 
 test("database guards preserve unchanged legacy values instead of bulk-rewriting contact data", () => {
