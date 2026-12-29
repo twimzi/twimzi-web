@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 
 import { UserActions } from "@/components/admin/user-actions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getPhoneCountryCodeForName, normalizePhoneNumber } from "@/lib/phone/phone-number.mjs";
 
 type User = {
   id: string;
@@ -126,13 +127,20 @@ async function updateUser(formData: FormData) {
   }
 
   const supabase = await requireSuperAdmin();
+  const phoneCountryCode = getPhoneCountryCodeForName(country);
+  const normalizedPhone = phone
+    ? normalizePhoneNumber(phone, phone.startsWith("+") ? undefined : phoneCountryCode)
+    : null;
+  if (phone && !normalizedPhone) {
+    throw new Error("Enter a valid phone number using the user's country or an international + number.");
+  }
 
   const { error } = await supabase.rpc("admin_update_user", {
     p_profile_id: profileId,
     p_full_name: fullName,
     p_username: username,
     p_email: email,
-    p_phone: phone || null,
+    p_phone: normalizedPhone,
     p_city: city || null,
     p_state: state || null,
     p_country: country || null,
