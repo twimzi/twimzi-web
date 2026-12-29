@@ -112,14 +112,14 @@ function ServiceCard({ service }: { service: Service }) {
   const businessHref = getBusinessHref(service);
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 hover:shadow-[var(--shadow-md)]">
+    <article className="twimzi-unified-card group border shadow-sm">
       {serviceHref ? (
         <Link
           href={serviceHref}
           className="block"
           aria-label={`View ${name} details`}
         >
-          <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[var(--color-secondary)]">
+          <div className="twimzi-unified-card-media">
             {service.thumbnail_url ? <Image src={service.thumbnail_url} alt={`${name} service`} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-300 group-hover:scale-105" /> : <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-white text-4xl font-bold text-[var(--color-text-muted)] shadow-sm transition group-hover:scale-105">{getInitial(service.service_name)}</div>}
 
             <div className="absolute left-3 top-3 flex flex-wrap gap-2">
@@ -157,10 +157,10 @@ function ServiceCard({ service }: { service: Service }) {
         </div>
       )}
 
-      <div className="p-4 sm:p-5">
+      <div className="twimzi-unified-card-body">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="line-clamp-2 text-base font-bold leading-6 text-[var(--color-text)]">
+            <h2 className="twimzi-unified-card-title">
               {name}
             </h2>
 
@@ -287,7 +287,7 @@ export default async function ServicesPage({
 
           <form
             method="get"
-            className="mt-8 flex w-full max-w-3xl flex-col gap-3 sm:flex-row"
+            className="twimzi-unified-search mt-8 w-full max-w-3xl flex-col sm:flex-row"
           >
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--color-text-muted)]" />
