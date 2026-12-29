@@ -5,12 +5,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import BusinessFollowButton from "@/components/business/business-follow-button";
+import { BusinessE164ContactActions } from "@/components/business/business-e164-contact-actions";
 import BusinessPostCard from "@/components/business/business-post-card";
 import { MessageBusinessButton } from "@/components/messaging/message-business-button";
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 import { BadgeCheck, MessageCircle, Sparkles, Store } from "lucide-react";
+
+type BusinessContact = { phone: string | null; whatsapp_number: string | null };
 
 type Business = {
   id: string;
@@ -676,7 +679,7 @@ export default async function BusinessDetailPage({
     notFound();
   }
 
-  const [media, gallery, products, services, offers, posts, locationResult, relatedResult] = await Promise.all([
+  const [media, gallery, products, services, offers, posts, locationResult, relatedResult, contactResult] = await Promise.all([
     getBusinessMedia(business.id),
     getBusinessGallery(business.id),
     getProducts(business.id),
@@ -694,8 +697,12 @@ export default async function BusinessDetailPage({
         p_offset: 0,
       }),
     ),
+    createSupabaseServerClient().then((client) =>
+      client.rpc("get_public_business_contact", { p_business_id: business.id }),
+    ),
   ]);
 
+  const publicContact = (contactResult.data?.[0] ?? null) as BusinessContact | null;
   const businessLocation = (locationResult.data?.[0] ?? null) as BusinessLocation | null;
   const relatedBusinesses = ((relatedResult.data ?? []) as RelatedBusiness[])
     .filter((item) => {
@@ -965,6 +972,7 @@ export default async function BusinessDetailPage({
 
               <div className="flex flex-wrap gap-3">
                 <BusinessFollowButton businessId={business.id} />
+                <BusinessE164ContactActions phone={publicContact?.phone} whatsappNumber={publicContact?.whatsapp_number} />
 
                 <MessageBusinessButton businessId={business.id} />
 
