@@ -1,6 +1,19 @@
 import { seoKeywordTargets } from "./keyword-targets";
 
 /**
+ * Indexable business hubs need at least five real profiles with a substantive
+ * description and a healthy completion score. Approved-but-incomplete records
+ * remain discoverable in the main directory, but do not make a thin SEO hub.
+ */
+export function isQualityDirectoryBusiness(business: {
+  profile_completion?: number | null;
+  description?: string | null;
+}): boolean {
+  return (business.profile_completion ?? 0) >= 70
+    && (business.description?.trim().length ?? 0) >= 80;
+}
+
+/**
  * Programmatic city/category directories are indexable only after they contain
  * at least five matching, public business profiles. Below that threshold they
  * remain accessible to users but are noindex and excluded from the sitemap.

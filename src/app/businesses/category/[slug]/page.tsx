@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
+import { isQualityDirectoryBusiness } from "@/lib/seo/programmatic-directory";
 import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 type Category = {
@@ -25,6 +26,7 @@ type Business = {
   business_type: string | null;
   city: string | null;
   state: string | null;
+  profile_completion?: number | null;
 };
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -79,15 +81,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const categoryCanonicalSlug = slugifyCategory(category.slug?.trim() || category.category_name);
   const canonical = `${siteConfig.url}/businesses/category/${encodeURIComponent(categoryCanonicalSlug)}`;
   const supabase = await createSupabaseServerClient();
-  const { data: businesses } = await supabase.rpc("get_public_businesses_by_category", {
-    p_category_id: category.id,
-    p_search: null,
-    p_limit: 5,
-    p_offset: 0,
-  });
   const allowedIds = await getServerAllowedBusinessIds(supabase);
-  const visibleBusinesses = Array.isArray(businesses) ? (businesses as Business[]).filter((business) => !allowedIds || allowedIds.has(business.id)) : [];
-  const canIndex = categoryCanonicalSlug !== "other" && visibleBusinesses.length >= 5;
+  let qualityCount = 0;
+  for (let offset = 0; ; offset += 100) {
+    const { data, error } = await supabase.rpc("get_public_businesses_by_category", {
+      p_category_id: category.id,
+      p_search: null,
+      p_limit: 100,
+      p_offset: offset,
+    });
+    if (error || !Array.isArray(data)) break;
+    qualityCount += (data as Business[]).filter((business) =>
+      (!allowedIds || allowedIds.has(business.id)) && isQualityDirectoryBusiness(business),
+    ).length;
+    if (data.length < 100) break;
+  }
+  const canIndex = categoryCanonicalSlug !== "other" && qualityCount >= 5;
   const title = stripMarkdown(fitMetaTitle(`${category.category_name} Businesses | Twimzi`));
   const description = stripMarkdown(fitMetaDescription(
     category.description?.trim() ||

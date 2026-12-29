@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { siteConfig } from "@/config/site";
 import { platformCapabilities } from "@/lib/content/platform-capabilities";
-import { isSeoDirectoryIndexable, matchesSeoDirectoryPage, seoDirectoryPages } from "@/lib/seo/programmatic-directory";
+import { isQualityDirectoryBusiness, isSeoDirectoryIndexable, matchesSeoDirectoryPage, seoDirectoryPages } from "@/lib/seo/programmatic-directory";
 
 export const revalidate = 3600;
 
@@ -32,6 +32,9 @@ type BusinessLocation = {
   city: string;
   state: string;
   country: string;
+  profile_completion?: number | null;
+  description?: string | null;
+  updated_at?: string | null;
 };
 
 type PublicCityCategoryBusiness = {
@@ -43,6 +46,8 @@ type PublicCityCategoryBusiness = {
   city: string | null;
   state: string | null;
   country: string | null;
+  profile_completion?: number | null;
+  updated_at?: string | null;
 };
 
 type PublicCategory = {
@@ -142,6 +147,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const seoLandingPages: MetadataRoute.Sitemap = [];
   const directoryBusinesses: PublicCityCategoryBusiness[] = [];
   const locationBusinessIds = new Map<string, Set<string>>();
+  const countryBusinessCounts = new Map<string, { iso2: string; country: string; businessIds: Set<string>; lastModified: string | null }>();
   const cityCategoryCounts = new Map<string, { city: string; category: string; businessIds: Set<string>; countries: Set<string>; states: Set<string> }>();
 
   try {
@@ -328,8 +334,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       offset += pageSize;
     }
 
-    // Build city × business-type landing pages only where at least five real,
-    // approved public listings exist. This avoids thin or empty SEO pages.
+    // Country slugs use the verified ISO-2 country master; no country page is
+    // inferred from a free-text location value.
+    const { data: countryRows, error: countryError } = await supabase
+      .from("location_countries")
+      .select("iso2,name");
+    const countryCodeByName = new Map<string, string>();
+    if (countryError) {
+      console.error("Failed to load country master for country sitemap hubs:", countryError.message);
+    } else {
+      for (const row of countryRows ?? []) {
+        countryCodeByName.set(String(row.name).trim().toLowerCase(), String(row.iso2).trim().toLowerCase());
+      }
+    }
+
+    // Build location, country and city × business-type hubs only from quality
+    // profiles: completion >= 70 and a substantive description >= 80 chars.
     let cityCategoryOffset = 0;
     while (true) {
       const { data, error } = await supabase.rpc("get_public_businesses_with_location", {
@@ -347,14 +367,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const candidates = data as PublicCityCategoryBusiness[];
       directoryBusinesses.push(...candidates);
       for (const item of candidates) {
+        const businessIdentity = item.id || item.slug || item.business_name || "";
+        if (!businessIdentity || !isQualityDirectoryBusiness(item)) continue;
         if (item.id && item.city?.trim() && item.state?.trim() && item.country?.trim()) {
           const locationSlug = getLocationSlug({ business_id: item.id, city: item.city, state: item.state, country: item.country });
           const businessIds = locationBusinessIds.get(locationSlug) ?? new Set<string>();
           businessIds.add(item.id);
           locationBusinessIds.set(locationSlug, businessIds);
+
+          const iso2 = countryCodeByName.get(item.country.trim().toLowerCase());
+          if (iso2) {
+            const countryEntry = countryBusinessCounts.get(iso2) ?? {
+              iso2,
+              country: item.country.trim(),
+              businessIds: new Set<string>(),
+              lastModified: null,
+            };
+            countryEntry.businessIds.add(item.id);
+            if (item.updated_at && (!countryEntry.lastModified || item.updated_at > countryEntry.lastModified)) {
+              countryEntry.lastModified = item.updated_at;
+            }
+            countryBusinessCounts.set(iso2, countryEntry);
+          }
         }
-        const businessIdentity = item.id || item.slug || item.business_name || "";
-        if (!businessIdentity || !item.city?.trim() || !item.state?.trim() || !item.business_type?.trim() || !item.country?.trim()) continue;
+        if (!item.city?.trim() || !item.state?.trim() || !item.business_type?.trim() || !item.country?.trim()) continue;
         if (slugPart(item.business_type) === "other") continue;
         const city = slugPart(canonicalCity(item.city));
         const category = getPluralCategorySlug(item.business_type);
@@ -381,14 +417,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         // The catch-all "Other" bucket is not a meaningful search destination.
         if (!category.id || !slug || slug === "other") continue;
 
-        const { data, error } = await supabase.rpc("get_public_businesses_by_category", {
-          p_category_id: category.id,
-          p_search: null,
-          p_limit: 5,
-          p_offset: 0,
-        });
+        let qualityCount = 0;
+        let categoryOffset = 0;
+        while (qualityCount < 5) {
+          const { data, error } = await supabase.rpc("get_public_businesses_by_category", {
+            p_category_id: category.id,
+            p_search: null,
+            p_limit: 100,
+            p_offset: categoryOffset,
+          });
+          if (error || !Array.isArray(data)) break;
+          qualityCount += (data as PublicCityCategoryBusiness[]).filter(isQualityDirectoryBusiness).length;
+          if (data.length < 100) break;
+          categoryOffset += 100;
+        }
 
-        if (!error && data && data.length >= 5) {
+        if (qualityCount >= 5) {
           categoryPages.push({
             url: `${siteConfig.url}/businesses/category/${encodeURIComponent(slug)}`,
             changeFrequency: "weekly",
@@ -434,6 +478,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
+  const countryPages: MetadataRoute.Sitemap = [...countryBusinessCounts.values()]
+    .filter((item) => item.businessIds.size >= 5)
+    .map((item) => ({
+      url: `${siteConfig.url}/businesses/country/${encodeURIComponent(`${slugPart(item.country)}-${item.iso2}`)}`,
+      ...(item.lastModified ? { lastModified: new Date(item.lastModified) } : {}),
+      changeFrequency: "weekly",
+      priority: 0.65,
+    }));
+
   const platformPages: MetadataRoute.Sitemap = platformCapabilities.map((capability) => ({
     url: `${siteConfig.url}/platform/${encodeURIComponent(capability.slug)}`,
     changeFrequency: "monthly",
@@ -450,6 +503,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...offerPages,
     ...categoryPages,
     ...locationPages,
+    ...countryPages,
     ...seoLandingPages,
     ...cityCategoryPages,
   ];
