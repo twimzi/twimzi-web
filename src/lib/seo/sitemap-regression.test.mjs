@@ -180,6 +180,17 @@ test("product and service pricing use explicit stored ISO currencies worldwide",
   assert.ok(currencyMigration.includes("get_public_services_with_currency"));
 });
 
+test("AI search and user retrieval crawlers are allowed while model-training crawlers are blocked", () => {
+  const robots = read("public/robots.txt");
+  for (const agent of ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"]) {
+    assert.match(robots, new RegExp("User-agent: " + agent + "\\\\s+Allow: /[\\\\s\\\\S]*?Disallow: /admin"));
+  }
+  for (const agent of ["GPTBot", "ClaudeBot", "Google-Extended"]) {
+    assert.match(robots, new RegExp("User-agent: " + agent + "\\\\s+Disallow: /"));
+  }
+  assert.ok(robots.includes("Content-Signal: search=yes, ai-input=yes, ai-train=no"));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
