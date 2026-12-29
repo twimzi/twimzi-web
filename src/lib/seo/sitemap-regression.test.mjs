@@ -142,8 +142,8 @@ test("Explore search spans businesses, products, services, categories and countr
   const hero = read("src/components/home/hero-section.tsx");
   const migration = read("supabase/migrations/20261229200000_worldwide_typo_tolerant_search.sql");
   assert.ok(page.includes('rpc("get_public_businesses_with_location"'));
-  assert.ok(page.includes('rpc("get_public_products"'));
-  assert.ok(page.includes('rpc("get_public_services"'));
+  assert.ok(page.includes('rpc("get_public_products_with_currency"'));
+  assert.ok(page.includes('rpc("get_public_services_with_currency"'));
   assert.ok(page.includes('rpc("get_public_business_locations_v2"'));
   assert.ok(page.includes("getPlaceResults"));
   assert.ok(page.includes("place.country"));
