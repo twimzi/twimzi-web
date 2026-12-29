@@ -47,20 +47,13 @@ type PageProps = { params: Promise<{ postId: string }> };
 
 async function getPost(postId: string): Promise<CommunityPost | null> {
   const supabase = await createSupabaseServerClient();
-  let post: CommunityPost | undefined;
-  let offset = 0;
-  while (!post) {
-    const { data, error } = await supabase.rpc("get_public_community_posts_with_location", {
-      p_search: null,
-      p_limit: 100,
-      p_offset: offset,
-    });
-    if (error || !data) return null;
-    const posts = data as CommunityPost[];
-    post = posts.find((item) => item.id === postId);
-    if (post || posts.length < 100) break;
-    offset += 100;
-  }
+  const { data, error } = await supabase.rpc("get_public_community_posts_with_location", {
+    p_search: postId,
+    p_limit: 1,
+    p_offset: 0,
+  });
+  if (error || !data) return null;
+  const post = (data as CommunityPost[]).find((item) => item.id === postId);
   if (!post) return null;
 
   const { data: links } = await supabase

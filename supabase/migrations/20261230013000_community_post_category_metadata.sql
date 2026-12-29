@@ -94,6 +94,7 @@ AS $function$
     AND b.deleted_at IS NULL
     AND (
       NULLIF(trim(p_search), '') IS NULL
+      OR bp.id::text = trim(p_search)
       OR b.business_name ILIKE '%' || trim(p_search) || '%'
       OR b.business_type ILIKE '%' || trim(p_search) || '%'
       OR COALESCE(b.description, '') ILIKE '%' || trim(p_search) || '%'
