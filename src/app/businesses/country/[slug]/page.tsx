@@ -71,44 +71,47 @@ const getCountryPageData = cache(async (slug: string) => {
     if (data.length < 100) break;
   }
 
-  const uniqueBusinesses = [...new Map(rows.map((business) => [business.id, business])).values()];
-  const qualityBusinesses = uniqueBusinesses.filter(isQualityDirectoryBusiness);
+  const qualityRows = rows.filter(isQualityDirectoryBusiness);
+  const qualityBusinesses = [...new Map(qualityRows.map((business) => [business.id, business])).values()];
   qualityBusinesses.sort((a, b) =>
     (b.profile_completion ?? 0) - (a.profile_completion ?? 0)
     || Date.parse(b.updated_at || "") - Date.parse(a.updated_at || ""),
   );
 
-  const cityCounts = new Map<string, CityLink>();
-  const typeCounts = new Map<string, TypeCount>();
-  for (const business of qualityBusinesses) {
+  const cityCounts = new Map<string, { city: string; state: string; businessIds: Set<string> }>();
+  const typeCounts = new Map<string, { type: string; businessIds: Set<string> }>();
+  for (const business of qualityRows) {
     if (business.city?.trim() && business.state?.trim()) {
       const key = `${business.city.trim().toLowerCase()}|${business.state.trim().toLowerCase()}`;
-      const existing = cityCounts.get(key);
-      if (existing) existing.count += 1;
-      else cityCounts.set(key, {
-        city: business.city.trim(),
-        state: business.state.trim(),
-        country: country.name,
-        count: 1,
-        href: `/businesses/location/${slugPart(business.city)}-${slugPart(business.state)}-${slugPart(country.name)}`,
-      });
+      const existing = cityCounts.get(key) ?? { city: business.city.trim(), state: business.state.trim(), businessIds: new Set<string>() };
+      existing.businessIds.add(business.id);
+      cityCounts.set(key, existing);
     }
     const type = business.business_type?.trim();
     if (type && slugPart(type) !== "other") {
       const key = type.toLowerCase();
-      const existing = typeCounts.get(key);
-      if (existing) existing.count += 1;
-      else typeCounts.set(key, { type, count: 1 });
+      const existing = typeCounts.get(key) ?? { type, businessIds: new Set<string>() };
+      existing.businessIds.add(business.id);
+      typeCounts.set(key, existing);
     }
   }
 
-  return {
-    country,
-    qualityBusinesses,
-    cityLinks: [...cityCounts.values()].filter((item) => item.count >= 5).sort((a, b) => b.count - a.count),
-    typeCounts: [...typeCounts.values()].filter((item) => item.count >= 5).sort((a, b) => b.count - a.count),
-    uniqueBusinessCount: uniqueBusinesses.length,
-  };
+  const cityLinks: CityLink[] = [...cityCounts.values()]
+    .map((item) => ({
+      city: item.city,
+      state: item.state,
+      country: country.name,
+      count: item.businessIds.size,
+      href: `/businesses/location/${slugPart(item.city)}-${slugPart(item.state)}-${slugPart(country.name)}`,
+    }))
+    .filter((item) => item.count >= 5)
+    .sort((a, b) => b.count - a.count);
+  const eligibleTypes: TypeCount[] = [...typeCounts.values()]
+    .map((item) => ({ type: item.type, count: item.businessIds.size }))
+    .filter((item) => item.count >= 5)
+    .sort((a, b) => b.count - a.count);
+
+  return { country, qualityBusinesses, cityLinks, typeCounts: eligibleTypes };
 });
 
 type PageProps = { params: Promise<{ slug: string }> };
