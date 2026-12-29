@@ -2710,7 +2710,6 @@ html, body { max-width: 100%; overflow-x: clip; }
   transition: background-color .18s ease, transform .18s ease;
 }
 .twimzi-unified-search button[type="submit"]:hover { background: var(--color-primary-dark, #087f75); }
-.twimzi-unified-card-media > span { position:absolute; top:.75rem; right:.75rem; z-index:2; }
 @media(max-width:639px) {
   .twimzi-unified-search { flex-direction:column; align-items:stretch; }
   .twimzi-unified-search > div,
