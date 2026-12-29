@@ -12,3 +12,10 @@ test("does not fabricate a currency or price for missing or invalid source value
  assert.equal(formatMoney(Number.NaN, "INR"), null);
  assert.equal(formatMoney(700, "IN"), null);
 });
+
+test("uses currency-appropriate default grouping while allowing an explicit locale override", () => {
+ assert.equal(formatMoney(123456, "INR"), "₹1,23,456.00");
+ assert.equal(formatMoney(123456, "USD"), "$123,456.00");
+ assert.equal(formatMoney(123456, "GBP"), "£123,456.00");
+ assert.equal(formatMoney(123456, "INR", "en-US"), "₹123,456.00");
+});
