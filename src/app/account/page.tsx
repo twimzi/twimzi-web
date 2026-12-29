@@ -19,7 +19,7 @@ import {
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { InternationalPhoneField } from "@/components/forms/international-phone-field";
-import { getPhoneCountryCode, normalizePhoneNumber } from "@/lib/phone/phone-number.mjs";
+import { getPhoneCountryCode, getPhoneCountryCodeForName, normalizePhoneNumber } from "@/lib/phone/phone-number.mjs";
 
 type AccountForm = {
   fullName: string;
@@ -82,7 +82,7 @@ export default function AccountPage() {
           Array.isArray(providers) && providers.includes("email"),
         );
         const metadata = user.user_metadata ?? {};
-        const { data: profile } = await supabase.from("profiles").select("full_name,phone").eq("id", user.id).maybeSingle();
+        const { data: profile } = await supabase.from("profiles").select("full_name,phone,country").eq("id", user.id).maybeSingle();
         const profilePhone = String(profile?.phone ?? metadata.phone ?? "");
         setUserId(user.id);
         setForm({
@@ -90,7 +90,7 @@ export default function AccountPage() {
           phone: profilePhone,
           email: user.email ?? "",
         });
-        setPhoneCountryCode(getPhoneCountryCode(profilePhone) ?? "");
+        setPhoneCountryCode(getPhoneCountryCode(profilePhone) ?? getPhoneCountryCodeForName(String(profile?.country ?? "")) ?? "");
         setPhoneTouched(false);
         setAvatarUrl(String(metadata.avatar_url ?? ""));
         setNewEmail(user.email ?? "");
@@ -120,13 +120,17 @@ export default function AccountPage() {
       return;
     }
 
-    const phoneToSave = phoneTouched
-      ? (form.phone.trim() ? normalizePhoneNumber(form.phone, phoneCountryCode) : "")
-      : form.phone.trim();
-    if (phoneTouched && form.phone.trim() && !phoneToSave) {
+    const phoneInput = form.phone.trim();
+    const normalizedPhone = phoneInput
+      ? normalizePhoneNumber(phoneInput, phoneInput.startsWith("+") ? undefined : phoneCountryCode)
+      : "";
+    if (phoneTouched && phoneInput && !normalizedPhone) {
       setErrorMessage("Choose the correct country and enter a valid phone number.");
       return;
     }
+    // Safely upgrade legacy national-format values when the account country is known.
+    // If parsing is ambiguous, preserve the original value instead of guessing or deleting it.
+    const phoneToSave = normalizedPhone || phoneInput;
 
     setSavingProfile(true);
     try {
