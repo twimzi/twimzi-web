@@ -2916,3 +2916,27 @@ main .twimzi-business-profile-page .twimzi-business-content { padding-top:1.5rem
  main .twimzi-unified-card-body { padding:1rem!important; }
  main .twimzi-business-profile-page .twimzi-business-identity { padding:1rem!important; }
 }
+
+
+/* Business profile Content Showcase: preserve every section, remove excess whitespace. */
+.twimzi-business-profile-page .twimzi-business-content > .grid > div > section {
+  padding:1rem!important;
+  border-radius:1rem!important;
+}
+.twimzi-business-profile-page .twimzi-business-content > .grid > div > section > .mt-5 {
+  margin-top:1rem!important;
+}
+.twimzi-business-profile-page .twimzi-business-content > .grid > div > section .grid {
+  row-gap:1rem;
+}
+.twimzi-community-post-detail h1 {
+  font-size:clamp(1.75rem,2.4vw,2rem)!important;
+  line-height:1.2!important;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:unset;
+  overflow:visible;
+}
+.twimzi-business-profile-page h1 {
+  font-size:clamp(1.75rem,2.4vw,2rem)!important;
+}
