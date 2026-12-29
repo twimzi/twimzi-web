@@ -452,7 +452,7 @@ export default async function Explore({
                         </div>
 
                         {business.is_featured ? (
-                          <span className="rounded-full bg-[var(--color-accent-light)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
+                          <span className="absolute left-3 top-3 rounded-full bg-[var(--color-accent-light)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
                             Featured
                           </span>
                         ) : null}
