@@ -46,6 +46,13 @@ const organizationSchema = {
     "https://www.linkedin.com/company/144184582/",
     "https://x.com/Twimzi_official",
   ],
+  knowsAbout: [
+    "B2B supplier discovery",
+    "local business discovery",
+    "business profiles",
+    "product and service discovery",
+    "business enquiries",
+  ],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
@@ -63,9 +70,10 @@ const websiteSchema = {
   alternateName: ["Twimzi.com", "Twimzi Global B2B and Local-Business Discovery Platform"],
   url: siteConfig.url,
   publisher: { "@id": `${siteConfig.url}/#organization` },
+  inLanguage: ["en", "hi-IN", "pa-IN"],
   potentialAction: {
     "@type": "SearchAction",
-    target: `${siteConfig.url}/businesses?q={search_term_string}`,
+    target: `${siteConfig.url}/explore?q={search_term_string}`,
     "query-input": "required name=search_term_string",
   },
 };
