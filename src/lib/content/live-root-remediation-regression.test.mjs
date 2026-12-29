@@ -49,3 +49,13 @@ test("product and service cards and details use the same stored amount/currency 
  const paths = ["src/app/products/page.tsx","src/app/products/[slug]/page.tsx","src/app/services/page.tsx","src/app/services/[slug]/page.tsx","src/app/explore/page.tsx"];
  for (const path of paths) assert.ok(read(path).includes("formatMoney"), path);
 });
+
+
+test("registration defaults phone country from IP only after draft hydration and before user input", () => {
+ const registration = read("src/app/add-business/page.tsx");
+ assert.ok(registration.includes('fetch("/api/location/status"'));
+ assert.ok(registration.includes("setPhoneCountryCode(detectedCode)"));
+ assert.ok(registration.includes("registrationLocationTouchedRef.current"));
+ assert.ok(registration.includes("phoneInputTouchedRef.current"));
+ assert.ok(registration.includes("setDraftHydrated(true)"));
+});
