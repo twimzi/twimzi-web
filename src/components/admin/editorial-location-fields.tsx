@@ -55,7 +55,7 @@ export function EditorialLocationFields({
               if (value?.admin1Id) setAdmin1Id(value.admin1Id);
               else setAdmin1Id("");
             }}
-            onAdmin1Select={setAdmin1Id}
+            onAdmin1Select={(value) => setAdmin1Id(value ?? "")}
           />
         </div>
       ) : null}
