@@ -78,10 +78,7 @@ export async function POST(request: Request) {
   if ("error" in auth) return auth.error;
   try {
     const payload = await request.json();
-    const existingResult = await auth.supabase.from("admin_contact_bank").select("phone").eq("id", id).maybeSingle();
-    if (existingResult.error || !existingResult.data) return NextResponse.json({ error: "Contact could not be loaded for safe update." }, { status: 404 });
-    const incomingPhone = clean(payload.phone, 40);
-    const record = normalize(payload, existingResult.data.phone === incomingPhone);
+    const record = normalize(payload);
     let duplicate = null;
     if (record.email) {
       const { data, error } = await auth.supabase.from("admin_contact_bank_review").select("id,full_name,email,phone").eq("normalized_email", record.email).limit(1);
@@ -135,7 +132,10 @@ export async function PATCH(request: Request) {
     }
     const id = clean(payload.id, 80);
     if (!id) return NextResponse.json({ error: "Contact ID is required." }, { status: 400 });
-    const record = normalize(payload);
+    const existingResult = await auth.supabase.from("admin_contact_bank").select("phone").eq("id", id).maybeSingle();
+    if (existingResult.error || !existingResult.data) return NextResponse.json({ error: "Contact could not be loaded for safe update." }, { status: 404 });
+    const incomingPhone = clean(payload.phone, 40);
+    const record = normalize(payload, existingResult.data.phone === incomingPhone);
     let duplicate = null;
     if (record.email) {
       const { data, error } = await auth.supabase.from("admin_contact_bank_review").select("id,full_name,email,phone").eq("normalized_email", record.email).neq("id", id).limit(1);
