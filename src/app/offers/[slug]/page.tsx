@@ -246,7 +246,7 @@ export async function generateMetadata({
     offer.short_description?.trim() ||
     offer.description?.trim() ||
     `Discover this offer${business ? ` from ${business.business_name}` : ""} on Twimzi.`,
-  );
+  ));
 
   const canonicalUrl = new URL(
     `/offers/${encodeURIComponent(offer.slug)}`,
