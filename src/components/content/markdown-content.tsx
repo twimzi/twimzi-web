@@ -11,7 +11,7 @@ function Inline({ tokens }: { tokens: InlineToken[] }) {
  })}</>;
 }
 export default function MarkdownContent({ content, className = "" }: { content: string; className?: string }) {
- return <div className={className}>{parseMarkdown(content).map((block: MarkdownBlock, i): ReactNode => {
+ return <div className={`twimzi-markdown-content ${className}`.trim()}>{parseMarkdown(content).map((block: MarkdownBlock, i): ReactNode => {
   if (block.type === "heading") { const child = <Inline tokens={block.tokens}/>; const cls = "mt-8 mb-4 font-bold leading-tight text-[#263d70]"; switch(block.level) { case 1: case 2: return <h2 key={i} className={cls+" text-2xl"}>{child}</h2>; case 3: return <h3 key={i} className={cls+" text-xl"}>{child}</h3>; case 4: return <h4 key={i} className={cls+" text-lg"}>{child}</h4>; case 5: return <h5 key={i} className={cls+" text-base"}>{child}</h5>; default: return <h6 key={i} className={cls+" text-sm"}>{child}</h6>; } }
   if (block.type === "paragraph") return <p key={i} className="my-5 text-[1.02rem] leading-8 text-slate-700"><Inline tokens={block.tokens}/></p>;
   if (block.type === "quote") return <blockquote key={i} className="my-7 border-l-4 border-[#1879FD] bg-blue-50 px-5 py-4 leading-8 text-slate-700"><Inline tokens={block.tokens}/></blockquote>;
