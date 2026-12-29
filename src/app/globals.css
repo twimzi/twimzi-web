@@ -2971,3 +2971,14 @@ main .rounded-2xl.border.p-8 { padding:1rem!important; }
 }
 .twimzi-catalog-detail .grid.gap-8 { gap:1.5rem!important; }
 .twimzi-catalog-detail .mt-8 { margin-top:1.5rem!important; }
+
+
+/* Compact the profile's all-empty Content Showcase state without hiding features. */
+.twimzi-business-profile-page .twimzi-business-content section.p-10 {
+  padding:1.25rem!important;
+}
+.twimzi-business-profile-page .twimzi-business-content section.p-10 > div:first-child {
+  width:2.5rem;
+  height:2.5rem;
+  font-size:1.25rem;
+}
