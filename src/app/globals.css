@@ -2485,3 +2485,13 @@ textarea::placeholder {
 @media (prefers-reduced-motion: reduce) {
   .twimzi-site-footer .twimzi-footer-link, .twimzi-site-footer .twimzi-footer-bottom-link { transition: none; }
 }
+
+.twimzi-site-footer .twimzi-footer-subheading {
+  margin-bottom: 0;
+  color: #99f6e4 !important;
+  font-size: .69rem !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: .09em !important;
+  text-transform: uppercase;
+}
