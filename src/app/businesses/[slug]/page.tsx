@@ -156,6 +156,8 @@ type PostComment = {
 
 type Offer = Record<string, unknown>;
 
+type LocationHubCounts = { location_count: number; category_count: number; city_country_count: number; city_state_count: number };
+
 type RelatedBusiness = {
   id?: string;
   business_id?: string;
@@ -676,7 +678,7 @@ export default async function BusinessDetailPage({
     notFound();
   }
 
-  const [media, gallery, products, services, offers, posts, locationResult, relatedResult] = await Promise.all([
+  const [media, gallery, products, services, offers, posts, locationResult] = await Promise.all([
     getBusinessMedia(business.id),
     getBusinessGallery(business.id),
     getProducts(business.id),
@@ -686,37 +688,37 @@ export default async function BusinessDetailPage({
     createSupabaseServerClient().then((client) =>
       client.rpc("get_public_business_location", { p_business_id: business.id }),
     ),
-    createSupabaseServerClient().then((client) =>
-      client.rpc("get_public_businesses_with_location", {
-        p_search: null,
-        p_location: null,
-        p_limit: 100,
-        p_offset: 0,
-      }),
-    ),
   ]);
 
   const businessLocation = (locationResult.data?.[0] ?? null) as BusinessLocation | null;
-  const relatedBusinesses = ((relatedResult.data ?? []) as RelatedBusiness[])
-    .filter((item) => {
-      const id = item.id ?? item.business_id;
-      return Boolean(
-        id &&
-        id !== business.id &&
-        item.city?.trim().toLowerCase() === businessLocation?.city?.trim().toLowerCase() &&
-        (!business.business_type || item.business_type?.trim().toLowerCase() === business.business_type.trim().toLowerCase()),
-      );
-    })
-    .slice(0, 4);
-  const businessCityHref = businessLocation?.city && businessLocation.state
-    ? `/businesses/location/${toSlug(canonicalCity(businessLocation.city))}-${toSlug(businessLocation.state)}`
+  const supabase = await createSupabaseServerClient();
+  const [relatedResult, hubCountResult] = await Promise.all([
+    supabase.rpc("get_public_related_businesses", { p_business_id: business.id, p_limit: 4 }),
+    businessLocation?.city && businessLocation.state && businessLocation.country
+      ? supabase.rpc("get_public_location_hub_counts", {
+          p_city: businessLocation.city,
+          p_state: businessLocation.state,
+          p_country: businessLocation.country,
+          p_business_type: business.business_type,
+        })
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+  const relatedBusinesses = (relatedResult.data ?? []) as RelatedBusiness[];
+  const hubCounts = (hubCountResult.data?.[0] ?? null) as LocationHubCounts | null;
+  const locationQuery = [businessLocation?.city, businessLocation?.state, businessLocation?.country].filter(Boolean).join(", ");
+  const locationIsIndexable = Number(hubCounts?.location_count ?? 0) >= 5;
+  const businessCityHref = businessLocation?.city && businessLocation.state && businessLocation.country
+    ? locationIsIndexable
+      ? `/businesses/location/${toSlug(canonicalCity(businessLocation.city))}-${toSlug(businessLocation.state)}-${toSlug(businessLocation.country)}`
+      : `/explore?location=${encodeURIComponent(locationQuery)}`
     : "/businesses";
-  const normalizedType = business.business_type?.trim().toLowerCase() ?? "";
-  const categoryCityHref = businessLocation?.city?.trim().toLowerCase() === "ludhiana"
-    ? normalizedType.includes("manufacturer") ? "/manufacturers-in-ludhiana"
-      : normalizedType.includes("trader") || normalizedType.includes("wholesaler") || normalizedType.includes("distributor") ? "/traders-in-ludhiana"
-      : normalizedType.includes("shop") || normalizedType.includes("retail") ? "/shops-in-ludhiana"
-      : null
+  const rawCategorySlug = business.business_type ? toSlug(business.business_type) : "";
+  const categorySlug = rawCategorySlug && !rawCategorySlug.endsWith("s") ? `${rawCategorySlug}s` : rawCategorySlug;
+  const categoryCityHref = businessLocation?.city && categorySlug
+    && Number(hubCounts?.category_count ?? 0) >= 5
+    && Number(hubCounts?.city_country_count ?? 0) === 1
+    && Number(hubCounts?.city_state_count ?? 0) === 1
+    ? `/city/${toSlug(canonicalCity(businessLocation.city))}/${categorySlug}`
     : null;
 
   const galleryImages = gallery
@@ -1658,13 +1660,13 @@ export default async function BusinessDetailPage({
         <div className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
           <h2 className="text-xl font-bold text-[var(--color-text)]">Explore more businesses and local categories</h2>
           <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-[var(--color-primary)]">
-            <Link href={businessCityHref} className="underline underline-offset-4">Browse businesses in {businessLocation?.city || "this location"}</Link>
-            {categoryCityHref ? <Link href={categoryCityHref} className="underline underline-offset-4">Explore {business.business_type} in Ludhiana</Link> : null}
+            <Link href={businessCityHref} className="underline underline-offset-4">Browse businesses in {[businessLocation?.city, businessLocation?.country].filter(Boolean).join(", ") || "this location"}</Link>
+            {categoryCityHref ? <Link href={categoryCityHref} className="underline underline-offset-4">Explore {business.business_type} in {businessLocation?.city}, {businessLocation?.country}</Link> : null}
             <Link href="/businesses" className="underline underline-offset-4">Browse all Twimzi businesses</Link>
           </div>
           {relatedBusinesses.length > 0 ? (
             <div className="mt-7">
-              <h3 className="font-bold text-[var(--color-text)]">More {business.business_type || "local"} businesses in {businessLocation?.city}</h3>
+              <h3 className="font-bold text-[var(--color-text)]">More {business.business_type || "local"} businesses in {[businessLocation?.city, businessLocation?.country].filter(Boolean).join(", ")}</h3>
               <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {relatedBusinesses.map((item, index) => (
                   <li key={item.id ?? item.business_id ?? item.slug ?? index} className="rounded-xl border border-[var(--color-border)] p-4">
