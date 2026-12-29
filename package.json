@@ -18,7 +18,8 @@
     "next": "^16.3.6",
     "qrcode.react": "^4.2.0",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -33,4 +34,4 @@
   "overrides": {
     "cross-spawn": "7.1.2"
   }
-}
+}\n
