@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import NewsCoverUpload from "@/components/news/news-cover-upload";
 import { EditorialLocationFields } from "@/components/admin/editorial-location-fields";
-import { getEditorialLocationFields } from "@/lib/content/editorial-location";
+import { getEditorialLocationFields } from "@/lib/content/editorial-location.mjs";
 
 const categories = ["Trade & Exports", "Manufacturing", "Markets & Policy"] as const;
 type NewsCategory = typeof categories[number];
