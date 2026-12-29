@@ -160,8 +160,8 @@ export default function Register() {
 
   return (
     <Container>
-      <div className="flex min-h-[760px] items-center justify-center py-16">
-        <div className="w-full max-w-md rounded-3xl border border-[var(--color-border)] bg-white p-8 shadow-[var(--shadow-md)] sm:p-10">
+      <div className="twimzi-auth-page flex min-h-[calc(100vh-8rem)] items-center justify-center py-10">
+        <div className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-[var(--shadow-md)] sm:p-5">
           <div className="text-center">
             <Image
               src="/twimzi-logo.png"
@@ -169,7 +169,7 @@ export default function Register() {
               width={769}
               height={650}
               priority
-              className="mx-auto h-20 w-auto object-contain"
+              className="mx-auto h-16 w-auto object-contain"
             />
 
             <h1 className="mt-5 text-2xl font-bold text-[var(--color-text)]">

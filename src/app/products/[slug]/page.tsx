@@ -231,7 +231,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   };
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-50">
+    <main className="twimzi-catalog-detail twimzi-product-detail min-h-[calc(100vh-4rem)] bg-slate-50">
       <StructuredData data={productSchema} />
       <StructuredData data={breadcrumbSchema} />
       <section className="border-b border-slate-200 bg-white">
@@ -258,7 +258,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="relative aspect-square overflow-hidden bg-slate-100 sm:aspect-[4/3]">
+            <div className="twimzi-detail-hero-media relative aspect-square overflow-hidden bg-slate-100 sm:aspect-[4/3]">
               {product.thumbnail_url ? (
                 <OptimizedImage
                   src={product.thumbnail_url}
