@@ -222,7 +222,7 @@
 
 /* Unified shell mapping: Super Admin consumes the shared semantic scale. */
 .twimzi-admin-shell {
-  --admin-font-page-title: var(--twimzi-font-h1);
+  --admin-font-page-title: var(--twimzi-font-admin-title);
   --admin-font-section: var(--twimzi-font-h3);
   --admin-font-body: var(--twimzi-font-body);
   --admin-font-control: var(--twimzi-font-control);
