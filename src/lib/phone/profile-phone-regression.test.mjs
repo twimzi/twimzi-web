@@ -36,3 +36,26 @@ test("business settings infer phone regions from the active head-office branch a
   assert.ok(source.includes("const normalizedPhone = parsedPhone ?? (phoneTouched ? null : phoneInput || null)"));
   assert.ok(source.includes("const normalizedWhatsapp = parsedWhatsapp ?? (whatsappTouched ? null : whatsappInput || null)"));
 });
+
+test("super admin business and user edits validate phone numbers using their country", () => {
+  const businesses = readFileSync("src/app/admin/businesses/page.tsx", "utf8");
+  const users = readFileSync("src/app/admin/users/page.tsx", "utf8");
+  assert.ok(businesses.includes('select("location_country_code")'));
+  assert.ok(businesses.includes("normalizePhoneNumber(phone, phone.startsWith(\"+\") ? undefined : phoneCountryCode)"));
+  assert.ok(businesses.includes("p_phone: normalizedPhone"));
+  assert.ok(businesses.includes("p_whatsapp_number: normalizedWhatsapp"));
+  assert.ok(users.includes("getPhoneCountryCodeForName(country)"));
+  assert.ok(users.includes("p_phone: normalizedPhone"));
+});
+
+test("admin contact bank validates new phone numbers and uses E.164 for WhatsApp and duplicate keys", () => {
+  const api = readFileSync("src/app/api/admin/contacts/route.ts", "utf8");
+  const page = readFileSync("src/app/admin/contacts/page.tsx", "utf8");
+  assert.ok(api.includes("getPhoneCountryCodeForName(country)"));
+  assert.ok(api.includes("normalizePhoneNumber(phoneInput"));
+  assert.ok(api.includes('eq("phone", phoneKey)'));
+  assert.ok(api.includes("existingResult.data.phone === incomingPhone"));
+  assert.ok(page.includes("<InternationalPhoneField"));
+  assert.ok(page.includes("isE164PhoneNumber(c.phone)"));
+  assert.ok(page.includes("phone_country_code:phoneCountryCode"));
+});
