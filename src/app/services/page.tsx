@@ -63,7 +63,7 @@ function formatPrice(value: number | null, pricingType: string | null, currencyC
   if (pricingType === "negotiable") return "Negotiable";
   if (pricingType === "not_applicable") return "—";
   if (value === null || value === undefined) return "Contact for price";
-  if (!currencyCode) return "Currency not set";
+  if (!currencyCode) return "Contact for price";
   const amount = formatMoney(value, currencyCode);
   if (!amount) return "Contact for price";
   return pricingType === "starting_from" ? `Starting from ${amount}` : amount;
