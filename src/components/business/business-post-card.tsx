@@ -542,7 +542,7 @@ export default function BusinessPostCard({
   );
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <article className="twimzi-unified-card border border-slate-200 bg-white">
       <div className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -599,16 +599,22 @@ export default function BusinessPostCard({
               : "Open business post"
           }
         >
-          {post.imageUrl && (
-            <img
-              src={post.imageUrl}
-              alt={post.title || "Business post"}
-              loading="lazy"
-              className="mb-4 block h-auto max-h-none w-full rounded-2xl bg-slate-50 object-contain"
-            />
-          )}
+          <div className="twimzi-unified-card-media rounded-none">
+            {post.imageUrl ? (
+              <img
+                src={post.imageUrl}
+                alt={post.title || "Business post"}
+                loading="lazy"
+                className="block h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-teal-50 via-white to-orange-50 text-sm font-semibold text-slate-400">
+                Business update
+              </div>
+            )}
+          </div>
           {post.title && (
-            <h3 className="text-xl font-bold leading-tight text-[#020D3A] transition hover:text-[#1879FD]">
+            <h3 className="twimzi-unified-card-title text-[#020D3A] transition hover:text-[#1879FD]">
               {post.title}
             </h3>
           )}
