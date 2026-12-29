@@ -58,7 +58,7 @@ type SearchParams = {
 
 function formatPrice(value: number | null, currencyCode: string | null) {
   if (value === null || value === undefined || value <= 0) return "Contact for price";
-  return formatMoney(value, currencyCode) ?? "Currency not set";
+  return formatMoney(value, currencyCode) ?? "Contact for price";
 }
 
 function getProductInitial(productName: string | null) {
