@@ -318,8 +318,6 @@ export default function AddBusiness() {
           window.localStorage.getItem("twimzi-business-registration-draft") ??
           window.sessionStorage.getItem("twimzi-business-registration-draft");
         if (!saved) return;
-        registrationLocationTouchedRef.current = true;
-
         const draft = JSON.parse(saved) as Record<string, unknown>;
         const savedAt = typeof draft.savedAt === "number" ? draft.savedAt : Date.now();
         if (typeof draft.analyticsSessionId === "string") setAnalyticsSessionId(draft.analyticsSessionId);
@@ -328,6 +326,7 @@ export default function AddBusiness() {
           window.sessionStorage.removeItem("twimzi-business-registration-draft");
           return;
         }
+        registrationLocationTouchedRef.current = true;
         if (typeof draft.businessName === "string") setBusinessName(draft.businessName);
         if (typeof draft.businessType === "string") setBusinessType(draft.businessType);
         if (typeof draft.addressLine1 === "string") setAddressLine1(draft.addressLine1);
@@ -1521,7 +1520,7 @@ export default function AddBusiness() {
                 countryCode={phoneCountryCode}
                 required
                 onValueChange={(value) => { phoneInputTouchedRef.current = true; setPhone(value); setErrorMessage(""); }}
-                onCountryCodeChange={(value) => { setPhoneCountryCode(value); setPhoneCountryManuallyChanged(true); setErrorMessage(""); }}
+                onCountryCodeChange={(value) => { phoneInputTouchedRef.current = true; setPhoneCountryCode(value); setPhoneCountryManuallyChanged(true); setErrorMessage(""); }}
               />
 
               </>)}
