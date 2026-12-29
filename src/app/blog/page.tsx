@@ -122,13 +122,13 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         </div>
 
         {featured ? (
-          <article className="twimzi-unified-card overflow-hidden border border-slate-200 bg-white lg:grid lg:grid-cols-[1.08fr_0.92fr]">
+          <article className="twimzi-unified-card twimzi-unified-card-featured overflow-hidden border border-slate-200 bg-white lg:grid lg:grid-cols-[1.08fr_0.92fr]">
             <Link href={`/blog/${featured.slug}`} aria-label={`Read ${featured.title}`} className="twimzi-unified-card-media group relative block bg-slate-200">
               <BlogImage src={featured.featured_image_url || DEFAULT_COVER} alt={featured.title} className="absolute inset-0 h-full w-full object-cover " loading="eager" fetchPriority="high" />
               <span className="absolute left-5 top-5 rounded-md bg-white px-3 py-1.5 text-xs font-bold text-slate-800">Featured guide</span>
               <span className="absolute bottom-5 left-5 rounded-md bg-slate-950/85 px-3 py-1.5 text-xs font-bold text-white">Read the guide <span aria-hidden="true">↗</span></span>
             </Link>
-            <div className="flex min-w-0 flex-col items-start justify-center p-6 sm:p-9 lg:p-10 xl:p-12">
+            <div className="twimzi-unified-card-body min-w-0 items-start justify-center">
               <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-teal-800"><span className="rounded-full bg-teal-50 px-3 py-1.5">Business insights</span><span className="text-slate-500">{formatDate(featured.published_at ?? featured.created_at)}</span>{featured.location_city || featured.location_country ? <span className="text-slate-500">{[featured.location_city, featured.location_state, featured.location_country].filter(Boolean).join(", ")}</span> : null}</div>
               <h3 className="twimzi-unified-card-title mt-5 text-slate-950"><Link href={`/blog/${featured.slug}`} className="transition hover:text-teal-700 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">{featured.title}</Link></h3>
               <p className="mt-4 text-base leading-7 text-slate-700">{featured.excerpt}</p>
