@@ -113,7 +113,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = `Businesses in ${location} | Twimzi`;
   const description = stripMarkdown(fitLocationDescription(
     `Discover ${businesses.length} public business listings in ${location}. Explore local companies, services, shops and suppliers, review their profiles and connect through Twimzi.`,
-  );
+  ));
 
   return {
     title: title.length <= 60 ? title : `${title.slice(0, 59).trimEnd()}…`,
