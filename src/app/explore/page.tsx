@@ -70,8 +70,28 @@ type Business = {
   business_status: string;
   city: string | null;
   state: string | null;
+  country: string | null;
   is_featured: boolean;
   created_at: string;
+};
+
+
+type ProductSearchResult = {
+  id: string; business_id: string; business_name: string | null; business_slug: string | null;
+  product_name: string | null; slug: string | null; short_description: string | null;
+  description: string | null; brand: string | null; model: string | null;
+  thumbnail_url: string | null; is_featured: boolean | null;
+};
+type ServiceSearchResult = {
+  id: string; business_id: string; business_name: string | null; business_slug: string | null;
+  service_name: string | null; slug: string | null; short_description: string | null;
+  description: string | null; is_featured: boolean | null;
+};
+type BusinessLocation = {
+  business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null;
+};
+type PlaceResult = {
+  key: string; city: string; state: string; country: string; countryCode: string; businessCount: number;
 };
 
 const quickLinks = [
@@ -246,9 +266,55 @@ function getBusinessHref(business: Business) {
 }
 
 function getBusinessLocation(business: Business) {
-  return [business.city, business.state]
+  return [business.city, business.state, business.country]
     .filter((value) => value?.trim())
     .join(", ");
+}
+
+function normalizeSearchText(value: string) {
+  return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+}
+
+function getTrigrams(value: string) {
+  const normalized = "  " + normalizeSearchText(value) + " ";
+  const result = new Set<string>();
+  for (let index = 0; index <= normalized.length - 3; index += 1) result.add(normalized.slice(index, index + 3));
+  return result;
+}
+
+function searchTextMatches(value: string | null | undefined, query: string) {
+  if (!value?.trim() || !query.trim()) return false;
+  const text = normalizeSearchText(value);
+  const needle = normalizeSearchText(query);
+  if (text.includes(needle)) return true;
+  if (needle.length < 3) return false;
+  const left = getTrigrams(text);
+  const right = getTrigrams(needle);
+  let overlap = 0;
+  for (const item of left) if (right.has(item)) overlap += 1;
+  return overlap / Math.max(1, left.size + right.size - overlap) >= 0.24;
+}
+
+function getPlaceResults(rows: BusinessLocation[], query: string, allowedIds: Set<string> | null): PlaceResult[] {
+  if (!query.trim()) return [];
+  const grouped = new Map<string, { city: string; state: string; country: string; countryCode: string; businessIds: Set<string> }>();
+  for (const row of rows) {
+    if (allowedIds !== null && !allowedIds.has(row.business_id)) continue;
+    const city = row.city?.trim() || "";
+    const state = row.state?.trim() || "";
+    const country = row.country?.trim() || "";
+    const countryCode = row.country_code?.trim().toUpperCase() || "";
+    if (!city || !country || ![city, state, country].some((part) => searchTextMatches(part, query))) continue;
+    const key = [city, state, countryCode || country.toLowerCase()].join("|").toLowerCase();
+    const existing = grouped.get(key) ?? { city, state, country, countryCode, businessIds: new Set<string>() };
+    existing.businessIds.add(row.business_id);
+    grouped.set(key, existing);
+  }
+  return [...grouped.entries()]
+    .map(([key, value]) => ({ key, city: value.city, state: value.state, country: value.country, countryCode: value.countryCode, businessCount: value.businessIds.size }))
+    .filter((place) => place.businessCount >= 5)
+    .sort((a, b) => b.businessCount - a.businessCount || a.city.localeCompare(b.city))
+    .slice(0, 8);
 }
 
 export default async function Explore({
@@ -262,7 +328,7 @@ export default async function Explore({
 
   const supabase = await createSupabaseServerClient();
 
-  const [categoriesResult, businessesResult, locationPriority, allowedBusinessIds] = await Promise.all([
+  const [categoriesResult, businessesResult, productsResult, servicesResult, locationsResult, locationPriority, allowedBusinessIds] = await Promise.all([
     supabase.rpc("get_public_categories"),
     (async () => {
       const rows: Business[] = [];
@@ -280,16 +346,32 @@ export default async function Explore({
       }
       return { data: rows, error: null };
     })(),
+    search ? supabase.rpc("get_public_products", { p_search: search, p_limit: 100, p_offset: 0 }) : Promise.resolve({ data: [], error: null }),
+    search ? supabase.rpc("get_public_services", { p_search: search, p_limit: 100, p_offset: 0 }) : Promise.resolve({ data: [], error: null }),
+    search || locationSearch ? supabase.rpc("get_public_business_locations_v2") : Promise.resolve({ data: [], error: null }),
     getServerLocationPriority(supabase),
     getServerAllowedBusinessIds(supabase),
   ]);
 
-  const categories = (categoriesResult.data ?? []) as Category[];
+  const categories = ((categoriesResult.data ?? []) as Category[])
+    .filter((category) => category.category_code.trim().toLowerCase() !== "other"
+      && category.category_name.trim().toLowerCase() !== "other"
+      && category.slug?.trim().toLowerCase() !== "other");
   const allBusinesses = (businessesResult.data ?? []) as Business[];
   const countryFilteredBusinesses = allowedBusinessIds === null
     ? allBusinesses
     : allBusinesses.filter((business) => allowedBusinessIds.has(business.id));
   const businesses = sortBusinessesByLocation(countryFilteredBusinesses, locationPriority);
+  const products = ((productsResult.data ?? []) as ProductSearchResult[])
+    .filter((product) => allowedBusinessIds === null || allowedBusinessIds.has(product.business_id))
+    .slice(0, 8);
+  const services = ((servicesResult.data ?? []) as ServiceSearchResult[])
+    .filter((service) => allowedBusinessIds === null || allowedBusinessIds.has(service.business_id))
+    .slice(0, 8);
+  const categoryResults = search
+    ? categories.filter((category) => searchTextMatches(category.category_name, search) || searchTextMatches(category.description, search)).slice(0, 8)
+    : [];
+  const placeResults = getPlaceResults((locationsResult.data ?? []) as BusinessLocation[], locationSearch || search, allowedBusinessIds);
 
   const sortedCategories = [...categories].sort(
     (a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999),
@@ -347,7 +429,7 @@ export default async function Explore({
                 </p>
 
                 <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-                  {locationSearch && !search ? `Businesses in ${locationSearch}` : "Businesses matching your search"}
+                  {locationSearch && !search ? `Businesses in ${locationSearch}` : "Businesses and suppliers matching your search"}
                 </h2>
               </div>
 
@@ -448,6 +530,83 @@ export default async function Explore({
                 })}
               </NearbySortedGrid>
             )}
+          </section>
+        ) : null}
+
+        {search || locationSearch ? (
+          <section className="grid gap-6 pb-10 md:grid-cols-2">
+            {products.length ? (
+              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-5">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <h2 className="text-lg font-bold">Matching products</h2>
+                  <Link href={"/products?q=" + encodeURIComponent(search)} className="text-sm font-semibold text-[var(--color-primary)]">View all</Link>
+                </div>
+                <ul className="space-y-3">
+                  {products.map((product) => (
+                    <li key={product.id}>
+                      <Link href={product.slug ? "/products/" + product.slug : "/products?q=" + encodeURIComponent(search)} className="block rounded-xl border border-[var(--color-border)] p-3 hover:border-[var(--color-primary)]/50">
+                        <span className="block font-semibold">{product.product_name || "Product"}</span>
+                        <span className="mt-1 block text-xs text-[var(--color-text-muted)]">{product.business_name || "Listed business"}{product.brand ? " · " + product.brand : ""}{product.model ? " · " + product.model : ""}</span>
+                        {product.short_description || product.description ? <span className="mt-1 block line-clamp-2 text-sm text-[var(--color-text-muted)]">{product.short_description || product.description}</span> : null}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {services.length ? (
+              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-5">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <h2 className="text-lg font-bold">Matching services</h2>
+                  <Link href={"/services?q=" + encodeURIComponent(search)} className="text-sm font-semibold text-[var(--color-primary)]">View all</Link>
+                </div>
+                <ul className="space-y-3">
+                  {services.map((service) => (
+                    <li key={service.id}>
+                      <Link href={service.slug ? "/services/" + service.slug : "/services?q=" + encodeURIComponent(search)} className="block rounded-xl border border-[var(--color-border)] p-3 hover:border-[var(--color-primary)]/50">
+                        <span className="block font-semibold">{service.service_name || "Service"}</span>
+                        <span className="mt-1 block text-xs text-[var(--color-text-muted)]">{service.business_name || "Listed business"}</span>
+                        {service.short_description || service.description ? <span className="mt-1 block line-clamp-2 text-sm text-[var(--color-text-muted)]">{service.short_description || service.description}</span> : null}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {categoryResults.length ? (
+              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-5">
+                <h2 className="mb-4 text-lg font-bold">Matching categories</h2>
+                <ul className="space-y-2">
+                  {categoryResults.map((category) => (
+                    <li key={category.id}>
+                      <Link href={getCategoryHref(category)} className="block rounded-xl border border-[var(--color-border)] p-3 font-semibold hover:border-[var(--color-primary)]/50">{category.category_name}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {placeResults.length ? (
+              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-5">
+                <h2 className="mb-4 text-lg font-bold">Matching places with established inventory</h2>
+                <ul className="space-y-2">
+                  {placeResults.map((place) => (
+                    <li key={place.key}>
+                      <Link href={"/explore?location=" + encodeURIComponent([place.city, place.state, place.country].filter(Boolean).join(", "))} className="block rounded-xl border border-[var(--color-border)] p-3 hover:border-[var(--color-primary)]/50">
+                        <span className="block font-semibold">{[place.city, place.state].filter(Boolean).join(", ")}</span>
+                        <span className="mt-1 block text-xs text-[var(--color-text-muted)]">{place.country} · {place.businessCount} public businesses</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {!products.length && !services.length && !categoryResults.length && !placeResults.length && businesses.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[var(--color-border)] bg-white p-8 text-center md:col-span-2">
+                <h2 className="text-lg font-bold">No matching results yet</h2>
+                <p className="mt-2 text-sm text-[var(--color-text-muted)]">Try another spelling, category or location. If your business is missing, add it to Twimzi so customers can discover it.</p>
+                <Link href="/add-business" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[var(--color-primary)] px-5 text-sm font-semibold text-white">Add your business</Link>
+              </div>
+            ) : null}
           </section>
         ) : null}
 
