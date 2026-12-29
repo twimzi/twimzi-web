@@ -15,3 +15,9 @@ test("returns a usable manual-copy state when clipboard access is unavailable", 
  const result = await shareOrCopy({ clipboard: { writeText: async () => { throw new Error("blocked"); } }, url:"https://www.twimzi.com/a" });
  assert.equal(result.status, "manual-copy");
 });
+
+test("returns manual-copy when the clipboard API is absent", async () => {
+ const result = await shareOrCopy({ url: "https://www.twimzi.com/blog/post" });
+ assert.equal(result.status, "manual-copy");
+ assert.equal(result.url, "https://www.twimzi.com/blog/post");
+});
