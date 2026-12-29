@@ -159,6 +159,8 @@ type PostComment = {
 
 type Offer = Record<string, unknown>;
 
+type LocationHubCounts = { location_count: number; category_count: number; city_country_count: number; city_state_count: number };
+
 type RelatedBusiness = {
   id?: string;
   business_id?: string;
