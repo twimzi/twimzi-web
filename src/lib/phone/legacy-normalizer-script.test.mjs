@@ -15,7 +15,8 @@ test("legacy phone backfill only updates valid E.164 candidates and never logs r
   assert.ok(source.includes('result.status === "normalizable" && result.e164'));
   assert.ok(source.includes('supabase.from(table).update(patch).eq("id", row.id)'));
   assert.ok(source.includes('policy: "Only valid, unambiguous numbers are normalized.'));
-  assert.ok(!source.includes("admin_contact_bank"));
+  assert.ok(source.includes('fetchAll("admin_contact_bank", "id,phone,country,archived_at")'));
+  assert.ok(source.includes("admin_contact_bank: contactStats"));
   assert.ok(!source.includes("phone_value:"));
   assert.ok(!source.includes("console.log(row.phone"));
 });
