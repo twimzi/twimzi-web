@@ -65,14 +65,18 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
   const countries = new Set(
     cityMatches.map((business) => business.country?.trim().toLowerCase()).filter((country): country is string => Boolean(country)),
   );
-  // This route does not encode a country. Never combine same-named cities across countries.
-  if (countries.size !== 1) {
+  const states = new Set(
+    cityMatches.map((business) => business.state?.trim().toLowerCase()).filter((state): state is string => Boolean(state)),
+  );
+  // This route does not encode a country or state. Never combine same-named cities across either boundary.
+  if (countries.size !== 1 || states.size !== 1) {
     return { businesses: [] as Business[], city: "", state: "" };
   }
   const [country] = countries;
   const businesses = sortBusinessesByLocation(
     cityMatches.filter((business) =>
       business.country?.trim().toLowerCase() === country
+      && business.state?.trim().toLowerCase() === [...states][0]
       && categorySlug(business.business_type || "") === categorySlug(category)
       && (!allowedIds || allowedIds.has(business.id)),
     ),
