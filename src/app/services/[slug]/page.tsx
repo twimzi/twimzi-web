@@ -124,7 +124,7 @@ export async function generateMetadata({
     service.short_description?.trim() ||
     service.description?.trim() ||
     `${name}${business ? ` from ${business}` : ""} on Twimzi.`,
-  );
+  ));
 
   const canonicalUrl = new URL(`/services/${service.slug}`, siteConfig.url).toString();
 
