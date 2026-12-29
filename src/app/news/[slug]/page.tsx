@@ -269,7 +269,7 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
               <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-[#1879FD]" />{new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(item.published_at))}</span>
               {item.location_city || item.location_country ? <span>{[item.location_city, item.location_state, item.location_country].filter(Boolean).join(", ")}</span> : null}
               <span>By Twimzi Business Desk</span>
-              <span>{wordCount.toLocaleString("en-IN")} words · {item.reading_time_minutes} min read</span>
+              <span>{wordCount.toLocaleString("en")} words · {item.reading_time_minutes} min read</span>
               <span className="w-full"><NewsActions item={{slug:item.slug,title:item.title,summary:item.summary,category:item.category,publishedAt:item.published_at,url:`/news/${item.slug}`}} /></span>
             </div>
             <p className="news-summary mt-7 rounded-2xl border-l-4 border-[#05CDFC] bg-[#F0FBFF] px-5 py-4 text-lg leading-8 text-[#344365]">
