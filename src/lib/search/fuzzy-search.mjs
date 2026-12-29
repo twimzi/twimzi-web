@@ -25,8 +25,8 @@ export function searchTextMatches(value, query, threshold = 0.24) {
   const text = normalizeSearchText(value);
   const needle = normalizeSearchText(query);
   if (!text || !needle) return false;
+  if (needle.length < 3) return text === needle;
   if (text.includes(needle)) return true;
-  if (needle.length < 3) return false;
   return trigramSimilarity(text, needle) >= threshold;
 }
 
