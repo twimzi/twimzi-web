@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import { DEFAULT_SOCIAL_IMAGE_URL, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { AnalyticsTracker } from "@/components/analytics/analytics-tracker";
@@ -101,10 +102,10 @@ export const metadata: Metadata = {
     locale: "en",
     url: siteConfig.url,
     siteName: siteConfig.name,
-    title: siteConfig.seo.title,
-    description: siteConfig.seo.description,
+    title: stripMarkdown(siteConfig.seo.title),
+    description: stripMarkdown(siteConfig.seo.description),
     images: [{
-      url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg",
+      url: new URL(DEFAULT_SOCIAL_IMAGE_URL, siteConfig.url).toString(),
       width: 1200,
       height: 630,
       type: "image/jpeg",
