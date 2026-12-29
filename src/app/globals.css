@@ -2495,3 +2495,98 @@ textarea::placeholder {
   letter-spacing: .09em !important;
   text-transform: uppercase;
 }
+
+
+/* ============================================================
+   TWIMZI SHARED TYPOGRAPHY CONTRACT — public + account surfaces
+   PR #220 responsive display behaviour is retained; semantic
+   content uses one scale, with shells consuming the same tokens.
+   ============================================================ */
+:root {
+  --twimzi-font-display: clamp(2.5rem, 5.2vw, 4rem);
+  --twimzi-font-h1: clamp(1.875rem, 3.2vw, 2.5rem);
+  --twimzi-font-h2: clamp(1.5rem, 2.5vw, 2rem);
+  --twimzi-font-h3: 1.25rem;
+  --twimzi-font-h4: 1.125rem;
+  --twimzi-font-h5: 1rem;
+  --twimzi-font-h6: 0.875rem;
+  --twimzi-font-body: 0.9375rem;
+  --twimzi-font-small: 0.8125rem;
+  --twimzi-font-caption: 0.75rem;
+  --twimzi-font-control: 0.875rem;
+  --twimzi-font-table: 0.8125rem;
+  --twimzi-line-heading: 1.2;
+  --twimzi-line-body: 1.6;
+  --twimzi-control-height: 2.5rem;
+}
+@media (max-width: 639px) {
+  :root {
+    --twimzi-font-display: clamp(2.125rem, 8.5vw, 2.5rem);
+    --twimzi-font-h1: 1.875rem;
+    --twimzi-font-h2: 1.5rem;
+    --twimzi-font-h3: 1.1875rem;
+  }
+}
+body { font-size: var(--twimzi-font-body); line-height: var(--twimzi-line-body); }
+#main-content h1:not(.twimzi-type-display):not(.twimzi-home-hero h1) {
+  font-size: var(--twimzi-font-h1); line-height: var(--twimzi-line-heading);
+}
+#main-content h2 { font-size: var(--twimzi-font-h2); line-height: var(--twimzi-line-heading); }
+#main-content h3 { font-size: var(--twimzi-font-h3); line-height: 1.3; }
+#main-content h4 { font-size: var(--twimzi-font-h4); line-height: 1.35; }
+#main-content h5 { font-size: var(--twimzi-font-h5); line-height: 1.4; }
+#main-content h6 { font-size: var(--twimzi-font-h6); line-height: 1.4; }
+#main-content :where(button,[role="button"]) { font-size: var(--twimzi-font-control); }
+#main-content :where(input,select,textarea) { font-size: var(--twimzi-font-control); max-width: 100%; }
+#main-content :where(label,legend) { font-size: var(--twimzi-font-small); }
+#main-content :where(table) { font-size: var(--twimzi-font-table); }
+#main-content :where(th) { font-size: var(--twimzi-font-caption); }
+#main-content :where(small,.text-xs) { line-height: 1.45; }
+#main-content :where(img,video,iframe,svg) { max-width: 100%; }
+#main-content :where(*):not(svg):not(path) { min-width: 0; }
+
+/* Shared long-form renderer contract. Covers MDX, Markdown and prose wrappers. */
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) {
+  min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: normal;
+  color: var(--color-text-secondary); font-size: var(--twimzi-font-body); line-height: 1.75;
+}
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) :where(h1,h2,h3,h4,h5,h6) {
+  color: var(--color-text); font-weight: 650; letter-spacing: -.025em;
+  margin: 1.6em 0 .65em; line-height: 1.25; text-wrap: pretty;
+}
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) h1 { font-size: var(--twimzi-font-h1); }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) h2 { font-size: var(--twimzi-font-h2); }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) h3 { font-size: var(--twimzi-font-h3); }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) h4 { font-size: var(--twimzi-font-h4); }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) h5 { font-size: var(--twimzi-font-h5); }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) h6 { font-size: var(--twimzi-font-h6); }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) :where(p,ul,ol,blockquote,pre,table) { margin-block: 1em; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) :where(ul,ol) { padding-inline-start: 1.5rem; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) a { color: var(--color-primary-dark); text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) :where(pre,code) { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) pre { overflow-x: auto; padding: 1rem; border-radius: .75rem; background: #f1f5f9; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) blockquote { border-inline-start: 3px solid var(--color-primary); padding-inline-start: 1rem; color: var(--color-text-muted); }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) :where(table) { display: block; width: 100%; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) :where(th,td) { padding: .625rem .75rem; border: 1px solid var(--color-border); text-align: start; vertical-align: top; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) :where(img,figure) { max-width: 100%; height: auto; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) figure { margin: 1.5rem 0; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.post-content,.content-markdown) figcaption { margin-top: .5rem; color: var(--color-text-muted); font-size: var(--twimzi-font-caption); }
+
+/* Header flex children may shrink; long location/account text ellipsizes instead of pushing viewport. */
+body > header, body header { min-width: 0; max-width: 100%; }
+body header > div { min-width: 0; max-width: 100%; }
+body header nav { min-width: 0; }
+body header nav a { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+body header :where(button,a) { max-width: 100%; }
+body header :where(span,p) { min-width: 0; }
+body header :where(.header-location-row, [data-location-control]) { min-width: 0; max-width: 100%; }
+body header img { flex: 0 0 auto; max-width: 100%; }
+html, body { max-width: 100%; overflow-x: clip; }
+@media (max-width: 1279px) {
+  body header nav[aria-label="Main navigation"] { display: none !important; }
+}
+@media (max-width: 639px) {
+  body header { overflow: visible; }
+  body header > div { gap: .5rem; }
+  body header :where(.twimzi-gradient-button) { padding-inline: .75rem; }
+}
