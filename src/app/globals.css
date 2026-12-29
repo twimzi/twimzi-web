@@ -2940,3 +2940,22 @@ main .twimzi-business-profile-page .twimzi-business-content { padding-top:1.5rem
 .twimzi-business-profile-page h1 {
   font-size:clamp(1.75rem,2.4vw,2rem)!important;
 }
+
+
+/* Normalize legacy card utilities only when they are used as bordered cards. */
+main .rounded-3xl.border,
+main .rounded-2xl.border { border-radius:1rem!important; }
+main .rounded-3xl.border.p-5,
+main .rounded-3xl.border.p-6,
+main .rounded-3xl.border.p-7,
+main .rounded-3xl.border.p-8,
+main .rounded-2xl.border.p-5,
+main .rounded-2xl.border.p-6,
+main .rounded-2xl.border.p-7,
+main .rounded-2xl.border.p-8 { padding:1rem!important; }
+.twimzi-community-post-detail h1 {
+  display:block;
+  overflow:visible;
+  -webkit-line-clamp:unset;
+  -webkit-box-orient:initial;
+}
