@@ -20,6 +20,17 @@ export function normalizePhoneNumber(value, defaultCountry) {
   }
 }
 
+export function getPhoneCountryCode(value) {
+  const input = typeof value === "string" ? value.trim() : "";
+  if (!input.startsWith("+")) return null;
+  try {
+    const parsed = parsePhoneNumberFromString(input);
+    return parsed?.isValid() ? parsed.country ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
 export function isE164PhoneNumber(value) {
   return typeof value === "string" && /^\+[1-9]\d{7,14}$/.test(value);
 }

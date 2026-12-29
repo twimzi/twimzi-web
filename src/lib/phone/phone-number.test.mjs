@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getPhoneCountryOptions, isE164PhoneNumber, normalizePhoneNumber } from "./phone-number.mjs";
+import { getPhoneCountryCode, getPhoneCountryOptions, isE164PhoneNumber, normalizePhoneNumber } from "./phone-number.mjs";
 
 test("normalizes valid national numbers to E.164 using the selected country", () => {
   assert.equal(normalizePhoneNumber("9876543210", "IN"), "+919876543210");
@@ -34,4 +34,11 @@ test("country selector includes a broad worldwide ISO country list", () => {
   assert.ok(countries.some((item) => item.countryCode === "IN" && item.callingCode === "91"));
   assert.ok(countries.some((item) => item.countryCode === "GB" && item.callingCode === "44"));
   assert.ok(countries.some((item) => item.countryCode === "US" && item.callingCode === "1"));
+});
+
+test("detects country from valid E.164 profile numbers without guessing national-format values", () => {
+  assert.equal(getPhoneCountryCode("+919876543210"), "IN");
+  assert.equal(getPhoneCountryCode("+442079460018"), "GB");
+  assert.equal(getPhoneCountryCode("9876543210"), null);
+  assert.equal(getPhoneCountryCode("invalid"), null);
 });
