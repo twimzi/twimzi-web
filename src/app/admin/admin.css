@@ -218,3 +218,24 @@
   .twimzi-admin-shell .p-6 { padding: 0.875rem !important; }
   .twimzi-admin-shell table { min-width: 36rem; }
 }
+
+
+/* Unified shell mapping: Super Admin consumes the shared semantic scale. */
+.twimzi-admin-shell {
+  --admin-font-page-title: var(--twimzi-font-h1);
+  --admin-font-section: var(--twimzi-font-h3);
+  --admin-font-body: var(--twimzi-font-body);
+  --admin-font-control: var(--twimzi-font-control);
+  --admin-font-meta: var(--twimzi-font-caption);
+}
+.twimzi-admin-shell .twimzi-admin-content { min-width: 0; }
+.twimzi-admin-shell table { width: 100%; table-layout: auto; }
+.twimzi-admin-shell th { padding: .625rem .75rem !important; font-size: var(--twimzi-font-caption) !important; line-height: 1.35 !important; white-space: nowrap; }
+.twimzi-admin-shell td { padding: .625rem .75rem !important; font-size: var(--twimzi-font-table) !important; line-height: 1.4 !important; vertical-align: middle; }
+.twimzi-admin-shell tbody tr { min-height: 3rem; }
+.twimzi-admin-shell td :where(p,a,span,button,label) { min-width: 0; }
+.twimzi-admin-shell td :where(p,a) { overflow-wrap: anywhere; }
+.twimzi-admin-shell td .truncate { max-width: 100%; }
+.twimzi-admin-shell td button { min-height: 2rem !important; padding: .375rem .625rem !important; }
+.twimzi-admin-shell td input[type="checkbox"], .twimzi-admin-shell td input[type="radio"] { width: 1rem !important; height: 1rem !important; }
+.twimzi-admin-shell .overflow-x-auto { max-width: 100%; }
