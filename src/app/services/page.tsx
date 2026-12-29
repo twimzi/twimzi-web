@@ -40,6 +40,8 @@ type Service = {
   description: string | null;
   duration_minutes: number | null;
   price: number | null;
+  currency_code: string | null;
+  currency_symbol: string | null;
   pricing_type: string | null;
   thumbnail_url: string | null;
   booking_required: boolean | null;
@@ -54,13 +56,16 @@ type SearchParams = {
   q?: string;
 };
 
-function formatPrice(value: number | null, pricingType: string | null) {
+function formatPrice(value: number | null, pricingType: string | null, currencyCode: string | null) {
   if (pricingType === "free") return "Free";
   if (pricingType === "price_on_request") return "Contact for pricing";
   if (pricingType === "negotiable") return "Negotiable";
   if (pricingType === "not_applicable") return "—";
   if (value === null || value === undefined) return "Contact for price";
-  const amount = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
+  if (!currencyCode) return "Currency not set";
+  let amount: string;
+  try { amount = new Intl.NumberFormat("en", { style: "currency", currency: currencyCode, maximumFractionDigits: 2 }).format(value); }
+  catch { amount = currencyCode + " " + new Intl.NumberFormat("en").format(value); }
   return pricingType === "starting_from" ? `Starting from ${amount}` : amount;
 
 }
@@ -176,7 +181,7 @@ function ServiceCard({ service }: { service: Service }) {
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-base font-extrabold text-[var(--color-text)]">
-              {formatPrice(service.price, service.pricing_type)}
+              {formatPrice(service.price, service.pricing_type, service.currency_code)}
             </p>
 
             {duration ? (
@@ -238,7 +243,7 @@ export default async function ServicesPage({
       const rows: Service[] = [];
       let firstError: { message: string } | null = null;
       for (let offset = 0; ; offset += 100) {
-        const { data, error } = await supabase.rpc("get_public_services", {
+        const { data, error } = await supabase.rpc("get_public_services_with_currency", {
           p_search: search || null,
           p_limit: 100,
           p_offset: offset,
