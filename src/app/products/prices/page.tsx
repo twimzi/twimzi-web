@@ -85,11 +85,15 @@ export default async function ProductPriceDiscoveryPage({ searchParams }: { sear
     ? priced.filter((item) => item.currency_code === selectedCurrency)
     : priced;
   const priceFilterRequiresCurrency = (min !== null || max !== null) && !selectedCurrency;
-  const values = selectedCurrency ? currencyFiltered.map((item) => Number(item.selling_price)) : [];
+  const withinRange = currencyFiltered.filter((item) => {
+    const amount = Number(item.selling_price);
+    return (min === null || amount >= min) && (max === null || amount <= max);
+  });
+  const values = selectedCurrency ? withinRange.map((item) => Number(item.selling_price)) : [];
   const lowest = values.length ? Math.min(...values) : null;
   const highest = values.length ? Math.max(...values) : null;
   const average = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-  const filtered = (priceFilterRequiresCurrency ? [] : currencyFiltered).sort((a, b) => {
+  const filtered = (priceFilterRequiresCurrency ? [] : withinRange).sort((a, b) => {
     if (!selectedCurrency) {
       const currencyOrder = String(a.currency_code).localeCompare(String(b.currency_code));
       if (currencyOrder !== 0) return currencyOrder;
