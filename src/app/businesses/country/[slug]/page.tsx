@@ -218,7 +218,11 @@ export default async function CountryBusinessDirectoryPage({ params }: PageProps
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <StructuredData data={[breadcrumbSchema, countrySchema, itemListSchema, collectionSchema, faqSchema]} />
+      <StructuredData data={breadcrumbSchema} />
+      <StructuredData data={countrySchema} />
+      <StructuredData data={itemListSchema} />
+      <StructuredData data={collectionSchema} />
+      <StructuredData data={faqSchema} />
       <nav aria-label="Breadcrumb" className="mb-6 text-sm text-[var(--color-text-muted)]">
         <Link href="/" className="hover:underline">Home</Link>{" / "}
         <Link href="/businesses" className="hover:underline">Businesses</Link>{" / "}
