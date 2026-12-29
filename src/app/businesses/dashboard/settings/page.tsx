@@ -21,7 +21,7 @@ import { siteConfig } from "@/config/site";
 import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 import BusinessHeadOfficeLocation from "@/components/business/business-head-office-location";
 import { InternationalPhoneField } from "@/components/forms/international-phone-field";
-import { normalizePhoneNumber } from "@/lib/phone/phone-number.mjs";
+import { getPhoneCountryCode, normalizePhoneNumber } from "@/lib/phone/phone-number.mjs";
 
 type Business = {
   id: string;
@@ -187,8 +187,23 @@ export default function BusinessSettingsPage() {
           return;
         }
 
+        const { data: primaryBranch, error: branchError } = await supabase
+          .from("business_branches")
+          .select("location_country_code")
+          .eq("business_id", data.id)
+          .eq("is_active", true)
+          .is("deleted_at", null)
+          .order("is_head_office", { ascending: false })
+          .order("created_at", { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        if (branchError) throw branchError;
+        const locationCountryCode = String(primaryBranch?.location_country_code ?? "").trim().toUpperCase();
+
         setBusiness(data);
         setForm(createForm(data));
+        setPhoneCountryCode(getPhoneCountryCode(data.phone) ?? locationCountryCode);
+        setWhatsappCountryCode(getPhoneCountryCode(data.whatsapp_number) ?? locationCountryCode);
 
         
 
@@ -343,12 +358,18 @@ export default function BusinessSettingsPage() {
         throw new Error("Your session has expired. Please sign in again.");
       }
 
-      const normalizedPhone = phoneTouched
-        ? (form.phone.trim() ? normalizePhoneNumber(form.phone, phoneCountryCode) : null)
-        : form.phone.trim() || null;
-      const normalizedWhatsapp = whatsappTouched
-        ? (form.whatsapp_number.trim() ? normalizePhoneNumber(form.whatsapp_number, whatsappCountryCode) : null)
-        : form.whatsapp_number.trim() || null;
+      const phoneInput = form.phone.trim();
+      const whatsappInput = form.whatsapp_number.trim();
+      const parsedPhone = phoneInput
+        ? normalizePhoneNumber(phoneInput, phoneInput.startsWith("+") ? undefined : phoneCountryCode)
+        : null;
+      const parsedWhatsapp = whatsappInput
+        ? normalizePhoneNumber(whatsappInput, whatsappInput.startsWith("+") ? undefined : whatsappCountryCode)
+        : null;
+      // Legacy values are upgraded when their country is known. Ambiguous values are
+      // preserved until the owner edits them; never guess or silently erase a contact.
+      const normalizedPhone = parsedPhone ?? (phoneTouched ? null : phoneInput || null);
+      const normalizedWhatsapp = parsedWhatsapp ?? (whatsappTouched ? null : whatsappInput || null);
       if (phoneTouched && form.phone.trim() && !normalizedPhone) {
         throw new Error("Enter a valid phone number for the selected country.");
       }

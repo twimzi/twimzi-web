@@ -7,6 +7,7 @@ import { BusinessReviewActions } from "@/components/admin/business-review-action
 import { BusinessSpamActions } from "@/components/admin/business-spam-actions";
 import { BusinessCategoryEditor } from "@/components/admin/business-category-editor";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { normalizePhoneNumber } from "@/lib/phone/phone-number.mjs";
 
 type PageProps = {
   searchParams: Promise<{
@@ -149,6 +150,26 @@ async function updateBusiness(formData: FormData) {
   }
 
   const supabase = await requireSuperAdmin();
+  const { data: primaryBranch, error: branchError } = await supabase
+    .from("business_branches")
+    .select("location_country_code")
+    .eq("business_id", businessId)
+    .eq("is_active", true)
+    .is("deleted_at", null)
+    .order("is_head_office", { ascending: false })
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (branchError) throw new Error("Unable to verify the business country for phone validation.");
+  const phoneCountryCode = String(primaryBranch?.location_country_code ?? "").trim().toUpperCase();
+  const normalizedPhone = phone
+    ? normalizePhoneNumber(phone, phone.startsWith("+") ? undefined : phoneCountryCode)
+    : null;
+  const normalizedWhatsapp = whatsappNumber
+    ? normalizePhoneNumber(whatsappNumber, whatsappNumber.startsWith("+") ? undefined : phoneCountryCode)
+    : null;
+  if (phone && !normalizedPhone) throw new Error("Enter a valid business phone number for the branch country.");
+  if (whatsappNumber && !normalizedWhatsapp) throw new Error("Enter a valid WhatsApp number for the branch country.");
 
   const { error } = await supabase.rpc("admin_update_business", {
     p_business_id: businessId,
@@ -160,8 +181,8 @@ async function updateBusiness(formData: FormData) {
     p_description: description || null,
     p_business_type: businessType || null,
     p_email: email || null,
-    p_phone: phone || null,
-    p_whatsapp_number: whatsappNumber || null,
+    p_phone: normalizedPhone,
+    p_whatsapp_number: normalizedWhatsapp,
     p_website: website || null,
     p_established_year: parsedEstablishedYear,
     p_gst_number: gstNumber || null,
