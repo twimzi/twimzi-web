@@ -2505,6 +2505,7 @@ textarea::placeholder {
 :root {
   --twimzi-font-display: clamp(2.5rem, 5.2vw, 4rem);
   --twimzi-font-h1: clamp(1.875rem, 3.2vw, 2.5rem);
+  --twimzi-font-admin-title: 1.625rem;
   --twimzi-font-h2: clamp(1.5rem, 2.5vw, 2rem);
   --twimzi-font-h3: 1.25rem;
   --twimzi-font-h4: 1.125rem;
@@ -2523,6 +2524,7 @@ textarea::placeholder {
   :root {
     --twimzi-font-display: clamp(2.125rem, 8.5vw, 2.5rem);
     --twimzi-font-h1: 1.875rem;
+    --twimzi-font-admin-title: 1.5rem;
     --twimzi-font-h2: 1.5rem;
     --twimzi-font-h3: 1.1875rem;
   }
