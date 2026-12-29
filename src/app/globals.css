@@ -2682,3 +2682,38 @@ html, body { max-width: 100%; overflow-x: clip; }
 .twimzi-unified-search button[type="submit"] { min-height:var(--twimzi-search-height)!important; height:var(--twimzi-search-height)!important; border-radius:var(--twimzi-search-radius)!important; padding-inline:1.25rem; font-size:var(--twimzi-font-control,.875rem)!important; font-weight:650; white-space:nowrap; }
 .twimzi-unified-search svg { width:1.125rem; height:1.125rem; flex:0 0 auto; }
 @media(min-width:1024px){.twimzi-unified-card.twimzi-unified-card-featured{display:grid;grid-template-columns:1.08fr .92fr;align-items:stretch}}\n@media(max-width:639px){.twimzi-unified-card-body{padding:1rem!important}.twimzi-unified-search{flex-wrap:wrap}.twimzi-unified-search button[type="submit"]{flex:0 0 auto}}
+
+
+/* Search controls share one visual frame, regardless of page layout. */
+.twimzi-unified-search {
+  border: 1px solid var(--color-border, #dbe2ea);
+  background: #fff;
+  padding: .375rem;
+  box-shadow: 0 6px 22px rgb(15 23 42 / .055);
+}
+.twimzi-unified-search input[type="search"],
+.twimzi-unified-search input[name="q"] {
+  border: 1px solid var(--color-border, #dbe2ea);
+  background: var(--color-surface, #fff);
+  padding-inline: .875rem;
+  color: var(--color-text, #17233f);
+}
+.twimzi-unified-search input[type="search"]:focus,
+.twimzi-unified-search input[name="q"]:focus {
+  outline: 2px solid color-mix(in srgb, var(--color-primary, #0d9488) 24%, transparent);
+  outline-offset: 1px;
+  border-color: var(--color-primary, #0d9488);
+}
+.twimzi-unified-search button[type="submit"] {
+  background: var(--color-primary, #0d9488);
+  color: #fff;
+  transition: background-color .18s ease, transform .18s ease;
+}
+.twimzi-unified-search button[type="submit"]:hover { background: var(--color-primary-dark, #087f75); }
+.twimzi-unified-card-media > span { position:absolute; top:.75rem; right:.75rem; z-index:2; }
+@media(max-width:639px) {
+  .twimzi-unified-search { flex-direction:column; align-items:stretch; }
+  .twimzi-unified-search > div,
+  .twimzi-unified-search > label { width:100%; }
+  .twimzi-unified-search button[type="submit"] { width:100%; }
+}
