@@ -101,3 +101,8 @@ export function getDiscoveryDistanceTier(distanceMeters, branchState, visitorSta
   if (normalize(visitorState) && normalize(branchState) === normalize(visitorState)) return 7;
   return distanceMeters <= 250_000 ? 8 : 9;
 }
+
+/** Respect deliberate user location choices; otherwise keep crawlers worldwide. */
+export function shouldApplyCountryFilter(userAgent, hasExplicitPreference = false) {
+  return hasExplicitPreference === true || !isSearchCrawlerUserAgent(userAgent);
+}
