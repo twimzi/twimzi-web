@@ -31,10 +31,12 @@ type BusinessPost = {
   location_country?: string | null;
   location_country_code?: string | null;
   imageUrl?: string | null;
+  imageUrls?: string[];
 };
 
 type BusinessPostCardProps = {
   post: BusinessPost;
+  isDetail?: boolean;
 };
 
 function HeartIcon({ filled = false }: { filled?: boolean }) {
@@ -180,6 +182,7 @@ function formatDate(value: string | null) {
 
 export default function BusinessPostCard({
   post,
+  isDetail = false,
 }: BusinessPostCardProps) {
   const router = useRouter();
 
@@ -198,9 +201,7 @@ export default function BusinessPostCard({
   const [isBusinessOwner, setIsBusinessOwner] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  const postUrl = `/businesses/${post.business_id}?post=${encodeURIComponent(
-    post.id,
-  )}`;
+  const postUrl = `/community/post/${encodeURIComponent(post.id)}`;
 
   useEffect(() => {
     let cancelled = false;
@@ -529,9 +530,6 @@ export default function BusinessPostCard({
     } finally { setDeleteLoading(false); }
   }
 
-  function openPost() {
-    router.push(postUrl);
-  }
 
   function openComments() {
     router.push(`${postUrl}#comments`);
@@ -589,55 +587,29 @@ export default function BusinessPostCard({
           ) : null}
         </div>
 
-        <button
-          type="button"
-          onClick={openPost}
-          className="mt-4 block w-full text-left"
-          aria-label={
-            post.title
-              ? `Open post: ${post.title}`
-              : "Open business post"
-          }
-        >
-          <div className="twimzi-unified-card-media rounded-t-2xl">
-            {post.imageUrl ? (
-              <img
-                src={post.imageUrl}
-                alt={post.title || "Business post"}
-                loading="lazy"
-                className="block h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-teal-50 via-white to-orange-50 text-sm font-semibold text-slate-400">
-                Business update
-              </div>
-            )}
-          </div>
-          {post.title && (
-            <h3 className="twimzi-unified-card-title text-[#020D3A] transition hover:text-[#1879FD]">
-              {post.title}
-            </h3>
+        <div className="mt-4">
+          {isDetail && post.imageUrls?.length ? (
+            <div className="space-y-3">
+              {post.imageUrls.map((imageUrl, index) => (
+                <div key={`${imageUrl}-${index}`} className="twimzi-community-post-media-detail">
+                  <img src={imageUrl} alt={post.title || "Business post image"} loading={index === 0 ? "eager" : "lazy"} />
+                </div>
+              ))}
+            </div>
+          ) : post.imageUrl ? (
+            <Link href={postUrl} className="twimzi-unified-card-media twimzi-community-post-media block rounded-2xl" aria-label={post.title ? `Open post: ${post.title}` : "Open business post"}>
+              <img src={post.imageUrl} alt={post.title || "Business post"} loading="lazy" />
+            </Link>
+          ) : (
+            <Link href={postUrl} className="twimzi-unified-card-media twimzi-community-post-media flex rounded-2xl" aria-label="Open business post">
+              <span className="m-auto text-sm font-semibold text-slate-400">Business update</span>
+            </Link>
           )}
-
-          {post.short_description && (
-            <p className="twimzi-card-body-copy mt-3 font-medium leading-6 text-slate-600">
-              {post.short_description}
-            </p>
-          )}
-
-          {post.description && (
-            <p className="twimzi-card-body-copy mt-3 line-clamp-5 whitespace-pre-line leading-7 text-slate-500">
-              {post.description}
-            </p>
-          )}
-
-          <span className="twimzi-card-button mt-4 inline-flex font-semibold text-[#1879FD]">
-            View full post
-            <span className="ml-1" aria-hidden="true">
-              →
-            </span>
-          </span>
-        </button>
+          {post.title && <Link href={postUrl} className="mt-4 block"><h3 className="twimzi-unified-card-title text-[#020D3A] transition hover:text-teal-700">{post.title}</h3></Link>}
+          {post.short_description && (isDetail ? <p className="twimzi-card-body-copy mt-3 font-medium leading-6 text-slate-600">{post.short_description}</p> : <Link href={postUrl} className="block"><p className="twimzi-card-body-copy mt-3 font-medium leading-6 text-slate-600">{post.short_description}</p></Link>)}
+          {post.description && (isDetail ? <p className="twimzi-card-body-copy mt-3 whitespace-pre-line leading-7 text-slate-500">{post.description}</p> : <Link href={postUrl} className="block"><p className="twimzi-card-body-copy mt-3 line-clamp-5 whitespace-pre-line leading-7 text-slate-500">{post.description}</p></Link>)}
+          {!isDetail && <Link href={postUrl} className="twimzi-card-button mt-4 inline-flex font-semibold text-teal-700">View full post <span className="ml-1" aria-hidden="true">→</span></Link>}
+        </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
           <button
