@@ -72,7 +72,7 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
   );
   // This route does not encode a country or state. Never combine same-named cities across either boundary.
   if (countries.size !== 1 || states.size !== 1) {
-    return { businesses: [] as Business[], city: "", state: "" };
+    return { businesses: [] as Business[], city: "", state: "", qualityCount: 0 };
   }
   const [country] = countries;
   const businesses = sortBusinessesByLocation(
