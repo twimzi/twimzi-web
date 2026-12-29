@@ -8,7 +8,7 @@
     "check:performance-budgets": "node scripts/check-performance-budgets.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test:location": "node --test src/lib/location/*.test.mjs src/lib/auth/*.test.mjs src/lib/seo/*.test.mjs src/lib/phone/*.test.mjs src/lib/analytics/*.test.mjs src/lib/search/*.test.mjs"
+    "test:location": "node --test src/lib/location/*.test.mjs src/lib/auth/*.test.mjs src/lib/seo/*.test.mjs src/lib/phone/*.test.mjs src/lib/analytics/*.test.mjs src/lib/search/*.test.mjs src/lib/content/*.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
