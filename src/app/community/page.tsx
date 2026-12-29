@@ -26,6 +26,10 @@ type BusinessPost = {
   comment_count: number;
   share_count: number;
   save_count: number;
+  location_city?: string | null;
+  location_state?: string | null;
+  location_country?: string | null;
+  location_country_code?: string | null;
   imageUrl?: string | null;
 };
 
@@ -47,7 +51,7 @@ export const metadata: Metadata = {
 
 async function getCommunityStories(): Promise<CommunityStory[]> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_business_stories", {
+  const { data, error } = await supabase.rpc("get_public_business_stories_v2", {
     p_limit: 24,
   });
 
@@ -62,6 +66,10 @@ async function getCommunityStories(): Promise<CommunityStory[]> {
     business_slug: string | null;
     business_id: string;
     created_at: string;
+    location_city: string | null;
+    location_state: string | null;
+    location_country: string | null;
+    location_country_code: string | null;
   }>;
 
   return rows.flatMap((story) => {
@@ -77,6 +85,7 @@ async function getCommunityStories(): Promise<CommunityStory[]> {
       businessName: story.business_name,
       businessUrl: story.business_slug ? `/businesses/${story.business_slug}` : `/businesses/${story.business_id}`,
       createdAt: story.created_at,
+      locationLabel: [story.location_city, story.location_state, story.location_country].filter(Boolean).join(", ") || null,
     }];
   });
 }
@@ -85,7 +94,7 @@ async function getCommunityPosts(
   search: string,
 ): Promise<BusinessPost[]> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_community_posts", {
+  const { data, error } = await supabase.rpc("get_public_community_posts_v2", {
     p_search: search || null,
     p_limit: 100,
     p_offset: 0,
