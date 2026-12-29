@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl, getDiscoveryDistanceTier, getDiscoveryLocalityTier, compareDiscoveryCandidates, isValidDiscoveryCountryCode } from "./ip-country.mjs";
+import { resolveIpDiscoveryLocation, matchesDiscoveryCountry, getFirstPageDiscoveryUrl, getDiscoveryDistanceTier, getDiscoveryLocalityTier, compareDiscoveryCandidates, isValidDiscoveryCountryCode, isSearchCrawlerUserAgent } from "./ip-country.mjs";
 
 test("detects UK country and approximate city from trusted Cloudflare edge headers", () => {
   const headers = new Headers({ "cf-ipcountry": "GB", "cf-ray": "abc-LHR", "cf-ipcity": "London", "cf-region": "England" });
@@ -98,4 +98,20 @@ test("rejects placeholder codes in stored location preferences and falls back to
 
 test("falls back to the business country name when its stored country code is a placeholder", () => {
   assert.equal(matchesDiscoveryCountry({ country: "India", country_code: "ZZ" }, { countryCode: "IN", country: "India" }), true);
+});
+
+test("search and answer-engine crawlers are not constrained to their IP country", () => {
+  for (const userAgent of [
+    "Googlebot/2.1",
+    "Google-InspectionTool/1.0",
+    "Bingbot/2.0",
+    "DuckDuckBot/1.1",
+    "OAI-SearchBot/1.0",
+    "ChatGPT-User/1.0",
+    "ClaudeBot/1.0",
+    "PerplexityBot/1.0",
+    "Applebot/0.1",
+  ]) assert.equal(isSearchCrawlerUserAgent(userAgent), true, userAgent);
+  assert.equal(isSearchCrawlerUserAgent("Mozilla/5.0 Chrome/159 Safari/537.36"), false);
+  assert.equal(isSearchCrawlerUserAgent(""), false);
 });
