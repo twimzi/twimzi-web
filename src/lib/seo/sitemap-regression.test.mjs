@@ -180,6 +180,36 @@ test("product and service pricing use explicit stored ISO currencies worldwide",
   assert.ok(currencyMigration.includes("get_public_services_with_currency"));
 });
 
+test("indexable city, category, location and country hubs require five quality profiles", () => {
+  const quality = read("src/lib/seo/programmatic-directory.ts");
+  const sitemap = read("src/app/sitemap.ts");
+  const categoryPage = read("src/app/businesses/category/[slug]/page.tsx");
+  const locationPage = read("src/app/businesses/location/[slug]/page.tsx");
+  const cityCategoryPage = read("src/app/city/[city]/[category]/page.tsx");
+  const countryPage = read("src/app/businesses/country/[slug]/page.tsx");
+  assert.ok(quality.includes("(business.profile_completion ?? 0) >= 70"));
+  assert.ok(quality.includes("(business.description?.trim().length ?? 0) >= 80"));
+  for (const source of [sitemap, categoryPage, locationPage, cityCategoryPage, countryPage]) {
+    assert.ok(source.includes("isQualityDirectoryBusiness"));
+  }
+  assert.ok(sitemap.includes("countryBusinessCounts"));
+  assert.ok(sitemap.includes("...countryPages"));
+  assert.ok(sitemap.includes("businessIds.size >= 5"));
+  assert.ok(countryPage.includes("qualityBusinesses.length < 5"));
+  assert.ok(countryPage.includes("not an exhaustive national business register"));
+});
+
+test("homepage links to country hubs only from distinct quality business counts", () => {
+  const home = read("src/app/page.tsx");
+  const categories = read("src/components/home/category-section.tsx");
+  assert.ok(home.includes("businessRows.filter(isQualityDirectoryBusiness)"));
+  assert.ok(home.includes("countryEntry.businessIds.add(item.business_id)"));
+  assert.ok(home.includes("countries={publicCountries}"));
+  assert.ok(categories.includes("function CountryTicker({ countries }"));
+  assert.ok(categories.includes("country.count >= 5"));
+  assert.ok(categories.includes("/businesses/country/"));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
