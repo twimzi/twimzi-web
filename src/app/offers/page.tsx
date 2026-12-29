@@ -553,19 +553,17 @@ export default async function OffersPage({
 
                 <p className="twimzi-card-body-copy mx-auto mt-2 max-w-md text-center leading-6 text-[var(--color-text-muted)]">
                   {search
-                    ? "Try a different offer name, discount, or coupon code."
+                    ? "Try another search, category, offer type, or location."
                     : "There are no active public offers available yet."}
                 </p>
 
-                {search ? (
-                  <Link
-                    href="/offers"
-                    className="twimzi-card-button mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--color-primary-dark)]"
-                  >
-                    View all offers
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                ) : null}
+                <Link
+                  href="/businesses"
+                  className="twimzi-card-button mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--color-primary-dark)]"
+                >
+                  Browse businesses
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
             ) : (
               <div className="mt-8">
