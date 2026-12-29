@@ -291,7 +291,7 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
                   <div><h2 className="text-xl font-extrabold tracking-tight text-[#14243D]">More to know</h2><p className="mt-1 text-sm text-slate-500">Recent updates across the business landscape</p></div>
                   <span className="hidden text-xs font-semibold uppercase tracking-[0.12em] text-slate-400 sm:block">Latest first</span>
                 </div>
-                <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <div className="twimzi-unified-card-grid grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                   {remaining.map((item) => <NewsCard key={item.id} item={item} />)}
                 </div>
               </div>
