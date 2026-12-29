@@ -4,8 +4,8 @@ import { gzipSync } from "node:zlib";
 
 const BUILD_DIR = resolve(".next");
 const PUBLIC_DIR = resolve("public");
-const MAX_TOTAL_CLIENT_JS_GZIP_BYTES = 2_000_000;
-const MAX_SINGLE_CHUNK_GZIP_BYTES = 500_000;
+const MAX_TOTAL_CLIENT_JS_GZIP_BYTES = 1_000_000;
+const MAX_SINGLE_CHUNK_GZIP_BYTES = 100_000;
 const MAX_PUBLIC_IMAGE_BYTES = 2_000_000;
 const MAX_FONT_BYTES = 250_000;
 
