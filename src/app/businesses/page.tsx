@@ -272,7 +272,7 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
 
   return (
     <article className="twimzi-unified-card group border shadow-[var(--shadow-sm)]">
-      <Link href={getBusinessHref(business)} className="block">
+      <Link href={getBusinessHref(business)} className="twimzi-unified-card-link">
         <div className="twimzi-unified-card-media">
           {business.coverUrl ? (
             <>
