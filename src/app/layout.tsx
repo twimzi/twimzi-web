@@ -73,10 +73,10 @@ const websiteSchema = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.seo.title,
+    default: stripMarkdown(siteConfig.seo.title),
     template: "%s",
   },
-  description: siteConfig.seo.description,
+  description: stripMarkdown(siteConfig.seo.description),
   keywords: [...siteConfig.seo.keywords],
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
@@ -114,10 +114,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.seo.title,
-    description: siteConfig.seo.description,
+    title: stripMarkdown(siteConfig.seo.title),
+    description: stripMarkdown(siteConfig.seo.description),
     images: [{
-      url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg",
+      url: new URL(DEFAULT_SOCIAL_IMAGE_URL, siteConfig.url).toString(),
       alt: "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers.",
     }],
   },
