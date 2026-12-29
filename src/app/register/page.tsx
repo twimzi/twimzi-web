@@ -161,7 +161,7 @@ export default function Register() {
   return (
     <Container>
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center py-10">
-        <div className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-[var(--shadow-md)] sm:p-8">
+        <div className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-[var(--shadow-md)] sm:p-5">
           <div className="text-center">
             <Image
               src="/twimzi-logo.png"

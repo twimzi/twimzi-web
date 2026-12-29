@@ -2963,9 +2963,6 @@ main .rounded-2xl.border.p-8 { padding:1rem!important; }
 
 /* Approved compact registration and auth shells. */
 .twimzi-add-business-page aside { min-height:26.25rem; }
-.twimzi-auth-page { min-height:calc(100vh - 8rem); }
-.twimzi-auth-card { border-radius:1rem!important;padding:1.5rem!important; }
-@media(min-width:640px){.twimzi-auth-card{padding:2rem!important;}}
 
 /* Shared Product, Service and Offer detail geometry. */
 .twimzi-catalog-detail .twimzi-detail-hero-media {
