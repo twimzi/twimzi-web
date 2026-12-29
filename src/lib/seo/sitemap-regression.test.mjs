@@ -83,7 +83,9 @@ test("city-category hubs require one unambiguous country", () => {
   const cityCategoryPage = read("src/app/city/[city]/[category]/page.tsx");
   assert.ok(sitemap.includes("existing.countries.add(item.country.trim().toLowerCase())"));
   assert.ok(sitemap.includes("item.countries.size === 1"));
-  assert.ok(cityCategoryPage.includes("if (countries.size !== 1)"));
+  assert.ok(sitemap.includes("item.states.size === 1"));
+  assert.ok(cityCategoryPage.includes("if (countries.size !== 1 || states.size !== 1)"));
+  assert.ok(cityCategoryPage.includes("business.state?.trim().toLowerCase() === [...states][0]"));
   assert.ok(cityCategoryPage.includes("business.country?.trim().toLowerCase() === country"));
   assert.ok(cityCategoryPage.includes("slugPart(country)"));
 });
