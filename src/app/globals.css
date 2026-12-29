@@ -2619,3 +2619,32 @@ html, body { max-width: 100%; overflow-x: clip; }
 #main-content :where([role="dialog"],dialog,.modal,.twimzi-modal) :where(button,input,select,textarea) { font-size: var(--twimzi-font-control); }
 #main-content :where(.twimzi-card,.card,[data-card]) { font-size: inherit; }
 #main-content :where(.badge,[data-badge],.twimzi-badge) { font-size: var(--twimzi-font-caption); line-height: 1.35; }
+
+
+/* MarkdownContent component root: shared renderer used by blog and news articles. */
+#main-content .twimzi-markdown-content {
+  min-width: 0; max-width: 100%; overflow-wrap: anywhere;
+  color: var(--color-text-secondary); font-size: var(--twimzi-font-body); line-height: 1.75;
+}
+#main-content .twimzi-markdown-content :where(h1,h2,h3,h4,h5,h6) {
+  color: var(--color-text); font-family: var(--font-poppins), Arial, sans-serif;
+  font-weight: 650; letter-spacing: -.025em; line-height: 1.25;
+  margin-block: 1.5em .65em; text-wrap: pretty;
+}
+#main-content .twimzi-markdown-content h1,
+#main-content .twimzi-markdown-content h2 { font-size: var(--twimzi-font-h2) !important; }
+#main-content .twimzi-markdown-content h3 { font-size: var(--twimzi-font-h3) !important; }
+#main-content .twimzi-markdown-content h4 { font-size: var(--twimzi-font-h4) !important; }
+#main-content .twimzi-markdown-content h5 { font-size: var(--twimzi-font-h5) !important; }
+#main-content .twimzi-markdown-content h6 { font-size: var(--twimzi-font-h6) !important; }
+#main-content .twimzi-markdown-content p,
+#main-content .twimzi-markdown-content li { font-size: var(--twimzi-font-body) !important; line-height: 1.75 !important; overflow-wrap: anywhere; }
+#main-content .twimzi-markdown-content :where(ul,ol) { padding-inline-start: 1.5rem; }
+#main-content .twimzi-markdown-content a { color: var(--color-primary-dark) !important; overflow-wrap: anywhere; }
+#main-content .twimzi-markdown-content :where(code,pre) { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+#main-content .twimzi-markdown-content pre { overflow-x: auto; }
+#main-content .twimzi-markdown-content blockquote { max-width: 100%; border-inline-start-color: var(--color-primary); overflow-wrap: anywhere; }
+#main-content .twimzi-markdown-content :where(table) { display: block; width: 100%; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--twimzi-font-table); }
+#main-content .twimzi-markdown-content :where(th,td) { padding: .625rem .75rem; border: 1px solid var(--color-border); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+#main-content .twimzi-markdown-content :where(img,video,iframe,figure) { max-width: 100%; height: auto; }
+#main-content .twimzi-markdown-content figcaption { color: var(--color-text-muted); font-size: var(--twimzi-font-caption); }
