@@ -217,13 +217,13 @@ test("AI discovery files identify Twimzi globally and publish the current invent
   const ai = read("public/ai.txt");
   for (const source of [llms, ai]) {
     assert.ok(source.includes("One Earth, Every Business, One Platform"));
-    assert.ok(source.includes("362 approved public business profiles"));
+    assert.ok(source.includes("363 approved public business profiles"));
     assert.ok(source.includes("28 countries"));
     assert.ok(source.includes("161"));
     assert.ok(source.includes("251"));
     assert.ok(source.includes("13 city/state/country"));
     assert.ok(source.includes("21 category"));
-    assert.ok(source.includes("no city/category hubs") || source.includes("no city/category"));
+    assert.ok(source.includes("2 city/category hubs") || source.includes("no city/category"));
     assert.ok(source.includes("3 country hubs"));
     assert.ok(!source.includes("319 approved public"));
     assert.ok(!source.includes("24 countries"));
