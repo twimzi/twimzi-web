@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import BlogImage from "@/components/blog/blog-image";
@@ -15,25 +16,27 @@ export async function generateMetadata({
   const params = await searchParams;
   const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
   const canonical = page > 1 ? `/blog?page=${page}` : "/blog";
-  const description =
-    "Practical guides to help businesses grow online and help people discover trusted local businesses with Twimzi. Learn more about using Twimzi and building a stronger business presence.";
+  const description = stripMarkdown(
+    "Practical guides to help businesses grow online and help people discover trusted local businesses with Twimzi. Learn more about using Twimzi and building a stronger business presence.",
+  );
 
   return {
-    title: "Small Business Tips, Local Guides & Insights | Twimzi",
+    title: stripMarkdown("Small Business Tips, Local Guides & Insights | Twimzi"),
     description,
     alternates: { canonical },
     openGraph: {
       type: "website",
+      siteName: "Twimzi",
       url: canonical,
-      title: "Twimzi Blog — Small Business Tips & Local Guides",
+      title: stripMarkdown("Twimzi Blog — Small Business Tips & Local Guides"),
       description,
-      images: [{ url: "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg", width: 1200, height: 630, type: "image/jpeg", alt: "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers." }],
+      images: getSocialImageMetadata(),
     },
     twitter: {
       card: "summary_large_image",
       title: "Small Business Tips, Local Guides & Insights | Twimzi",
       description,
-      images: ["https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg"],
+      images: [getAbsoluteSocialImageUrl()],
     },
   };
 }
