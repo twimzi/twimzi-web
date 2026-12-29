@@ -25,7 +25,7 @@ type Business = {
 
 type ProductCategory = { id: string; parent_category_id: string | null; category_name: string; slug: string; display_order: number; keywords: string[]; example_products: string | null; buyer_type: string | null; typical_sellers: string | null; };
 
-type CurrencyOption = { id: string; code: string; name: string; symbol: string };
+type CurrencyOption = { id: string; code: string; name: string; symbol: string | null };
 
 type Product = {
   id: string;
