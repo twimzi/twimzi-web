@@ -49,6 +49,69 @@ Disallow: /update-password
 Disallow: /register$
 Disallow: /register/
 
+
+# Anthropic search and user-requested retrieval are distinct from model training.
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /api
+Disallow: /auth
+Disallow: /businesses/dashboard
+Disallow: /messages
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /register$
+Disallow: /register/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /api
+Disallow: /auth
+Disallow: /businesses/dashboard
+Disallow: /messages
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /register$
+Disallow: /register/
+
+# Perplexity search and user-requested retrieval do not train foundation models.
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /api
+Disallow: /auth
+Disallow: /businesses/dashboard
+Disallow: /messages
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /register$
+Disallow: /register/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /api
+Disallow: /auth
+Disallow: /businesses/dashboard
+Disallow: /messages
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /register$
+Disallow: /register/
+
+# Anthropic model-training crawler is blocked separately from search.
+User-agent: ClaudeBot
+Disallow: /
+
 # Training crawlers are blocked; search and retrieval crawlers remain allowed.
 User-agent: GPTBot
 Disallow: /
