@@ -40,6 +40,8 @@ type Product = {
   brand: string | null;
   model: string | null;
   selling_price: number | null;
+  currency_code: string | null;
+  currency_symbol: string | null;
   mrp: number | null;
   stock_quantity: number | null;
   is_featured: boolean | null;
@@ -54,17 +56,19 @@ type SearchParams = {
 };
 
 function formatNumber(value: number) {
-  return new Intl.NumberFormat("en-IN", {
+  return new Intl.NumberFormat("en", {
     maximumFractionDigits: 2,
   }).format(value);
 }
 
-function formatPrice(value: number | null) {
+function formatPrice(value: number | null, currencyCode: string | null) {
   if (value === null || value === undefined || value <= 0) {
     return "Contact for price";
   }
 
-  return `₹${formatNumber(value)}`;
+  if (!currencyCode) return "Currency not set";
+  try { return new Intl.NumberFormat("en", { style: "currency", currency: currencyCode, maximumFractionDigits: 2 }).format(value); }
+  catch { return currencyCode + " " + formatNumber(value); }
 }
 
 function getProductInitial(productName: string | null) {
@@ -165,12 +169,12 @@ function ProductCard({ product }: { product: Product }) {
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-base font-extrabold text-[var(--color-text)]">
-              {formatPrice(product.selling_price)}
+              {formatPrice(product.selling_price, product.currency_code)}
             </p>
 
             {hasDiscount ? (
               <p className="mt-0.5 text-xs text-[var(--color-text-muted)] line-through">
-                {formatPrice(product.mrp)}
+                {formatPrice(product.mrp, product.currency_code)}
               </p>
             ) : null}
           </div>
@@ -215,7 +219,7 @@ export default async function ProductsPage({
       const rows: Product[] = [];
       let firstError: { message: string } | null = null;
       for (let offset = 0; ; offset += 100) {
-        const { data, error } = await supabase.rpc("get_public_products", {
+        const { data, error } = await supabase.rpc("get_public_products_with_currency", {
           p_search: search || null,
           p_limit: 100,
           p_offset: offset,

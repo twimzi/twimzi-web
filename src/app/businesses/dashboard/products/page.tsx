@@ -25,6 +25,8 @@ type Business = {
 
 type ProductCategory = { id: string; parent_category_id: string | null; category_name: string; slug: string; display_order: number; keywords: string[]; example_products: string | null; buyer_type: string | null; typical_sellers: string | null; };
 
+type CurrencyOption = { id: string; code: string; name: string; symbol: string | null };
+
 type Product = {
   id: string;
   business_id: string;
@@ -39,6 +41,7 @@ type Product = {
   keywords: string[];
   hashtags: string[];
   selling_price: number | null;
+  currency_id: string | null;
   mrp: number | null;
   cost_price: number | null;
   stock_quantity: number | null;
@@ -59,6 +62,7 @@ type ProductForm = {
   brand: string;
   model: string;
   selling_price: string;
+  currency_id: string;
   mrp: string;
   cost_price: string;
   stock_quantity: string;
@@ -80,6 +84,7 @@ const emptyForm: ProductForm = {
   brand: "",
   model: "",
   selling_price: "",
+  currency_id: "",
   mrp: "",
   cost_price: "",
   stock_quantity: "0",
@@ -111,22 +116,25 @@ function parseTagList(value: string, hashtags = false): string[] {
   }).filter(Boolean))).slice(0, 20);
 }
 
-function formatPrice(value: number | null) {
-  if (value === null || value === undefined) {
-    return "—";
+function formatPrice(value: number | null, currencyCode: string | null | undefined) {
+  if (value === null || value === undefined) return "—";
+  if (!currencyCode) return "Currency not set";
+  try {
+    return new Intl.NumberFormat("en", {
+      style: "currency",
+      currency: currencyCode,
+      maximumFractionDigits: 2,
+    }).format(value);
+  } catch {
+    return currencyCode + " " + new Intl.NumberFormat("en").format(value);
   }
-
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(value);
 }
 
 export default function BusinessProductsDashboardPage() {
   const [business, setBusiness] = useState<Business | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [productCategories, setProductCategories] = useState<ProductCategory[]>([]);
+  const [currencies, setCurrencies] = useState<CurrencyOption[]>([]);
   const [categorySearch, setCategorySearch] = useState("");
   const [selectedProductCategoryIds, setSelectedProductCategoryIds] = useState<string[]>([]);
   const [productCategoryAssignments, setProductCategoryAssignments] = useState<Record<string, string[]>>({});
@@ -187,7 +195,7 @@ export default function BusinessProductsDashboardPage() {
         const { data: productData, error: productsError } = await supabase
           .from("products")
           .select(
-            "id, business_id, product_category_id, product_code, product_name, sku, brand, model, short_description, description, keywords, hashtags, selling_price, mrp, cost_price, stock_quantity, minimum_stock, thumbnail_url, is_active, is_featured, created_at, updated_at, deleted_at",
+            "id, business_id, product_category_id, product_code, product_name, sku, brand, model, short_description, description, keywords, hashtags, selling_price, currency_id, mrp, cost_price, stock_quantity, minimum_stock, thumbnail_url, is_active, is_featured, created_at, updated_at, deleted_at",
           )
           .eq("business_id", businessData.id)
           .is("deleted_at", null)
@@ -207,6 +215,13 @@ export default function BusinessProductsDashboardPage() {
 
         if (categoryError) throw categoryError;
 
+        const { data: currencyData, error: currencyError } = await supabase
+          .from("currencies")
+          .select("id,code,name,symbol")
+          .eq("is_active", true)
+          .order("code", { ascending: true });
+        if (currencyError) throw currencyError;
+
         const assignmentMap: Record<string, string[]> = {};
         if ((productData ?? []).length > 0) {
           const { data: assignmentData, error: assignmentError } = await supabase
@@ -224,6 +239,7 @@ export default function BusinessProductsDashboardPage() {
         setBusiness(businessData);
         setProducts(productData ?? []);
         setProductCategories(categoryData ?? []);
+        setCurrencies(currencyData ?? []);
         setProductCategoryAssignments(assignmentMap);
       } catch (caughtError) {
         if (cancelled) {
@@ -260,7 +276,7 @@ export default function BusinessProductsDashboardPage() {
     const { data, error: productsError } = await supabase
       .from("products")
       .select(
-        "id, business_id, product_category_id, product_code, product_name, sku, brand, model, short_description, description, keywords, hashtags, selling_price, mrp, cost_price, stock_quantity, minimum_stock, thumbnail_url, is_active, is_featured, created_at, updated_at, deleted_at",
+        "id, business_id, product_category_id, product_code, product_name, sku, brand, model, short_description, description, keywords, hashtags, selling_price, currency_id, mrp, cost_price, stock_quantity, minimum_stock, thumbnail_url, is_active, is_featured, created_at, updated_at, deleted_at",
       )
       .eq("business_id", businessId)
       .is("deleted_at", null)
@@ -383,6 +399,7 @@ export default function BusinessProductsDashboardPage() {
       model: product.model ?? "",
       selling_price:
         product.selling_price === null ? "" : String(product.selling_price),
+      currency_id: product.currency_id ?? "",
       mrp: product.mrp === null ? "" : String(product.mrp),
       cost_price:
         product.cost_price === null ? "" : String(product.cost_price),
@@ -523,6 +540,11 @@ export default function BusinessProductsDashboardPage() {
     }
 
     const sellingPrice = toNullableNumber(form.selling_price);
+    if (!form.currency_id) {
+      setError("Select the currency used for all product prices.");
+      return;
+    }
+
     if (sellingPrice === null || sellingPrice < 0) {
       setError("Selling price is required and must be 0 or greater.");
       return;
@@ -557,6 +579,7 @@ export default function BusinessProductsDashboardPage() {
         brand: form.brand.trim() || null,
         model: form.model.trim() || null,
         selling_price: sellingPrice,
+        currency_id: form.currency_id,
         mrp: toNullableNumber(form.mrp),
         cost_price: toNullableNumber(form.cost_price),
         stock_quantity: toNullableNumber(form.stock_quantity) ?? 0,
@@ -932,14 +955,14 @@ export default function BusinessProductsDashboardPage() {
 
                       <td className="px-5 py-4">
                         <p className="text-sm font-semibold text-slate-900">
-                          {formatPrice(product.selling_price)}
+                          {formatPrice(product.selling_price, currencies.find((currency) => currency.id === product.currency_id)?.code)}
                         </p>
 
                         {product.mrp !== null &&
                           product.selling_price !== null &&
                           product.mrp > product.selling_price && (
                             <p className="text-xs text-slate-400 line-through">
-                              {formatPrice(product.mrp)}
+                              {formatPrice(product.mrp, currencies.find((currency) => currency.id === product.currency_id)?.code)}
                             </p>
                           )}
                       </td>
@@ -1049,7 +1072,7 @@ export default function BusinessProductsDashboardPage() {
                         <div>
                           <p className="text-xs text-slate-500">Price</p>
                           <p className="mt-0.5 text-sm font-semibold text-slate-900">
-                            {formatPrice(product.selling_price)}
+                            {formatPrice(product.selling_price, currencies.find((currency) => currency.id === product.currency_id)?.code)}
                           </p>
                         </div>
 
@@ -1272,6 +1295,25 @@ export default function BusinessProductsDashboardPage() {
                     placeholder="0.00"
                     className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
                   />
+                </div>
+
+                <div>
+                  <label htmlFor="currency_id" className="mb-1.5 block text-sm font-semibold text-slate-700">
+                    Currency for all prices
+                  </label>
+                  <select
+                    id="currency_id"
+                    value={form.currency_id}
+                    onChange={(event) => updateForm("currency_id", event.target.value)}
+                    required
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
+                  >
+                    <option value="">Select currency</option>
+                    {currencies.map((currency) => (
+                      <option key={currency.id} value={currency.id}>{currency.code} — {currency.name} ({currency.symbol})</option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500">Selling price, MRP and cost price all use this currency. Existing prices are not converted.</p>
                 </div>
 
                 <div>

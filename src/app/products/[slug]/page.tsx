@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import OptimizedImage from "@/components/media/optimized-image";
 import Link from "next/link";
 import { ArrowLeft, Package, Store, Tag } from "lucide-react";
@@ -22,6 +22,8 @@ type Product = {
   brand: string | null;
   model: string | null;
   selling_price: number | null;
+  currency_code: string | null;
+  currency_symbol: string | null;
   mrp: number | null;
   stock_quantity: number | null;
   is_featured: boolean | null;
@@ -38,17 +40,19 @@ type PageProps = {
 };
 
 function formatNumber(value: number) {
-  return new Intl.NumberFormat("en-IN", {
+  return new Intl.NumberFormat("en", {
     maximumFractionDigits: 2,
   }).format(value);
 }
 
-function formatPrice(value: number | null) {
+function formatPrice(value: number | null, currencyCode: string | null) {
   if (value === null || value === undefined || value <= 0) {
     return "Contact for price";
   }
 
-  return `₹${formatNumber(value)}`;
+  if (!currencyCode) return "Currency not set";
+  try { return new Intl.NumberFormat("en", { style: "currency", currency: currencyCode, maximumFractionDigits: 2 }).format(value); }
+  catch { return currencyCode + " " + formatNumber(value); }
 }
 
 function getDiscountPercent(product: Product) {
@@ -76,7 +80,7 @@ async function getProduct(slug: string): Promise<Product | null> {
     ? slug.toLowerCase()
     : slug;
 
-  const { data, error } = await supabase.rpc("get_public_products", {
+  const { data, error } = await supabase.rpc("get_public_products_with_currency", {
     p_search: searchValue,
     p_limit: 60,
     p_offset: 0,
@@ -129,35 +133,34 @@ export async function generateMetadata({
     };
   }
 
-  const name = stripMarkdown(product.product_name?.trim() || "Product");
+  const name = product.product_name?.trim() || "Product";
   const business = product.business_name?.trim();
 
-  const description = stripMarkdown(fitSeoDescription(
+  const description = fitSeoDescription(
     product.short_description?.trim() ||
     product.description?.trim() ||
     `${name}${business ? ` from ${business}` : ""} on Twimzi.`,
-  ));
+  );
 
   const canonicalSlug = product.slug?.trim() || product.id;
   const canonicalUrl = new URL(`/products/${encodeURIComponent(canonicalSlug)}`, siteConfig.url).toString();
 
   return {
-    title: stripMarkdown(fitSeoTitle(`${name} | Twimzi`)),
+    title: fitSeoTitle(`${name} | Twimzi`),
     description,
     alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: stripMarkdown(fitSeoTitle(`${name} | Twimzi`)),
+      title: fitSeoTitle(`${name} | Twimzi`),
       description,
       type: "website",
-      siteName: siteConfig.name,
       url: canonicalUrl,
       images: getSocialImageMetadata(product.thumbnail_url, name),
     },
     twitter: {
       card: "summary_large_image",
-      title: stripMarkdown(fitSeoTitle(`${name} | Twimzi`)),
+      title: fitSeoTitle(`${name} | Twimzi`),
       description,
-      images: getSocialImageMetadata(product.thumbnail_url, name),
+      images: [getSocialImageUrl(product.thumbnail_url)],
     },
   };
 }
@@ -210,12 +213,12 @@ export default async function ProductDetailPage({ params }: PageProps) {
       : {}),
     ...(product.model ? { model: product.model } : {}),
     ...(product.product_code ? { sku: product.product_code } : {}),
-    ...(product.selling_price !== null && product.selling_price > 0
+    ...(product.selling_price !== null && product.selling_price > 0 && Boolean(product.currency_code)
       ? {
           offers: {
             "@type": "Offer",
             url: productUrl,
-            priceCurrency: "INR",
+            priceCurrency: product.currency_code,
             price: product.selling_price,
             availability:
               product.stock_quantity === null || product.stock_quantity > 0
@@ -327,13 +330,13 @@ export default async function ProductDetailPage({ params }: PageProps) {
             <div className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
                 <span className="text-3xl font-extrabold text-slate-950">
-                  {formatPrice(product.selling_price)}
+                  {formatPrice(product.selling_price, product.currency_code)}
                 </span>
 
                 {discountPercent !== null && product.mrp !== null ? (
                   <>
                     <span className="text-base text-slate-400 line-through">
-                      {formatPrice(product.mrp)}
+                      {formatPrice(product.mrp, product.currency_code)}
                     </span>
 
                     <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">

@@ -154,6 +154,30 @@ test("Explore search spans businesses, products, services, categories and countr
   assert.ok(migration.includes("public.business_branches"));
 });
 
+test("product and service pricing use explicit stored ISO currencies worldwide", () => {
+  const productDashboard = read("src/app/businesses/dashboard/products/page.tsx");
+  const serviceDashboard = read("src/app/businesses/dashboard/services/page.tsx");
+  const productDirectory = read("src/app/products/page.tsx");
+  const productDetail = read("src/app/products/[slug]/page.tsx");
+  const priceDiscovery = read("src/app/products/prices/page.tsx");
+  const serviceDirectory = read("src/app/services/page.tsx");
+  const serviceDetail = read("src/app/services/[slug]/page.tsx");
+  const currencyMigration = read("supabase/migrations/20261229220000_public_prices_use_stored_currency.sql");
+  for (const source of [productDashboard, serviceDashboard]) {
+    assert.ok(source.includes('from("currencies")'));
+    assert.ok(source.includes("currency_id"));
+  }
+  for (const source of [productDirectory, productDetail, priceDiscovery, serviceDirectory, serviceDetail]) {
+    assert.ok(source.includes("currency_code"));
+    assert.ok(!source.includes('currency: "INR"'));
+    assert.ok(!source.includes('priceCurrency: "INR"'));
+  }
+  assert.ok(priceDiscovery.includes("priceFilterRequiresCurrency"));
+  assert.ok(priceDiscovery.includes("never compares numeric prices across different currencies"));
+  assert.ok(currencyMigration.includes("get_public_products_with_currency"));
+  assert.ok(currencyMigration.includes("get_public_services_with_currency"));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
