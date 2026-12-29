@@ -1498,7 +1498,7 @@ export default function AddBusiness() {
                 required
                 onValueChange={(value) => { setPhone(value); setErrorMessage(""); }}
                 onCountryCodeChange={(value) => { setPhoneCountryCode(value); setPhoneCountryManuallyChanged(true); setErrorMessage(""); }}
-              />>
+              />
 
               </>)}
 
