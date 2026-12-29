@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
+import { getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CalendarDays, ExternalLink, Newspaper, Sparkles } from "lucide-react";
 import { notFound } from "next/navigation";
