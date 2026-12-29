@@ -67,3 +67,14 @@ test("all public price surfaces share one ISO-currency formatter", () => {
   assert.ok(formatter.includes("currency: code"));
   assert.ok(!formatter.includes('"INR"'));
 });
+
+
+test("public pages never display a structured amount without a known currency", () => {
+  for (const route of ["src/app/products/page.tsx", "src/app/products/[slug]/page.tsx", "src/app/services/page.tsx", "src/app/services/[slug]/page.tsx"]) {
+    const source = read(route);
+    assert.ok(source.includes("Contact for price"), route + " must fail closed when currency is missing");
+    assert.ok(!source.includes("Currency not set"), route + " must not expose an internal data warning");
+  }
+  const explore = read("src/app/explore/page.tsx");
+  assert.ok(explore.includes("return formatMoney(value, currencyCode);"));
+});
