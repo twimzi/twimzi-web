@@ -48,7 +48,7 @@ function formatPrice(value: number | null, pricingType: string | null, currencyC
   if (value === null || value === undefined) return "Contact for price";
   if (!currencyCode) return "Currency not set";
   const amount = formatMoney(value, currencyCode);
-  if (!amount) return "Currency not set";
+  if (!amount) return "Contact for price";
   return pricingType === "starting_from" ? `Starting from ${amount}` : amount;
 }
 
