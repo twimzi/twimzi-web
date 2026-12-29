@@ -44,3 +44,177 @@
 .twimzi-admin-shell th{color:#64748b;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .twimzi-admin-shell tbody tr:hover{background:#f8fbfb}
 @media(max-width:639px){.twimzi-admin-topbar{min-height:66px;padding:10px 15px}.twimzi-admin-view-site{padding:8px 10px;font-size:11px}.twimzi-admin-content{padding:22px 14px 40px}}
+
+
+/* ============================================================
+   SUPER ADMIN COMPACT DESIGN SCALE
+   Scoped to the authenticated admin shell so public typography,
+   mobile touch targets and homepage controls remain unchanged.
+   ============================================================ */
+.twimzi-admin-shell {
+  --admin-font-page-title: 1.625rem;
+  --admin-font-section: 1.125rem;
+  --admin-font-body: 0.875rem;
+  --admin-font-control: 0.8125rem;
+  --admin-font-meta: 0.75rem;
+  --admin-control-height: 2.25rem;
+  --admin-control-radius: 0.5rem;
+  font-size: var(--admin-font-body);
+  line-height: 1.45;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* Reset public display heading tokens inside the admin only. */
+.twimzi-admin-shell h1,
+.twimzi-admin-shell .admin-page-title {
+  font-size: var(--admin-font-page-title) !important;
+  line-height: 1.2 !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.035em !important;
+  text-wrap: balance;
+}
+.twimzi-admin-shell h2,
+.twimzi-admin-shell .admin-section-title {
+  font-size: var(--admin-font-section) !important;
+  line-height: 1.3 !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.02em !important;
+}
+.twimzi-admin-shell h3,
+.twimzi-admin-shell h4 {
+  font-size: 1rem !important;
+  line-height: 1.35 !important;
+  font-weight: 600 !important;
+}
+
+/* Normalize Tailwind text utilities commonly used by admin screens. */
+.twimzi-admin-shell .text-xs { font-size: var(--admin-font-meta) !important; line-height: 1.4 !important; }
+.twimzi-admin-shell .text-sm { font-size: var(--admin-font-control) !important; line-height: 1.45 !important; }
+.twimzi-admin-shell .text-base { font-size: var(--admin-font-body) !important; line-height: 1.5 !important; }
+.twimzi-admin-shell .text-lg { font-size: 1rem !important; line-height: 1.4 !important; }
+.twimzi-admin-shell .text-xl { font-size: 1.125rem !important; line-height: 1.35 !important; }
+.twimzi-admin-shell .text-2xl { font-size: 1.5rem !important; line-height: 1.25 !important; }
+.twimzi-admin-shell .text-3xl,
+.twimzi-admin-shell .text-4xl,
+.twimzi-admin-shell .text-5xl,
+.twimzi-admin-shell .text-6xl { font-size: 1.625rem !important; line-height: 1.2 !important; }
+
+/* Compact, predictable controls; explicitly undo the public 44px
+   minimum applied by the shared mobile accessibility baseline. */
+.twimzi-admin-shell button,
+.twimzi-admin-shell [role="button"],
+.twimzi-admin-shell input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.twimzi-admin-shell select,
+.twimzi-admin-shell textarea {
+  min-width: 0 !important;
+  min-height: var(--admin-control-height) !important;
+  font-size: var(--admin-font-control) !important;
+  line-height: 1.35 !important;
+  border-radius: var(--admin-control-radius);
+}
+.twimzi-admin-shell button,
+.twimzi-admin-shell [role="button"] {
+  padding-block: 0.5rem !important;
+}
+.twimzi-admin-shell input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.twimzi-admin-shell select {
+  padding-block: 0.45rem !important;
+  padding-inline: 0.7rem !important;
+}
+.twimzi-admin-shell textarea {
+  padding: 0.65rem 0.75rem !important;
+}
+.twimzi-admin-shell input::placeholder,
+.twimzi-admin-shell textarea::placeholder {
+  font-size: var(--admin-font-control);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Native-size selection controls: the global 44px rule must not scale
+   checkbox/radio visuals. Labels remain comfortably clickable. */
+.twimzi-admin-shell input[type="checkbox"],
+.twimzi-admin-shell input[type="radio"] {
+  appearance: auto;
+  box-sizing: border-box;
+  width: 1rem !important;
+  height: 1rem !important;
+  min-width: 1rem !important;
+  min-height: 1rem !important;
+  max-width: 1rem;
+  max-height: 1rem;
+  margin: 0;
+  padding: 0 !important;
+  flex: 0 0 1rem;
+  vertical-align: middle;
+  accent-color: var(--admin-teal);
+  cursor: pointer;
+}
+.twimzi-admin-shell label:has(input[type="checkbox"]),
+.twimzi-admin-shell label:has(input[type="radio"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+.twimzi-admin-shell input[type="checkbox"]:focus-visible,
+.twimzi-admin-shell input[type="radio"]:focus-visible,
+.twimzi-admin-shell button:focus-visible,
+.twimzi-admin-shell a:focus-visible,
+.twimzi-admin-shell select:focus-visible,
+.twimzi-admin-shell input:focus-visible,
+.twimzi-admin-shell textarea:focus-visible {
+  outline: 2px solid rgba(13, 148, 136, 0.65);
+  outline-offset: 2px;
+}
+
+/* Denser admin cards, forms and data tables without changing layout logic. */
+.twimzi-admin-shell .p-6 { padding: 1rem !important; }
+.twimzi-admin-shell .p-5 { padding: 0.875rem !important; }
+.twimzi-admin-shell .p-4 { padding: 0.75rem !important; }
+.twimzi-admin-shell .p-3 { padding: 0.625rem !important; }
+.twimzi-admin-shell .rounded-2xl { border-radius: 0.875rem; }
+.twimzi-admin-shell table {
+  width: 100%;
+  max-width: 100%;
+  font-size: var(--admin-font-control);
+}
+.twimzi-admin-shell th {
+  padding: 0.625rem 0.75rem;
+  font-size: var(--admin-font-meta) !important;
+  line-height: 1.35;
+}
+.twimzi-admin-shell td {
+  padding: 0.625rem 0.75rem;
+  font-size: var(--admin-font-control);
+  line-height: 1.45;
+}
+.twimzi-admin-shell .overflow-x-auto {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+}
+.twimzi-admin-shell .twimzi-admin-content {
+  min-width: 0;
+}
+.twimzi-admin-shell .twimzi-admin-topbar a,
+.twimzi-admin-shell .twimzi-admin-topbar button {
+  min-height: 2.125rem !important;
+}
+.twimzi-admin-shell .twimzi-admin-nav-link {
+  min-height: 2.375rem;
+}
+@media (max-width: 767px) {
+  .twimzi-admin-shell {
+    --admin-font-page-title: 1.5rem;
+    --admin-font-section: 1rem;
+  }
+  .twimzi-admin-shell .twimzi-admin-content {
+    padding: 1.125rem 0.875rem 2.5rem;
+  }
+  .twimzi-admin-shell .text-2xl { font-size: 1.375rem !important; }
+  .twimzi-admin-shell .p-6 { padding: 0.875rem !important; }
+  .twimzi-admin-shell table { min-width: 36rem; }
+}
