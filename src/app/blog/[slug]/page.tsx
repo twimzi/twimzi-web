@@ -98,7 +98,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const post = await getPost(slug);
   if (!post) return { title: "Article not found | Twimzi" };
   const title = stripMarkdown(post.meta_title?.trim() || post.title);
-  const pageTitle = fitMetaTitle(`${title.replace(/(?:\s*\|\s*Twimzi)+$/i, "")} | Twimzi`);
+  const pageTitle = stripMarkdown(fitMetaTitle(`${title.replace(/(?:\s*\|\s*Twimzi)+$/i, "")} | Twimzi`));
   const description = stripMarkdown(post.meta_description?.trim() || post.excerpt);
   const image = getAbsoluteSocialImageUrl(post.featured_image_url || DEFAULT_COVER);
   return {
@@ -107,6 +107,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: "article",
+      siteName: siteConfig.name,
       url: `/blog/${post.slug}`,
       title: pageTitle,
       description,
