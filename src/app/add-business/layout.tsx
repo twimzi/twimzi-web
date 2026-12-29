@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 
-const description =
-  "Create a free business profile on Twimzi, a global B2B and local-business discovery platform for manufacturers, traders, wholesalers, distributors, shops and service providers worldwide.";
+const description = stripMarkdown("Create a free business profile on Twimzi, a global B2B and local-business discovery platform for manufacturers, traders, wholesalers, distributors, shops and service providers worldwide.");
+const title = stripMarkdown("Create a Free Global Business Profile | Twimzi");
 
 export const metadata: Metadata = {
-  title: "Create a Free Global Business Profile | Twimzi",
+  title,
   description,
   alternates: { canonical: "https://www.twimzi.com/add-business" },
   openGraph: {
     type: "website",
     url: "https://www.twimzi.com/add-business",
-    title: "Create a Free Global Business Profile | Twimzi",
+    title,
     description,
   },
   twitter: {
