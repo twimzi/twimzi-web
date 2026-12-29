@@ -23,6 +23,8 @@ type Business = {
   business_name: string;
 };
 
+type CurrencyOption = { id: string; code: string; name: string; symbol: string };
+
 type Service = {
   id: string;
   business_id: string;
@@ -35,6 +37,7 @@ type Service = {
   hashtags: string[];
   duration_minutes: number | null;
   price: number | null;
+  currency_id: string | null;
   pricing_type: string | null;
   thumbnail_url: string | null;
   booking_required: boolean;
@@ -57,6 +60,7 @@ type ServiceForm = {
   hashtags: string;
   duration_minutes: string;
   price: string;
+  currency_id: string;
   pricing_type: string;
   thumbnail_url: string;
   booking_required: boolean;
@@ -76,6 +80,7 @@ const emptyForm: ServiceForm = {
   hashtags: "",
   duration_minutes: "",
   price: "",
+  currency_id: "",
   pricing_type: "fixed",
   thumbnail_url: "",
   booking_required: false,
@@ -104,19 +109,20 @@ function parseTagList(value: string, hashtags = false): string[] {
   }).filter(Boolean))).slice(0, 20);
 }
 
-function formatPrice(value: number | null, pricingType: string | null = "fixed") {
+function formatPrice(value: number | null, pricingType: string | null = "fixed", currencyCode?: string | null) {
   if (pricingType === "free") return "Free";
   if (pricingType === "price_on_request") return "Contact for pricing";
-  if (pricingType === "starting_from" && value !== null && value !== undefined) return `From ${new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value)}`;
   if (pricingType === "negotiable") return "Negotiable";
   if (pricingType === "not_applicable") return "—";
   if (value === null || value === undefined) return "—";
-
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(value);
+  if (!currencyCode) return "Currency not set";
+  try {
+    const amount = new Intl.NumberFormat("en", { style: "currency", currency: currencyCode, maximumFractionDigits: 2 }).format(value);
+    return pricingType === "starting_from" ? "From " + amount : amount;
+  } catch {
+    const amount = currencyCode + " " + new Intl.NumberFormat("en").format(value);
+    return pricingType === "starting_from" ? "From " + amount : amount;
+  }
 }
 
 function formatDuration(value: number | null) {
@@ -141,6 +147,7 @@ function formatDuration(value: number | null) {
 export default function BusinessServicesDashboardPage() {
   const [business, setBusiness] = useState<Business | null>(null);
   const [services, setServices] = useState<Service[]>([]);
+  const [currencies, setCurrencies] = useState<CurrencyOption[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -198,7 +205,7 @@ export default function BusinessServicesDashboardPage() {
         const { data: serviceData, error: servicesError } = await supabase
           .from("services")
           .select(
-            "id, business_id, service_code, service_name, slug, short_description, description, keywords, hashtags, duration_minutes, price, pricing_type, thumbnail_url, booking_required, home_service_available, service_radius_km, is_featured, is_active, created_at, updated_at, deleted_at",
+            "id, business_id, service_code, service_name, slug, short_description, description, keywords, hashtags, duration_minutes, price, currency_id, pricing_type, thumbnail_url, booking_required, home_service_available, service_radius_km, is_featured, is_active, created_at, updated_at, deleted_at",
           )
           .eq("business_id", businessData.id)
           .is("deleted_at", null)
@@ -208,12 +215,20 @@ export default function BusinessServicesDashboardPage() {
           throw servicesError;
         }
 
+        const { data: currencyData, error: currencyError } = await supabase
+          .from("currencies")
+          .select("id,code,name,symbol")
+          .eq("is_active", true)
+          .order("code", { ascending: true });
+        if (currencyError) throw currencyError;
+
         if (cancelled) {
           return;
         }
 
         setBusiness(businessData);
         setServices(serviceData ?? []);
+        setCurrencies(currencyData ?? []);
       } catch (caughtError) {
         if (cancelled) {
           return;
@@ -306,6 +321,7 @@ export default function BusinessServicesDashboardPage() {
           ? ""
           : String(service.duration_minutes),
       price: service.price === null ? "" : String(service.price),
+      currency_id: service.currency_id ?? "",
       pricing_type: service.pricing_type ?? "fixed",
       thumbnail_url: service.thumbnail_url ?? "",
       booking_required: service.booking_required,
@@ -387,6 +403,11 @@ export default function BusinessServicesDashboardPage() {
       setError("Service name is required.");
       return;
     }
+    if (["fixed", "starting_from"].includes(form.pricing_type) && !form.currency_id) {
+      setError("Select the currency for this service price.");
+      return;
+    }
+
     if (["fixed", "starting_from"].includes(form.pricing_type) && (toNullableNumber(form.price) === null || (toNullableNumber(form.price) ?? -1) < 0)) {
       setError("Enter a valid amount or choose another pricing type.");
       return;
@@ -424,6 +445,7 @@ export default function BusinessServicesDashboardPage() {
         hashtags: parseTagList(form.hashtags, true),
         duration_minutes: toNullableNumber(form.duration_minutes),
         price: ["free", "price_on_request", "negotiable", "not_applicable"].includes(form.pricing_type) ? 0 : (toNullableNumber(form.price) ?? 0),
+        currency_id: ["fixed", "starting_from"].includes(form.pricing_type) ? form.currency_id : null,
         pricing_type: form.pricing_type,
         thumbnail_url: form.thumbnail_url || null,
         booking_required: form.booking_required,
@@ -771,7 +793,7 @@ export default function BusinessServicesDashboardPage() {
                       </td>
 
                       <td className="px-5 py-4 text-sm font-semibold text-slate-900">
-                        {formatPrice(service.price, service.pricing_type)}
+                        {formatPrice(service.price, service.pricing_type, currencies.find((currency) => currency.id === service.currency_id)?.code)}
                       </td>
 
                       <td className="px-5 py-4 text-sm text-slate-700">
@@ -1039,6 +1061,21 @@ export default function BusinessServicesDashboardPage() {
                     className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100 disabled:bg-slate-100 disabled:text-slate-400"
                   />
                   <p className="mt-1 text-xs text-slate-500">Enter an amount for Fixed Price or Starting From.</p>
+                  <label htmlFor="currency_id" className="mb-1.5 mt-3 block text-sm font-semibold text-slate-700">Currency</label>
+                  <select
+                    id="currency_id"
+                    value={form.currency_id}
+                    onChange={(event) => updateForm("currency_id", event.target.value)}
+                    required={["fixed", "starting_from"].includes(form.pricing_type)}
+                    disabled={["free", "price_on_request", "negotiable", "not_applicable"].includes(form.pricing_type)}
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100 disabled:bg-slate-100 disabled:text-slate-400"
+                  >
+                    <option value="">Select currency</option>
+                    {currencies.map((currency) => (
+                      <option key={currency.id} value={currency.id}>{currency.code} — {currency.name} ({currency.symbol})</option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500">Choose the currency used for this service. Existing prices are not converted.</p>
                 </div>
 
                 <div>
