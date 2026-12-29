@@ -126,6 +126,15 @@ test("catch-all Other category is excluded from search indexing", () => {
   assert.ok(categoryPage.includes('categoryCanonicalSlug !== "other"'));
 });
 
+test("generic Other category is hidden from public discovery navigation", () => {
+  const home = read("src/app/page.tsx");
+  const directory = read("src/app/businesses/page.tsx");
+  assert.ok(home.includes('category.category_code.trim().toLowerCase() !== "other"'));
+  assert.ok(home.includes('category.category_name.trim().toLowerCase() !== "other"'));
+  assert.ok(directory.includes('category.category_code.trim().toLowerCase() !== "other"'));
+  assert.ok(directory.includes('category.category_name.trim().toLowerCase() !== "other"'));
+});
+
 test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
