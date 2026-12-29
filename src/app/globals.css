@@ -2590,3 +2590,32 @@ html, body { max-width: 100%; overflow-x: clip; }
   body header > div { gap: .5rem; }
   body header :where(.twimzi-gradient-button) { padding-inline: .75rem; }
 }
+
+
+/* Final reconciliation for legacy long-form and display component overrides. */
+#main-content .twimzi-home-hero .twimzi-home-hero-main h1 {
+  font-size: var(--twimzi-font-display) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.045em !important;
+  text-wrap: balance;
+}
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.blog-article-content,.post-content,.content-markdown,.markdown-content,.twimzi-post-content) {
+  min-width: 0; max-width: 100%; overflow-wrap: anywhere;
+  font-size: var(--twimzi-font-body); line-height: 1.75;
+}
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.blog-article-content,.post-content,.content-markdown,.markdown-content,.twimzi-post-content) :where(h1,h2,h3,h4,h5,h6) {
+  font-family: var(--font-poppins), Arial, sans-serif;
+  font-weight: 650; color: var(--color-text); text-wrap: pretty;
+  margin-block: 1.5em .65em;
+}
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.blog-article-content,.post-content,.content-markdown,.markdown-content,.twimzi-post-content) h1 { font-size: var(--twimzi-font-h1) !important; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.blog-article-content,.post-content,.content-markdown,.markdown-content,.twimzi-post-content) h2 { font-size: var(--twimzi-font-h2) !important; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.blog-article-content,.post-content,.content-markdown,.markdown-content,.twimzi-post-content) h3 { font-size: var(--twimzi-font-h3) !important; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.blog-article-content,.post-content,.content-markdown,.markdown-content,.twimzi-post-content) h4 { font-size: var(--twimzi-font-h4) !important; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.blog-article-content,.post-content,.content-markdown,.markdown-content,.twimzi-post-content) h5 { font-size: var(--twimzi-font-h5) !important; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.blog-article-content,.post-content,.content-markdown,.markdown-content,.twimzi-post-content) h6 { font-size: var(--twimzi-font-h6) !important; }
+#main-content :where(.prose,.markdown,.markdown-body,.rich-text,.article-content,.blog-article-content,.post-content,.content-markdown,.markdown-content,.twimzi-post-content) :where(img,video,iframe,table,pre) { max-width: 100%; }
+#main-content :where([role="dialog"],dialog,.modal,.twimzi-modal) { font-size: var(--twimzi-font-body); }
+#main-content :where([role="dialog"],dialog,.modal,.twimzi-modal) :where(button,input,select,textarea) { font-size: var(--twimzi-font-control); }
+#main-content :where(.twimzi-card,.card,[data-card]) { font-size: inherit; }
+#main-content :where(.badge,[data-badge],.twimzi-badge) { font-size: var(--twimzi-font-caption); line-height: 1.35; }
