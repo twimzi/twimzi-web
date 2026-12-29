@@ -54,6 +54,6 @@ export function getSocialImageMetadata(value, alt = DEFAULT_SOCIAL_IMAGE_ALT) {
   return [{
     url,
     alt: typeof alt === "string" && stripMarkdown(alt) ? stripMarkdown(alt) : DEFAULT_SOCIAL_IMAGE_ALT,
-    ...(isManagedCard ? { width: 1200, height: 630, type: "image/jpeg" } : {}),
+    ...(isManagedCard ? { width: 1200, height: 630 } : {}),
   }];
 }
