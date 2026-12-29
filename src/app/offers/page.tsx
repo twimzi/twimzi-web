@@ -212,14 +212,14 @@ function OfferCard({
   const offerHref = offer.slug ? `/offers/${offer.slug}` : "/offers";
 
   return (
-    <article className="group relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:shadow-lg hover:shadow-[var(--color-primary-light)]">
+    <article className="twimzi-unified-card group relative border shadow-sm">
       <Link
         href={offerHref}
         aria-label={`View ${offer.title || "Special Offer"}`}
         className="absolute inset-0 z-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
       />
 
-      <div className="relative z-10 flex min-h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-[var(--color-primary-light)] via-[var(--color-secondary)] to-[var(--color-accent-light)] p-6">
+      <div className="twimzi-unified-card-media z-10 bg-gradient-to-br from-[var(--color-primary-light)] via-[var(--color-secondary)] to-[var(--color-accent-light)] p-6">
         <div className="text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-[var(--color-primary)] shadow-sm">
             <Gift className="h-7 w-7" />
@@ -251,8 +251,8 @@ function OfferCard({
         </div>
       </div>
 
-      <div className="relative z-10 p-4 sm:p-5">
-        <h2 className="line-clamp-2 text-base font-bold leading-6 text-[var(--color-text)]">
+      <div className="twimzi-unified-card-body relative z-10">
+        <h2 className="twimzi-unified-card-title">
           {offer.title || "Special Offer"}
         </h2>
 
@@ -461,7 +461,7 @@ export default async function OffersPage({
               Offer Discovery
             </div>
 
-            <h1 className="twimzi-gradient-heading mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="twimzi-unified-page-title twimzi-gradient-heading mt-3 font-bold">
               Discover Offers on Twimzi
             </h1>
 
@@ -473,7 +473,7 @@ export default async function OffersPage({
 
           <form
             method="get"
-            className="mt-8 flex w-full max-w-3xl flex-col gap-3 sm:flex-row"
+            className="twimzi-unified-search mt-8 w-full max-w-3xl flex-col sm:flex-row"
           >
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--color-text-light)]" />

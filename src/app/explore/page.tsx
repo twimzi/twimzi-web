@@ -349,7 +349,7 @@ export default async function Explore({
                 <span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
                 Explore Twimzi
               </span>
-              <h1 className="twimzi-gradient-heading mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-[3.4rem]">
+              <h1 className="twimzi-unified-page-title twimzi-gradient-heading mt-5 font-extrabold">
                 {search && locationSearch
                   ? `Results for "${search}" in ${locationSearch}`
                   : search
@@ -434,7 +434,7 @@ export default async function Explore({
               </div>
             ) : (
               <NearbySortedGrid
-                className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                className="twimzi-unified-card-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
                 businessIds={businesses.map((business) => business.id)}
               >
                 {businesses.map((business) => {
@@ -444,24 +444,21 @@ export default async function Explore({
                     <Link
                       key={business.id}
                       href={getBusinessHref(business)}
-                      className="group rounded-2xl border border-[var(--color-border)] bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[var(--color-primary)]/40 hover:shadow-[var(--shadow-lg)]"
+                      className="twimzi-unified-card group border"
                     >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary-light)] text-lg font-bold text-[var(--color-primary)]">
-                          {business.business_name
-                            .trim()
-                            .slice(0, 1)
-                            .toUpperCase()}
+                      <div className="twimzi-unified-card-media">
+                        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white text-3xl font-bold text-[var(--color-primary)] shadow-sm">
+                          {business.business_name.trim().slice(0, 1).toUpperCase()}
                         </div>
 
                         {business.is_featured ? (
-                          <span className="rounded-full bg-[var(--color-accent-light)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
+                          <span className="absolute left-3 top-3 rounded-full bg-[var(--color-accent-light)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
                             Featured
                           </span>
                         ) : null}
                       </div>
-
-                      <h3 className="mt-5 line-clamp-2 text-lg font-bold transition group-hover:text-[var(--color-primary)]">
+                      <div className="twimzi-unified-card-body">
+                      <h3 className="twimzi-unified-card-title mt-1 transition group-hover:text-[var(--color-primary)]">
                         {business.business_name}
                       </h3>
 
@@ -486,6 +483,7 @@ export default async function Explore({
                       <span className="mt-5 block text-xs font-semibold text-[var(--color-primary)]">
                         View business →
                       </span>
+                      </div>
                     </Link>
                   );
                 })}

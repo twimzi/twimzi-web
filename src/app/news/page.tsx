@@ -108,21 +108,21 @@ function categoryTone(category: string) {
 function NewsCard({ item }: { item: NewsItem }) {
   const tone = categoryTone(item.category);
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-[0_18px_44px_rgba(30,55,110,0.10)]">
+    <article className="twimzi-unified-card group border border-slate-200/80">
       <Link href={`/news/${item.slug}`} aria-label={`Read ${item.title}`} className="block overflow-hidden">
-        <div className="relative h-[190px] overflow-hidden">
+        <div className="twimzi-unified-card-media">
           {item.featured_image_url ? (
             <NewsCoverImage src={item.featured_image_url} alt={item.title} category={item.category} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
           ) : <NewsCoverImage alt={item.title} category={item.category} />}
           <span className={`absolute left-4 top-4 rounded-full border px-3 py-1.5 text-[11px] font-bold backdrop-blur ${tone.pill}`}>{item.category}</span>
         </div>
       </Link>
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <div className="twimzi-unified-card-body">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-500">
           <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-slate-400" />{formatDate(item.published_at)}</span>
           <span className="inline-flex items-center gap-1.5"><Clock3 className="h-3.5 w-3.5 text-slate-400" />{item.reading_time_minutes} min read</span>{item.location_city || item.location_country ? <span className="w-full text-xs text-slate-500">{[item.location_city, item.location_state, item.location_country].filter(Boolean).join(", ")}</span> : null}
         </div>
-        <h3 className="mt-4 text-[19px] font-extrabold leading-snug tracking-[-0.025em] text-[#14243D] transition group-hover:text-[#087F75]">
+        <h3 className="twimzi-unified-card-title mt-4 text-[#14243D] transition group-hover:text-[#087F75]">
           <Link href={`/news/${item.slug}`}>{item.title}</Link>
         </h3>
         <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-600">{item.summary}</p>
@@ -196,14 +196,14 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-[0.17em] text-orange-200 backdrop-blur">
                 <Sparkles className="h-3.5 w-3.5" /> Twimzi Business Desk
               </span>
-              <h1 className="mt-6 max-w-3xl !text-white text-[2.65rem] font-extrabold leading-[1.04] tracking-[-0.055em] sm:text-6xl lg:text-[4.25rem]">
+              <h1 className="twimzi-unified-page-title mt-6 max-w-3xl !text-white font-extrabold">
                 Know what&apos;s changing.
                 <span className="mt-2 block bg-gradient-to-r from-[#FDBA74] via-[#5EEAD4] to-[#FDBA74] bg-clip-text text-transparent">Move your business forward.</span>
               </h1>
               <p className="mt-6 max-w-2xl text-base leading-8 text-teal-100/80 sm:text-lg">
                 The developments shaping Indian business — trade, exports, manufacturing and policy — in clear, source-linked briefings.
               </p>
-              <form action="/news" className="mt-8 flex max-w-2xl items-center gap-2 rounded-2xl border border-white/15 bg-white p-1.5 shadow-[0_16px_45px_rgba(0,0,0,.18)]">
+              <form action="/news" className="twimzi-unified-search mt-8 max-w-2xl border border-white/15 bg-white p-1.5 shadow-[0_16px_45px_rgba(0,0,0,.18)]">
                 {category !== "All" && <input type="hidden" name="category" value={category} />}
                 <label className="flex min-w-0 flex-1 items-center gap-3 px-3">
                   <Search className="h-5 w-5 shrink-0 text-slate-400" />
@@ -260,20 +260,20 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center text-sm text-amber-900">Business news is temporarily unavailable. Please try again shortly.</div>
         ) : featured ? (
           <>
-            <article className="group overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_8px_30px_rgba(30,55,110,0.05)] transition hover:shadow-[0_18px_48px_rgba(30,55,110,0.10)] lg:grid lg:grid-cols-[1.08fr_.92fr]">
-              <Link href={`/news/${featured.slug}`} className="relative block min-h-[260px] overflow-hidden lg:min-h-[420px]" aria-label={`Read ${featured.title}`}>
+            <article className="twimzi-unified-card twimzi-unified-card-featured group border border-slate-200/80 bg-white lg:grid lg:grid-cols-[1.08fr_.92fr]">
+              <Link href={`/news/${featured.slug}`} className="twimzi-unified-card-media relative block" aria-label={`Read ${featured.title}`}>
                 {featured.featured_image_url ? (
                   <NewsCoverImage src={featured.featured_image_url} alt={featured.title} category={featured.category} featured className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]" />
                 ) : <NewsCoverImage alt={featured.title} category={featured.category} featured />}
                 <span className="absolute left-6 top-6 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#263d70] shadow-sm backdrop-blur"><Sparkles className="h-3.5 w-3.5 text-[#087F75]" /> Lead story</span>
               </Link>
-              <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-10">
+              <div className="twimzi-unified-card-body justify-center">
                 <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-500">
                   <span className={`rounded-full border px-3 py-1.5 ${categoryTone(featured.category).pill}`}>{featured.category}</span>
                   <span>{formatDate(featured.published_at)}</span>
                   <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{featured.reading_time_minutes} min read</span>{featured.location_city || featured.location_country ? <span className="w-full text-xs text-slate-500">{[featured.location_city, featured.location_state, featured.location_country].filter(Boolean).join(", ")}</span> : null}
                 </div>
-                <h3 className="mt-5 text-[1.7rem] font-extrabold leading-[1.15] tracking-[-0.04em] text-[#14243D] sm:text-3xl">
+                <h3 className="twimzi-unified-card-title mt-5 text-[#14243D]">
                   <Link href={`/news/${featured.slug}`} className="transition hover:text-[#087F75]">{featured.title}</Link>
                 </h3>
                 <p className="mt-5 text-[15px] leading-8 text-slate-600">{featured.summary}</p>
@@ -291,7 +291,7 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
                   <div><h2 className="text-xl font-extrabold tracking-tight text-[#14243D]">More to know</h2><p className="mt-1 text-sm text-slate-500">Recent updates across the business landscape</p></div>
                   <span className="hidden text-xs font-semibold uppercase tracking-[0.12em] text-slate-400 sm:block">Latest first</span>
                 </div>
-                <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <div className="twimzi-unified-card-grid grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                   {remaining.map((item) => <NewsCard key={item.id} item={item} />)}
                 </div>
               </div>
