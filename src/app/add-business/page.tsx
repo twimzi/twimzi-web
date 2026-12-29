@@ -981,7 +981,7 @@ export default function AddBusiness() {
           p_business_type: availableCategories.find((category) => category.id === selectedCategoryId)?.category_name ?? "Business",
           p_city: city.trim(),
           p_description: description.trim() || null,
-          p_phone: phone.trim() || null,
+          p_phone: normalizedPhone,
           p_website: normalizedWebsite || null,
           p_address_line_1: addressLine1.trim(),
           p_address_line_2: addressLine2.trim() || null,
