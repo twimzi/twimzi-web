@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { captureAnalyticsAttribution, trackAnalyticsEvent } from "@/lib/analytics";
+import { getClsValue, getInpValue, getWebVitalRating, updateClsSession } from "@/lib/analytics/web-vitals.mjs";
 
 function wasTracked(key: string): boolean {
   try {
@@ -252,6 +253,90 @@ export function AnalyticsTracker() {
       window.removeEventListener("load", reportPagePerformance);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    if (typeof PerformanceObserver === "undefined" || window.location.pathname.startsWith("/admin")) return;
+
+    let lcpMs: number | null = null;
+    let clsState = { sessionStart: null as number | null, lastStart: null as number | null, sessionValue: 0, maxSessionValue: 0 };
+    const interactionDurations = new Map<number, number>();
+    const observers: PerformanceObserver[] = [];
+    let reported = false;
+
+    const supported = PerformanceObserver.supportedEntryTypes ?? [];
+    const observe = (
+      type: string,
+      onEntries: (entries: PerformanceEntry[]) => void,
+      durationThreshold?: number,
+    ) => {
+      if (!supported.includes(type)) return;
+      try {
+        const observer = new PerformanceObserver((list) => onEntries(list.getEntries()));
+        observer.observe({
+          type,
+          buffered: true,
+          ...(durationThreshold ? { durationThreshold } : {}),
+        } as PerformanceObserverInit);
+        observers.push(observer);
+      } catch {
+        // Unsupported observer options must not affect page functionality.
+      }
+    };
+
+    observe("largest-contentful-paint", (entries) => {
+      for (const entry of entries) lcpMs = Math.max(lcpMs ?? 0, entry.startTime);
+    });
+
+    observe("layout-shift", (entries) => {
+      for (const entry of entries) {
+        const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean };
+        clsState = updateClsSession(clsState, shift);
+      }
+    });
+
+    observe("event", (entries) => {
+      for (const entry of entries) {
+        const interaction = entry as PerformanceEntry & { duration: number; interactionId: number };
+        if (!interaction.interactionId || !Number.isFinite(interaction.duration)) continue;
+        interactionDurations.set(
+          interaction.interactionId,
+          Math.max(interactionDurations.get(interaction.interactionId) ?? 0, interaction.duration),
+        );
+      }
+    }, 40);
+
+    const report = () => {
+      if (reported || window.location.pathname.startsWith("/admin")) return;
+      reported = true;
+      const metrics: Array<{ name: string; value: number }> = [];
+      if (lcpMs !== null) metrics.push({ name: "lcp_ms", value: Math.round(lcpMs) });
+      metrics.push({ name: "cls", value: Number(getClsValue(clsState).toFixed(4)) });
+      const inpMs = getInpValue(interactionDurations);
+      if (inpMs !== null) metrics.push({ name: "inp_ms", value: Math.round(inpMs) });
+
+      for (const metric of metrics) {
+        void trackAnalyticsEvent("ux_page_performance", {
+          metric_name: metric.name,
+          metric_value: metric.value,
+          metric_rating: getWebVitalRating(metric.name, metric.value) ?? undefined,
+          target_path: window.location.pathname,
+        });
+      }
+      for (const observer of observers) observer.disconnect();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") report();
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", report);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", report);
+      for (const observer of observers) observer.disconnect();
+    };
+  }, []);
 
   return null;
 }
