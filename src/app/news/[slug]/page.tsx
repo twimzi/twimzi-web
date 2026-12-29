@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
+import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CalendarDays, ExternalLink, Newspaper, Sparkles } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -95,9 +95,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const item = await getNews(slug);
   if (!item) return { title: "News update not found | Twimzi" };
-  const sourceTitle = stripMarkdown((item.meta_title?.trim() || item.title).replace(/(?:\s*\|\s*Twimzi)+$/i, "").trim());
+  const sourceTitle = (item.meta_title?.trim() || item.title).replace(/(?:\s*\|\s*Twimzi)+$/i, "").trim();
   const title = fitMetaText(sourceTitle, 60);
-  const description = stripMarkdown(fitMetaText(item.meta_description?.trim() || item.summary, 160));
+  const description = fitMetaText(item.meta_description?.trim() || item.summary, 160);
   return {
     title,
     description,
@@ -115,7 +115,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       card: "summary_large_image",
       title,
       description,
-      images: getSocialImageMetadata(item.featured_image_url, stripMarkdown(item.title)),
+      images: [getSocialImageUrl(item.featured_image_url)],
     },
   };
 }
