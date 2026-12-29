@@ -23,6 +23,7 @@ import {
 import { Container } from "@/components/ui/container";
 import { GlobalNetworkGlobe } from "@/components/home/global-network-globe";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatMoney } from "@/lib/format/price.mjs";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 import { getPlaceResults, searchTextMatches } from "@/lib/search/fuzzy-search.mjs";
@@ -95,14 +96,9 @@ type BusinessLocation = {
 };
 
 
+// Every catalog surface formats the stored amount with its own stored ISO currency.
 function formatSearchPrice(value: number | null, currencyCode: string | null) {
-  if (value === null || !Number.isFinite(Number(value))) return null;
-  if (!currencyCode) return "Currency not set";
-  try {
-    return new Intl.NumberFormat("en", { style: "currency", currency: currencyCode, maximumFractionDigits: 2 }).format(Number(value));
-  } catch {
-    return `${currencyCode} ${new Intl.NumberFormat("en").format(Number(value))}`;
-  }
+  return formatMoney(value, currencyCode) ?? (value === null ? null : "Currency not set");
 }
 
 const quickLinks = [

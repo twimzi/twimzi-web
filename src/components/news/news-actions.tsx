@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bookmark, Check, Copy, Share2 } from "lucide-react";
+import { absoluteShareUrl, shareOrCopy } from "@/lib/share/share.mjs";
 
 export type SavedNewsItem = {
   slug: string;
@@ -28,6 +29,7 @@ function readSaved(): SavedNewsItem[] {
 export function NewsActions({ item, compact = false }: { item: SavedNewsItem; compact?: boolean }) {
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shareFallback, setShareFallback] = useState("");
 
   useEffect(() => {
     // Read browser storage after hydration to avoid server/client markup mismatch.
@@ -45,22 +47,15 @@ export function NewsActions({ item, compact = false }: { item: SavedNewsItem; co
   }
 
   async function share() {
-    const shareData = { title: item.title, text: item.summary, url: item.url };
-    if (navigator.share) {
-      try { await navigator.share(shareData); } catch { /* User cancelled the share sheet. */ }
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(new URL(item.url, window.location.origin).toString());
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.prompt("Copy this news link", new URL(item.url, window.location.origin).toString());
-    }
+    const url = absoluteShareUrl(item.url, window.location.origin);
+    const result = await shareOrCopy({ share: navigator.share?.bind(navigator), clipboard: navigator.clipboard, title: item.title, text: item.summary, url });
+    setShareFallback(result.status === "manual-copy" ? url : "");
+    setCopied(result.status === "copied");
+    if (result.status === "copied") window.setTimeout(() => setCopied(false), 1800);
   }
 
   return (
-    <div className={`flex items-center gap-2 ${compact ? "" : "flex-wrap"}`}>
+    <div className={`flex flex-wrap items-center gap-2 ${compact ? "" : ""}`}>
       <button type="button" onClick={toggleSaved} aria-pressed={saved} className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${saved ? "border-violet-200 bg-violet-50 text-violet-800" : "border-slate-200 bg-white text-slate-600 hover:border-violet-200 hover:text-violet-700"}`}>
         {saved ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
         {compact ? (saved ? "Saved" : "Save") : (saved ? "Saved to reading list" : "Save for later")}
@@ -69,6 +64,7 @@ export function NewsActions({ item, compact = false }: { item: SavedNewsItem; co
         {copied ? <Copy className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
         {copied ? "Link copied" : "Share"}
       </button>
+      {shareFallback ? <p role="status" className="w-full break-all text-xs text-slate-600">Copy this link: {shareFallback}</p> : null}
     </div>
   );
 }

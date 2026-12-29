@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Clock3, Search, Store, Wrench } from "lucide-react";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatMoney } from "@/lib/format/price.mjs";
 import { DiscoveryHubLinks } from "@/components/seo/discovery-hub-links";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
 import { getServerAllowedBusinessIds } from "@/lib/location/server-ranking";
@@ -63,9 +64,8 @@ function formatPrice(value: number | null, pricingType: string | null, currencyC
   if (pricingType === "not_applicable") return "—";
   if (value === null || value === undefined) return "Contact for price";
   if (!currencyCode) return "Currency not set";
-  let amount: string;
-  try { amount = new Intl.NumberFormat("en", { style: "currency", currency: currencyCode, maximumFractionDigits: 2 }).format(value); }
-  catch { amount = currencyCode + " " + new Intl.NumberFormat("en").format(value); }
+  const amount = formatMoney(value, currencyCode);
+  if (!amount) return "Currency not set";
   return pricingType === "starting_from" ? `Starting from ${amount}` : amount;
 
 }

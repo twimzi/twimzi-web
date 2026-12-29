@@ -1,0 +1,1 @@
+export function getDiscoveryLocationLabel(payload: { reason?: string; location?: { country?: string; countryCode?: string } | null } | null): string;

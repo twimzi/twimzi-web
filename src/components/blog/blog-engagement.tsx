@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { absoluteShareUrl, shareOrCopy } from "@/lib/share/share.mjs";
 
 type Comment = {
   id: string;
@@ -97,24 +98,12 @@ export default function BlogEngagement({ postId, postUrl, postTitle }: { postId:
   }
 
   async function shareArticle() {
-    const url = typeof window !== "undefined" ? window.location.href : postUrl;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: postTitle, url });
-        setShareLabel("Shared");
-      } else {
-        await navigator.clipboard.writeText(url);
-        setShareLabel("Link copied");
-      }
-    } catch {
-      try {
-        await navigator.clipboard.writeText(url);
-        setShareLabel("Link copied");
-      } catch {
-        setNotice("Copy this article URL to share it: " + url);
-      }
-    }
-    window.setTimeout(() => setShareLabel("Share article"), 2500);
+    const url = absoluteShareUrl(postUrl, window.location.origin);
+    const result = await shareOrCopy({ share: navigator.share?.bind(navigator), clipboard: navigator.clipboard, title: postTitle, url });
+    if (result.status === "shared") setShareLabel("Shared");
+    else if (result.status === "copied") setShareLabel("Link copied");
+    else if (result.status === "manual-copy") setNotice("Copy this article URL to share it: " + url);
+    if (result.status !== "cancelled") window.setTimeout(() => setShareLabel("Share article"), 2500);
   }
 
   return (

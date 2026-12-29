@@ -1,0 +1,1 @@
+export function formatMoney(value: number | null | undefined, currencyCode: string | null | undefined, locale?: string): string | null;
