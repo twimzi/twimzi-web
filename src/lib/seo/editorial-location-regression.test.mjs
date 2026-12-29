@@ -17,7 +17,6 @@ test("blog and news admin forms only assign verified optional editorial location
   assert.ok(newsAdmin.includes("getEditorialLocationFields(supabase,formData)"));
   assert.ok(locationFields.includes("GlobalLocationFields"));
   assert.ok(validator.includes("does not belong to the selected country"));
-  assert.ok(validator.includes("does not belong to the selected country"));
 });
 
 test("public blog and news pages display location metadata and emit Place schema only when assigned", () => {
@@ -30,17 +29,21 @@ test("public blog and news pages display location metadata and emit Place schema
     assert.ok(source.includes("location_city"));
     assert.ok(source.includes("location_country_code"));
   }
-  assert.ok(blogArticle.includes('contentLocation: post.location_city || post.location_country'));
-  assert.ok(newsArticle.includes('contentLocation: item.location_city || item.location_country'));
+  assert.ok(blogArticle.includes("contentLocation: post.location_city || post.location_country"));
+  assert.ok(newsArticle.includes("contentLocation: item.location_city || item.location_country"));
   assert.ok(migration.includes("REFERENCES public.location_countries(iso2)"));
   assert.ok(migration.includes("REFERENCES public.location_admin1(id)"));
   assert.ok(migration.includes("REFERENCES public.location_cities(geoname_id)"));
 });
 
-test("news pages no longer route every global article to Ludhiana doorway pages", () => {
+test("global blog and news articles do not route every reader to Ludhiana doorway pages", () => {
   const newsArticle = read("src/app/news/[slug]/page.tsx");
-  assert.ok(newsArticle.includes('href: "/businesses", label: "Explore businesses on Twimzi"'));
-  assert.ok(!newsArticle.includes('"/salons-in-ludhiana"'));
-  assert.ok(!newsArticle.includes('"/cafes-in-ludhiana"'));
-  assert.ok(!newsArticle.includes('"/businesses/location/ludhiana-punjab"'));
+  const blogArticle = read("src/app/blog/[slug]/page.tsx");
+  for (const source of [newsArticle, blogArticle]) {
+    assert.ok(source.includes('href: "/businesses", label: "Explore businesses on Twimzi"'));
+    assert.ok(!source.includes("ludhiana"));
+    assert.ok(!source.includes('"/businesses/location/ludhiana-punjab"'));
+    assert.ok(!source.includes('"/salons-in-ludhiana"'));
+    assert.ok(!source.includes('"/cafes-in-ludhiana"'));
+  }
 });
