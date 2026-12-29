@@ -15,10 +15,12 @@ test("Organization and WebSite entities use canonical global identity and the li
   assert.ok(llms.includes("https://www.twimzi.com/#organization"));
   assert.ok(llms.includes("https://www.twimzi.com/#website"));
   assert.ok(llms.includes("https://www.twimzi.com/explore?q={search_term_string}"));
-  assert.ok(llms.includes("24 countries and 135 distinct city names"));
+  assert.ok(llms.includes("28 countries across 161 distinct country/state/city groups"));
+  assert.ok(llms.includes("One Earth, Every Business, One Platform"));
+  assert.ok(ai.includes("One Earth, Every Business, One Platform"));
   assert.ok(ai.includes("https://www.twimzi.com/#organization"));
   assert.ok(ai.includes("https://www.twimzi.com/explore?q={search_term_string}"));
-  assert.ok(ai.includes("24 countries and 135 distinct city names"));
+  assert.ok(ai.includes("28 countries across 161 distinct country/state/city groups"));
   assert.ok(ai.includes("regional guides, not a geographic limit"));
 });
 
