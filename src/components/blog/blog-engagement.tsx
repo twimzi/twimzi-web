@@ -23,6 +23,7 @@ export default function BlogEngagement({ postId, postUrl, postTitle }: { postId:
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [shareLabel, setShareLabel] = useState("Share article");
+  const [shareFeedback, setShareFeedback] = useState("");
 
   const load = useCallback(async () => {
     const supabase = createSupabaseBrowserClient();
@@ -99,11 +100,26 @@ export default function BlogEngagement({ postId, postUrl, postTitle }: { postId:
 
   async function shareArticle() {
     const url = absoluteShareUrl(postUrl, window.location.origin);
-    const result = await shareOrCopy({ share: navigator.share?.bind(navigator), clipboard: navigator.clipboard, title: postTitle, url });
-    if (result.status === "shared") setShareLabel("Shared");
-    else if (result.status === "copied") setShareLabel("Link copied");
-    else if (result.status === "manual-copy") setNotice("Copy this article URL to share it: " + url);
-    if (result.status !== "cancelled") window.setTimeout(() => setShareLabel("Share article"), 2500);
+    setShareFeedback("Opening share options…");
+    const result = await shareOrCopy({
+      share: typeof navigator.share === "function" ? navigator.share.bind(navigator) : undefined,
+      clipboard: navigator.clipboard,
+      title: postTitle,
+      url,
+    });
+    if (result.status === "shared") {
+      setShareLabel("Shared");
+      setShareFeedback("Share sheet opened successfully.");
+    } else if (result.status === "copied") {
+      setShareLabel("Link copied");
+      setShareFeedback("Article link copied to your clipboard.");
+    } else if (result.status === "manual-copy") {
+      setShareLabel("Copy link");
+      setShareFeedback("Clipboard access is unavailable. Select and copy this article URL:");
+    } else {
+      setShareLabel("Share article");
+      setShareFeedback("Sharing was cancelled. No link was sent.");
+    }
   }
 
   return (
@@ -117,6 +133,7 @@ export default function BlogEngagement({ postId, postUrl, postTitle }: { postId:
         </button>
       </div>
       {notice ? <p role="status" className="mt-3 text-sm text-[var(--color-text-secondary)]">{notice}</p> : null}
+      {shareFeedback ? <div role="status" aria-live="polite" className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-sm text-[var(--color-text)]"><p>{shareFeedback}</p>{shareLabel === "Copy link" ? <p className="mt-2 select-all break-all rounded-lg bg-white p-2 font-mono text-xs">{absoluteShareUrl(postUrl, typeof window === "undefined" ? "https://www.twimzi.com" : window.location.origin)}</p> : null}</div> : null}
 
       <div className="mt-8 border-t border-[var(--color-border)] pt-7">
         <h2 className="text-xl font-extrabold text-[var(--color-text)]">Comments ({comments.length})</h2>
