@@ -75,7 +75,7 @@ function isFeaturedPlacementActive(business: Business): boolean {
 
 async function getPreviewStories(allowedBusinessIds: Set<string> | null): Promise<CommunityStory[]> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_public_business_stories", { p_limit: 100 });
+  const { data, error } = await supabase.rpc("get_public_business_stories_with_location", { p_limit: 100 });
   if (error || !data) return [];
 
   return (data as Array<{
@@ -87,6 +87,9 @@ async function getPreviewStories(allowedBusinessIds: Set<string> | null): Promis
     business_slug: string | null;
     business_id: string;
     created_at: string;
+    location_city: string | null;
+    location_state: string | null;
+    location_country: string | null;
   }>).flatMap((story) => {
     if (allowedBusinessIds && !allowedBusinessIds.has(story.business_id)) return [];
     if (!story.media_object_path || !story.media_mime_type?.startsWith("image/")) return [];
@@ -98,13 +101,14 @@ async function getPreviewStories(allowedBusinessIds: Set<string> | null): Promis
       businessName: story.business_name,
       businessUrl: story.business_slug ? `/businesses/${story.business_slug}` : `/businesses/${story.business_id}`,
       createdAt: story.created_at,
+      locationLabel: [story.location_city, story.location_state, story.location_country].filter(Boolean).join(", ") || null,
     }];
   }).slice(0, 12);
 }
 
 export default async function HomePage() {
   const supabase = await createSupabaseServerClient();
-  const [businessRows, { data: categoryData, error: categoryError }, { data: locationData }, locationPriority, discoveryLocation, allowedBusinessIds] = await Promise.all([
+  const [businessRows, { data: categoryData, error: categoryError }, { data: locationData }, locationPriority, discoveryLocation, allowedBusinessIds, storyRows] = await Promise.all([
     (async () => {
       const rows: Business[] = [];
       for (let offset = 0; ; offset += 100) {
@@ -122,11 +126,12 @@ export default async function HomePage() {
     getServerLocationPriority(supabase),
     getServerDiscoveryLocation(),
     getServerAllowedBusinessIds(supabase),
+    getPreviewStories(null),
   ]);
 
   const locationRows = (locationData ?? []) as Array<{ business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null }>;
   const hasLocationPreference = discoveryLocation !== null;
-  const stories = await getPreviewStories(allowedBusinessIds);
+  const stories = allowedBusinessIds ? storyRows.filter((story) => allowedBusinessIds.has(story.businessId)) : storyRows;
   const countryFilteredRows = allowedBusinessIds ? businessRows.filter((business) => allowedBusinessIds.has(business.id)) : businessRows;
   const businesses = sortBusinessesByLocation(countryFilteredRows, locationPriority);
   const categories = ((categoryData ?? []) as Category[]).filter((category) =>
