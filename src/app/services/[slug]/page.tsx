@@ -133,9 +133,10 @@ export async function generateMetadata({
     description,
     alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: fitSeoTitle(`${name} | Twimzi`),
+      title: stripMarkdown(fitSeoTitle(`${name} | Twimzi`)),
       description,
       type: "website",
+      siteName: siteConfig.name,
       url: canonicalUrl,
       images: getSocialImageMetadata(service.thumbnail_url, `${name} on Twimzi`),
     },
