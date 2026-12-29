@@ -183,11 +183,11 @@ test("product and service pricing use explicit stored ISO currencies worldwide",
 test("AI search and user retrieval crawlers are allowed while model-training crawlers are blocked", () => {
   const robots = read("public/robots.txt");
   for (const agent of ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"]) {
-    assert.ok(robots.includes("User-agent: " + agent + "\\nAllow: /\\n"));
-    assert.ok(robots.includes("User-agent: " + agent + "\\nAllow: /\\nDisallow: /admin"));
+    assert.ok(robots.includes("User-agent: " + agent + "\nAllow: /\n"));
+    assert.ok(robots.includes("User-agent: " + agent + "\nAllow: /\nDisallow: /admin"));
   }
   for (const agent of ["GPTBot", "ClaudeBot", "Google-Extended"]) {
-    assert.ok(robots.includes("User-agent: " + agent + "\\nDisallow: /"));
+    assert.ok(robots.includes("User-agent: " + agent + "\nDisallow: /"));
   }
   assert.ok(robots.includes("Content-Signal: search=yes, ai-input=yes, ai-train=no"));
 });
