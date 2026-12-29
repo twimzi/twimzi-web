@@ -277,5 +277,5 @@ export default async function BusinessLocationPage({ params }: PageProps) {
       <StructuredData data={itemListSchema} />
       <StructuredData data={faqSchema} />
     </main>
-  );
+  ));
 }
