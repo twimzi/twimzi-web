@@ -82,16 +82,28 @@ type ProductSearchResult = {
   product_name: string | null; slug: string | null; short_description: string | null;
   description: string | null; brand: string | null; model: string | null;
   thumbnail_url: string | null; is_featured: boolean | null;
+  selling_price: number | null; currency_code: string | null; currency_symbol: string | null;
 };
 type ServiceSearchResult = {
   id: string; business_id: string; business_name: string | null; business_slug: string | null;
   service_name: string | null; slug: string | null; short_description: string | null;
   description: string | null; is_featured: boolean | null;
+  price: number | null; currency_code: string | null; currency_symbol: string | null;
 };
 type BusinessLocation = {
   business_id: string; city: string | null; state: string | null; country: string | null; country_code: string | null;
 };
 
+
+function formatSearchPrice(value: number | null, currencyCode: string | null) {
+  if (value === null || !Number.isFinite(Number(value))) return null;
+  if (!currencyCode) return "Currency not set";
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency: currencyCode, maximumFractionDigits: 2 }).format(Number(value));
+  } catch {
+    return `${currencyCode} ${new Intl.NumberFormat("en").format(Number(value))}`;
+  }
+}
 
 const quickLinks = [
   {
@@ -299,8 +311,8 @@ export default async function Explore({
       }
       return { data: rows, error: null };
     })(),
-    search ? supabase.rpc("get_public_products", { p_search: search, p_limit: 100, p_offset: 0 }) : Promise.resolve({ data: [], error: null }),
-    search ? supabase.rpc("get_public_services", { p_search: search, p_limit: 100, p_offset: 0 }) : Promise.resolve({ data: [], error: null }),
+    search ? supabase.rpc("get_public_products_with_currency", { p_search: search, p_limit: 100, p_offset: 0 }) : Promise.resolve({ data: [], error: null }),
+    search ? supabase.rpc("get_public_services_with_currency", { p_search: search, p_limit: 100, p_offset: 0 }) : Promise.resolve({ data: [], error: null }),
     search || locationSearch ? supabase.rpc("get_public_business_locations_v2") : Promise.resolve({ data: [], error: null }),
     getServerLocationPriority(supabase),
     getServerAllowedBusinessIds(supabase),
@@ -501,6 +513,7 @@ export default async function Explore({
                         <span className="block font-semibold">{product.product_name || "Product"}</span>
                         <span className="mt-1 block text-xs text-[var(--color-text-muted)]">{product.business_name || "Listed business"}{product.brand ? " · " + product.brand : ""}{product.model ? " · " + product.model : ""}</span>
                         {product.short_description || product.description ? <span className="mt-1 block line-clamp-2 text-sm text-[var(--color-text-muted)]">{product.short_description || product.description}</span> : null}
+                        {formatSearchPrice(product.selling_price, product.currency_code) ? <span className="mt-2 block text-sm font-semibold text-[var(--color-text)]">{formatSearchPrice(product.selling_price, product.currency_code)}</span> : null}
                       </Link>
                     </li>
                   ))}
@@ -520,6 +533,7 @@ export default async function Explore({
                         <span className="block font-semibold">{service.service_name || "Service"}</span>
                         <span className="mt-1 block text-xs text-[var(--color-text-muted)]">{service.business_name || "Listed business"}</span>
                         {service.short_description || service.description ? <span className="mt-1 block line-clamp-2 text-sm text-[var(--color-text-muted)]">{service.short_description || service.description}</span> : null}
+                        {formatSearchPrice(service.price, service.currency_code) ? <span className="mt-2 block text-sm font-semibold text-[var(--color-text)]">{formatSearchPrice(service.price, service.currency_code)}</span> : null}
                       </Link>
                     </li>
                   ))}
