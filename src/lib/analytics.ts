@@ -70,6 +70,7 @@ type EventExtras = {
   error_code?: string;
   metric_name?: string;
   metric_value?: number;
+  metric_rating?: "good" | "needs-improvement" | "poor";
   duration_ms?: number;
   scroll_depth?: number;
   target_path?: string;
@@ -260,6 +261,7 @@ export async function trackAnalyticsEvent(
       ...(extras.error_code ? { error_code: clean(extras.error_code, 80) } : {}),
       ...(extras.metric_name ? { metric_name: clean(extras.metric_name, 40) } : {}),
       ...(typeof extras.metric_value === "number" && Number.isFinite(extras.metric_value) ? { metric_value: extras.metric_value } : {}),
+      ...(extras.metric_rating ? { metric_rating: extras.metric_rating } : {}),
       ...(typeof extras.duration_ms === "number" && Number.isFinite(extras.duration_ms) ? { duration_ms: extras.duration_ms } : {}),
       ...(typeof extras.scroll_depth === "number" ? { scroll_depth: extras.scroll_depth } : {}),
       ...(extras.target_path ? { target_path: clean(extras.target_path, 200) } : {}),

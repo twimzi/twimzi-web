@@ -45,7 +45,7 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Run IP country discovery regression tests
+      - name: Run application regression tests
         run: npm run test:location
       - name: Run lint
         run: npm run lint
@@ -98,5 +98,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: build-placeholder
         run: npm run build
+      - name: Enforce JavaScript, image and font performance budgets
+        run: npm run check:performance-budgets
       - name: Scan public production bundles for exposed secrets and source maps
         run: node scripts/scan-public-build.mjs
