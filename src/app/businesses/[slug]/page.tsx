@@ -694,14 +694,12 @@ export default async function BusinessDetailPage({
   const supabase = await createSupabaseServerClient();
   const [relatedResult, hubCountResult] = await Promise.all([
     supabase.rpc("get_public_related_businesses", { p_business_id: business.id, p_limit: 4 }),
-    businessLocation?.city && businessLocation.state && businessLocation.country
-      ? supabase.rpc("get_public_location_hub_counts", {
-          p_city: businessLocation.city,
-          p_state: businessLocation.state,
-          p_country: businessLocation.country,
-          p_business_type: business.business_type,
-        })
-      : Promise.resolve({ data: null, error: null }),
+    supabase.rpc("get_public_location_hub_counts", {
+      p_city: businessLocation?.city ?? "",
+      p_state: businessLocation?.state ?? "",
+      p_country: businessLocation?.country ?? "",
+      p_business_type: business.business_type,
+    }),
   ]);
   const relatedBusinesses = (relatedResult.data ?? []) as RelatedBusiness[];
   const hubCounts = (hubCountResult.data?.[0] ?? null) as LocationHubCounts | null;
