@@ -219,7 +219,7 @@ test("AI discovery files identify Twimzi globally and publish the current invent
     assert.ok(source.includes("One Earth, Every Business, One Platform"));
     assert.ok(source.includes("363 approved public business profiles"));
     assert.ok(source.includes("28 countries"));
-    assert.ok(source.includes("161"));
+    assert.ok(source.includes("162"));
     assert.ok(source.includes("251"));
     assert.ok(source.includes("13 city/state/country"));
     assert.ok(source.includes("21 category"));
