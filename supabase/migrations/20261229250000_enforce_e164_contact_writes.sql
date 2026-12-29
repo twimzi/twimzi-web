@@ -37,6 +37,7 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.enforce_e164_phone_write() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.enforce_e164_phone_write() TO anon, authenticated, service_role;
 
 DROP TRIGGER IF EXISTS enforce_e164_phone_on_businesses ON public.businesses;
 CREATE TRIGGER enforce_e164_phone_on_businesses
