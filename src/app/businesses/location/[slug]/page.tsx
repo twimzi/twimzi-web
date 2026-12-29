@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
+import { isQualityDirectoryBusiness } from "@/lib/seo/programmatic-directory";
 import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 type Business = {
@@ -14,6 +15,7 @@ type Business = {
   slug: string | null;
   description: string | null;
   business_type: string | null;
+  profile_completion?: number | null;
 };
 
 type BusinessLocation = {
@@ -71,7 +73,7 @@ async function getLocationBusinesses(slug: string) {
   const legacyCountries = new Set(legacyMatches.map((item) => item.country_code || item.country));
   const matchingLocations = exactMatches.length > 0 ? exactMatches : legacyCountries.size === 1 ? legacyMatches : [];
   const matchingIds = new Set(matchingLocations.map((item) => item.business_id));
-  if (matchingIds.size === 0) return { businesses: [] as Business[], location: "" };
+  if (matchingIds.size === 0) return { businesses: [] as Business[], location: "", qualityCount: 0 };
 
   // Read the public directory in pages so a growing city is not silently
   // truncated at the first 100 profiles.
@@ -95,17 +97,19 @@ async function getLocationBusinesses(slug: string) {
   }
 
   const firstLocation = matchingLocations[0];
+  const qualityCount = businesses.filter(isQualityDirectoryBusiness).length;
   return {
     businesses: sortBusinessesByLocation(businesses, priority),
     location: firstLocation ? `${canonicalCity(firstLocation.city)}, ${firstLocation.state}, ${firstLocation.country}` : "",
+    qualityCount,
   };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { businesses, location } = await getLocationBusinesses(slug);
+  const { businesses, location, qualityCount } = await getLocationBusinesses(slug);
 
-  if (businesses.length < 5 || !location) {
+  if (qualityCount < 5 || !location) {
     return { title: "Location Not Found | Twimzi", robots: { index: false, follow: true } };
   }
 
