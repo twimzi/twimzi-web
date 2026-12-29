@@ -1,0 +1,8 @@
+export type PhoneCountryOption = {
+  countryCode: string;
+  countryName: string;
+  callingCode: string;
+};
+export function normalizePhoneNumber(value: string | null | undefined, defaultCountry?: string | null): string | null;
+export function isE164PhoneNumber(value: string | null | undefined): boolean;
+export function getPhoneCountryOptions(): PhoneCountryOption[];

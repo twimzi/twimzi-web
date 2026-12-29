@@ -20,6 +20,8 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { siteConfig } from "@/config/site";
 import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 import BusinessHeadOfficeLocation from "@/components/business/business-head-office-location";
+import { InternationalPhoneField } from "@/components/forms/international-phone-field";
+import { normalizePhoneNumber } from "@/lib/phone/phone-number.mjs";
 
 type Business = {
   id: string;
@@ -137,6 +139,10 @@ export default function BusinessSettingsPage() {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState<"logo" | "cover" | null>(null);
+  const [phoneCountryCode, setPhoneCountryCode] = useState("");
+  const [whatsappCountryCode, setWhatsappCountryCode] = useState("");
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const [whatsappTouched, setWhatsappTouched] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -337,6 +343,19 @@ export default function BusinessSettingsPage() {
         throw new Error("Your session has expired. Please sign in again.");
       }
 
+      const normalizedPhone = phoneTouched
+        ? (form.phone.trim() ? normalizePhoneNumber(form.phone, phoneCountryCode) : null)
+        : form.phone.trim() || null;
+      const normalizedWhatsapp = whatsappTouched
+        ? (form.whatsapp_number.trim() ? normalizePhoneNumber(form.whatsapp_number, whatsappCountryCode) : null)
+        : form.whatsapp_number.trim() || null;
+      if (phoneTouched && form.phone.trim() && !normalizedPhone) {
+        throw new Error("Enter a valid phone number for the selected country.");
+      }
+      if (whatsappTouched && form.whatsapp_number.trim() && !normalizedWhatsapp) {
+        throw new Error("Enter a valid WhatsApp number for the selected country.");
+      }
+
       const normalizedHandle = form.public_handle.trim().toLowerCase().replace(/\s+/g, "-");
       if (normalizedHandle && !/^[a-z0-9_-]{3,30}$/.test(normalizedHandle)) {
         throw new Error("Public handle must be 3–30 characters using lowercase letters, numbers, hyphens or underscores.");
@@ -363,8 +382,8 @@ export default function BusinessSettingsPage() {
           description: form.description.trim() || null,
           business_type: form.business_type.trim() || null,
           email: form.email.trim() || null,
-          phone: form.phone.trim() || null,
-          whatsapp_number: form.whatsapp_number.trim() || null,
+          phone: normalizedPhone,
+          whatsapp_number: normalizedWhatsapp,
           website: form.website.trim()
             ? normalizeUrl(form.website)
             : null,
@@ -815,51 +834,23 @@ export default function BusinessSettingsPage() {
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="phone"
-                  className="mb-1.5 block text-sm font-semibold text-slate-700"
-                >
-                  Phone
-                </label>
+              <InternationalPhoneField
+                id="phone"
+                label="Phone"
+                value={form.phone}
+                countryCode={phoneCountryCode}
+                onValueChange={(value) => { updateField("phone", value); setPhoneTouched(true); }}
+                onCountryCodeChange={(value) => { setPhoneCountryCode(value); setPhoneTouched(true); }}
+              />
 
-                <div className="relative">
-                  <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-
-                  <input
-                    id="phone"
-                    type="tel"
-                    value={form.phone}
-                    onChange={(event) =>
-                      updateField("phone", event.target.value)
-                    }
-                    className="h-11 w-full rounded-xl border border-slate-200 pl-10 pr-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="whatsapp_number"
-                  className="mb-1.5 block text-sm font-semibold text-slate-700"
-                >
-                  WhatsApp Number
-                </label>
-
-                <div className="relative">
-                  <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-
-                  <input
-                    id="whatsapp_number"
-                    type="tel"
-                    value={form.whatsapp_number}
-                    onChange={(event) =>
-                      updateField("whatsapp_number", event.target.value)
-                    }
-                    className="h-11 w-full rounded-xl border border-slate-200 pl-10 pr-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
-                  />
-                </div>
-              </div>
+              <InternationalPhoneField
+                id="whatsapp_number"
+                label="WhatsApp Number"
+                value={form.whatsapp_number}
+                countryCode={whatsappCountryCode}
+                onValueChange={(value) => { updateField("whatsapp_number", value); setWhatsappTouched(true); }}
+                onCountryCodeChange={(value) => { setWhatsappCountryCode(value); setWhatsappTouched(true); }}
+              />
 
               <div>
                 <label
