@@ -239,3 +239,13 @@
 .twimzi-admin-shell td button { min-height: 2rem !important; padding: .375rem .625rem !important; }
 .twimzi-admin-shell td input[type="checkbox"], .twimzi-admin-shell td input[type="radio"] { width: 1rem !important; height: 1rem !important; }
 .twimzi-admin-shell .overflow-x-auto { max-width: 100%; }
+
+.twimzi-admin-shell h1.text-2xl,
+.twimzi-admin-shell h1.text-3xl,
+.twimzi-admin-shell h1.text-4xl { font-size: var(--admin-font-page-title) !important; }
+.twimzi-admin-shell h2.text-xl,
+.twimzi-admin-shell h2.text-2xl,
+.twimzi-admin-shell h2.text-3xl { font-size: var(--admin-font-section) !important; }
+.twimzi-admin-shell :where(.overflow-hidden.rounded-2xl,.rounded-xl.border) { min-width: 0; }
+.twimzi-admin-shell td :where(.flex,.inline-flex) { min-width: 0; }
+.twimzi-admin-shell td :where(button,a) { white-space: normal; overflow-wrap: anywhere; }
