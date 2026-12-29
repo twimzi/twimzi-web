@@ -543,7 +543,7 @@ export default function BusinessPostCard({
 
   return (
     <article className="twimzi-unified-card border border-slate-200 bg-white">
-      <div className="p-5 sm:p-6">
+      <div className="twimzi-unified-card-body">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {post.is_pinned && (
