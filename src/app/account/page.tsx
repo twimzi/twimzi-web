@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { InternationalPhoneField } from "@/components/forms/international-phone-field";
+import { getPhoneCountryCode, normalizePhoneNumber } from "@/lib/phone/phone-number.mjs";
 
 type AccountForm = {
   fullName: string;
@@ -41,6 +43,8 @@ function getInitials(name: string, email: string) {
 export default function AccountPage() {
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
   const [userId, setUserId] = useState("");
+  const [phoneCountryCode, setPhoneCountryCode] = useState("");
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [form, setForm] = useState<AccountForm>({
     fullName: "",
     phone: "",
@@ -78,12 +82,16 @@ export default function AccountPage() {
           Array.isArray(providers) && providers.includes("email"),
         );
         const metadata = user.user_metadata ?? {};
+        const { data: profile } = await supabase.from("profiles").select("full_name,phone").eq("id", user.id).maybeSingle();
+        const profilePhone = String(profile?.phone ?? metadata.phone ?? "");
         setUserId(user.id);
         setForm({
-          fullName: String(metadata.full_name ?? metadata.name ?? ""),
-          phone: String(metadata.phone ?? ""),
+          fullName: String(profile?.full_name ?? metadata.full_name ?? metadata.name ?? ""),
+          phone: profilePhone,
           email: user.email ?? "",
         });
+        setPhoneCountryCode(getPhoneCountryCode(profilePhone) ?? "");
+        setPhoneTouched(false);
         setAvatarUrl(String(metadata.avatar_url ?? ""));
         setNewEmail(user.email ?? "");
       } catch (error) {
@@ -112,18 +120,34 @@ export default function AccountPage() {
       return;
     }
 
+    const phoneToSave = phoneTouched
+      ? (form.phone.trim() ? normalizePhoneNumber(form.phone, phoneCountryCode) : "")
+      : form.phone.trim();
+    if (phoneTouched && form.phone.trim() && !phoneToSave) {
+      setErrorMessage("Choose the correct country and enter a valid phone number.");
+      return;
+    }
+
     setSavingProfile(true);
     try {
       const { data: { user }, error } = await supabase.auth.updateUser({
         data: {
           ...((await supabase.auth.getUser()).data.user?.user_metadata ?? {}),
           full_name: form.fullName.trim(),
-          phone: form.phone.trim(),
+          phone: phoneToSave,
           avatar_url: avatarUrl,
         },
       });
       if (error) throw error;
       if (!user) throw new Error("Your profile could not be updated.");
+      const { error: profileError } = await supabase.from("profiles").update({
+        full_name: form.fullName.trim(),
+        phone: phoneToSave,
+      }).eq("id", user.id);
+      if (profileError) throw profileError;
+      setForm((current) => ({ ...current, phone: phoneToSave || "" }));
+      setPhoneCountryCode(getPhoneCountryCode(phoneToSave) ?? phoneCountryCode);
+      setPhoneTouched(false);
       setProfileMessage("Your personal profile has been updated.");
     } catch (error) {
       setErrorMessage(
@@ -384,10 +408,14 @@ export default function AccountPage() {
                 Full name
                 <input className={inputClass} value={form.fullName} onChange={(event) => setForm((current) => ({ ...current, fullName: event.target.value }))} autoComplete="name" maxLength={100} required />
               </label>
-              <label className="block text-sm font-medium text-[var(--color-text)]">
-                Phone number
-                <input className={inputClass} value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} autoComplete="tel" inputMode="tel" maxLength={20} placeholder="Add your phone number" />
-              </label>
+              <InternationalPhoneField
+                id="profile-phone"
+                label="Phone number"
+                value={form.phone}
+                countryCode={phoneCountryCode}
+                onValueChange={(value) => { setForm((current) => ({ ...current, phone: value })); setPhoneTouched(true); }}
+                onCountryCodeChange={(value) => { setPhoneCountryCode(value); setPhoneTouched(true); }}
+              />
             </div>
             <label className="block text-sm font-medium text-[var(--color-text)]">
               Registered email
