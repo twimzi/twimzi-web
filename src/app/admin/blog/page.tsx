@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import BlogCoverUpload from "@/components/blog/blog-cover-upload";
 import { EditorialLocationFields } from "@/components/admin/editorial-location-fields";
-import { getEditorialLocationFields } from "@/lib/content/editorial-location";
+import { getEditorialLocationFields } from "@/lib/content/editorial-location.mjs";
 
 type BlogPost = {
   id: string;
