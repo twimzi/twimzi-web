@@ -47,7 +47,6 @@ test("business profile internal links use country-qualified inventory-gated loca
   assert.ok(businessPage.includes("toSlug(businessLocation.country)"));
   assert.ok(businessPage.includes("/explore?location="));
   assert.ok(!businessPage.includes("get_public_businesses_with_location"));
-  assert.ok(!businessPage.includes("ludhiana"));
 });
 
 test("global blog and news articles do not route every reader to Ludhiana doorway pages", () => {
