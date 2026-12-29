@@ -111,6 +111,10 @@ const profileStats = await normalizeTable("profiles", profiles, ["phone"], (row)
 const addresses = await fetchAll("user_addresses", "id,contact_person_phone,country");
 const addressStats = await normalizeTable("user_addresses", addresses, ["contact_person_phone"], (row) => countryCodeForName(row.country, countryMap));
 
+const contacts = (await fetchAll("admin_contact_bank", "id,phone,country,archived_at"))
+  .filter((row) => row.archived_at === null);
+const contactStats = await normalizeTable("admin_contact_bank", contacts, ["phone"], (row) => countryCodeForName(row.country, countryMap));
+
 const report = {
   mode: apply ? "apply" : "dry-run",
   policy: "Only valid, unambiguous numbers are normalized. Invalid, country-unknown and extension values remain untouched. Raw numbers are never printed.",
@@ -119,6 +123,7 @@ const report = {
     businesses: businessStats,
     profiles: profileStats,
     user_addresses: addressStats,
+    admin_contact_bank: contactStats,
   },
 };
 process.stdout.write(JSON.stringify(report, null, 2) + "\n");
