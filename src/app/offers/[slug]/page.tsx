@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-metadata.mjs";
+import { getAbsoluteSocialImageUrl, getSocialImageMetadata, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -240,9 +240,9 @@ export async function generateMetadata({
     };
   }
 
-  const title = fitSeoTitle(`${offer.title} | Twimzi`);
+  const title = stripMarkdown(fitSeoTitle(`${offer.title} | Twimzi`));
 
-  const description = fitSeoDescription(
+  const description = stripMarkdown(fitSeoDescription(
     offer.short_description?.trim() ||
     offer.description?.trim() ||
     `Discover this offer${business ? ` from ${business.business_name}` : ""} on Twimzi.`,
@@ -268,7 +268,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [getSocialImageUrl()],
+      images: [getAbsoluteSocialImageUrl()],
     },
   };
 }
