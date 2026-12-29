@@ -2681,4 +2681,4 @@ html, body { max-width: 100%; overflow-x: clip; }
 .twimzi-unified-search input::placeholder { opacity:1; color:var(--color-text-muted,#64748b); }
 .twimzi-unified-search button[type="submit"] { min-height:var(--twimzi-search-height)!important; height:var(--twimzi-search-height)!important; border-radius:var(--twimzi-search-radius)!important; padding-inline:1.25rem; font-size:var(--twimzi-font-control,.875rem)!important; font-weight:650; white-space:nowrap; }
 .twimzi-unified-search svg { width:1.125rem; height:1.125rem; flex:0 0 auto; }
-@media(max-width:639px){.twimzi-unified-card-body{padding:1rem!important}.twimzi-unified-search{flex-wrap:wrap}.twimzi-unified-search button[type="submit"]{flex:0 0 auto}}
+@media(min-width:1024px){.twimzi-unified-card.twimzi-unified-card-featured{display:grid;grid-template-columns:1.08fr .92fr;align-items:stretch}}\n@media(max-width:639px){.twimzi-unified-card-body{padding:1rem!important}.twimzi-unified-search{flex-wrap:wrap}.twimzi-unified-search button[type="submit"]{flex:0 0 auto}}
