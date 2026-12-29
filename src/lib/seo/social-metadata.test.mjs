@@ -24,9 +24,9 @@ test("uses the verified absolute 1200x630 social card when an image is missing o
 
 test("preserves safe local and HTTPS business images", () => {
   assert.equal(getSocialImageUrl("/uploads/business-cover.jpg"), "/uploads/business-cover.jpg");
-  assert.equal(getSocialImageUrl("https://twimzi-media.twimziofficial.workers.dev/business.jpg"), "https://cdn.example.com/business.jpg");
-  assert.equal(getSocialImageMetadata("https://cdn.example.com/business.jpg", "Business cover")[0].alt, "Business cover");
-  assert.equal(getBusinessSocialImageUrl("https://cdn.example.com/business.jpg"), "https://www.twimzi.com/api/social-image?src=https%3A%2F%2Ftwimzi-media.twimziofficial.workers.dev%2Fbusiness.jpg");
+  assert.equal(getSocialImageUrl("https://twimzi-media.twimziofficial.workers.dev/business.jpg"), "https://twimzi-media.twimziofficial.workers.dev/business.jpg");
+  assert.equal(getSocialImageMetadata("https://twimzi-media.twimziofficial.workers.dev/business.jpg", "Business cover")[0].alt, "Business cover");
+  assert.equal(getBusinessSocialImageUrl("https://twimzi-media.twimziofficial.workers.dev/business.jpg"), "https://www.twimzi.com/api/social-image?src=https%3A%2F%2Ftwimzi-media.twimziofficial.workers.dev%2Fbusiness.jpg");
 });
 
 test("removes Markdown syntax while preserving readable preview text", () => {
