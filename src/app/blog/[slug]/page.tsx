@@ -321,20 +321,12 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const modifiedAt = post.updated_at ?? publishedAt;
   const wordCount = post.content.trim().split(/\s+/).filter(Boolean).length;
   const articleText = `${post.title} ${post.excerpt} ${post.content}`.toLowerCase();
-  const categoryLinkOptions = [
-    { terms: ["salon", "beauty parlour", "hair studio"], href: "/salons-in-ludhiana", label: "Explore salons in Ludhiana" },
-    { terms: ["cafe", "coffee shop", "restaurant"], href: "/cafes-in-ludhiana", label: "Explore cafés in Ludhiana" },
-    { terms: ["boutique", "fashion", "apparel"], href: "/boutiques-in-ludhiana", label: "Explore boutiques in Ludhiana" },
-    { terms: ["hotel", "hospitality", "accommodation"], href: "/hotels-in-ludhiana", label: "Explore hotels in Ludhiana" },
-    { terms: ["hosiery", "knitwear"], href: "/hosiery-manufacturers-in-ludhiana", label: "Find hosiery manufacturers in Ludhiana" },
-    { terms: ["bicycle", "cycle parts", "bike parts"], href: "/bicycle-parts-manufacturers-in-ludhiana", label: "Find bicycle-parts manufacturers in Ludhiana" },
-    { terms: ["manufacturer", "factory", "supplier", "wholesaler"], href: "/manufacturers-in-ludhiana", label: "Find manufacturers in Ludhiana" },
-    { terms: ["trader", "trading", "distributor"], href: "/traders-in-ludhiana", label: "Find traders in Ludhiana" },
-  ];
-  const contextualCategoryLink = categoryLinkOptions.find((option) =>
-    option.terms.some((term) => articleText.includes(term)),
-  ) ?? { href: "/businesses/location/ludhiana-punjab", label: "Explore businesses in Ludhiana" };
-
+  const contextualCategoryLink = post.location_city && post.location_country
+    ? {
+        href: "/explore?location=" + encodeURIComponent([post.location_city, post.location_state, post.location_country].filter(Boolean).join(", ")),
+        label: "Explore businesses in " + post.location_city + ", " + post.location_country,
+      }
+    : { href: "/businesses", label: "Explore businesses on Twimzi" };
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
