@@ -2,7 +2,7 @@
 -- Content inherits a location only from the business's active head-office branch;
 -- no location is fabricated when the business has no verified branch.
 
-CREATE OR REPLACE FUNCTION public.get_public_community_posts_v2(
+CREATE OR REPLACE FUNCTION public.get_public_community_posts_with_location(
   p_search text DEFAULT NULL,
   p_limit integer DEFAULT 48,
   p_offset integer DEFAULT 0
@@ -97,10 +97,10 @@ AS $function$
   OFFSET GREATEST(COALESCE(p_offset, 0), 0);
 $function$;
 
-REVOKE ALL ON FUNCTION public.get_public_community_posts_v2(text, integer, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_public_community_posts_v2(text, integer, integer) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.get_public_community_posts_with_location(text, integer, integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_public_community_posts_with_location(text, integer, integer) TO anon, authenticated;
 
-CREATE OR REPLACE FUNCTION public.get_public_business_stories_v2(p_limit integer DEFAULT 24)
+CREATE OR REPLACE FUNCTION public.get_public_business_stories_with_location(p_limit integer DEFAULT 24)
 RETURNS TABLE (
   id uuid,
   business_id uuid,
@@ -159,5 +159,5 @@ AS $function$
   LIMIT LEAST(GREATEST(COALESCE(p_limit, 24), 1), 50);
 $function$;
 
-REVOKE ALL ON FUNCTION public.get_public_business_stories_v2(integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_public_business_stories_v2(integer) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.get_public_business_stories_with_location(integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_public_business_stories_with_location(integer) TO anon, authenticated;
