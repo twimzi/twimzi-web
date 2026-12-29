@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { siteConfig } from "@/config/site";
 
 export const runtime = "nodejs";
