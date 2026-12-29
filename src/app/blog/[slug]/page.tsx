@@ -24,6 +24,10 @@ type BlogPost = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  location_city: string | null;
+  location_state: string | null;
+  location_country: string | null;
+  location_country_code: string | null;
 };
 
 const DEFAULT_COVER = DEFAULT_SOCIAL_IMAGE_URL;
@@ -59,7 +63,7 @@ async function getPost(slug: string): Promise<BlogPost | null> {
   if (!supabase) return null;
   const { data, error } = await supabase
     .from("blog_posts")
-    .select("id,title,slug,excerpt,content,featured_image_url,meta_title,meta_description,published_at,created_at,updated_at")
+    .select("id,title,slug,excerpt,content,featured_image_url,meta_title,meta_description,published_at,created_at,updated_at,location_city,location_state,location_country,location_country_code")
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
@@ -67,7 +71,7 @@ async function getPost(slug: string): Promise<BlogPost | null> {
   return (data as BlogPost | null) ?? null;
 }
 
-async function getRelatedPosts(post: BlogPost): Promise<Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "featured_image_url" | "published_at" | "created_at">[]> {
+async function getRelatedPosts(post: BlogPost): Promise<Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "featured_image_url" | "published_at" | "created_at" | "location_city" | "location_state" | "location_country">[]> {
   const supabase = getPublicClient();
   if (!supabase) return [];
 
@@ -80,7 +84,7 @@ async function getRelatedPosts(post: BlogPost): Promise<Pick<BlogPost, "id" | "t
 
   const { data, error } = await supabase
     .from("blog_posts")
-    .select("id,title,slug,excerpt,featured_image_url,published_at,created_at")
+    .select("id,title,slug,excerpt,featured_image_url,published_at,created_at,location_city,location_state,location_country,location_country_code")
     .eq("status", "published")
     .in("slug", relatedSlugs);
 
@@ -89,7 +93,7 @@ async function getRelatedPosts(post: BlogPost): Promise<Pick<BlogPost, "id" | "t
     return [];
   }
 
-  const posts = (data ?? []) as Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "featured_image_url" | "published_at" | "created_at">[];
+  const posts = (data ?? []) as Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "featured_image_url" | "published_at" | "created_at" | "location_city" | "location_state" | "location_country">[];
   return relatedSlugs.map((relatedSlug) => posts.find((item) => item.slug === relatedSlug)).filter((item): item is typeof posts[number] => Boolean(item));
 }
 
@@ -120,7 +124,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 function formatDate(value: string | null) {
   if (!value) return "Recently published";
-  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(value));
 }
 
 function readingTime(content: string) {
@@ -317,20 +321,12 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const modifiedAt = post.updated_at ?? publishedAt;
   const wordCount = post.content.trim().split(/\s+/).filter(Boolean).length;
   const articleText = `${post.title} ${post.excerpt} ${post.content}`.toLowerCase();
-  const categoryLinkOptions = [
-    { terms: ["salon", "beauty parlour", "hair studio"], href: "/salons-in-ludhiana", label: "Explore salons in Ludhiana" },
-    { terms: ["cafe", "coffee shop", "restaurant"], href: "/cafes-in-ludhiana", label: "Explore cafés in Ludhiana" },
-    { terms: ["boutique", "fashion", "apparel"], href: "/boutiques-in-ludhiana", label: "Explore boutiques in Ludhiana" },
-    { terms: ["hotel", "hospitality", "accommodation"], href: "/hotels-in-ludhiana", label: "Explore hotels in Ludhiana" },
-    { terms: ["hosiery", "knitwear"], href: "/hosiery-manufacturers-in-ludhiana", label: "Find hosiery manufacturers in Ludhiana" },
-    { terms: ["bicycle", "cycle parts", "bike parts"], href: "/bicycle-parts-manufacturers-in-ludhiana", label: "Find bicycle-parts manufacturers in Ludhiana" },
-    { terms: ["manufacturer", "factory", "supplier", "wholesaler"], href: "/manufacturers-in-ludhiana", label: "Find manufacturers in Ludhiana" },
-    { terms: ["trader", "trading", "distributor"], href: "/traders-in-ludhiana", label: "Find traders in Ludhiana" },
-  ];
-  const contextualCategoryLink = categoryLinkOptions.find((option) =>
-    option.terms.some((term) => articleText.includes(term)),
-  ) ?? { href: "/businesses/location/ludhiana-punjab", label: "Explore businesses in Ludhiana" };
-
+  const contextualCategoryLink = post.location_city && post.location_country
+    ? {
+        href: "/explore?location=" + encodeURIComponent([post.location_city, post.location_state, post.location_country].filter(Boolean).join(", ")),
+        label: "Explore businesses in " + post.location_city + ", " + post.location_country,
+      }
+    : { href: "/businesses", label: "Explore businesses on Twimzi" };
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -346,7 +342,17 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         image: [{ "@type": "ImageObject", url: cover }],
         wordCount,
         timeRequired: `PT${minutes}M`,
-        inLanguage: post.slug.startsWith("hi-") ? "hi-IN" : post.slug.startsWith("pa-") ? "pa-IN" : "en-IN",
+        inLanguage: post.slug.startsWith("hi-") ? "hi-IN" : post.slug.startsWith("pa-") ? "pa-IN" : "en",
+        contentLocation: post.location_city || post.location_country ? {
+          "@type": "Place",
+          name: [post.location_city, post.location_state, post.location_country].filter(Boolean).join(", "),
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: post.location_city || undefined,
+            addressRegion: post.location_state || undefined,
+            addressCountry: post.location_country_code || post.location_country || undefined,
+          },
+        } : undefined,
         author: {
           "@type": "Organization",
           name: "Twimzi Editorial Team",
@@ -393,7 +399,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           <div className="max-w-4xl">
             <div className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-blue-200">
               <span className="rounded-full border border-blue-300/30 bg-blue-400/10 px-3 py-1.5">Business guide</span>
-              <span>{date}</span><span className="text-white/40">·</span><span>{minutes} min read</span>
+              <span>{date}</span><span className="text-white/40">·</span><span>{minutes} min read</span>{post.location_city || post.location_country ? <span className="rounded-full border border-blue-300/30 bg-blue-400/10 px-3 py-1.5">{[post.location_city, post.location_state, post.location_country].filter(Boolean).join(", ")}</span> : null}
             </div>
             <h1 className="mt-6 text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">{post.title}</h1>
             <p className="mt-6 max-w-3xl text-base leading-8 text-slate-200 sm:text-xl sm:leading-9">{post.excerpt}</p>
@@ -449,7 +455,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         </aside>
       </div>
 
-      {relatedPosts.length > 0 && <section className="border-t border-slate-200 bg-white py-12 sm:py-16"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="mb-7 flex items-end justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-blue-700">Keep exploring</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">More useful reads</h2></div><Link href="/blog" className="text-sm font-bold text-blue-700 hover:underline">All articles →</Link></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{relatedPosts.map((related) => <article key={related.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-lg"><Link href={`/blog/${related.slug}`} className="block h-full"><div className="relative aspect-[16/9] overflow-hidden"><BlogImage src={related.featured_image_url || DEFAULT_COVER} alt={related.title} className="h-full w-full object-cover" loading="lazy" /></div><div className="p-5"><p className="text-xs font-semibold text-blue-700">{formatDate(related.published_at ?? related.created_at)}</p><h3 className="mt-2 text-lg font-extrabold leading-snug text-slate-900">{related.title}</h3><p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{related.excerpt}</p><span className="mt-4 inline-flex text-sm font-bold text-blue-700">Read article →</span></div></Link></article>)}</div></div></section>}
+      {relatedPosts.length > 0 && <section className="border-t border-slate-200 bg-white py-12 sm:py-16"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="mb-7 flex items-end justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-blue-700">Keep exploring</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">More useful reads</h2></div><Link href="/blog" className="text-sm font-bold text-blue-700 hover:underline">All articles →</Link></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{relatedPosts.map((related) => <article key={related.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-lg"><Link href={`/blog/${related.slug}`} className="block h-full"><div className="relative aspect-[16/9] overflow-hidden"><BlogImage src={related.featured_image_url || DEFAULT_COVER} alt={related.title} className="h-full w-full object-cover" loading="lazy" /></div><div className="p-5"><p className="text-xs font-semibold text-blue-700">{formatDate(related.published_at ?? related.created_at)}</p>{related.location_city || related.location_country ? <p className="mt-1 text-xs text-slate-500">{[related.location_city, related.location_state, related.location_country].filter(Boolean).join(", ")}</p> : null}<h3 className="mt-2 text-lg font-extrabold leading-snug text-slate-900">{related.title}</h3><p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{related.excerpt}</p><span className="mt-4 inline-flex text-sm font-bold text-blue-700">Read article →</span></div></Link></article>)}</div></div></section>}
 
       <footer className="bg-slate-950 py-8 text-center text-sm text-slate-400"><p>Made for local business growth. <Link href="/" className="font-bold text-white hover:text-blue-300">Discover Twimzi</Link></p></footer>
     </article>
