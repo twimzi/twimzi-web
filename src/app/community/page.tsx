@@ -32,6 +32,10 @@ type BusinessPost = {
   location_country?: string | null;
   location_country_code?: string | null;
   imageUrl?: string | null;
+  business_name?: string | null;
+  business_slug?: string | null;
+  business_type?: string | null;
+  category_name?: string | null;
 };
 
 type SearchParams = {
@@ -212,8 +216,8 @@ export default async function CommunityPage({
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:gap-10">
-          <div className="min-w-0">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px] xl:justify-center xl:gap-10">
+          <div className="mx-auto min-w-0 w-full max-w-[760px]">
             {stories.length > 0 ? (
               <div className="mb-8 twimzi-unified-card p-5 shadow-sm sm:p-6">
                 <CommunityStories stories={stories} />
@@ -234,7 +238,7 @@ export default async function CommunityPage({
 
             {posts.length > 0 ? (
               <NearbySortedGrid
-                className="space-y-6"
+                className="flex flex-col gap-5"
                 businessIds={posts.map((post) => post.business_id)}
               >
                 {posts.map((post) => (
@@ -263,7 +267,7 @@ export default async function CommunityPage({
             )}
           </div>
 
-          <aside className="space-y-5 lg:sticky lg:top-24">
+          <aside className="mx-auto w-full max-w-[760px] space-y-5 lg:sticky lg:top-24">
             <div className="twimzi-unified-card overflow-hidden shadow-sm">
               <div className="h-1.5 bg-gradient-to-r from-[#0D9488] via-[#0D9488] to-[#F97316]" />
               <div className="twimzi-unified-card-body">
