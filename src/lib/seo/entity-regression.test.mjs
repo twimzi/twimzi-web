@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 test("Organization and WebSite entities use canonical global identity and the live Explore search route", () => {
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   const llms = readFileSync("public/llms.txt", "utf8");
+  const ai = readFileSync("public/ai.txt", "utf8");
   assert.ok(layout.includes('${siteConfig.url}/#organization'));
   assert.ok(layout.includes('${siteConfig.url}/#website'));
   assert.ok(layout.includes('${siteConfig.url}/explore?q={search_term_string}'));
@@ -14,6 +15,11 @@ test("Organization and WebSite entities use canonical global identity and the li
   assert.ok(llms.includes("https://www.twimzi.com/#organization"));
   assert.ok(llms.includes("https://www.twimzi.com/#website"));
   assert.ok(llms.includes("https://www.twimzi.com/explore?q={search_term_string}"));
+  assert.ok(llms.includes("24 countries and 135 distinct city names"));
+  assert.ok(ai.includes("https://www.twimzi.com/#organization"));
+  assert.ok(ai.includes("https://www.twimzi.com/explore?q={search_term_string}"));
+  assert.ok(ai.includes("24 countries and 135 distinct city names"));
+  assert.ok(ai.includes("regional guides, not a geographic limit"));
 });
 
 test("AI discovery policy allows retrieval while blocking model training", () => {
