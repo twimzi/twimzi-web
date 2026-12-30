@@ -225,8 +225,14 @@ export default function CommunityStories({ stories }: Props) {
       </section>
 
       {activeGroup && activeStory && (
-        <div role="dialog" aria-modal="true" aria-label={`Stories from ${activeGroup.businessName}`} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/90 p-3 sm:p-4" >
-          <div className="relative flex h-[min(820px,92vh)] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-slate-950 shadow-2xl">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
+          <button
+            type="button"
+            aria-label="Close story viewer"
+            onClick={() => setActiveGroup(null)}
+            className="absolute inset-0 cursor-default bg-slate-950/90"
+          />
+          <div role="dialog" aria-modal="true" aria-label={`Stories from ${activeGroup.businessName}`} className="relative z-10 flex h-[min(820px,92vh)] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-slate-950 shadow-2xl">
             <div className="absolute inset-x-0 top-0 z-20 flex gap-1 px-3 pt-3">
               {activeGroup.stories.map((story, index) => (
                 <span key={story.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35">
