@@ -150,10 +150,10 @@ async function getCommunityPosts(
         .in("id", logoMediaIds)
         .eq("is_public", true)
     : { data: [] };
-  const mediaById = new Map((logoMediaRows ?? []).map((media) => [media.id, media]));
+  const logoMediaById = new Map((logoMediaRows ?? []).map((media) => [media.id, media]));
   const logoUrlByBusinessId = new Map<string, string>();
   for (const business of businessLogoRows ?? []) {
-    const media = business.logo_media_id ? mediaById.get(business.logo_media_id) : null;
+    const media = business.logo_media_id ? logoMediaById.get(business.logo_media_id) : null;
     if (!media?.bucket_name || !media.object_path || media.is_public !== true) continue;
     const encodedPath = media.object_path.split("/").map((segment) => encodeURIComponent(segment)).join("/");
     logoUrlByBusinessId.set(business.id, `${siteConfig.media.publicUrl.replace(/\/$/, "")}/media/${encodedPath}`);
