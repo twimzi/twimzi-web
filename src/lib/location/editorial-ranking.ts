@@ -44,8 +44,14 @@ export async function rankEditorialContent<T extends LocatedEditorial>(
   rows: T[],
   visitor: EditorialLocation | null,
 ): Promise<T[]> {
-  if (!visitor || visitor.worldwide || rows.length < 2) return rows;
-  const ids = [...new Set(rows.map((row) => row.location_city_geoname_id).filter((id) => id !== null && id !== undefined).map(String))];
+  if (!visitor || visitor.worldwide || (!visitor.country?.trim() && !visitor.countryCode?.trim())) return rows;
+  // A country is a hard feed boundary. Unknown-location content is excluded in country-local mode.
+  const countryRows = rows.filter((row) => matchesDiscoveryCountry({
+    country: row.location_country,
+    country_code: row.location_country_code,
+  }, visitor));
+  if (countryRows.length < 2) return countryRows;
+  const ids = [...new Set(countryRows.map((row) => row.location_city_geoname_id).filter((id) => id !== null && id !== undefined).map(String))];
   const cityPoints = new Map<string, { latitude: number; longitude: number }>();
   if (ids.length) {
     const { data, error } = await supabase.from("location_cities").select("geoname_id,latitude,longitude").in("geoname_id", ids);
@@ -57,7 +63,7 @@ export async function rankEditorialContent<T extends LocatedEditorial>(
     }
   }
   const visitorPoint = validPoint(visitor.latitude, visitor.longitude);
-  const scored = rows.map((row, index) => {
+  const scored = countryRows.map((row, index) => {
     const hasEditorialLocation = Boolean(row.location_city || row.location_state || row.location_country || row.location_country_code);
     const sameCountry = matchesDiscoveryCountry({
       country: row.location_country,
