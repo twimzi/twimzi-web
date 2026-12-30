@@ -399,8 +399,8 @@ export function ChatWindow({ conversationId }: ChatWindowProps) {
 
   if (loading) {
     return (
-      <section className="flex min-h-[620px] flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white shadow-sm">
-        <div className="flex items-center gap-3 border-b border-[var(--color-border)] px-4 py-4">
+      <section className="flex h-full min-h-0 flex-col overflow-hidden bg-white sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-sm">
+        <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4">
           <div className="h-10 w-10 animate-pulse rounded-full bg-[var(--color-border)]" />
 
           <div>
@@ -453,17 +453,17 @@ export function ChatWindow({ conversationId }: ChatWindowProps) {
   const displayName = header ? getDisplayName(header) : "Conversation";
 
   return (
-    <section className="flex min-h-[620px] flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white shadow-sm">
-      <header className="flex items-center gap-3 border-b border-[var(--color-border)] bg-white px-4 py-3 sm:px-5">
+    <section className="flex h-full min-h-0 flex-col overflow-hidden bg-white sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-sm">
+      <header className="sticky top-0 z-10 flex min-h-[68px] items-center gap-3 border-b border-slate-100 bg-white/95 px-3 py-3 backdrop-blur sm:px-5">
         <Link
           href="/messages"
           aria-label="Back to messages"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-[var(--color-text-muted)] transition hover:bg-[var(--color-secondary)] hover:text-[var(--color-primary-dark)]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl text-slate-600 transition hover:bg-slate-100 hover:text-teal-700"
         >
           ←
         </Link>
 
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--color-primary-light)] text-sm font-bold text-[var(--color-primary-dark)] ring-1 ring-[var(--color-border)]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-teal-50 text-sm font-bold text-teal-800 ring-1 ring-slate-200">
           {counterpartAvatarUrl ? (
             <Image src={counterpartAvatarUrl} alt={displayName + " profile"} width={40} height={40} unoptimized className="h-full w-full object-cover" />
           ) : (
@@ -471,18 +471,18 @@ export function ChatWindow({ conversationId }: ChatWindowProps) {
           )}
         </div>
 
-        <div className="min-w-0">
-          <h1 className="truncate text-sm font-bold text-[var(--color-text)]">
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[15px] font-bold text-slate-950">
             {displayName}
           </h1>
 
-          <p className="text-xs text-[var(--color-text-muted)]">
+          <p className="mt-0.5 text-xs text-slate-500">
             {header?.counterpart_is_business ? "Business" : "Twimzi User"}
           </p>
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto bg-[var(--color-secondary)] px-3 py-5 sm:px-5">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#f7f8fa] px-3 py-5 sm:px-5">
         {messages.length === 0 ? (
           <div className="flex min-h-[480px] items-center justify-center">
             <div className="max-w-xs text-center">
@@ -500,7 +500,7 @@ export function ChatWindow({ conversationId }: ChatWindowProps) {
             </div>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-3">
             {messages.map((message, index) => {
               const messageDate = formatMessageDate(message.created_at);
 
@@ -535,10 +535,10 @@ export function ChatWindow({ conversationId }: ChatWindowProps) {
                     }`}
                   >
                     <div
-                      className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 sm:max-w-[70%] ${
+                      className={`max-w-[85%] break-words rounded-[1.35rem] px-4 py-2.5 shadow-sm sm:max-w-[72%] ${
                         isMine
-                          ? "rounded-br-md bg-[var(--color-primary)] text-white"
-                          : "rounded-bl-md border border-[var(--color-border)] bg-white text-[var(--color-text)]"
+                          ? "rounded-br-md bg-teal-700 text-white"
+                          : "rounded-bl-md border border-slate-200 bg-white text-slate-800"
                       }`}
                     >
                       {isDeleted ? (
@@ -611,7 +611,7 @@ export function ChatWindow({ conversationId }: ChatWindowProps) {
 
       <form
         onSubmit={sendMessage}
-        className="border-t border-[var(--color-border)] bg-white p-3 sm:p-4"
+        className="sticky bottom-0 z-10 border-t border-slate-100 bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:p-4"
       >
         <div className="flex items-end gap-2">
           <textarea
@@ -631,13 +631,13 @@ export function ChatWindow({ conversationId }: ChatWindowProps) {
             maxLength={10000}
             placeholder="Write a message..."
             disabled={sending}
-            className="max-h-[140px] min-h-[44px] flex-1 resize-none rounded-2xl border border-[var(--color-border)] bg-[var(--color-secondary)] px-4 py-3 text-sm text-[var(--color-text)] outline-none transition placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:bg-white focus:ring-2 focus:ring-[var(--color-primary-light)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="max-h-[140px] min-h-[46px] flex-1 resize-none rounded-[1.4rem] border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/15 disabled:cursor-not-allowed disabled:opacity-60"
           />
 
           <button
             type="submit"
             disabled={!text.trim() || sending}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-white transition hover:bg-[var(--color-primary-dark)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-700 text-white transition hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
             aria-label="Send message"
           >
             {sending ? "…" : "➤"}
