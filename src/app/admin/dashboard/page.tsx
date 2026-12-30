@@ -1,335 +1,97 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Activity, ArrowUpRight, BadgeCheck, BellRing, Building2, FileText, Flag, Layers3, Package, Plus, Settings2, ShieldCheck, Sparkles, Tag, Users, Wrench } from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+type DashboardStats = { total_users: number; total_businesses: number; pending_businesses: number; approved_businesses: number; total_products: number; total_services: number; total_offers: number; total_posts: number; total_reports: number };
+type Metric = { key: keyof DashboardStats; label: string; href: string; icon: typeof Users; tone: string; note: string };
+const metrics: Metric[] = [
+  { key: "total_users", label: "Registered users", href: "/admin/users", icon: Users, tone: "blue", note: "Community accounts" },
+  { key: "total_businesses", label: "Businesses", href: "/admin/businesses", icon: Building2, tone: "teal", note: "Business profiles" },
+  { key: "approved_businesses", label: "Approved", href: "/admin/businesses?status=approved", icon: BadgeCheck, tone: "green", note: "Verified businesses" },
+  { key: "pending_businesses", label: "Awaiting review", href: "/admin/businesses?status=pending", icon: BellRing, tone: "amber", note: "Needs your attention" },
+  { key: "total_products", label: "Products", href: "/admin/products", icon: Package, tone: "violet", note: "Marketplace catalogue" },
+  { key: "total_services", label: "Services", href: "/admin/services", icon: Wrench, tone: "cyan", note: "Service listings" },
+  { key: "total_offers", label: "Offers", href: "/admin/offers", icon: Tag, tone: "orange", note: "Promotions published" },
+  { key: "total_posts", label: "Community posts", href: "/admin/posts", icon: FileText, tone: "pink", note: "Member activity" }
+];
+const shortcuts = [
+  { label: "Review businesses", detail: "Approve or reject submissions", href: "/admin/businesses?status=pending", icon: Building2, tone: "amber" },
+  { label: "Moderate community", detail: "Review reports and content", href: "/admin/moderation", icon: ShieldCheck, tone: "violet" },
+  { label: "Explore analytics", detail: "Track platform performance", href: "/admin/analytics", icon: Activity, tone: "blue" },
+  { label: "Manage users", detail: "Accounts and permissions", href: "/admin/users", icon: Users, tone: "teal" },
+  { label: "Growth workspace", detail: "SEO, referrals and campaigns", href: "/admin/growth", icon: Sparkles, tone: "pink" },
+  { label: "System settings", detail: "Configure platform operations", href: "/admin/settings", icon: Settings2, tone: "slate" }
+];
+const formatNumber = (value: number) => new Intl.NumberFormat("en-IN").format(value ?? 0);
 
-type DashboardStats = {
-  total_users: number;
-  total_businesses: number;
-  pending_businesses: number;
-  approved_businesses: number;
-  total_products: number;
-  total_services: number;
-  total_offers: number;
-  total_posts: number;
-  total_reports: number;
-};
+export default function AdminDashboard() {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const { data, error: rpcError } = await supabase.rpc("get_admin_dashboard_stats");
+        if (rpcError) throw rpcError;
+        if (active) setStats((data?.[0] ?? null) as DashboardStats | null);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Unable to load platform statistics.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
+    return () => { active = false; };
+  }, []);
 
-const statCards = [
-  {
-    key: "total_users",
-    label: "Total Users",
-    href: "/admin/users",
-    icon: "users",
-    color: "primary",
-  },
-  {
-    key: "total_businesses",
-    label: "Total Businesses",
-    href: "/admin/businesses",
-    icon: "building",
-    color: "accent",
-  },
-  {
-    key: "pending_businesses",
-    label: "Pending Approval",
-    href: "/admin/businesses?status=pending",
-    icon: "clock",
-    color: "warning",
-  },
-  {
-    key: "approved_businesses",
-    label: "Approved Businesses",
-    href: "/admin/businesses?status=approved",
-    icon: "check",
-    color: "success",
-  },
-  {
-    key: "total_products",
-    label: "Products",
-    href: "/admin/products",
-    icon: "package",
-    color: "primary",
-  },
-  {
-    key: "total_services",
-    label: "Services",
-    href: "/admin/services",
-    icon: "settings",
-    color: "accent",
-  },
-  {
-    key: "total_offers",
-    label: "Offers",
-    href: "/admin/offers",
-    icon: "tag",
-    color: "warning",
-  },
-  {
-    key: "total_posts",
-    label: "Community Posts",
-    href: "/admin/posts",
-    icon: "message",
-    color: "success",
-  },
-  {
-    key: "total_reports",
-    label: "Reports",
-    href: "/admin/reports",
-    icon: "flag",
-    color: "error",
-  },
-] as const;
-
-function StatIcon({ name, color }: { name: string; color: string }) {
-  const icons: Record<string, React.ReactElement> = {
-    users: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    ),
-    building: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-        <path d="M9 9h6v6H9z" />
-      </svg>
-    ),
-    clock: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-        <circle cx="12" cy="12" r="10" />
-        <polyline points="12 6 12 12 16 14" />
-      </svg>
-    ),
-    check: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-        <polyline points="22 4 12 14.01 9 11.01" />
-      </svg>
-    ),
-    package: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-        <line x1="12" y1="22.08" x2="12" y2="12" />
-      </svg>
-    ),
-    settings: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-      </svg>
-    ),
-    tag: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-        <line x1="7" y1="7" x2="7.01" y2="7.01" />
-      </svg>
-    ),
-    message: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-      </svg>
-    ),
-    flag: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-        <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
-        <line x1="4" y1="22" x2="4" y2="15" />
-      </svg>
-    ),
-  };
-  const colorClasses: Record<string, string> = {
-    primary: "text-[var(--color-primary)] bg-[var(--color-primary-light)]",
-    accent: "text-[var(--color-accent)] bg-[var(--color-accent-light)]",
-    success: "text-[var(--color-success)] bg-[var(--color-success-light)]",
-    warning: "text-[var(--color-warning)] bg-[var(--color-warning-light)]",
-    error: "text-[var(--color-error)] bg-[var(--color-error-light)]",
-  };
-  return (
-    <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl ${colorClasses[color] || colorClasses.primary}`}>
-      {icons[name] || icons.users}
-    </div>
-  );
-}
-
-function formatNumber(value: number) {
-  return new Intl.NumberFormat("en-IN").format(value);
-}
-
-export default async function AdminDashboard() {
-  const supabase = await createSupabaseServerClient();
-
-  const { data, error } = await supabase.rpc("get_admin_dashboard_stats");
-
-  const stats = (data?.[0] ?? null) as DashboardStats | null;
-
-  return (
-    <div className="pb-12">
-      {/* Page Header */}
-      <div className="mb-8">
-        <p className="text-sm font-semibold text-[var(--color-primary)]">Dashboard</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--color-text)]">
-          Twimzi Super Admin
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--color-text-muted)]">
-          Live platform overview from the Twimzi Supabase backend.
-        </p>
-      </div>
-
-      {error || !stats ? (
-        <div className="rounded-2xl border border-[var(--color-error)]/20 bg-[var(--color-error-light)] p-6">
-          <h2 className="text-sm font-semibold text-[var(--color-error)]">Dashboard data unavailable</h2>
-          <p className="mt-1 text-sm leading-6 text-[var(--color-error)]/80">
-            The dashboard could not load the current platform statistics.
-          </p>
-          {error?.message && (
-            <p className="mt-2 text-xs text-[var(--color-error)]/60">{error.message}</p>
-          )}
+  return <div className="twimzi-admin-dashboard space-y-6 pb-10">
+    <section className="twimzi-admin-welcome">
+      <div className="twimzi-admin-welcome-copy">
+        <span className="twimzi-admin-eyebrow"><span className="twimzi-admin-eyebrow-dot" /> PLATFORM OVERVIEW</span>
+        <h1>Good to see you, Admin.</h1>
+        <p>Here’s what’s happening across your Twimzi ecosystem today.</p>
+        <div className="twimzi-admin-welcome-actions">
+          <Link href="/admin/businesses" className="twimzi-admin-primary-action"><Plus size={16} /> Manage businesses</Link>
+          <Link href="/admin/analytics" className="twimzi-admin-quiet-action">View analytics <ArrowUpRight size={15} /></Link>
         </div>
-      ) : (
-        <>
-          {/* Stats Grid */}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 mb-8">
-            {statCards.map((card) => (
-              <Link
-                key={card.key}
-                href={card.href}
-                className="twimzi-card p-5"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[var(--color-text-muted)]">
-                      {card.label}
-                    </p>
-                    <p className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--color-text)]">
-                      {formatNumber(stats[card.key])}
-                    </p>
-                  </div>
-                  <StatIcon name={card.icon} color={card.color} />
-                </div>
-                <p className="mt-4 text-xs font-semibold text-[var(--color-primary)]">Manage →</p>
-              </Link>
-            ))}
-          </div>
+      </div>
+      <div className="twimzi-admin-welcome-art" aria-hidden="true">
+        <div className="twimzi-admin-orbit orbit-one" /><div className="twimzi-admin-orbit orbit-two" />
+        <div className="twimzi-admin-orbit-core"><Layers3 size={34} /></div>
+        <span className="twimzi-admin-art-chip chip-a"><Users size={14} /> People</span>
+        <span className="twimzi-admin-art-chip chip-b"><Building2 size={14} /> Businesses</span>
+      </div>
+    </section>
 
-          {/* Priority Actions Section */}
-          <div className="grid gap-4 lg:grid-cols-2 mb-8">
-            <Link
-              href="/admin/businesses?status=pending"
-              className="twimzi-card p-6 border-amber-200/50"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-semibold text-[var(--color-warning)]">Business Approvals</p>
-                  <p className="mt-2 text-3xl font-extrabold text-[var(--color-warning)]">
-                    {stats.pending_businesses}
-                  </p>
-                  <p className="mt-1 text-sm text-[var(--color-warning)]/80">
-                    businesses currently awaiting attention
-                  </p>
-                </div>
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[var(--color-warning-light)] text-[var(--color-warning)]">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6">
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 16 14" />
-                  </svg>
-                </div>
-              </div>
-            </Link>
-
-            <Link
-              href="/admin/reports"
-              className="twimzi-card p-6 border-red-200/50"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-semibold text-[var(--color-error)]">Reports & Moderation</p>
-                  <p className="mt-2 text-3xl font-extrabold text-[var(--color-error)]">
-                    {stats.total_reports}
-                  </p>
-                  <p className="mt-1 text-sm text-[var(--color-error)]/80">
-                    reports available for review
-                  </p>
-                </div>
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[var(--color-error-light)] text-[var(--color-error)]">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6">
-                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
-                    <line x1="4" y1="22" x2="4" y2="15" />
-                  </svg>
-                </div>
-              </div>
-            </Link>
-          </div>
-
-          {/* Quick Actions */}
-          <section className="mb-8">
-            <h2 className="text-lg font-bold text-[var(--color-text)]">Quick Actions</h2>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Link
-                href="/admin/businesses"
-                className="inline-flex min-h-11 items-center rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-primary)] transition hover:bg-[var(--color-primary-dark)]"
-              >
-                Manage Businesses
-              </Link>
-              <Link
-                href="/admin/reports"
-                className="inline-flex min-h-11 items-center rounded-xl border border-[var(--color-border)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"
-              >
-                Review Reports
-              </Link>
-              <Link
-                href="/admin/audit-logs"
-                className="inline-flex min-h-11 items-center rounded-xl border border-[var(--color-border)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"
-              >
-                Audit Logs
-              </Link>
-              <Link
-                href="/admin/users"
-                className="inline-flex min-h-11 items-center rounded-xl border border-[var(--color-border)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"
-              >
-                Manage Users
-              </Link>
-              <Link
-                href="/admin/settings"
-                className="inline-flex min-h-11 items-center rounded-xl border border-[var(--color-border)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary-dark)]"
-              >
-                System Settings
-              </Link>
-            </div>
-          </section>
-
-          {/* Platform Overview */}
-          <section className="rounded-2xl border border-[var(--color-border)] bg-white shadow-[var(--shadow-sm)]">
-            <div className="border-b border-[var(--color-border)] px-6 py-4">
-              <h2 className="text-lg font-bold text-[var(--color-text)]">Platform Overview</h2>
-              <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-                Key metrics at a glance across the Twimzi marketplace.
-              </p>
-            </div>
-            <div className="p-6">
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="text-center">
-                  <p className="text-4xl font-extrabold text-[var(--color-text)]">{formatNumber(stats.total_users)}</p>
-                  <p className="mt-1 text-sm text-[var(--color-text-muted)]">Registered Users</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-4xl font-extrabold text-[var(--color-text)]">{formatNumber(stats.total_businesses)}</p>
-                  <p className="mt-1 text-sm text-[var(--color-text-muted)]">Total Businesses</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-4xl font-extrabold text-[var(--color-text)]">{formatNumber(stats.total_products + stats.total_services)}</p>
-                  <p className="mt-1 text-sm text-[var(--color-text-muted)]">Listings</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-4xl font-extrabold text-[var(--color-text)]">{formatNumber(stats.total_offers)}</p>
-                  <p className="mt-1 text-sm text-[var(--color-text-muted)]">Total Offers</p>
-                </div>
-              </div>
-            </div>
-          </section>
-        </>
-      )}
-    </div>
-  );
+    {error ? <section className="twimzi-admin-data-error"><div className="twimzi-admin-error-icon"><Activity size={20} /></div><div><h2>Dashboard data unavailable</h2><p>The platform statistics could not be loaded. Refresh the page or check the dashboard data service.</p><p className="mt-2 font-mono text-xs opacity-70">{error}</p></div></section> : loading ? <section className="twimzi-admin-metric-grid">{[1,2,3,4,5,6,7,8].map((item) => <div key={item} className="twimzi-admin-metric-skeleton"><span /><strong /><small /></div>)}</section> : stats ? <>
+      <section>
+        <div className="twimzi-admin-section-heading"><div><span className="twimzi-admin-section-kicker">AT A GLANCE</span><h2>Platform metrics</h2><p>Your key marketplace numbers in one place.</p></div><span className="twimzi-admin-updated-label"><span /> Live data</span></div>
+        <div className="twimzi-admin-metric-grid">{metrics.map((metric) => { const Icon = metric.icon; return <Link href={metric.href} key={metric.key} className={"twimzi-admin-metric-card tone-" + metric.tone}><div className="twimzi-admin-metric-top"><span className="twimzi-admin-metric-icon"><Icon size={18} /></span><ArrowUpRight size={16} className="twimzi-admin-metric-arrow" /></div><p className="twimzi-admin-metric-value">{formatNumber(stats[metric.key])}</p><p className="twimzi-admin-metric-label">{metric.label}</p><p className="twimzi-admin-metric-note">{metric.note}</p></Link>; })}</div>
+      </section>
+      <section className="twimzi-admin-priority-grid">
+        <Link href="/admin/businesses?status=pending" className="twimzi-admin-priority-card priority-amber"><div className="twimzi-admin-priority-icon"><BellRing size={19} /></div><div className="min-w-0 flex-1"><span>PRIORITY QUEUE</span><h3>Business approvals</h3><p>Businesses waiting for review.</p></div><strong>{formatNumber(stats.pending_businesses)}</strong><ArrowUpRight size={17} className="twimzi-admin-priority-arrow" /></Link>
+        <Link href="/admin/reports" className="twimzi-admin-priority-card priority-rose"><div className="twimzi-admin-priority-icon"><Flag size={19} /></div><div className="min-w-0 flex-1"><span>TRUST & SAFETY</span><h3>Reports to review</h3><p>Reports recorded on the platform.</p></div><strong>{formatNumber(stats.total_reports)}</strong><ArrowUpRight size={17} className="twimzi-admin-priority-arrow" /></Link>
+      </section>
+      <section>
+        <div className="twimzi-admin-section-heading"><div><span className="twimzi-admin-section-kicker">WORKSPACE</span><h2>Quick access</h2><p>Jump straight into the tools you use most.</p></div><Link href="/admin/settings" className="twimzi-admin-all-tools">All tools <ArrowUpRight size={14} /></Link></div>
+        <div className="twimzi-admin-shortcut-grid">{shortcuts.map((item) => { const Icon = item.icon; return <Link href={item.href} key={item.href} className={"twimzi-admin-shortcut tone-" + item.tone}><span className="twimzi-admin-shortcut-icon"><Icon size={18} /></span><span className="min-w-0 flex-1"><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={15} className="twimzi-admin-shortcut-arrow" /></Link>; })}</div>
+      </section>
+      <section className="twimzi-admin-platform-summary">
+        <div className="twimzi-admin-platform-summary-head"><div><span className="twimzi-admin-section-kicker">ECOSYSTEM SNAPSHOT</span><h2>Your marketplace, in numbers</h2></div><Link href="/admin/data-reports">Open reports <ArrowUpRight size={14} /></Link></div>
+        <div className="twimzi-admin-summary-items">
+          <div><span className="summary-icon summary-teal"><Building2 size={17} /></span><span><strong>{formatNumber(stats.total_businesses)}</strong><small>Business profiles</small></span></div>
+          <div><span className="summary-icon summary-violet"><Package size={17} /></span><span><strong>{formatNumber(stats.total_products + stats.total_services)}</strong><small>Total listings</small></span></div>
+          <div><span className="summary-icon summary-orange"><Tag size={17} /></span><span><strong>{formatNumber(stats.total_offers)}</strong><small>Offers published</small></span></div>
+          <div><span className="summary-icon summary-blue"><Users size={17} /></span><span><strong>{formatNumber(stats.total_users)}</strong><small>People registered</small></span></div>
+        </div>
+      </section>
+    </> : <section className="twimzi-admin-data-error"><div><h2>No dashboard statistics returned</h2><p>The statistics service responded without a summary record.</p></div></section>}
+  </div>;
 }
