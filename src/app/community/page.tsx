@@ -7,6 +7,7 @@ import CommunityStories, { type CommunityStory } from "@/components/community/co
 import CommunityCreateAction from "@/components/community/community-create-action";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
+import { getServerLocationPriority } from "@/lib/location/server-ranking";
 
 type BusinessPost = {
   id: string;
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
 async function getCommunityStories(): Promise<CommunityStory[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("get_public_business_stories_with_location", {
-    p_limit: 24,
+    p_limit: 300,
   });
 
   if (error || !data) return [];
@@ -77,6 +78,7 @@ async function getCommunityStories(): Promise<CommunityStory[]> {
     location_country_code: string | null;
   }>;
 
+  const priority = await getServerLocationPriority(supabase);
   return rows.flatMap((story) => {
     if (!story.media_object_path || !story.media_mime_type?.startsWith("image/")) {
       return [];
@@ -92,7 +94,14 @@ async function getCommunityStories(): Promise<CommunityStory[]> {
       createdAt: story.created_at,
       locationLabel: [story.location_city, story.location_state, story.location_country].filter(Boolean).join(", ") || null,
     }];
-  });
+  }).sort((a, b) => {
+    const aRank = priority.get(a.businessId);
+    const bRank = priority.get(b.businessId);
+    if (aRank !== undefined && bRank !== undefined) return aRank - bRank;
+    if (aRank !== undefined) return -1;
+    if (bRank !== undefined) return 1;
+    return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+  }).slice(0, 24);
 }
 
 async function getCommunityPosts(
@@ -149,10 +158,18 @@ async function getCommunityPosts(
     );
   }
 
-  return posts.map((post) => ({
+  const priority = await getServerLocationPriority(supabase);
+  return posts.map((post, index) => ({
     ...post,
     imageUrl: firstImageByPost.get(post.id) ?? null,
-  }));
+    originalIndex: index,
+    locationRank: priority.get(post.business_id),
+  })).sort((a, b) => {
+    if (a.locationRank !== undefined && b.locationRank !== undefined) return a.locationRank - b.locationRank || a.originalIndex - b.originalIndex;
+    if (a.locationRank !== undefined) return -1;
+    if (b.locationRank !== undefined) return 1;
+    return a.originalIndex - b.originalIndex;
+  }).map(({ originalIndex: _originalIndex, locationRank: _locationRank, ...post }) => post);
 }
 
 export default async function CommunityPage({
