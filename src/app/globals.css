@@ -563,7 +563,7 @@ header button:focus-visible {
   --meta-hairline: #E2E8F0;
   --meta-cobalt: #0D9488;
   --meta-cobalt-pressed: #087F75;
-  --meta-card-radius: 32px;
+  --meta-card-radius: 16px;
   --meta-control-radius: 100px;
   --meta-section-space: clamp(48px, 6vw, 80px);
 }
@@ -581,7 +581,7 @@ h1, h2, h3, h4 {
 main section { scroll-margin-top: 5rem; }
 .twimzi-card {
   border: 1px solid var(--meta-hairline);
-  border-radius: 24px;
+  border-radius: var(--twimzi-card-radius);
   background: #fff;
   box-shadow: none;
   transition: border-color 180ms ease, transform 180ms ease;
@@ -590,15 +590,12 @@ main section { scroll-margin-top: 5rem; }
 .twimzi-home-category-card,
 .twimzi-home-business-card,
 .twimzi-home-stories {
-  border-radius: 24px;
-  box-shadow: none;
-}
 .twimzi-home-business-card:hover,
 .twimzi-home-category-card:hover {
   transform: translateY(-2px);
   box-shadow: none;
 }
-.twimzi-home-business-card img { border-radius: 24px 24px 0 0; }
+.twimzi-home-business-card img { border-radius: var(--twimzi-card-radius) var(--twimzi-card-radius) 0 0; }
 .twimzi-home-cta { box-shadow: none; border-radius: 32px; }
 .twimzi-section-heading {
   color: var(--meta-ink);
@@ -3126,3 +3123,17 @@ main .rounded-2xl.border.p-8 { padding:1rem!important; }
   .twimzi-community-page .twimzi-community-feed-action svg { width: 1.125rem; height: 1.125rem; }
   .twimzi-community-page .twimzi-community-feed-action .twimzi-community-action-count { font-size: .6875rem; }
 }
+
+
+/* Business profile descriptions use the same safe Markdown renderer as editorial content. */
+.twimzi-business-about-copy > :first-child { margin-top: 0; }
+.twimzi-business-about-copy > :last-child { margin-bottom: 0; }
+.twimzi-business-about-copy p,
+.twimzi-business-about-copy li,
+.twimzi-business-about-copy blockquote { font-size: .9375rem; line-height: 1.75; }
+.twimzi-business-about-copy p { margin-block: .5rem; }
+.twimzi-business-about-copy h2,
+.twimzi-business-about-copy h3,
+.twimzi-business-about-copy h4 { margin-block: 1rem .5rem; font-size: 1.125rem; }
+.twimzi-business-about-copy ul,
+.twimzi-business-about-copy ol { margin-block: .75rem; }
