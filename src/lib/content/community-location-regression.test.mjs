@@ -24,3 +24,12 @@ test("community page uses location-aware RPCs and keeps location labels optional
   assert.ok(storyComponent.includes("activeStory.locationLabel"));
   assert.ok(postCard.includes("post.location_city, post.location_state, post.location_country"));
 });
+
+test("community post detail resolves posts by UUID and reuses the community feed layout", () => {
+  const migration = readFileSync("supabase/migrations/20261230130000_fix_community_post_detail_lookup.sql", "utf8");
+  const page = readFileSync("src/app/community/post/[postId]/page.tsx", "utf8");
+  assert.ok(migration.includes("OR bp.id::text = trim(p_search)"));
+  assert.ok(page.includes("p_search: postId"));
+  assert.ok(page.includes('className="twimzi-community-page twimzi-community-post-detail'));
+  assert.ok(page.includes("<BusinessPostCard post={post} isDetail />"));
+});
