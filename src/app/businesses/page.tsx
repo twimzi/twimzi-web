@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import { Container } from "@/components/ui/container";
+import BusinessLogo from "@/components/business/business-logo";
 import { PageHero } from "@/components/ui/page-hero";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
@@ -293,18 +294,12 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
           )}
 
           <div className="relative z-[1] flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white text-2xl font-extrabold text-[var(--color-primary-dark)] shadow-[var(--shadow-md)]">
-            {business.logoUrl ? (
-              <Image
-                src={business.logoUrl}
-                alt={`${business.business_name} logo`}
-                width={80}
-                height={80}
-                sizes="80px"
-                className="h-full w-full object-contain p-2"
-              />
-            ) : (
-              getInitials(business.business_name)
-            )}
+            <BusinessLogo
+              src={business.logoUrl}
+              alt={`${business.business_name} logo`}
+              initials={getInitials(business.business_name)}
+              className="flex h-full w-full items-center justify-center"
+            />
           </div>
 
           {isFeaturedPlacementActive(business) ? (
