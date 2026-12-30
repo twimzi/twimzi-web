@@ -1230,9 +1230,8 @@ export default async function BusinessDetailPage({
                   {products.map((product) => {
                     const price = formatPrice(product.selling_price);
                     const mrp = formatPrice(product.mrp);
-                    const productHref = product.slug
-                      ? `/products/${product.slug}`
-                      : null;
+                    const productIdentifier = product.slug?.trim() || product.id;
+                    const productHref = `/products/${encodeURIComponent(productIdentifier)}`;
 
                     return (
                       <article
@@ -1357,9 +1356,8 @@ export default async function BusinessDetailPage({
                     const duration = formatDuration(
                       service.duration_minutes,
                     );
-                    const serviceHref = service.slug
-                      ? `/services/${service.slug}`
-                      : null;
+                    const serviceIdentifier = service.slug?.trim() || service.id;
+                    const serviceHref = `/services/${encodeURIComponent(serviceIdentifier)}`;
 
                     return (
                       <article
