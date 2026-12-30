@@ -109,7 +109,7 @@ export default async function CommunityPostDetailPage({ params }: PageProps) {
   const comments = await getComments(post.id);
 
   return (
-    <main className="twimzi-community-post-detail min-h-screen bg-[#F7F8FC] px-4 py-8 sm:px-6 lg:px-8">
+    <main className="twimzi-community-page twimzi-community-post-detail min-h-screen bg-[#F7F8FC] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
         <Link href={`/community#community-post-${post.id}`} className="mb-6 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-teal-200 hover:text-teal-700">
           <span aria-hidden="true">←</span> Back to community
