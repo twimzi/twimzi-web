@@ -3404,3 +3404,19 @@ main .rounded-2xl.border.p-8 { padding:1rem!important; }
     font-size: clamp(2.35rem, 10vw, 3.2rem) !important;
   }
 }
+
+
+/* Community post actions are icon-only, with accessible labels and touch-safe targets. */
+.twimzi-community-page .twimzi-community-feed-action-icon-only,
+.twimzi-community-post-detail .twimzi-community-feed-action-icon-only {
+  min-width: 44px;
+  min-height: 44px;
+  gap: 0;
+  padding: .625rem;
+}
+.twimzi-community-page .twimzi-community-feed-action-icon-only svg,
+.twimzi-community-post-detail .twimzi-community-feed-action-icon-only svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+}
