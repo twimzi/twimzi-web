@@ -7,7 +7,8 @@ import CommunityStories, { type CommunityStory } from "@/components/community/co
 import CommunityCreateAction from "@/components/community/community-create-action";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { NearbySortedGrid } from "@/components/location/nearby-sorted-grid";
-import { getServerLocationPriority } from "@/lib/location/server-ranking";
+import { getServerDiscoveryLocation, getServerLocationPriority } from "@/lib/location/server-ranking";
+import { matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
 
 type BusinessPost = {
   id: string;
@@ -78,8 +79,12 @@ async function getCommunityStories(): Promise<CommunityStory[]> {
     location_country_code: string | null;
   }>;
 
+  const visitor = await getServerDiscoveryLocation();
+  const countryRows = visitor && (visitor.country?.trim() || visitor.countryCode?.trim())
+    ? rows.filter((story) => matchesDiscoveryCountry({ country: story.location_country, country_code: story.location_country_code }, visitor))
+    : rows;
   const priority = await getServerLocationPriority(supabase);
-  return rows.flatMap((story) => {
+  return countryRows.flatMap((story) => {
     if (!story.media_object_path || !story.media_mime_type?.startsWith("image/")) {
       return [];
     }
@@ -158,8 +163,12 @@ async function getCommunityPosts(
     );
   }
 
+  const visitor = await getServerDiscoveryLocation();
+  const countryPosts = visitor && (visitor.country?.trim() || visitor.countryCode?.trim())
+    ? posts.filter((post) => matchesDiscoveryCountry({ country: post.location_country, country_code: post.location_country_code }, visitor))
+    : posts;
   const priority = await getServerLocationPriority(supabase);
-  return posts.map((post, index) => ({
+  return countryPosts.map((post, index) => ({
     post: { ...post, imageUrl: firstImageByPost.get(post.id) ?? null },
     originalIndex: index,
     rank: priority.get(post.business_id),
