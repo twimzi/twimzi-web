@@ -266,7 +266,7 @@ export default async function ServicesPage({
     : serviceResult.rows;
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-[var(--color-background)]">
+    <main className="twimzi-services-page min-h-[calc(100vh-4rem)] bg-[var(--color-background)]">
       <section className="twimzi-directory-hero border-b border-[var(--color-border)] bg-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
           <div className="max-w-3xl">
