@@ -1,5 +1,7 @@
 import { getDiscoveryLocalityTier, matchesDiscoveryCountry } from "@/lib/location/ip-country.mjs";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 type EditorialLocation = {
   latitude?: number;
   longitude?: number;
@@ -38,7 +40,7 @@ function distanceMeters(a: { latitude: number; longitude: number }, b: { latitud
 
 /** Location-first ranking for verified editorial locations; missing locations remain visible last. */
 export async function rankEditorialContent<T extends LocatedEditorial>(
-  supabase: { from: (table: string) => any },
+  supabase: SupabaseClient,
   rows: T[],
   visitor: EditorialLocation | null,
 ): Promise<T[]> {
