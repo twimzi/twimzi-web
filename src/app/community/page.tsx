@@ -155,7 +155,7 @@ async function getCommunityPosts(
   for (const business of businessLogoRows ?? []) {
     const media = business.logo_media_id ? logoMediaById.get(business.logo_media_id) : null;
     if (!media?.bucket_name || !media.object_path || media.is_public !== true) continue;
-    const encodedPath = media.object_path.split("/").map((segment) => encodeURIComponent(segment)).join("/");
+    const encodedPath = media.object_path.split("/").map((segment: string) => encodeURIComponent(segment)).join("/");
     logoUrlByBusinessId.set(business.id, `${siteConfig.media.publicUrl.replace(/\/$/, "")}/media/${encodedPath}`);
   }
 
