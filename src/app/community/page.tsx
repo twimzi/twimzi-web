@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 
 import BusinessPostCard from "@/components/business/business-post-card";
+import { siteConfig } from "@/config/site";
 import CommunityStories, { type CommunityStory } from "@/components/community/community-stories";
 import CommunityCreateAction from "@/components/community/community-create-action";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -35,6 +36,7 @@ type BusinessPost = {
   location_country_code?: string | null;
   imageUrl?: string | null;
   business_name?: string | null;
+  business_logo_url?: string | null;
   business_slug?: string | null;
   business_type?: string | null;
   category_name?: string | null;
@@ -131,6 +133,32 @@ async function getCommunityPosts(
     business_type: string | null;
   }>;
 
+  const businessIds = [...new Set(posts.map((post) => post.business_id))];
+  const { data: businessLogoRows } = businessIds.length
+    ? await supabase
+        .from("businesses")
+        .select("id, logo_media_id")
+        .in("id", businessIds)
+    : { data: [] };
+  const logoMediaIds = [...new Set((businessLogoRows ?? [])
+    .map((business) => business.logo_media_id)
+    .filter((id): id is string => Boolean(id)))];
+  const { data: logoMediaRows } = logoMediaIds.length
+    ? await supabase
+        .from("media")
+        .select("id, bucket_name, object_path, is_public")
+        .in("id", logoMediaIds)
+        .eq("is_public", true)
+    : { data: [] };
+  const logoMediaById = new Map((logoMediaRows ?? []).map((media) => [media.id, media]));
+  const logoUrlByBusinessId = new Map<string, string>();
+  for (const business of businessLogoRows ?? []) {
+    const media = business.logo_media_id ? logoMediaById.get(business.logo_media_id) : null;
+    if (!media?.bucket_name || !media.object_path || media.is_public !== true) continue;
+    const encodedPath = media.object_path.split("/").map((segment: string) => encodeURIComponent(segment)).join("/");
+    logoUrlByBusinessId.set(business.id, `${siteConfig.media.publicUrl.replace(/\/$/, "")}/media/${encodedPath}`);
+  }
+
   const postIds = posts.map((post) => post.id);
   const { data: mediaLinks } = postIds.length
     ? await supabase
@@ -169,7 +197,7 @@ async function getCommunityPosts(
     : posts;
   const priority = await getServerLocationPriority(supabase);
   return countryPosts.map((post, index) => ({
-    post: { ...post, imageUrl: firstImageByPost.get(post.id) ?? null },
+    post: { ...post, imageUrl: firstImageByPost.get(post.id) ?? null, business_logo_url: logoUrlByBusinessId.get(post.business_id) ?? null },
     originalIndex: index,
     rank: priority.get(post.business_id),
   })).sort((a, b) => {

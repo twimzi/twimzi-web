@@ -6,6 +6,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import BusinessLogo from "@/components/business/business-logo";
 
 type BusinessPost = {
   id: string;
@@ -33,6 +34,7 @@ type BusinessPost = {
   imageUrl?: string | null;
   imageUrls?: string[];
   business_name?: string | null;
+  business_logo_url?: string | null;
   business_slug?: string | null;
   business_type?: string | null;
   category_name?: string | null;
@@ -556,7 +558,13 @@ export default function BusinessPostCard({
     <article id={!isDetail ? "community-post-" + post.id : undefined} className="twimzi-unified-card twimzi-community-feed-card border border-slate-200 bg-white">
       <header className="twimzi-community-feed-header">
         <Link href={businessUrl} className="flex min-w-0 items-center gap-3" aria-label={"View " + businessName}>
-          <span aria-hidden="true" className="twimzi-community-business-avatar">{businessInitials}</span>
+          <BusinessLogo
+            src={post.business_logo_url}
+            alt={businessName + " logo"}
+            initials={businessInitials}
+            className="twimzi-community-business-avatar flex shrink-0 items-center justify-center overflow-hidden"
+            imageClassName="h-full w-full object-contain p-1"
+          />
           <span className="min-w-0">
             <span className="block truncate text-[15px] font-bold leading-5 text-[#020D3A]">{businessName}</span>
             <span className="twimzi-community-feed-meta">{metaLabel}</span>

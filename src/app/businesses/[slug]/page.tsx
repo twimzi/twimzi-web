@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import BusinessFollowButton from "@/components/business/business-follow-button";
+import BusinessLogo from "@/components/business/business-logo";
 import BusinessPostCard from "@/components/business/business-post-card";
 import MarkdownContent from "@/components/content/markdown-content";
 import { MessageBusinessButton } from "@/components/messaging/message-business-button";
@@ -886,25 +887,13 @@ export default async function BusinessDetailPage({
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
                 <div className="twimzi-business-logo flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--color-surface)] bg-[var(--color-surface)] shadow-md sm:h-24 sm:w-24">
-                  {logoUrl ? (
-                    <Image
-                      src={logoUrl}
-                      alt={`${business.business_name} logo`}
-                      width={144}
-                      height={144}
-                      priority
-                      className="h-full w-full object-contain p-3 sm:p-4"
-                    />
-                  ) : (
-                    <Image
-                      src="/twimzi-mark.png"
-                      alt="Twimzi"
-                      width={96}
-                      height={96}
-                      priority
-                      className="h-20 w-20 object-contain sm:h-24 sm:w-24"
-                    />
-                  )}
+                  <BusinessLogo
+                    src={logoUrl}
+                    alt={`${business.business_name} logo`}
+                    initials={business.business_name.trim().split(/\\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("")}
+                    className="flex h-full w-full items-center justify-center text-xl font-bold text-[var(--color-primary)]"
+                    imageClassName="h-full w-full object-contain p-3 sm:p-4"
+                  />
                 </div>
 
                 <div className="pb-1">
