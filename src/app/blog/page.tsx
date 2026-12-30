@@ -100,7 +100,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
     if (error) console.error("Blog listing could not be loaded:", error.message);
     else {
       const ranked = await rankEditorialContent(supabase, (data ?? []) as BlogPost[], visitorLocation);
-      totalPosts = count ?? ranked.length;
+      totalPosts = ranked.length;
       posts = ranked.slice(offset, offset + pageSize);
     }
   }
