@@ -7,6 +7,8 @@ import {
 import { createClient } from "@supabase/supabase-js";
 import { NewsActions } from "@/components/news/news-actions";
 import NewsCoverImage from "@/components/news/news-cover-image";
+import { getServerDiscoveryLocation } from "@/lib/location/server-ranking";
+import { rankEditorialContent } from "@/lib/location/editorial-ranking";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -62,6 +64,7 @@ type NewsItem = {
   location_state: string | null;
   location_country: string | null;
   location_country_code: string | null;
+  location_city_geoname_id: number | string | null;
 };
 
 const categories = [
@@ -144,6 +147,7 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
   const category = categories.some((item) => item.name === params.category) ? params.category ?? "All" : "All";
   const query = (params.q ?? "").trim();
   const supabase = getClient();
+  const visitorLocation = await getServerDiscoveryLocation();
   let posts: NewsItem[] = [];
   let totalCount = 0;
   let loadError = false;
@@ -151,11 +155,11 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
   if (supabase) {
     let request = supabase
       .from("business_news")
-      .select("id,title,slug,category,summary,source_name,source_url,featured_image_url,published_at,reading_time_minutes,location_city,location_state,location_country,location_country_code", { count: "exact" })
+      .select("id,title,slug,category,summary,source_name,source_url,featured_image_url,published_at,reading_time_minutes,location_city,location_state,location_country,location_country_code,location_city_geoname_id", { count: "exact" })
       .eq("status", "published")
       .lte("published_at", new Date().toISOString())
       .order("published_at", { ascending: false })
-      .range(offset, offset + pageSize - 1);
+      .range(0, 999);
     if (category !== "All") request = request.eq("category", category);
     if (query) {
       const safeQuery = query.replace(/[,%()]/g, " ");
@@ -166,8 +170,9 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
       console.error("Business news could not be loaded:", error.message);
       loadError = true;
     } else {
-      posts = (data ?? []) as NewsItem[];
-      totalCount = count ?? posts.length;
+      const ranked = await rankEditorialContent(supabase, (data ?? []) as NewsItem[], visitorLocation);
+      totalCount = count ?? ranked.length;
+      posts = ranked.slice(offset, offset + pageSize);
     }
   }
 
