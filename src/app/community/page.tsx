@@ -241,7 +241,7 @@ export default async function CommunityPage({
                     defaultValue={search}
                     placeholder="Search businesses..."
                     aria-label="Search businesses"
-                    className="h-11 min-w-0 w-full flex-1 rounded-xl border-0 bg-transparent py-2 pl-10 pr-3 text-sm text-[#020D3A] outline-none placeholder:text-[#94A3B8] focus:ring-0"
+                    className="h-11 min-w-0 w-full flex-1 rounded-xl border-0 bg-transparent py-2 pl-10 pr-3 text-sm text-[#020D3A] placeholder:text-[#94A3B8] focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
                   />
                 </label>
                 <button type="submit" className="h-11 shrink-0 rounded-xl bg-gradient-to-r from-[#0D9488] via-[#0D9488] to-[#F97316] px-5 text-sm font-bold text-white shadow-sm transition hover:brightness-105">
