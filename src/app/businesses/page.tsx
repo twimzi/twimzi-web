@@ -499,7 +499,7 @@ export default async function BusinessesPage({
       : "Discover Businesses";
 
   return (
-    <main>
+    <main className="twimzi-premium-discovery-page">
       <PageHero
         eyebrow="Businesses"
         title={title}
