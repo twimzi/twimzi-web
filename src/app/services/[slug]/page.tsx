@@ -274,7 +274,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
               Service
             </div>
 
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
               {name}
             </h1>
 
@@ -289,7 +289,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
             </p>
 
             <div className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-3xl font-extrabold text-slate-950">
+              <p className="text-2xl font-extrabold text-slate-950">
                 {formatPrice(service.price, service.pricing_type, service.currency_code)}
               </p>
 
