@@ -176,7 +176,7 @@ export default function CommunityStories({ stories }: Props) {
     <>
       <section
         aria-label="Business stories"
-        className="twimzi-home-stories mx-auto w-full max-w-7xl border-0 bg-transparent px-4 py-2 sm:px-8 lg:px-10"
+        className="twimzi-home-stories twimzi-community-story-rail mx-auto w-full max-w-7xl border-0 bg-transparent px-0 py-1"
       >
         <div className="flex gap-4 overflow-x-auto pb-0 [scrollbar-width:none]">
           {orderedGroups.map((group) => {
