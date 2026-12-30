@@ -628,17 +628,17 @@ export default async function BusinessesPage({
         </section>
 
         {!search && !categoryId ? (
-          <section className="mb-8 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6" aria-labelledby="directory-discovery-links">
-            <h2 id="directory-discovery-links" className="text-lg font-bold text-[var(--color-text)]">
+          <section className="twimzi-business-discovery-links mb-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5" aria-labelledby="directory-discovery-links">
+            <h2 id="directory-discovery-links" className="text-base font-bold text-[var(--color-text)]">
               Explore categories and locations
             </h2>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
               Find businesses by what they do or where they are based.
             </p>
             {sortedCategories.length > 0 ? (
-              <div className="mt-4">
-                <h3 className="text-sm font-semibold text-[var(--color-text-secondary)]">Popular categories</h3>
-                <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-3">
+                <h3 className="text-xs font-semibold text-[var(--color-text-secondary)]">Popular categories</h3>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {sortedCategories.slice(0, 12).map((category) => {
                     const categorySlug = category.slug?.trim() ||
                       category.category_name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
@@ -646,7 +646,7 @@ export default async function BusinessesPage({
                       <Link
                         key={category.id}
                         href={`/businesses/category/${encodeURIComponent(categorySlug)}`}
-                        className="rounded-full border border-[var(--color-border)] px-3 py-2 text-sm font-medium text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)]/40 hover:text-[var(--color-primary)]"
+                        className="rounded-full border border-[var(--color-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)]/40 hover:text-[var(--color-primary)]"
                       >
                         {category.category_name}
                       </Link>
@@ -677,8 +677,8 @@ export default async function BusinessesPage({
                 .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
                 .slice(0, 12);
               return populatedLocations.length > 0 ? (
-                <div className="mt-5">
-                  <h3 className="text-sm font-semibold text-[var(--color-text-secondary)]">Locations with public listings</h3>
+                <div className="mt-3">
+                  <h3 className="text-xs font-semibold text-[var(--color-text-secondary)]">Locations with public listings</h3>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {populatedLocations.map((location) => (
                       <Link
