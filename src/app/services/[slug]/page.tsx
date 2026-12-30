@@ -70,9 +70,13 @@ function formatDuration(value: number | null) {
 async function getService(slug: string): Promise<Service | null> {
   const supabase = await createSupabaseServerClient();
 
+  const searchValue = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug)
+    ? slug.toLowerCase()
+    : slug;
+
   const { data, error } = await supabase.rpc("get_public_services_with_currency", {
-    p_search: slug,
-    p_limit: 60,
+    p_search: searchValue,
+    p_limit: 100,
     p_offset: 0,
   });
 
@@ -85,8 +89,9 @@ async function getService(slug: string): Promise<Service | null> {
   return (
     services.find(
       (service) =>
-        typeof service.slug === "string" &&
-        service.slug.toLowerCase() === slug.toLowerCase(),
+        (typeof service.slug === "string" &&
+          service.slug.toLowerCase() === searchValue.toLowerCase()) ||
+        service.id.toLowerCase() === searchValue.toLowerCase(),
     ) ?? null
   );
 }
@@ -131,7 +136,8 @@ export async function generateMetadata({
     `${name}${business ? ` from ${business}` : ""} on Twimzi.`,
   );
 
-  const canonicalUrl = new URL(`/services/${service.slug}`, siteConfig.url).toString();
+  const canonicalIdentifier = service.slug?.trim() || service.id;
+  const canonicalUrl = new URL(`/services/${encodeURIComponent(canonicalIdentifier)}`, siteConfig.url).toString();
 
   return {
     title: fitSeoTitle(`${name} | Twimzi`),

@@ -3087,16 +3087,21 @@ main .rounded-2xl.border.p-8 { padding:1rem!important; }
   object-fit: contain !important;
   border-radius: .75rem;
 }
-.twimzi-community-page .twimzi-community-feed-actions {
+.twimzi-community-page .twimzi-community-feed-actions,
+.twimzi-business-profile-page .twimzi-community-feed-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
   gap: .25rem;
+  width: 100%;
   padding: .5rem .75rem;
   border-top: 1px solid #e9eef3;
   background: #fff;
 }
-.twimzi-community-page .twimzi-community-feed-action {
+.twimzi-community-page .twimzi-community-feed-action,
+.twimzi-business-profile-page .twimzi-community-feed-action {
   display: flex;
+  width: 100%;
   min-width: 0;
   min-height: 2.75rem;
   align-items: center;
@@ -3109,9 +3114,12 @@ main .rounded-2xl.border.p-8 { padding:1rem!important; }
   font-weight: 650;
   transition: background-color .15s ease, color .15s ease;
 }
-.twimzi-community-page .twimzi-community-feed-action:hover { background: #f1f5f9; color: #087f75; }
-.twimzi-community-page .twimzi-community-feed-action.is-active-like { color: #dc2626; }
-.twimzi-community-page .twimzi-community-feed-action.is-active-save { color: #1879fd; }
+.twimzi-community-page .twimzi-community-feed-action:hover,
+.twimzi-business-profile-page .twimzi-community-feed-action:hover { background: #f1f5f9; color: #087f75; }
+.twimzi-community-page .twimzi-community-feed-action.is-active-like,
+.twimzi-business-profile-page .twimzi-community-feed-action.is-active-like { color: #dc2626; }
+.twimzi-community-page .twimzi-community-feed-action.is-active-save,
+.twimzi-business-profile-page .twimzi-community-feed-action.is-active-save { color: #1879fd; }
 .twimzi-community-page .twimzi-community-action-count {
   font-variant-numeric: tabular-nums;
   color: #7b8796;
