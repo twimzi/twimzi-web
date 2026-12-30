@@ -71,7 +71,7 @@ function formatDate(value: string | null) {
   return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 }
 
-export default async function BlogPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+export default async function BlogPage({ searchParams }: { searchParams: Promise<{ page?: string; q?: string }> }) {
   const params = await searchParams;
   const pageSize = 12;
   const pageNumber = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
@@ -161,8 +161,8 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         ) : (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-2xl text-teal-700">✦</span>
-            <p className="mt-5 text-xl font-extrabold text-slate-950">Our first guides are on the way</p>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">We’re preparing useful articles for business owners and local communities. Please check back soon.</p>
+            <p className="mt-5 text-xl font-extrabold text-slate-950">{query ? "No matching articles" : "Our first guides are on the way"}</p>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">{query ? "Try another keyword or clear your search to browse all published articles." : "We’re preparing useful articles for business owners and local communities. Please check back soon."}</p>
           </div>
         )}
 
