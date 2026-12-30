@@ -95,8 +95,8 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const blogPageHref = (nextPage: number) => nextPage > 1 ? `/blog?page=${nextPage}` : "/blog";
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <section className="border-b border-slate-200 bg-[linear-gradient(115deg,#E8F7F4_0%,#F0FAF8_52%,#FFF7F0_100%)]">
+    <div className="twimzi-editorial-blog-index min-h-screen bg-white">
+      <section className="twimzi-editorial-blog-masthead border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-700"><span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" /> The Twimzi Journal</span>
@@ -115,7 +115,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      <section id="latest-articles" className="mx-auto max-w-7xl scroll-mt-6 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section id="latest-articles" className="twimzi-editorial-blog-listing mx-auto max-w-7xl scroll-mt-6 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-teal-700">Fresh perspectives</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Latest articles</h2><p className="mt-2 text-sm leading-6 text-slate-600">Actionable information, thoughtfully explained.</p></div>
           <span className="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">{totalPosts} {totalPosts === 1 ? "article" : "articles"}</span>
