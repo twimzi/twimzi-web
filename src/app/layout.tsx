@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Poppins } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { DEFAULT_SOCIAL_IMAGE_URL, stripMarkdown } from "@/lib/seo/social-metadata.mjs";
@@ -138,13 +139,15 @@ export const metadata: Metadata = {
   category: "business",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="en">
       <body className={poppins.variable} suppressHydrationWarning>
         <LocationProvider>
-          <StructuredData data={organizationSchema} />
-          <StructuredData data={websiteSchema} />
+          <StructuredData data={organizationSchema} nonce={nonce} />
+          <StructuredData data={websiteSchema} nonce={nonce} />
           <WebMcpRegistration />
           <PushNotificationPrompt />
           <a href="#main-content" className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-white px-4 py-3 font-semibold text-slate-950 shadow-lg focus:not-sr-only">
