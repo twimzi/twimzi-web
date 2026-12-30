@@ -134,29 +134,22 @@ async function getCommunityPosts(
   }>;
 
   const businessIds = [...new Set(posts.map((post) => post.business_id))];
-  const { data: businessLogoRows } = businessIds.length
-    ? await supabase
-        .from("businesses")
-        .select("id, logo_media_id")
-        .in("id", businessIds)
-    : { data: [] };
-  const logoMediaIds = [...new Set((businessLogoRows ?? [])
-    .map((business) => business.logo_media_id)
-    .filter((id): id is string => Boolean(id)))];
-  const { data: logoMediaRows } = logoMediaIds.length
-    ? await supabase
-        .from("media")
-        .select("id, bucket_name, object_path, is_public")
-        .in("id", logoMediaIds)
-        .eq("is_public", true)
-    : { data: [] };
-  const logoMediaById = new Map((logoMediaRows ?? []).map((media) => [media.id, media]));
+  const { data: businessLogoRows, error: businessLogoError } = businessIds.length
+    ? await supabase.rpc("get_public_business_logo_media", {
+        p_business_ids: businessIds,
+      })
+    : { data: [], error: null };
+  if (businessLogoError) {
+    console.error("[community] Unable to load public business logos:", businessLogoError.message);
+  }
   const logoUrlByBusinessId = new Map<string, string>();
-  for (const business of businessLogoRows ?? []) {
-    const media = business.logo_media_id ? logoMediaById.get(business.logo_media_id) : null;
-    if (!media?.bucket_name || !media.object_path || media.is_public !== true) continue;
-    const encodedPath = media.object_path.split("/").map((segment: string) => encodeURIComponent(segment)).join("/");
-    logoUrlByBusinessId.set(business.id, `${siteConfig.media.publicUrl.replace(/\/$/, "")}/media/${encodedPath}`);
+  for (const logo of (businessLogoRows ?? []) as Array<{
+    business_id: string;
+    object_path: string;
+  }>) {
+    if (!logo.object_path) continue;
+    const encodedPath = logo.object_path.split("/").map((segment: string) => encodeURIComponent(segment)).join("/");
+    logoUrlByBusinessId.set(logo.business_id, `${siteConfig.media.publicUrl}/media/${encodedPath}`);
   }
 
   const postIds = posts.map((post) => post.id);
