@@ -1,12 +1,9 @@
-import { headers } from "next/headers";
-
 type JsonLdProps = {
   data: Record<string, unknown>;
+  nonce?: string;
 };
 
-export async function StructuredData({ data }: JsonLdProps) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
-
+export function StructuredData({ data, nonce }: JsonLdProps) {
   return (
     <script
       nonce={nonce}
