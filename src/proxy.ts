@@ -53,7 +53,27 @@ export async function proxy(request: NextRequest) {
     request.cookies.set("twimzi-discovery-location", defaultLocationCookie);
   }
 
-  const response = NextResponse.next({ request });
+  const nonce = btoa(crypto.randomUUID());
+  const contentSecurityPolicy = [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    "script-src 'self' 'nonce-" + nonce + "' https://*.googleapis.com https://*.googletagmanager.com https://*.google-analytics.com https://*.firebaseapp.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data: https://fonts.googleapis.com https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https: https://*.supabase.co",
+    "media-src 'self' blob: https:",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.firebaseio.com https://*.firebaseapp.com",
+    "frame-src 'self' https://www.google.com https://maps.google.com https://*.firebaseapp.com",
+    ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : []),
+  ].join("; ");
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
+  requestHeaders.set("x-nonce", nonce);
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", contentSecurityPolicy);
   if (defaultLocationCookie) {
     response.cookies.set("twimzi-discovery-location", defaultLocationCookie, {
       httpOnly: true, secure: request.nextUrl.protocol === "https:", sameSite: "lax", path: "/", maxAge: 60 * 60 * 12,
@@ -71,7 +91,7 @@ export async function proxy(request: NextRequest) {
   if (!supabaseUrl || !supabasePublishableKey) {
     return new NextResponse("Authentication is temporarily unavailable.", {
       status: 503,
-      headers: { "Cache-Control": "no-store" },
+      headers: { "Cache-Control": "no-store", "Content-Security-Policy": contentSecurityPolicy },
     });
   }
 
