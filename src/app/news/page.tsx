@@ -175,7 +175,13 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
   const remaining = posts.slice(1);
   const total = totalCount;
   const totalPages = Math.ceil(totalCount / pageSize);
-  const categoryHref = (name: string) => {\n    const nextParams = new URLSearchParams();\n    if (name !== "All") nextParams.set("category", name);\n    if (query) nextParams.set("q", query);\n    const queryString = nextParams.toString();\n    return queryString ? `/news?${queryString}` : "/news";\n  };\n  const newsPageHref = (nextPage: number) => {
+  const categoryHref = (name: string) => {
+    const nextParams = new URLSearchParams();
+    if (name !== "All") nextParams.set("category", name);
+    if (query) nextParams.set("q", query);
+    const queryString = nextParams.toString();
+    return queryString ? `/news?${queryString}` : "/news";
+  };\n  const newsPageHref = (nextPage: number) => {
     const params = new URLSearchParams();
     if (category !== "All") params.set("category", category);
     if (query) params.set("q", query);
