@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Container } from "@/components/ui/container";
+import BusinessLogo from "@/components/business/business-logo";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
@@ -82,19 +83,13 @@ function BusinessCard({ business }: { business: BusinessCardData }) {
 
         <div className="relative px-5 pb-5">
           <div className="-mt-9 flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-2xl border-2 border-[var(--color-surface)] bg-[#e8edf2] text-lg font-bold text-[var(--color-primary)]">
-            {business.logoUrl ? (
-              <Image
-              unoptimized
-                src={business.logoUrl}
-                alt={`${business.business_name} logo`}
-                width={64}
-                height={64}
-                sizes="64px"
-                className="h-full w-full object-contain bg-white p-1"
-              />
-            ) : (
-              getInitials(business.business_name)
-            )}
+            <BusinessLogo
+              src={business.logoUrl}
+              alt={`${business.business_name} logo`}
+              initials={getInitials(business.business_name)}
+              className="flex h-full w-full items-center justify-center"
+              imageClassName="h-full w-full object-contain bg-white p-1"
+            />
           </div>
 
           <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
