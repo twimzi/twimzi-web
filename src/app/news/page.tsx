@@ -175,7 +175,7 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
   const remaining = posts.slice(1);
   const total = totalCount;
   const totalPages = Math.ceil(totalCount / pageSize);
-  const newsPageHref = (nextPage: number) => {
+  const categoryHref = (name: string) => {\n    const nextParams = new URLSearchParams();\n    if (name !== "All") nextParams.set("category", name);\n    if (query) nextParams.set("q", query);\n    const queryString = nextParams.toString();\n    return queryString ? `/news?${queryString}` : "/news";\n  };\n  const newsPageHref = (nextPage: number) => {
     const params = new URLSearchParams();
     if (category !== "All") params.set("category", category);
     if (query) params.set("q", query);
@@ -238,9 +238,9 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
         <nav aria-label="News categories" className="flex flex-wrap gap-2">
           {categories.map(({ name, icon: Icon, tone }) => {
             const active = category === name;
-            const activeStyle = tone === "teal" ? "border-teal-600 bg-teal-600" : tone === "orange" ? "border-orange-700 bg-orange-700" : tone === "orange" ? "border-orange-500 bg-orange-500" : "border-[#14243D] bg-[#14243D]";
+            const activeStyle = tone === "teal" ? "border-teal-600 bg-teal-600" : tone === "orange" ? "border-orange-700 bg-orange-700" : "border-[#14243D] bg-[#14243D]";
             return (
-              <Link key={name} href={name === "All" ? "/news" : `/news?category=${encodeURIComponent(name)}`} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition ${active ? `${activeStyle} text-white shadow-sm` : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"}`}>
+              <Link key={name} href={categoryHref(name)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition ${active ? `${activeStyle} text-white shadow-sm` : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"}`}>
                 <Icon className="h-4 w-4" />{name}
               </Link>
             );
