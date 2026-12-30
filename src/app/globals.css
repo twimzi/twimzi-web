@@ -3120,7 +3120,30 @@ main .rounded-2xl.border.p-8 { padding:1rem!important; }
 .twimzi-community-post-detail .twimzi-community-feed-card { width: 100%; }
 .twimzi-community-post-detail .twimzi-community-feed-content { padding-top: 1rem; }
 @media (max-width: 639px) {
-  .twimzi-community-page .twimzi-community-feed-header { padding: .875rem 1rem .625rem; }
+  .twimzi-community-page .twimzi-community-feed-header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: .875rem 1rem .625rem;
+  }
+  .twimzi-community-page .twimzi-community-feed-header > a {
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .twimzi-community-page .twimzi-community-feed-header > a > span:last-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .twimzi-community-page .twimzi-community-feed-header > div {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .twimzi-community-page .twimzi-community-feed-meta {
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
   .twimzi-community-page .twimzi-community-feed-content { padding: .5rem 1rem .875rem; }
   .twimzi-community-page .twimzi-community-feed-action { gap: .2rem; font-size: .75rem; }
   .twimzi-community-page .twimzi-community-feed-action svg { width: 1.125rem; height: 1.125rem; }
