@@ -171,7 +171,7 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
       loadError = true;
     } else {
       const ranked = await rankEditorialContent(supabase, (data ?? []) as NewsItem[], visitorLocation);
-      totalCount = count ?? ranked.length;
+      totalCount = ranked.length;
       posts = ranked.slice(offset, offset + pageSize);
     }
   }
