@@ -181,7 +181,8 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
     if (query) nextParams.set("q", query);
     const queryString = nextParams.toString();
     return queryString ? `/news?${queryString}` : "/news";
-  };\n  const newsPageHref = (nextPage: number) => {
+  };
+  const newsPageHref = (nextPage: number) => {
     const params = new URLSearchParams();
     if (category !== "All") params.set("category", category);
     if (query) params.set("q", query);
