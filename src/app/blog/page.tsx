@@ -10,11 +10,16 @@ export const revalidate = 0;
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; q?: string }>;
 }): Promise<Metadata> {
   const params = await searchParams;
   const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
-  const canonical = page > 1 ? `/blog?page=${page}` : "/blog";
+  const query = (params.q ?? "").trim();
+  const canonicalParams = new URLSearchParams();
+  if (query) canonicalParams.set("q", query);
+  if (page > 1) canonicalParams.set("page", String(page));
+  const canonicalQuery = canonicalParams.toString();
+  const canonical = canonicalQuery ? `/blog?${canonicalQuery}` : "/blog";
   const description =
     "Practical guides to help businesses grow online and help people discover trusted local businesses with Twimzi. Learn more about using Twimzi and building a stronger business presence.";
 
@@ -66,20 +71,26 @@ function formatDate(value: string | null) {
   return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 }
 
-export default async function BlogPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+export default async function BlogPage({ searchParams }: { searchParams: Promise<{ page?: string; q?: string }> }) {
   const params = await searchParams;
   const pageSize = 12;
   const pageNumber = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const query = (params.q ?? "").trim();
   const offset = (pageNumber - 1) * pageSize;
   const supabase = getPublicClient();
   let posts: BlogPost[] = [];
   let totalPosts = 0;
   if (supabase) {
-    const { data, error, count } = await supabase
+    let request = supabase
       .from("blog_posts")
       .select("id,title,slug,excerpt,featured_image_url,published_at,created_at,location_city,location_state,location_country,location_country_code", { count: "exact" })
       .eq("status", "published")
-      .lte("published_at", new Date().toISOString())
+      .lte("published_at", new Date().toISOString());
+    if (query) {
+      const safeQuery = query.replace(/[,%()]/g, " ").trim();
+      if (safeQuery) request = request.or(`title.ilike.%${safeQuery}%,excerpt.ilike.%${safeQuery}%`);
+    }
+    const { data, error, count } = await request
       .order("published_at", { ascending: false })
       .range(offset, offset + pageSize - 1);
     if (error) console.error("Blog listing could not be loaded:", error.message);
@@ -92,11 +103,17 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const featured = posts[0];
   const remaining = posts.slice(1);
   const totalPages = Math.ceil(totalPosts / pageSize);
-  const blogPageHref = (nextPage: number) => nextPage > 1 ? `/blog?page=${nextPage}` : "/blog";
+  const blogPageHref = (nextPage: number) => {
+    const nextParams = new URLSearchParams();
+    if (query) nextParams.set("q", query);
+    if (nextPage > 1) nextParams.set("page", String(nextPage));
+    const queryString = nextParams.toString();
+    return queryString ? `/blog?${queryString}` : "/blog";
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <section className="border-b border-slate-200 bg-[linear-gradient(115deg,#E8F7F4_0%,#F0FAF8_52%,#FFF7F0_100%)]">
+    <div className="twimzi-editorial-blog-index min-h-screen bg-white">
+      <section className="twimzi-editorial-blog-masthead border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-700"><span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" /> The Twimzi Journal</span>
@@ -115,11 +132,17 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      <section id="latest-articles" className="mx-auto max-w-7xl scroll-mt-6 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section id="latest-articles" className="twimzi-editorial-blog-listing mx-auto max-w-7xl scroll-mt-6 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-teal-700">Fresh perspectives</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Latest articles</h2><p className="mt-2 text-sm leading-6 text-slate-600">Actionable information, thoughtfully explained.</p></div>
+          <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-teal-700">Fresh perspectives</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{query ? "Search results" : "Latest articles"}</h2><p className="mt-2 text-sm leading-6 text-slate-600">{query ? `Articles matching “${query}”.` : "Reporting, practical guides and ideas for business owners."}</p></div>
           <span className="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">{totalPosts} {totalPosts === 1 ? "article" : "articles"}</span>
         </div>
+        <form action="/blog" role="search" className="mb-8 flex max-w-2xl gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+          <label htmlFor="blog-search" className="sr-only">Search articles</label>
+          <input id="blog-search" name="q" defaultValue={query} placeholder="Search business guides, exports, marketing…" className="h-11 min-w-0 flex-1 bg-transparent px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400" />
+          <button type="submit" className="min-h-11 rounded-lg bg-teal-700 px-5 text-sm font-bold text-white hover:bg-teal-800">Search</button>
+          {query ? <Link href="/blog" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-slate-600 hover:text-teal-700">Clear</Link> : null}
+        </form>
 
         {featured ? (
           <article className="twimzi-unified-card twimzi-unified-card-featured overflow-hidden border border-slate-200 bg-white lg:grid lg:grid-cols-[1.08fr_0.92fr]">
@@ -138,8 +161,8 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         ) : (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-2xl text-teal-700">✦</span>
-            <p className="mt-5 text-xl font-extrabold text-slate-950">Our first guides are on the way</p>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">We’re preparing useful articles for business owners and local communities. Please check back soon.</p>
+            <p className="mt-5 text-xl font-extrabold text-slate-950">{query ? "No matching articles" : "Our first guides are on the way"}</p>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">{query ? "Try another keyword or clear your search to browse all published articles." : "We’re preparing useful articles for business owners and local communities. Please check back soon."}</p>
           </div>
         )}
 

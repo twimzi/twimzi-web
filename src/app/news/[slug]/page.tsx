@@ -166,7 +166,7 @@ export default async function BusinessNewsArticle({ params }: { params: Promise<
   };
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#F8FAFF_0%,#FFFFFF_420px)]">
+    <main className="twimzi-editorial-news-article min-h-screen bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData).replace(/</g, "\\u003c") }} />
       {faqStructuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData).replace(/</g, "\\u003c") }} />}

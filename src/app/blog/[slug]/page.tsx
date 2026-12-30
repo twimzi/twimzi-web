@@ -66,6 +66,7 @@ async function getPost(slug: string): Promise<BlogPost | null> {
     .select("id,title,slug,excerpt,content,featured_image_url,meta_title,meta_description,published_at,created_at,updated_at,location_city,location_state,location_country,location_country_code")
     .eq("slug", slug)
     .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
     .maybeSingle();
   if (error) console.error("Blog article could not be loaded:", error.message);
   return (data as BlogPost | null) ?? null;
@@ -86,6 +87,7 @@ async function getRelatedPosts(post: BlogPost): Promise<Pick<BlogPost, "id" | "t
     .from("blog_posts")
     .select("id,title,slug,excerpt,featured_image_url,published_at,created_at,location_city,location_state,location_country,location_country_code")
     .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
     .in("slug", relatedSlugs);
 
   if (error) {
@@ -210,7 +212,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   };
 
   return (
-    <article className="min-h-screen bg-slate-50">
+    <article className="twimzi-editorial-blog-article min-h-screen bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
@@ -219,7 +221,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         </div>
       </div>
 
-      <header className="twimzi-blog-article-header relative isolate overflow-hidden bg-slate-950">
+      <header className="twimzi-blog-article-header relative isolate overflow-hidden bg-white">
         <div className="absolute inset-0 -z-20">
           <BlogImage src={cover} alt="" className="h-full w-full object-cover opacity-25" loading="eager" />
         </div>

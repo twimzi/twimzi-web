@@ -175,6 +175,13 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
   const remaining = posts.slice(1);
   const total = totalCount;
   const totalPages = Math.ceil(totalCount / pageSize);
+  const categoryHref = (name: string) => {
+    const nextParams = new URLSearchParams();
+    if (name !== "All") nextParams.set("category", name);
+    if (query) nextParams.set("q", query);
+    const queryString = nextParams.toString();
+    return queryString ? `/news?${queryString}` : "/news";
+  };
   const newsPageHref = (nextPage: number) => {
     const params = new URLSearchParams();
     if (category !== "All") params.set("category", category);
@@ -185,8 +192,8 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
   };
 
   return (
-    <main className="min-h-screen bg-[#F7F9FD] text-[#14243D]">
-      <section className="relative isolate overflow-hidden bg-[#071633] text-white">
+    <main className="twimzi-editorial-news-index min-h-screen bg-white text-[#14243D]">
+      <section className="twimzi-editorial-news-masthead relative isolate overflow-hidden bg-white text-[#14243D]">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_15%,rgba(142,7,251,.34),transparent_34%),radial-gradient(ellipse_at_88%_80%,rgba(5,205,252,.23),transparent_34%),linear-gradient(115deg,#071633_0%,#102C58_55%,#101C48_100%)]" />
         <div className="absolute -right-20 top-0 -z-10 h-80 w-80 rounded-full border border-white/10" />
         <div className="absolute -right-4 top-16 -z-10 h-56 w-56 rounded-full border border-white/10" />
@@ -238,9 +245,9 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
         <nav aria-label="News categories" className="flex flex-wrap gap-2">
           {categories.map(({ name, icon: Icon, tone }) => {
             const active = category === name;
-            const activeStyle = tone === "teal" ? "border-teal-600 bg-teal-600" : tone === "orange" ? "border-orange-700 bg-orange-700" : tone === "orange" ? "border-orange-500 bg-orange-500" : "border-[#14243D] bg-[#14243D]";
+            const activeStyle = tone === "teal" ? "border-teal-600 bg-teal-600" : tone === "orange" ? "border-orange-700 bg-orange-700" : "border-[#14243D] bg-[#14243D]";
             return (
-              <Link key={name} href={name === "All" ? "/news" : `/news?category=${encodeURIComponent(name)}`} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition ${active ? `${activeStyle} text-white shadow-sm` : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"}`}>
+              <Link key={name} href={categoryHref(name)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition ${active ? `${activeStyle} text-white shadow-sm` : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"}`}>
                 <Icon className="h-4 w-4" />{name}
               </Link>
             );
