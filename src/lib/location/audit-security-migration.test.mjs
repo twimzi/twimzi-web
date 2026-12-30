@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 test("trigger-only SECURITY DEFINER functions are not executable by browser roles", async () => {
   const sql = await readFile(
-    new URL("../../../../supabase/migrations/20261230120000_revoke_trigger_function_api_access.sql", import.meta.url),
+    new URL("../../../supabase/migrations/20261230120000_revoke_trigger_function_api_access.sql", import.meta.url),
     "utf8",
   );
   assert.match(sql, /prorettype\s*=\s*'pg_catalog\.trigger'::regtype/i);
