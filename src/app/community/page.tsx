@@ -36,6 +36,7 @@ type BusinessPost = {
   location_country_code?: string | null;
   imageUrl?: string | null;
   business_name?: string | null;
+  business_logo_url?: string | null;
   business_slug?: string | null;
   business_type?: string | null;
   category_name?: string | null;
@@ -155,7 +156,7 @@ async function getCommunityPosts(
     const media = business.logo_media_id ? mediaById.get(business.logo_media_id) : null;
     if (!media?.bucket_name || !media.object_path || media.is_public !== true) continue;
     const encodedPath = media.object_path.split("/").map((segment) => encodeURIComponent(segment)).join("/");
-    logoUrlByBusinessId.set(business.id, `${siteConfig.media.publicUrl.replace(/\\/$/, "")}/media/${encodedPath}`);
+    logoUrlByBusinessId.set(business.id, `${siteConfig.media.publicUrl.replace(/\/$/, "")}/media/${encodedPath}`);
   }
 
   const postIds = posts.map((post) => post.id);
