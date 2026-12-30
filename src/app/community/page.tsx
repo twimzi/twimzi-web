@@ -210,15 +210,15 @@ export default async function CommunityPage({
   const [posts, stories] = await Promise.all([getCommunityPosts(search), getCommunityStories()]);
 
   return (
-    <main className="twimzi-community-page min-h-screen bg-[#F7F8FC]">
-      <section className="relative isolate overflow-hidden border-b border-[#E7EAF3] bg-white">
+    <main className="twimzi-community-page twimzi-community-redesign min-h-screen bg-[#F6F8FA]">
+      <section className="twimzi-community-hero relative isolate overflow-hidden border-b border-[#E5EBEF] bg-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute -left-24 -top-32 h-80 w-80 rounded-full bg-[#0D9488]/10 blur-3xl" />
           <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-[#F97316]/10 blur-3xl" />
           <div className="absolute inset-0 opacity-[0.24] [background-image:radial-gradient(#0D9488_0.7px,transparent_0.7px)] [background-size:24px_24px]" />
         </div>
-        <div className="mx-auto max-w-7xl px-4 pb-8 pt-9 sm:px-6 sm:pb-10 sm:pt-12 lg:px-8">
-          <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mx-auto max-w-7xl px-4 pb-7 pt-7 sm:px-6 sm:pb-8 sm:pt-9 lg:px-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#E7D8FF] bg-white/85 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#087F75] shadow-sm">
                 <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#0D9488] to-[#F97316]" />
@@ -227,7 +227,7 @@ export default async function CommunityPage({
               <h1 className="twimzi-unified-page-title mt-4 font-extrabold text-[#020D3A]">
                 Your community, <span className="bg-gradient-to-r from-[#0D9488] via-[#0D9488] to-[#F97316] bg-clip-text text-transparent">in the loop.</span>
               </h1>
-              <p className="mt-3 max-w-xl text-base leading-7 text-[#53627E] sm:text-lg">
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#53627E] sm:text-base">
                 Discover updates, announcements, offers and stories shared by businesses around you.
               </p>
             </div>
@@ -241,7 +241,7 @@ export default async function CommunityPage({
                     defaultValue={search}
                     placeholder="Search businesses..."
                     aria-label="Search businesses"
-                    className="h-11 min-w-0 w-full flex-1 rounded-xl border-0 bg-transparent py-2 pl-10 pr-3 text-sm text-[#020D3A] outline-none placeholder:text-[#94A3B8] focus:ring-0"
+                    className="h-11 min-w-0 w-full flex-1 rounded-xl border-0 bg-transparent py-2 pl-10 pr-3 text-sm text-[#020D3A] placeholder:text-[#94A3B8] focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
                   />
                 </label>
                 <button type="submit" className="h-11 shrink-0 rounded-xl bg-gradient-to-r from-[#0D9488] via-[#0D9488] to-[#F97316] px-5 text-sm font-bold text-white shadow-sm transition hover:brightness-105">
@@ -261,16 +261,16 @@ export default async function CommunityPage({
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px] xl:justify-center xl:gap-10">
-          <div className="mx-auto min-w-0 w-full max-w-[760px]">
+      <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px] xl:gap-8">
+          <div className="mx-auto min-w-0 w-full max-w-[780px]">
             {stories.length > 0 ? (
-              <div className="mb-8 twimzi-unified-card p-5 shadow-sm sm:p-6">
+              <div className="mb-6 twimzi-unified-card twimzi-community-stories-panel p-4 shadow-sm sm:p-5">
                 <CommunityStories stories={stories} />
               </div>
             ) : null}
 
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0D9488]">Community feed</p>
                 <h2 className="twimzi-unified-section-title mt-1 font-extrabold tracking-tight text-[#020D3A]">Latest from businesses</h2>
@@ -313,7 +313,7 @@ export default async function CommunityPage({
             )}
           </div>
 
-          <aside className="mx-auto w-full max-w-[760px] space-y-5 lg:sticky lg:top-24">
+          <aside className="mx-auto w-full max-w-[780px] space-y-4 lg:sticky lg:top-24">
             <div className="twimzi-unified-card overflow-hidden shadow-sm">
               <div className="h-1.5 bg-gradient-to-r from-[#0D9488] via-[#0D9488] to-[#F97316]" />
               <div className="twimzi-unified-card-body">

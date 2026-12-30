@@ -14,7 +14,7 @@ export default function CommunityCreateAction() {
       <button
         type="button"
         onClick={() => { setShowStoryForm(false); setOpen(true); }}
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1879FD] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+        className="twimzi-community-create-button inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#0D9488] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0B7F76] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
       >
         <Plus className="h-4 w-4" />
         Add Post / Story
@@ -30,7 +30,7 @@ export default function CommunityCreateAction() {
             if (event.target === event.currentTarget) setOpen(false);
           }}
         >
-          <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
+          <div className="twimzi-community-create-dialog relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
             <button
               type="button"
               onClick={() => setOpen(false)}

@@ -45,7 +45,7 @@ type BusinessPostCardProps = {
   isDetail?: boolean;
 };
 
-function HeartIcon({ filled = false }: { filled?: boolean }) {
+function ThumbsUpIcon({ filled = false }: { filled?: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -58,7 +58,7 @@ function HeartIcon({ filled = false }: { filled?: boolean }) {
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"
+        d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 4-8c2 0 3 1.5 2.5 3.5L13 10h5.5a2.5 2.5 0 0 1 2.4 3.2l-1.8 6A2.5 2.5 0 0 1 16.7 21H7"
       />
     </svg>
   );
@@ -584,10 +584,10 @@ export default function BusinessPostCard({
         {!isDetail && <Link href={postUrl} className="twimzi-card-button mt-3 inline-flex font-semibold text-teal-700">View full post <span className="ml-1" aria-hidden="true">→</span></Link>}
       </div>
       <div className="twimzi-community-feed-actions" aria-label="Post actions">
-        <button type="button" onClick={handleLike} disabled={likeLoading} className={"twimzi-community-feed-action twimzi-community-feed-action-icon-only " + (liked ? "is-active-like" : "")} aria-label={liked ? "Unlike post" : "Like post"} title={liked ? "Unlike post" : "Like post"}><HeartIcon filled={liked} /></button>
-        <button type="button" onClick={openComments} className="twimzi-community-feed-action twimzi-community-feed-action-icon-only" aria-label="View comments" title="View comments"><CommentIcon /></button>
-        <button type="button" onClick={handleShare} disabled={shareLoading} className="twimzi-community-feed-action twimzi-community-feed-action-icon-only" aria-label="Share post" title="Share post"><ShareIcon /></button>
-        <button type="button" onClick={handleSave} disabled={saveLoading} className={"twimzi-community-feed-action twimzi-community-feed-action-icon-only " + (saved ? "is-active-save" : "")} aria-label={saved ? "Unsave post" : "Save post"} title={saved ? "Unsave post" : "Save post"}><BookmarkIcon filled={saved} /></button>
+        <button type="button" onClick={handleLike} disabled={likeLoading} className={"twimzi-community-feed-action " + (liked ? "is-active-like" : "")} aria-label={liked ? "Unlike post" : "Like post"} title={liked ? "Unlike post" : "Like post"}><ThumbsUpIcon filled={liked} /><span className="twimzi-community-action-count">{likeCount}</span></button>
+        <button type="button" onClick={openComments} className="twimzi-community-feed-action" aria-label="View comments" title="View comments"><CommentIcon /><span className="twimzi-community-action-count">{post.comment_count ?? 0}</span></button>
+        <button type="button" onClick={handleShare} disabled={shareLoading} className="twimzi-community-feed-action" aria-label="Share post" title="Share post"><ShareIcon /><span className="twimzi-community-action-count">{shareCount}</span></button>
+        <button type="button" onClick={handleSave} disabled={saveLoading} className={"twimzi-community-feed-action " + (saved ? "is-active-save" : "")} aria-label={saved ? "Unsave post" : "Save post"} title={saved ? "Unsave post" : "Save post"}><BookmarkIcon filled={saved} /><span className="twimzi-community-action-count">{saveCount}</span></button>
       </div>
       {message && <p className="px-5 pb-3 text-xs font-medium text-slate-500" role="status">{message}</p>}
     </article>

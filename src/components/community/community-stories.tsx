@@ -176,7 +176,7 @@ export default function CommunityStories({ stories }: Props) {
     <>
       <section
         aria-label="Business stories"
-        className="twimzi-home-stories mx-auto w-full max-w-7xl border-0 bg-transparent px-4 py-2 sm:px-8 lg:px-10"
+        className="twimzi-home-stories twimzi-community-story-rail mx-auto w-full max-w-7xl border-0 bg-transparent px-0 py-1"
       >
         <div className="flex gap-4 overflow-x-auto pb-0 [scrollbar-width:none]">
           {orderedGroups.map((group) => {
@@ -190,13 +190,13 @@ export default function CommunityStories({ stories }: Props) {
                 className="group flex w-[72px] shrink-0 flex-col items-center gap-1 rounded-xl p-0.5 text-center transition duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1879FD] focus-visible:ring-offset-2"
                 aria-label={`View ${group.stories.length} stor${group.stories.length === 1 ? "y" : "ies"} from ${group.businessName}`}
               >
-                <span className="relative block h-[66px] w-[66px] rounded-full bg-gradient-to-br from-[#F97316] via-[#0D9488] to-[#FDBA74] p-[2px] transition duration-200 group-hover:scale-[1.03]">
+                <span className="relative block h-[66px] w-[66px] rounded-full bg-gradient-to-br from-[#F97316] via-[#0D9488] to-[#FDBA74] p-[2px] transition duration-200 group-active:scale-[1.03]">
                   <span className="block h-full w-full rounded-full bg-white p-[2px]">
                     <span className="block h-full w-full overflow-hidden rounded-full bg-slate-100">
                       <img
                         src={latestStory.imageUrl}
                         alt=""
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover transition duration-300 group-active:scale-105"
                         loading="lazy"
                       />
                     </span>
@@ -225,8 +225,14 @@ export default function CommunityStories({ stories }: Props) {
       </section>
 
       {activeGroup && activeStory && (
-        <div role="dialog" aria-modal="true" aria-label={`Stories from ${activeGroup.businessName}`} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/90 p-3 sm:p-4" onClick={() => setActiveGroup(null)}>
-          <div className="relative flex h-[min(820px,92vh)] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-slate-950 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
+          <button
+            type="button"
+            aria-label="Close story viewer"
+            onClick={() => setActiveGroup(null)}
+            className="absolute inset-0 cursor-default bg-slate-950/90"
+          />
+          <div role="dialog" aria-modal="true" aria-label={`Stories from ${activeGroup.businessName}`} className="relative z-10 flex h-[min(820px,92vh)] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-slate-950 shadow-2xl">
             <div className="absolute inset-x-0 top-0 z-20 flex gap-1 px-3 pt-3">
               {activeGroup.stories.map((story, index) => (
                 <span key={story.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35">

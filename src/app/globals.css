@@ -3560,3 +3560,208 @@ main .rounded-2xl.border.p-8 { padding:1rem!important; }
     padding: .75rem !important;
   }
 }
+
+
+/* Twimzi Community refresh — 21st MCP-informed editorial social feed system. */
+.twimzi-community-redesign {
+  --community-ink: #172b3a;
+  --community-muted: #637487;
+  --community-line: #e4ebef;
+  --community-teal: #0d9488;
+  color: var(--community-ink);
+  background: #f6f8fa !important;
+}
+.twimzi-community-redesign .twimzi-community-hero {
+  border-top: 3px solid #0d9488;
+  background:
+    radial-gradient(ellipse at 88% 0%, rgb(13 148 136 / 7%), transparent 34%),
+    linear-gradient(180deg, #fff 0%, #fbfdfd 100%);
+}
+.twimzi-community-redesign .twimzi-unified-page-title {
+  max-width: 52rem;
+  font-size: clamp(2rem, 3.8vw, 3.1rem) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.045em !important;
+}
+.twimzi-community-redesign .twimzi-unified-page-title span {
+  background-image: linear-gradient(105deg, #0d9488, #e87932) !important;
+}
+.twimzi-community-redesign .twimzi-unified-search {
+  min-height: 3rem;
+  border-radius: .875rem !important;
+  box-shadow: 0 4px 16px rgb(23 43 58 / 5%) !important;
+}
+.twimzi-community-redesign .twimzi-unified-search button {
+  border-radius: .625rem !important;
+  background: #0d9488 !important;
+}
+.twimzi-community-redesign .twimzi-community-create-button {
+  min-height: 44px;
+  border-radius: .75rem !important;
+  background: #0d9488 !important;
+  box-shadow: 0 4px 12px rgb(13 148 136 / 16%);
+}
+.twimzi-community-redesign .twimzi-community-stories-panel {
+  border: 1px solid var(--community-line) !important;
+  border-radius: 1.125rem !important;
+  background: #fff !important;
+  box-shadow: 0 2px 10px rgb(23 43 58 / 3%) !important;
+}
+.twimzi-community-redesign .twimzi-community-story-rail {
+  overflow: visible;
+}
+.twimzi-community-redesign .twimzi-community-story-rail > div {
+  gap: 1rem;
+  padding: .125rem .125rem .5rem;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd9d8 transparent;
+}
+.twimzi-community-redesign .twimzi-community-story-rail button {
+  width: 76px;
+  gap: .4rem;
+}
+.twimzi-community-redesign .twimzi-community-story-rail button > span:first-child {
+  width: 68px;
+  height: 68px;
+  background: linear-gradient(145deg, #0d9488, #f97316) !important;
+  padding: 2px;
+}
+.twimzi-community-redesign .twimzi-community-story-rail button > span:nth-child(2) {
+  color: #304456;
+  font-size: .6875rem;
+  font-weight: 650;
+}
+.twimzi-community-redesign .twimzi-community-feed-card {
+  border: 1px solid var(--community-line) !important;
+  border-radius: 1.125rem !important;
+  box-shadow: 0 2px 12px rgb(23 43 58 / 4%) !important;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.twimzi-community-redesign .twimzi-community-feed-card:hover {
+  border-color: #d5e3e3 !important;
+  box-shadow: 0 8px 24px rgb(23 43 58 / 7%) !important;
+}
+.twimzi-community-redesign .twimzi-community-feed-header {
+  align-items: center;
+  padding: 1rem 1.125rem .75rem;
+}
+.twimzi-community-redesign .twimzi-community-business-avatar {
+  width: 2.625rem;
+  height: 2.625rem;
+  flex-basis: 2.625rem;
+  border-color: #e2ebeb;
+  background: #f2f8f7;
+}
+.twimzi-community-redesign .twimzi-community-feed-meta {
+  margin-top: .125rem;
+  color: #748394;
+  font-size: .75rem;
+  line-height: 1.45;
+}
+.twimzi-community-redesign .twimzi-community-feed-content {
+  padding: .5rem 1.125rem 1rem;
+}
+.twimzi-community-redesign .twimzi-community-feed-content .twimzi-unified-card-title {
+  color: #172b3a !important;
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -.02em;
+  line-height: 1.35 !important;
+}
+.twimzi-community-redesign .twimzi-community-feed-content .twimzi-card-body-copy {
+  color: #526477 !important;
+  font-size: .9rem !important;
+  line-height: 1.7 !important;
+}
+.twimzi-community-redesign .twimzi-community-post-media {
+  margin-top: .875rem !important;
+  padding: 0 !important;
+  border-radius: .875rem !important;
+  background: #f3f6f7 !important;
+}
+.twimzi-community-redesign .twimzi-community-post-media img {
+  border-radius: .875rem !important;
+}
+.twimzi-community-redesign .twimzi-community-feed-actions {
+  padding: .375rem .75rem !important;
+  border-top-color: #edf1f3 !important;
+  background: #fff !important;
+}
+.twimzi-community-redesign .twimzi-community-feed-action {
+  min-height: 44px;
+  gap: .4rem;
+  border-radius: .625rem;
+  color: #647487;
+  font-size: .75rem;
+  font-weight: 650;
+}
+.twimzi-community-redesign .twimzi-community-feed-action:hover {
+  background: #f2f8f7 !important;
+  color: #087f75 !important;
+}
+.twimzi-community-redesign .twimzi-community-action-count {
+  color: #82909e !important;
+  font-size: .6875rem !important;
+  font-weight: 600;
+}
+.twimzi-community-redesign aside .twimzi-unified-card {
+  border: 1px solid var(--community-line) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 2px 10px rgb(23 43 58 / 3%) !important;
+}
+.twimzi-community-redesign aside .twimzi-unified-card-title {
+  font-size: 1rem !important;
+  line-height: 1.4 !important;
+}
+.twimzi-community-redesign aside .twimzi-card-body-copy {
+  font-size: .8125rem !important;
+  line-height: 1.6 !important;
+}
+.twimzi-community-create-dialog {
+  border: 1px solid #e4ebef;
+  border-radius: 1.25rem !important;
+  box-shadow: 0 24px 80px rgb(15 23 42 / 22%);
+}
+@media (max-width: 639px) {
+  .twimzi-community-redesign .twimzi-community-hero > div {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+  .twimzi-community-redesign .twimzi-unified-page-title {
+    font-size: clamp(1.9rem, 8.5vw, 2.5rem) !important;
+  }
+  .twimzi-community-redesign .twimzi-community-feed-header {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: .5rem !important;
+    padding: .875rem .875rem .625rem !important;
+  }
+  .twimzi-community-redesign .twimzi-community-feed-header > a {
+    width: auto !important;
+    flex: 1 1 auto !important;
+  }
+  .twimzi-community-redesign .twimzi-community-feed-header > div {
+    width: auto !important;
+    flex: 0 0 auto;
+    justify-content: flex-end !important;
+  }
+  .twimzi-community-redesign .twimzi-community-feed-content {
+    padding: .375rem .875rem .875rem !important;
+  }
+  .twimzi-community-redesign .twimzi-community-feed-action {
+    gap: .2rem;
+    font-size: .6875rem;
+  }
+  .twimzi-community-redesign .twimzi-community-feed-action .twimzi-community-action-count {
+    display: none;
+  }
+  .twimzi-community-redesign aside {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twimzi-community-redesign .twimzi-community-feed-card,
+  .twimzi-community-redesign .twimzi-community-story-rail button {
+    transition: none !important;
+  }
+}
