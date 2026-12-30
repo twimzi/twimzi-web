@@ -185,8 +185,8 @@ export default async function BusinessNewsPage({ searchParams }: { searchParams:
   };
 
   return (
-    <main className="min-h-screen bg-[#F7F9FD] text-[#14243D]">
-      <section className="relative isolate overflow-hidden bg-[#071633] text-white">
+    <main className="twimzi-editorial-news-index min-h-screen bg-white text-[#14243D]">
+      <section className="twimzi-editorial-news-masthead relative isolate overflow-hidden bg-white text-[#14243D]">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_15%,rgba(142,7,251,.34),transparent_34%),radial-gradient(ellipse_at_88%_80%,rgba(5,205,252,.23),transparent_34%),linear-gradient(115deg,#071633_0%,#102C58_55%,#101C48_100%)]" />
         <div className="absolute -right-20 top-0 -z-10 h-80 w-80 rounded-full border border-white/10" />
         <div className="absolute -right-4 top-16 -z-10 h-56 w-56 rounded-full border border-white/10" />
