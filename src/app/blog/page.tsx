@@ -115,7 +115,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
     <div className="twimzi-editorial-blog-index min-h-screen bg-white">
       <section className="twimzi-editorial-blog-masthead border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-          <div className="max-w-3xl">
+          <div className="w-full max-w-5xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-700"><span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" /> The Twimzi Journal</span>
             <h1 className="twimzi-unified-page-title mt-6 font-bold text-slate-950">Ideas that help businesses <span className="text-[#0D9488]">move forward.</span></h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">Practical business guides, digital growth tips and useful insights for India’s entrepreneurs, professionals and local communities.</p>
