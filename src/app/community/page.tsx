@@ -149,7 +149,7 @@ async function getCommunityPosts(
   }>) {
     if (!logo.object_path) continue;
     const encodedPath = logo.object_path.split("/").map((segment: string) => encodeURIComponent(segment)).join("/");
-    logoUrlByBusinessId.set(logo.business_id, `${siteConfig.media.publicUrl.replace(/\\/$/, "")}/media/${encodedPath}`);
+    logoUrlByBusinessId.set(logo.business_id, `${siteConfig.media.publicUrl}/media/${encodedPath}`);
   }
 
   const postIds = posts.map((post) => post.id);
