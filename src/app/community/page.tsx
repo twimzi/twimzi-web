@@ -110,7 +110,7 @@ async function getCommunityPosts(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("get_public_community_posts_with_location", {
     p_search: search || null,
-    p_limit: 100,
+    p_limit: 300,
     p_offset: 0,
   });
 
@@ -160,16 +160,15 @@ async function getCommunityPosts(
 
   const priority = await getServerLocationPriority(supabase);
   return posts.map((post, index) => ({
-    ...post,
-    imageUrl: firstImageByPost.get(post.id) ?? null,
+    post: { ...post, imageUrl: firstImageByPost.get(post.id) ?? null },
     originalIndex: index,
-    locationRank: priority.get(post.business_id),
+    rank: priority.get(post.business_id),
   })).sort((a, b) => {
-    if (a.locationRank !== undefined && b.locationRank !== undefined) return a.locationRank - b.locationRank || a.originalIndex - b.originalIndex;
-    if (a.locationRank !== undefined) return -1;
-    if (b.locationRank !== undefined) return 1;
+    if (a.rank !== undefined && b.rank !== undefined) return a.rank - b.rank || a.originalIndex - b.originalIndex;
+    if (a.rank !== undefined) return -1;
+    if (b.rank !== undefined) return 1;
     return a.originalIndex - b.originalIndex;
-  }).map(({ originalIndex: _originalIndex, locationRank: _locationRank, ...post }) => post);
+  }).map(({ post }) => post);
 }
 
 export default async function CommunityPage({
