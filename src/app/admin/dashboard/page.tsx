@@ -1,13 +1,9 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { Activity, ArrowUpRight, BadgeCheck, BellRing, Building2, FileText, Flag, Layers3, Package, Plus, Settings2, ShieldCheck, Sparkles, Tag, Users, Wrench } from "lucide-react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type DashboardStats = { total_users: number; total_businesses: number; pending_businesses: number; approved_businesses: number; total_products: number; total_services: number; total_offers: number; total_posts: number; total_reports: number };
-type Metric = { key: keyof DashboardStats; label: string; href: string; icon: typeof Users; tone: string; note: string };
-const metrics: Metric[] = [
+const metrics = [
   { key: "total_users", label: "Registered users", href: "/admin/users", icon: Users, tone: "blue", note: "Community accounts" },
   { key: "total_businesses", label: "Businesses", href: "/admin/businesses", icon: Building2, tone: "teal", note: "Business profiles" },
   { key: "approved_businesses", label: "Approved", href: "/admin/businesses?status=approved", icon: BadgeCheck, tone: "green", note: "Verified businesses" },
@@ -16,7 +12,7 @@ const metrics: Metric[] = [
   { key: "total_services", label: "Services", href: "/admin/services", icon: Wrench, tone: "cyan", note: "Service listings" },
   { key: "total_offers", label: "Offers", href: "/admin/offers", icon: Tag, tone: "orange", note: "Promotions published" },
   { key: "total_posts", label: "Community posts", href: "/admin/posts", icon: FileText, tone: "pink", note: "Member activity" }
-];
+] as const;
 const shortcuts = [
   { label: "Review businesses", detail: "Approve or reject submissions", href: "/admin/businesses?status=pending", icon: Building2, tone: "amber" },
   { label: "Moderate community", detail: "Review reports and content", href: "/admin/moderation", icon: ShieldCheck, tone: "violet" },
@@ -24,33 +20,13 @@ const shortcuts = [
   { label: "Manage users", detail: "Accounts and permissions", href: "/admin/users", icon: Users, tone: "teal" },
   { label: "Growth workspace", detail: "SEO, referrals and campaigns", href: "/admin/growth", icon: Sparkles, tone: "pink" },
   { label: "System settings", detail: "Configure platform operations", href: "/admin/settings", icon: Settings2, tone: "slate" }
-];
+] as const;
 const formatNumber = (value: number) => new Intl.NumberFormat("en-IN").format(value ?? 0);
 
-export default function AdminDashboard() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const supabase = createSupabaseBrowserClient();
-        const { data, error: rpcError } = await supabase.rpc("get_admin_dashboard_stats");
-        if (rpcError) throw rpcError;
-        if (active) setStats((data?.[0] ?? null) as DashboardStats | null);
-      } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : "Unable to load platform statistics.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    void load();
-    return () => { active = false; };
-  }, []);
-
+export default async function AdminDashboard() {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("get_admin_dashboard_stats");
+  const stats = (data?.[0] ?? null) as DashboardStats | null;
   return <div className="twimzi-admin-dashboard space-y-6 pb-10">
     <section className="twimzi-admin-welcome">
       <div className="twimzi-admin-welcome-copy">
@@ -69,10 +45,9 @@ export default function AdminDashboard() {
         <span className="twimzi-admin-art-chip chip-b"><Building2 size={14} /> Businesses</span>
       </div>
     </section>
-
-    {error ? <section className="twimzi-admin-data-error"><div className="twimzi-admin-error-icon"><Activity size={20} /></div><div><h2>Dashboard data unavailable</h2><p>The platform statistics could not be loaded. Refresh the page or check the dashboard data service.</p><p className="mt-2 font-mono text-xs opacity-70">{error}</p></div></section> : loading ? <section className="twimzi-admin-metric-grid">{[1,2,3,4,5,6,7,8].map((item) => <div key={item} className="twimzi-admin-metric-skeleton"><span /><strong /><small /></div>)}</section> : stats ? <>
+    {error || !stats ? <section className="twimzi-admin-data-error"><div className="twimzi-admin-error-icon"><Activity size={20} /></div><div><h2>Dashboard data unavailable</h2><p>The platform statistics could not be loaded. Refresh the page or check the dashboard data service.</p>{error?.message && <p className="mt-2 font-mono text-xs opacity-70">{error.message}</p>}</div></section> : <>
       <section>
-        <div className="twimzi-admin-section-heading"><div><span className="twimzi-admin-section-kicker">AT A GLANCE</span><h2>Platform metrics</h2><p>Your key marketplace numbers in one place.</p></div><span className="twimzi-admin-updated-label"><span /> Live data</span></div>
+        <div className="twimzi-admin-section-heading"><div><span className="twimzi-admin-section-kicker">AT A GLANCE</span><h2>Platform metrics</h2><p>Your key marketplace numbers in one place.</p></div><span className="twimzi-admin-updated-label"><span /> Latest snapshot</span></div>
         <div className="twimzi-admin-metric-grid">{metrics.map((metric) => { const Icon = metric.icon; return <Link href={metric.href} key={metric.key} className={"twimzi-admin-metric-card tone-" + metric.tone}><div className="twimzi-admin-metric-top"><span className="twimzi-admin-metric-icon"><Icon size={18} /></span><ArrowUpRight size={16} className="twimzi-admin-metric-arrow" /></div><p className="twimzi-admin-metric-value">{formatNumber(stats[metric.key])}</p><p className="twimzi-admin-metric-label">{metric.label}</p><p className="twimzi-admin-metric-note">{metric.note}</p></Link>; })}</div>
       </section>
       <section className="twimzi-admin-priority-grid">
@@ -92,6 +67,6 @@ export default function AdminDashboard() {
           <div><span className="summary-icon summary-blue"><Users size={17} /></span><span><strong>{formatNumber(stats.total_users)}</strong><small>People registered</small></span></div>
         </div>
       </section>
-    </> : <section className="twimzi-admin-data-error"><div><h2>No dashboard statistics returned</h2><p>The statistics service responded without a summary record.</p></div></section>}
+    </>}
   </div>;
 }
