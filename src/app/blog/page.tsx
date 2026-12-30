@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import BlogImage from "@/components/blog/blog-image";
+import { getServerDiscoveryLocation } from "@/lib/location/server-ranking";
+import { rankEditorialContent } from "@/lib/location/editorial-ranking";
 
 // Always read the latest published blog data and featured images from Supabase.
 export const dynamic = "force-dynamic";
@@ -55,6 +57,7 @@ type BlogPost = {
   location_state: string | null;
   location_country: string | null;
   location_country_code: string | null;
+  location_city_geoname_id: number | string | null;
 };
 
 const DEFAULT_COVER = "/images/blog-image-fallback.svg";
@@ -78,12 +81,13 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const query = (params.q ?? "").trim();
   const offset = (pageNumber - 1) * pageSize;
   const supabase = getPublicClient();
+  const visitorLocation = await getServerDiscoveryLocation();
   let posts: BlogPost[] = [];
   let totalPosts = 0;
   if (supabase) {
     let request = supabase
       .from("blog_posts")
-      .select("id,title,slug,excerpt,featured_image_url,published_at,created_at,location_city,location_state,location_country,location_country_code", { count: "exact" })
+      .select("id,title,slug,excerpt,featured_image_url,published_at,created_at,location_city,location_state,location_country,location_country_code,location_city_geoname_id", { count: "exact" })
       .eq("status", "published")
       .lte("published_at", new Date().toISOString());
     if (query) {
@@ -92,11 +96,12 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
     }
     const { data, error, count } = await request
       .order("published_at", { ascending: false })
-      .range(offset, offset + pageSize - 1);
+      .range(0, 999);
     if (error) console.error("Blog listing could not be loaded:", error.message);
     else {
-      posts = (data ?? []) as BlogPost[];
-      totalPosts = count ?? posts.length;
+      const ranked = await rankEditorialContent(supabase, (data ?? []) as BlogPost[], visitorLocation);
+      totalPosts = count ?? ranked.length;
+      posts = ranked.slice(offset, offset + pageSize);
     }
   }
 
