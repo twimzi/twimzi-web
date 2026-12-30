@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import BusinessFollowButton from "@/components/business/business-follow-button";
 import { BusinessE164ContactActions } from "@/components/business/business-e164-contact-actions";
 import BusinessPostCard from "@/components/business/business-post-card";
+import MarkdownContent from "@/components/content/markdown-content";
 import { MessageBusinessButton } from "@/components/messaging/message-business-button";
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -866,7 +867,7 @@ export default async function BusinessDetailPage({
       <main className="twimzi-business-profile-page min-h-screen bg-[var(--color-background)]">
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div className="twimzi-business-cover relative h-64 overflow-hidden bg-[var(--color-surface-muted)] sm:h-80 lg:h-[380px]" style={{ position: "relative", height: "clamp(16rem, 24vw, 23.75rem)", minHeight: "16rem", maxHeight: "23.75rem", overflow: "hidden" }}>
+        <div className="twimzi-business-cover relative h-44 overflow-hidden bg-[var(--color-surface-muted)] sm:h-56 lg:h-64" style={{ position: "relative", height: "clamp(11rem, 18vw, 16rem)", minHeight: "11rem", maxHeight: "16rem", overflow: "hidden" }}>
           {coverUrl ? (
             <>
               {/* Use the cover as a true full-width background; do not render a narrow contained copy over it. */}
@@ -891,10 +892,10 @@ export default async function BusinessDetailPage({
         </div>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="twimzi-business-identity relative -mt-20 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xl sm:-mt-24 sm:p-7">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-                <div className="twimzi-business-logo flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--color-surface)] bg-[var(--color-surface)] shadow-lg sm:h-36 sm:w-36">
+          <div className="twimzi-business-identity relative -mt-14 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-lg sm:-mt-16 sm:p-5">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                <div className="twimzi-business-logo flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--color-surface)] bg-[var(--color-surface)] shadow-md sm:h-24 sm:w-24">
                   {logoUrl ? (
                     <Image
                       src={logoUrl}
@@ -931,7 +932,7 @@ export default async function BusinessDetailPage({
                     )}
                   </div>
 
-                  <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text)] sm:text-4xl">
+                  <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl">
                     {business.business_name}
                   </h1>
 
@@ -980,7 +981,7 @@ export default async function BusinessDetailPage({
                     Sign in to view contact details
                   </Link>
                 )}
-                <MessageBusinessButton businessId={business.id} />
+                {canViewBusinessContact ? <MessageBusinessButton businessId={business.id} /> : null}
 
                 {website && (
                   <a
@@ -1117,15 +1118,16 @@ export default async function BusinessDetailPage({
 
             {/* ABOUT */}
             {!selectedPost && (
-              <section className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
+              <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5">
                 <h2 className="text-xl font-bold text-[var(--color-text)]">
                   About Business
                 </h2>
 
-                <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[var(--color-text-secondary)]">
-                  {business.description ||
-                    "This business has not added a description yet."}
-                </p>
+                <div className="twimzi-business-about-copy mt-4 text-sm leading-7 text-[var(--color-text-secondary)]">
+                  <MarkdownContent
+                    content={business.description || "This business has not added a description yet."}
+                  />
+                </div>
               </section>
             )}
 
@@ -1133,7 +1135,7 @@ export default async function BusinessDetailPage({
             {galleryImages.length > 0 && (
               <section
                 id="gallery"
-                className="scroll-mt-24 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm"
+                className="scroll-mt-24 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5"
               >
                 <div className="flex items-center justify-between gap-4">
                   <div>
@@ -1149,7 +1151,7 @@ export default async function BusinessDetailPage({
                   </span>
                 </div>
 
-                <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                   {galleryImages.map((image, index) => (
                     <a
                       key={image.id}
@@ -1179,7 +1181,7 @@ export default async function BusinessDetailPage({
             {!selectedPost && posts.length > 0 && (
               <section
                 id="community"
-                className="scroll-mt-24 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm"
+                className="scroll-mt-24 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5"
               >
                 <div className="flex items-center justify-between gap-4">
                   <div>
@@ -1197,7 +1199,7 @@ export default async function BusinessDetailPage({
                   </span>
                 </div>
 
-                <div className="mt-5 space-y-4">
+                <div className="mt-4 space-y-3">
                   {posts.map((post) => (
                     <BusinessPostCard key={post.id} post={post} />
                   ))}
@@ -1207,7 +1209,7 @@ export default async function BusinessDetailPage({
 
             {/* PRODUCTS */}
             {products.length > 0 && (
-              <section className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
+              <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-bold text-[var(--color-text)]">
@@ -1224,7 +1226,7 @@ export default async function BusinessDetailPage({
                   </span>
                 </div>
 
-                <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {products.map((product) => {
                     const price = formatPrice(product.selling_price);
                     const mrp = formatPrice(product.mrp);
@@ -1332,7 +1334,7 @@ export default async function BusinessDetailPage({
 
             {/* SERVICES */}
             {services.length > 0 && (
-              <section className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
+              <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-bold text-[var(--color-text)]">
@@ -1349,7 +1351,7 @@ export default async function BusinessDetailPage({
                   </span>
                 </div>
 
-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   {services.map((service) => {
                     const price = formatPrice(service.price);
                     const duration = formatDuration(
@@ -1452,7 +1454,7 @@ export default async function BusinessDetailPage({
 
             {/* OFFERS */}
             {offers.length > 0 && (
-              <section className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
+              <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-bold text-[var(--color-text)]">
@@ -1561,7 +1563,7 @@ export default async function BusinessDetailPage({
 
           {/* SIDEBAR */}
           <aside className="space-y-6">
-            <section className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
+            <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5">
               <h2 className="text-lg font-bold text-[var(--color-text)]">
                 Business Overview
               </h2>
@@ -1624,7 +1626,7 @@ export default async function BusinessDetailPage({
               </div>
             </section>
 
-            <section className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
+            <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5">
               <h2 className="text-lg font-bold text-[var(--color-text)]">
                 Business Information
               </h2>
