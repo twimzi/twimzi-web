@@ -590,6 +590,9 @@ main section { scroll-margin-top: 5rem; }
 .twimzi-home-category-card,
 .twimzi-home-business-card,
 .twimzi-home-stories {
+  border-radius: var(--twimzi-card-radius);
+  box-shadow: none;
+}
 .twimzi-home-business-card:hover,
 .twimzi-home-category-card:hover {
   transform: translateY(-2px);
