@@ -5,7 +5,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import BusinessFollowButton from "@/components/business/business-follow-button";
-import { BusinessE164ContactActions } from "@/components/business/business-e164-contact-actions";
 import BusinessPostCard from "@/components/business/business-post-card";
 import MarkdownContent from "@/components/content/markdown-content";
 import { MessageBusinessButton } from "@/components/messaging/message-business-button";
@@ -13,8 +12,6 @@ import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 import { BadgeCheck, MessageCircle, Sparkles, Store } from "lucide-react";
-
-type BusinessContact = { phone: string | null; whatsapp_number: string | null };
 
 type Business = {
   id: string;
@@ -683,10 +680,8 @@ export default async function BusinessDetailPage({
   }
 
   const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const canViewBusinessContact = Boolean(user);
 
-  const [media, gallery, products, services, offers, posts, locationResult, contactResult] = await Promise.all([
+  const [media, gallery, products, services, offers, posts, locationResult] = await Promise.all([
     getBusinessMedia(business.id),
     getBusinessGallery(business.id),
     getProducts(business.id),
@@ -694,12 +689,7 @@ export default async function BusinessDetailPage({
     getOffers(business.id),
     getPosts(business.id),
     supabase.rpc("get_public_business_location", { p_business_id: business.id }),
-    canViewBusinessContact
-      ? supabase.rpc("get_public_business_contact", { p_business_id: business.id })
-      : Promise.resolve({ data: [] }),
   ]);
-
-  const publicContact = (contactResult.data?.[0] ?? null) as BusinessContact | null;
   const businessLocation = (locationResult.data?.[0] ?? null) as BusinessLocation | null;
   const [relatedResult, hubCountResult] = await Promise.all([
     supabase.rpc("get_public_related_businesses", { p_business_id: business.id, p_limit: 4 }),
@@ -974,14 +964,7 @@ export default async function BusinessDetailPage({
 
               <div className="flex flex-wrap gap-3">
                 <BusinessFollowButton businessId={business.id} />
-                {canViewBusinessContact ? (
-                  <BusinessE164ContactActions phone={publicContact?.phone} whatsappNumber={publicContact?.whatsapp_number} />
-                ) : (
-                  <Link href={`/login?next=${encodeURIComponent(`/businesses/${business.slug || business.id}`)}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary-light)] px-5 text-sm font-semibold text-[var(--color-primary-dark)] transition hover:bg-[var(--color-primary)] hover:text-white">
-                    Sign in to view contact details
-                  </Link>
-                )}
-                {canViewBusinessContact ? <MessageBusinessButton businessId={business.id} /> : null}
+                <MessageBusinessButton businessId={business.id} />
 
                 {website && (
                   <a
