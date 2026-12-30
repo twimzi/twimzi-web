@@ -575,11 +575,11 @@ export default function BusinessPostCard({
         {isDetail && post.imageUrls?.length ? <div className="twimzi-community-feed-media-list mt-4">{post.imageUrls.map((imageUrl, index) => <div key={imageUrl + "-" + index} className="twimzi-community-post-media-detail"><img src={imageUrl} alt={post.title || "Business post image"} loading={index === 0 ? "eager" : "lazy"} /></div>)}</div> : post.imageUrl ? <Link href={postUrl} className="twimzi-community-post-media mt-4 block" aria-label={post.title ? "Open post: " + post.title : "Open business post"}><img src={post.imageUrl} alt={post.title || "Business post"} loading="lazy" /></Link> : null}
         {!isDetail && <Link href={postUrl} className="twimzi-card-button mt-3 inline-flex font-semibold text-teal-700">View full post <span className="ml-1" aria-hidden="true">→</span></Link>}
       </div>
-      <div className="twimzi-community-feed-actions">
-        <button type="button" onClick={handleLike} disabled={likeLoading} className={"twimzi-community-feed-action " + (liked ? "is-active-like" : "")} aria-label={liked ? "Unlike post" : "Like post"}><HeartIcon filled={liked} /><span>Like</span><span className="twimzi-community-action-count">{likeCount}</span></button>
-        <button type="button" onClick={openComments} className="twimzi-community-feed-action" aria-label="View comments"><CommentIcon /><span>Comment</span><span className="twimzi-community-action-count">{post.comment_count ?? 0}</span></button>
-        <button type="button" onClick={handleShare} disabled={shareLoading} className="twimzi-community-feed-action" aria-label="Share post"><ShareIcon /><span>Share</span><span className="twimzi-community-action-count">{shareCount}</span></button>
-        <button type="button" onClick={handleSave} disabled={saveLoading} className={"twimzi-community-feed-action " + (saved ? "is-active-save" : "")} aria-label={saved ? "Unsave post" : "Save post"}><BookmarkIcon filled={saved} /><span>Save</span><span className="twimzi-community-action-count">{saveCount}</span></button>
+      <div className="twimzi-community-feed-actions" aria-label="Post actions">
+        <button type="button" onClick={handleLike} disabled={likeLoading} className={"twimzi-community-feed-action twimzi-community-feed-action-icon-only " + (liked ? "is-active-like" : "")} aria-label={liked ? "Unlike post" : "Like post"} title={liked ? "Unlike post" : "Like post"}><HeartIcon filled={liked} /></button>
+        <button type="button" onClick={openComments} className="twimzi-community-feed-action twimzi-community-feed-action-icon-only" aria-label="View comments" title="View comments"><CommentIcon /></button>
+        <button type="button" onClick={handleShare} disabled={shareLoading} className="twimzi-community-feed-action twimzi-community-feed-action-icon-only" aria-label="Share post" title="Share post"><ShareIcon /></button>
+        <button type="button" onClick={handleSave} disabled={saveLoading} className={"twimzi-community-feed-action twimzi-community-feed-action-icon-only " + (saved ? "is-active-save" : "")} aria-label={saved ? "Unsave post" : "Save post"} title={saved ? "Unsave post" : "Save post"}><BookmarkIcon filled={saved} /></button>
       </div>
       {message && <p className="px-5 pb-3 text-xs font-medium text-slate-500" role="status">{message}</p>}
     </article>
