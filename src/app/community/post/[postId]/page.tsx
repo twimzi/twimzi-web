@@ -107,8 +107,6 @@ export default async function CommunityPostDetailPage({ params }: PageProps) {
   const post = await getPost(postId);
   if (!post) notFound();
   const comments = await getComments(post.id);
-  const businessHref = post.business_slug ? `/businesses/${post.business_slug}` : `/businesses/${post.business_id}`;
-  const location = [post.location_city, post.location_state, post.location_country].filter(Boolean).join(", ");
 
   return (
     <main className="twimzi-community-post-detail min-h-screen bg-[#F7F8FC] px-4 py-8 sm:px-6 lg:px-8">
@@ -116,24 +114,7 @@ export default async function CommunityPostDetailPage({ params }: PageProps) {
         <Link href={`/community#community-post-${post.id}`} className="mb-6 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-teal-200 hover:text-teal-700">
           <span aria-hidden="true">←</span> Back to community
         </Link>
-        <article className="twimzi-unified-card overflow-hidden bg-white">
-          <header className="twimzi-unified-card-body border-b border-slate-100">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-teal-700">Community post</p>
-            <h1 className="mt-2 text-[clamp(1.75rem,3vw,2rem)] font-bold leading-tight tracking-tight text-[#020D3A]">{post.title || "Business update"}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
-              <Link href={businessHref} className="font-semibold text-teal-700 hover:underline">{post.business_name}</Link>
-              <time dateTime={post.published_at || post.created_at}>{new Date(post.published_at || post.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time>
-              {location ? <span>{location}</span> : null}
-              {post.category_name ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold">{post.category_name}</span> : null}
-              {post.post_type ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize">{post.post_type}</span> : null}
-              {post.is_pinned ? <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">Pinned</span> : null}
-              {post.is_featured ? <span className="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700">Featured</span> : null}
-            </div>
-          </header>
-          <div className="twimzi-unified-card-body">
-            <BusinessPostCard post={post} isDetail />
-          </div>
-        </article>
+        <BusinessPostCard post={post} isDetail />
         <section id="comments" className="twimzi-unified-card mt-6 bg-white p-5 sm:p-6">
           <h2 className="text-xl font-bold text-[#020D3A]">Comments ({comments.length})</h2>
           {comments.length ? (
