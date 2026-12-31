@@ -1,0 +1,41 @@
+name: Refresh vulnerable npm lockfile
+on:
+  push:
+    branches:
+      - fix/seo-audit-root-causes-2026-12-31
+    paths:
+      - .github/workflows/refresh-lockfile.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: refresh-lockfile-seo-pr
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/seo-audit-root-causes-2026-12-31
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Refresh only compatible locked dependency versions
+        run: npm audit fix --package-lock-only
+      - name: Verify clean install and vulnerability audit
+        run: |
+          npm ci
+          npm audit --audit-level=moderate
+      - name: Commit updated lockfile
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Lockfile already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "Fix vulnerable transitive npm dependencies"
+          git push origin HEAD:fix/seo-audit-root-causes-2026-12-31
