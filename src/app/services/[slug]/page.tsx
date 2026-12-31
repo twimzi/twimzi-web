@@ -69,31 +69,15 @@ function formatDuration(value: number | null) {
 
 async function getService(slug: string): Promise<Service | null> {
   const supabase = await createSupabaseServerClient();
-
-  const searchValue = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug)
-    ? slug.toLowerCase()
-    : slug;
-
-  const { data, error } = await supabase.rpc("get_public_services_with_currency", {
-    p_search: searchValue,
-    p_limit: 100,
-    p_offset: 0,
+  const searchValue = slug.trim();
+  const { data, error } = await supabase.rpc("get_public_service_by_identifier", {
+    p_identifier: searchValue,
   });
-
-  if (error || !data) {
+  if (error || !Array.isArray(data)) {
+    if (error) console.error("Failed to load public service detail:", error);
     return null;
   }
-
-  const services = data as Service[];
-
-  return (
-    services.find(
-      (service) =>
-        (typeof service.slug === "string" &&
-          service.slug.toLowerCase() === searchValue.toLowerCase()) ||
-        service.id.toLowerCase() === searchValue.toLowerCase(),
-    ) ?? null
-  );
+  return (data as Service[])[0] ?? null;
 }
 
 function fitSeoTitle(value: string): string {
@@ -184,7 +168,8 @@ export default async function ServiceDetailPage({ params }: PageProps) {
     ? `/businesses/${service.business_slug}`
     : "/businesses";
 
-  const serviceUrl = `https://www.twimzi.com/services/${service.slug}`;
+  const canonicalIdentifier = service.slug?.trim() || service.id;
+  const serviceUrl = `${siteConfig.url}/services/${encodeURIComponent(canonicalIdentifier)}`;
   const serviceSchema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Service",
