@@ -12,6 +12,7 @@ import { MessageBusinessButton } from "@/components/messaging/message-business-b
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
+import { isValidPublicSlug } from "@/lib/seo/sitemap-utils.mjs";
 import { BadgeCheck, MessageCircle, Sparkles, Store } from "lucide-react";
 
 type Business = {
@@ -232,8 +233,11 @@ function asNumber(value: unknown): number | null {
 }
 
 function formatPrice(value: number | null): string | null {
-  if (value === null) {
+  if (value === null || value < 0) {
     return null;
+  }
+  if (value === 0) {
+    return "Free";
   }
 
   return `₹${value.toLocaleString("en-IN", {
@@ -308,7 +312,7 @@ function getStoragePublicUrl(
   objectPath: string | null,
   isPublic: boolean | null,
 ): string | null {
-  if (!bucketName || !objectPath || isPublic !== true) {
+  if (!bucketName || !objectPath || isPublic !== true || objectPath.split("/").some((segment) => segment.includes(".."))) {
     return null;
   }
 
@@ -600,8 +604,11 @@ export async function generateMetadata({
     `${business.business_name}${locationLabel ? ` | ${locationLabel}` : ""} | Twimzi`,
   ));
 
-  const businessPath = `/businesses/${business.slug || business.id}`;
+  const publicSlug = business.slug?.trim() ?? "";
+  const hasCanonicalPublicSlug = isValidPublicSlug(publicSlug);
+  const businessPath = `/businesses/${hasCanonicalPublicSlug ? encodeURIComponent(publicSlug) : business.id}`;
   const canonicalUrl = new URL(businessPath, siteConfig.url).toString();
+  const isIndexableProfile = hasCanonicalPublicSlug;
   const media = await getBusinessMedia(business.id);
   const coverImage = getStoragePublicUrl(media?.cover_bucket_name ?? null, media?.cover_object_path ?? null, media?.cover_is_public ?? null);
   const logoImage = getStoragePublicUrl(media?.logo_bucket_name ?? null, media?.logo_object_path ?? null, media?.logo_is_public ?? null);
@@ -610,9 +617,8 @@ export async function generateMetadata({
   return {
     title: pageTitle,
     description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
+    ...(hasCanonicalPublicSlug ? { alternates: { canonical: canonicalUrl } } : {}),
+    robots: { index: isIndexableProfile, follow: true },
     openGraph: {
       title: pageTitle,
       description,
@@ -921,9 +927,6 @@ export default async function BusinessDetailPage({
                     </p>
                   )}
 
-                  <p className="mt-1 text-sm text-[var(--color-text-light)]">
-                    {business.business_code}
-                  </p>
                   {businessLocation && (
                     <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-muted)]">
                       <span aria-hidden="true">📍</span>
@@ -1626,15 +1629,6 @@ export default async function BusinessDetailPage({
                   </div>
                 )}
 
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-light)]">
-                    Business ID
-                  </p>
-
-                  <p className="mt-1 break-all text-sm font-semibold text-[var(--color-text-secondary)]">
-                    {business.business_code}
-                  </p>
-                </div>
               </div>
             </section>
           </aside>

@@ -18,7 +18,6 @@ const OPTIMIZED_HOSTS = new Set([
   "images.unsplash.com",
   "twimzi-media.twimziofficial.workers.dev",
   "assets.science.nasa.gov",
-  "www.icar.org.in",
 ]);
 
 function isTrustedForOptimization(source: string) {
@@ -44,9 +43,17 @@ export default function OptimizedImage({
   fallbackSrc = DEFAULT_FALLBACK,
 }: OptimizedImageProps) {
   const source = typeof src === "string" ? src.trim() : "";
+  const hasUnsafePath = (() => {
+    try {
+      const url = new URL(source, "https://twimzi.local");
+      return url.pathname.split("/").some((segment) => segment.includes(".."));
+    } catch {
+      return true;
+    }
+  })();
   const validSource = source.startsWith("/") && !source.startsWith("//")
-    ? source
-    : /^https:\/\//i.test(source) ? source : fallbackSrc;
+    ? (hasUnsafePath ? fallbackSrc : source)
+    : /^https:\/\//i.test(source) && !hasUnsafePath ? source : fallbackSrc;
   const [failed, setFailed] = useState(false);
   const imageSource = failed ? fallbackSrc : validSource;
 

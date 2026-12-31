@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { createClient } from "@supabase/supabase-js";
 import { siteConfig } from "@/config/site";
+import { isValidPublicSlug, normalizeSitemapUrl } from "@/lib/seo/sitemap-utils.mjs";
 import { platformCapabilities } from "@/lib/content/platform-capabilities";
 import { isQualityDirectoryBusiness, isSeoDirectoryIndexable, matchesSeoDirectoryPage, seoDirectoryPages } from "@/lib/seo/programmatic-directory";
 
@@ -24,6 +25,8 @@ const highPriorityRoutes = new Set([
 type PublicBusiness = {
   id: string;
   slug: string | null;
+  description?: string | null;
+  profile_completion?: number | null;
   updated_at: string | null;
 };
 
@@ -236,8 +239,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         break;
       }
       for (const offer of publicOffers ?? []) {
-        const slug = offer.slug?.trim();
-        if (!slug) continue;
+        const slug = offer.slug?.trim() ?? "";
+        if (!isValidPublicSlug(slug)) continue;
         const modifiedValue = offer.updated_at;
         const modified = modifiedValue ? new Date(modifiedValue) : now;
         offerPages.push({
@@ -283,8 +286,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
         const items = data as PublicCatalogItem[];
         for (const item of items) {
-          const slug = item.slug?.trim();
-          if (!slug) continue;
+          const slug = item.slug?.trim() ?? "";
+          if (!isValidPublicSlug(slug)) continue;
 
           const modifiedValue = item.updated_at;
           const modified = modifiedValue ? new Date(modifiedValue) : now;
@@ -318,16 +321,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
       const businesses = data as PublicBusiness[];
       for (const business of businesses) {
-        const identifier = business.slug?.trim() || business.id;
-        if (identifier) {
-          const modified = business.updated_at ? new Date(business.updated_at) : now;
-          businessPages.push({
-            url: `${siteConfig.url}/businesses/${encodeURIComponent(identifier)}`,
-            ...(business.updated_at && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
-            changeFrequency: "weekly",
-            priority: 0.7,
-          });
-        }
+        const slug = business.slug?.trim() ?? "";
+        // Only stable, human-readable public slugs belong in the sitemap.
+        // Public inventory RPCs already enforce approval and publication eligibility.
+        if (!isValidPublicSlug(slug)) continue;
+        const modified = business.updated_at ? new Date(business.updated_at) : now;
+        businessPages.push({
+          url: `${siteConfig.url}/businesses/${encodeURIComponent(slug)}`,
+          ...(business.updated_at && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
+          changeFrequency: "weekly",
+          priority: 0.7,
+        });
       }
 
       if (businesses.length < pageSize) break;
@@ -512,10 +516,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const uniqueEntries = new Map<string, MetadataRoute.Sitemap[number]>();
   for (const entry of allEntries) {
     try {
-      const canonicalUrl = new URL(entry.url);
-      if (canonicalUrl.origin !== siteConfig.url) continue;
-      canonicalUrl.hash = "";
-      uniqueEntries.set(canonicalUrl.toString(), { ...entry, url: canonicalUrl.toString() });
+      const normalizedUrl = normalizeSitemapUrl(entry.url, siteConfig.url);
+      if (!normalizedUrl) continue;
+      uniqueEntries.set(normalizedUrl, { ...entry, url: normalizedUrl });
     } catch {
       // Invalid URLs are omitted instead of producing a malformed XML sitemap.
     }

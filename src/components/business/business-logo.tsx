@@ -18,7 +18,21 @@ export default function BusinessLogo({
   imageClassName = "h-full w-full object-contain p-2",
 }: BusinessLogoProps) {
   const [failed, setFailed] = useState(false);
-  const imageUrl = typeof src === "string" ? src.trim() : "";
+  const source = typeof src === "string" ? src.trim() : "";
+  const imageUrl = (() => {
+    if (!source) return "";
+    if (source.startsWith("/") && !source.startsWith("//")) {
+      return source.split("/").some((segment) => segment.includes("..")) ? "" : source;
+    }
+    try {
+      const url = new URL(source);
+      return url.protocol === "https:" && !url.pathname.split("/").some((segment) => segment.includes(".."))
+        ? source
+        : "";
+    } catch {
+      return "";
+    }
+  })();
 
   return (
     <span className={className} aria-label={alt}>

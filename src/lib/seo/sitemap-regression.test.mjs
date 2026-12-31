@@ -17,8 +17,10 @@ test("XML sitemap paginates every public content collection", () => {
 test("XML sitemap validates canonical host and deduplicates URLs", () => {
   const sitemap = read("src/app/sitemap.ts");
   assert.ok(sitemap.includes("new Map<string, MetadataRoute.Sitemap[number]>"));
-  assert.ok(sitemap.includes("canonicalUrl.origin !== siteConfig.url"));
-  assert.ok(sitemap.includes("uniqueEntries.set(canonicalUrl.toString()"));
+  assert.ok(sitemap.includes("normalizeSitemapUrl(entry.url, siteConfig.url)"));
+  assert.ok(sitemap.includes("uniqueEntries.set(normalizedUrl"));
+  assert.ok(sitemap.includes("isValidPublicSlug(slug)"));
+  assert.ok(sitemap.includes("if (!isValidPublicSlug(slug)) continue;"));
 });
 
 test("HTML sitemap includes the public business registration landing page", () => {
@@ -219,4 +221,60 @@ test("AI discovery files identify Twimzi as global and use the current inventory
   assert.ok(llms.includes("64 published blog articles and 50 published business-news stories"));
   assert.ok(ai.includes("global B2B and local-business discovery platform"));
   assert.ok(!ai.includes("Twimzi is an Indian business discovery and marketplace platform"));
+});
+
+test("public directory routes do not apply visitor-country filtering", () => {
+  const category = read("src/app/businesses/category/[slug]/page.tsx");
+  const location = read("src/app/businesses/location/[slug]/page.tsx");
+  const cityCategory = read("src/app/city/[city]/[category]/page.tsx");
+  for (const source of [category, location, cityCategory]) {
+    assert.ok(!source.includes("getServerAllowedBusinessIds"));
+  }
+  assert.ok(category.includes("business_type_filter"));
+  assert.ok(category.includes('requestedSlug === "manufacturers"'));
+  assert.ok(category.includes('requestedSlug === "wholesalers"'));
+  assert.ok(category.includes("get_public_businesses"));
+  assert.ok(cityCategory.includes("Public SEO directory pages must remain global"));
+});
+
+test("public service details resolve by exact slug or legacy service id", () => {
+  const detail = read("src/app/services/[slug]/page.tsx");
+  const directory = read("src/app/services/page.tsx");
+  const migration = read("supabase/migrations/20261231080000_repair_public_service_slugs_and_lookup.sql");
+  assert.ok(detail.includes("get_public_service_by_identifier"));
+  assert.ok(detail.includes("p_identifier: searchValue"));
+  assert.ok(directory.includes("service.slug?.trim() || service.id"));
+  assert.ok(migration.includes("get_public_service_by_identifier"));
+  assert.ok(migration.includes("lower(sv.id::text)"));
+  assert.ok(migration.includes("service_slug_aliases"));
+  assert.ok(detail.includes("redirect(`/services/${encodeURIComponent(service.slug)}`)"));
+});
+
+test("city directory aliases and media fallbacks use safe canonical sources", () => {
+  const city = read("src/app/city/[city]/[category]/page.tsx");
+  const businessProfile = read("src/app/businesses/[slug]/page.tsx");
+  const optimizedImage = read("src/components/media/optimized-image.tsx");
+  const logo = read("src/components/business/business-logo.tsx");
+  const header = read("src/components/layout/header.tsx");
+  const config = read("next.config.ts");
+  const migration = read("supabase/migrations/20261231080000_repair_public_service_slugs_and_lookup.sql");
+  assert.ok(city.includes("function canonicalCity"));
+  assert.ok(city.includes("p_location: null"));
+  assert.ok(businessProfile.includes("segment.includes(\"..\")"));
+  assert.ok(optimizedImage.includes("segment.includes(\"..\")"));
+  assert.ok(!optimizedImage.includes("www.icar.org.in"));
+  assert.ok(logo.includes("segment.includes(\"..\")"));
+  assert.ok(header.includes("/add-business"));
+  assert.ok(!header.includes("/add-business/"));
+  assert.ok(!config.includes("/services/digital-business-profile"));
+  assert.ok(migration.includes("ludhiana-punjab"));
+  assert.ok(migration.includes("regexp_replace(content"));
+});
+
+test("legacy UUID-shaped service slugs are preserved before canonical slug backfill", () => {
+  const migration = read("supabase/migrations/20261231080000_repair_public_service_slugs_and_lookup.sql");
+  const aliasInsert = migration.slice(migration.indexOf("INSERT INTO public.service_slug_aliases"), migration.indexOf("ON CONFLICT (legacy_slug, service_id)"));
+  assert.ok(aliasInsert.includes("length(slug) = 36"));
+  assert.ok(aliasInsert.includes("slug ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'"));
+  assert.ok(migration.includes("lower(alias.legacy_slug) = lower(trim(coalesce(p_identifier, '')))"));
 });
