@@ -43,9 +43,6 @@ function titleCase(value: string) {
 }
 
 async function getCityCategoryBusinesses(citySlug: string, category: string) {
-  if (categorySlug(category) === "other") {
-    return { businesses: [] as Business[], city: "", state: "", qualityCount: 0 };
-  }
   const supabase = await createSupabaseServerClient();
   const all: Business[] = [];
   const pageSize = 100;
