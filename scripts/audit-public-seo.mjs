@@ -157,12 +157,18 @@ if (!sitemapResponse.ok) {
 
   report.imagesChecked = images.size;
   await runPool([...images], async url => {
-    const response = await request(url, { redirect: "manual" });
-    if (response.status >= 300 && response.status < 400) report.errors.push({ type: "image_redirect", url, status: response.status });
-    else if (!response.ok) report.errors.push({ type: "broken_image", url, status: response.status });
-    const bytes = Number(response.headers.get("content-length") || 0);
-    if (bytes > 500 * 1024) report.warnings.push({ type: "large_image", url, bytes });
-    await response.body?.cancel();
+    try {
+      const response = await request(url, { redirect: "manual" });
+      if (response.status >= 300 && response.status < 400) report.errors.push({ type: "image_redirect", url, status: response.status });
+      else if (!response.ok) report.errors.push({ type: "broken_image", url, status: response.status });
+      const bytes = Number(response.headers.get("content-length") || 0);
+      if (bytes > 500 * 1024) report.warnings.push({ type: "large_image", url, bytes });
+      await response.body?.cancel();
+    } catch (error) {
+      const isExternal = new URL(url).origin !== base.origin;
+      const entry = { type: "image_request_unverified", url, message: String(error) };
+      (isExternal ? report.warnings : report.errors).push(entry);
+    }
   });
 }
 report.finishedAt = new Date().toISOString();
