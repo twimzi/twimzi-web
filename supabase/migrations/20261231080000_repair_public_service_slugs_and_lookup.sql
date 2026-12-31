@@ -14,6 +14,30 @@ WHERE is_active = true
     OR slug ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
   );
 
+-- Repair stale internal editorial links to canonical directory paths.
+UPDATE public.blog_posts
+SET content = regexp_replace(
+      regexp_replace(
+        regexp_replace(content, '((https://www\\.twimzi\\.com)?/businesses)/([^a-zA-Z0-9_/-])', '\\1\\3', 'g'),
+        '((https://www\\.twimzi\\.com)?/add-business)/([^a-zA-Z0-9_/-])', '\\1\\3', 'g'
+      ),
+      '(/businesses/location/ludhiana-punjab)([^a-zA-Z0-9-]|$)', '\\1-india\\2', 'g'
+    ),
+    updated_at = now()
+WHERE status = 'published'
+  AND (content LIKE '%/businesses/%' OR content LIKE '%/add-business/%');
+
+UPDATE public.business_news
+SET content = regexp_replace(
+      regexp_replace(
+        regexp_replace(content, '((https://www\\.twimzi\\.com)?/businesses)/([^a-zA-Z0-9_/-])', '\\1\\3', 'g'),
+        '((https://www\\.twimzi\\.com)?/add-business)/([^a-zA-Z0-9_/-])', '\\1\\3', 'g'
+      ),
+      '(/businesses/location/ludhiana-punjab)([^a-zA-Z0-9-]|$)', '\\1-india\\2', 'g'
+    ),
+    updated_at = now()
+WHERE status = 'published'
+  AND (content LIKE '%/businesses/%' OR content LIKE '%/add-business/%');
 -- Resolve public service detail by stable slug or legacy UUID. Do not rely on
 -- full-text search: the existing public list RPC intentionally searches content,
 -- not slug/identifier fields, which made valid detail URLs return 404.
