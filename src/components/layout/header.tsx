@@ -234,7 +234,7 @@ export function Header() {
             {!isSessionLoading && (isAuthenticated ? <>{listingAction}{profileMenu}</> : (
               <>
                 <Link href="/login" onClick={closeMenus} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full border border-[#D8D3CB] bg-white px-3 text-xs font-semibold text-[#17233F] sm:px-4 sm:text-sm">Log in</Link>
-                <Link href="/add-business/" onClick={closeMenus} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#0D9488] to-[#F97316] px-3 text-xs font-semibold text-white sm:px-4 sm:text-sm">
+                <Link href="/add-business" onClick={closeMenus} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#0D9488] to-[#F97316] px-3 text-xs font-semibold text-white sm:px-4 sm:text-sm">
                   <span className="sm:hidden">Register</span><span className="hidden sm:inline">Register free</span>
                 </Link>
               </>
