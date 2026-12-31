@@ -123,7 +123,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
           <div className="w-full max-w-5xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-700"><span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" /> The Twimzi Journal</span>
             <h1 className="twimzi-unified-page-title mt-6 font-bold text-slate-950">Ideas that help businesses <span className="text-[#0D9488]">move forward.</span></h1>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">Practical business guides, digital growth tips and useful insights for India’s entrepreneurs, professionals and local communities.</p>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">Practical business guides, digital growth tips and useful insights for entrepreneurs, professionals and local communities worldwide.</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/add-business" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#0D9488] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#087F75] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-300/60">
                 List your business <span aria-hidden="true">→</span>
