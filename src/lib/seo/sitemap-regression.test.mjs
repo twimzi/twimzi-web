@@ -270,3 +270,11 @@ test("city directory aliases and media fallbacks use safe canonical sources", ()
   assert.ok(migration.includes("ludhiana-punjab"));
   assert.ok(migration.includes("regexp_replace(content"));
 });
+
+test("legacy UUID-shaped service slugs are preserved before canonical slug backfill", () => {
+  const migration = read("supabase/migrations/20261231080000_repair_public_service_slugs_and_lookup.sql");
+  const aliasInsert = migration.slice(migration.indexOf("INSERT INTO public.service_slug_aliases"), migration.indexOf("ON CONFLICT (legacy_slug, service_id)"));
+  assert.ok(aliasInsert.includes("length(slug) = 36"));
+  assert.ok(aliasInsert.includes("slug ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'"));
+  assert.ok(migration.includes("lower(alias.legacy_slug) = lower(trim(coalesce(p_identifier, '')))"));
+});
