@@ -267,5 +267,6 @@ test("city directory aliases and media fallbacks use safe canonical sources", ()
   assert.ok(header.includes("/add-business"));
   assert.ok(!header.includes("/add-business/"));
   assert.ok(!config.includes("/services/digital-business-profile"));
-  assert.ok(migration.includes("ludhiana-punjab-india"));
+  assert.ok(migration.includes("ludhiana-punjab"));
+  assert.ok(migration.includes("regexp_replace(content"));
 });
