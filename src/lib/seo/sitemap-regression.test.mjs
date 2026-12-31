@@ -130,6 +130,16 @@ test("catch-all Other category is excluded from search indexing", () => {
   assert.ok(categoryPage.includes('categoryCanonicalSlug !== "other"'));
 });
 
+test("city/category Other routes resolve matching listings while remaining outside the sitemap", () => {
+  const sitemap = read("src/app/sitemap.ts");
+  const cityCategoryPage = read("src/app/city/[city]/[category]/page.tsx");
+  assert.ok(sitemap.includes('slug === "other"'));
+  assert.ok(cityCategoryPage.includes('categorySlug(business.business_type || "") === categorySlug(category)'));
+  assert.ok(!cityCategoryPage.includes('if (categorySlug(category) === "other")'));
+  assert.ok(cityCategoryPage.includes('robots: { index: false, follow: true }'));
+  assert.ok(cityCategoryPage.includes('if (businesses.length < 1 || !city) notFound()'));
+});
+
 test("generic Other category is hidden from public discovery navigation", () => {
   const home = read("src/app/page.tsx");
   const directory = read("src/app/businesses/page.tsx");
