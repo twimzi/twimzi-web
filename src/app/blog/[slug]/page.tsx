@@ -28,6 +28,8 @@ type BlogPost = {
   location_state: string | null;
   location_country: string | null;
   location_country_code: string | null;
+  language_code: string;
+  translation_group_id: string;
 };
 
 const DEFAULT_COVER = DEFAULT_SOCIAL_IMAGE_URL;
@@ -63,13 +65,44 @@ async function getPost(slug: string): Promise<BlogPost | null> {
   if (!supabase) return null;
   const { data, error } = await supabase
     .from("blog_posts")
-    .select("id,title,slug,excerpt,content,featured_image_url,meta_title,meta_description,published_at,created_at,updated_at,location_city,location_state,location_country,location_country_code")
+    .select("id,title,slug,excerpt,content,featured_image_url,meta_title,meta_description,published_at,created_at,updated_at,location_city,location_state,location_country,location_country_code,language_code,translation_group_id")
     .eq("slug", slug)
     .eq("status", "published")
     .lte("published_at", new Date().toISOString())
     .maybeSingle();
   if (error) console.error("Blog article could not be loaded:", error.message);
   return (data as BlogPost | null) ?? null;
+}
+
+async function getTranslations(post: BlogPost): Promise<Array<{ slug: string; language_code: string }>> {
+  const supabase = getPublicClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .select("slug,language_code")
+    .eq("translation_group_id", post.translation_group_id)
+    .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
+    .order("language_code");
+  if (error) {
+    console.error("Blog translations could not be loaded:", error.message);
+    return [{ slug: post.slug, language_code: post.language_code }];
+  }
+  return (data ?? []) as Array<{ slug: string; language_code: string }>;
+}
+
+function languageLabel(code: string): string {
+  const labels: Record<string, string> = {
+    en: "English",
+    "de-DE": "Deutsch",
+    "fr-FR": "Français",
+    "ja-JP": "日本語",
+    "zh-CN": "中文",
+    "ar": "العربية",
+    "hi": "हिन्दी",
+    "pa": "ਪੰਜਾਬੀ",
+  };
+  return labels[code] ?? code;
 }
 
 async function getRelatedPosts(post: BlogPost): Promise<Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "featured_image_url" | "published_at" | "created_at" | "location_city" | "location_state" | "location_country">[]> {
@@ -107,10 +140,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const pageTitle = fitMetaTitle(`${title.replace(/(?:\s*\|\s*Twimzi)+$/i, "")} | Twimzi`);
   const description = post.meta_description?.trim() || post.excerpt;
   const image = getSocialImageUrl(post.featured_image_url || DEFAULT_COVER);
+  const translations = await getTranslations(post);
+  const languages = Object.fromEntries(translations.map((item) => [item.language_code, `${siteConfig.url}/blog/${item.slug}`]));
   return {
     title: pageTitle,
     description,
-    alternates: { canonical: `/blog/${post.slug}` },
+    alternates: {
+      canonical: `/blog/${post.slug}`,
+      languages: { ...languages, "x-default": languages.en ?? `${siteConfig.url}/blog/${post.slug}` },
+    },
     openGraph: {
       type: "article",
       url: `/blog/${post.slug}`,
@@ -138,6 +176,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const post = await getPost(slug);
   if (!post) notFound();
   const relatedPosts = await getRelatedPosts(post);
+  const translations = await getTranslations(post);
 
   const cover = post.featured_image_url || DEFAULT_COVER;
   const date = formatDate(post.published_at ?? post.created_at);
@@ -173,7 +212,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         image: [{ "@type": "ImageObject", url: cover }],
         wordCount,
         timeRequired: `PT${minutes}M`,
-        inLanguage: post.slug.startsWith("hi-") ? "hi-IN" : post.slug.startsWith("pa-") ? "pa-IN" : "en",
+        inLanguage: post.language_code,
         contentLocation: post.location_city || post.location_country ? {
           "@type": "Place",
           name: [post.location_city, post.location_state, post.location_country].filter(Boolean).join(", "),
@@ -218,6 +257,22 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 transition hover:text-blue-700"><span aria-hidden="true">←</span> All articles</Link>
           <span className="mx-3 text-slate-300">/</span><span className="text-sm text-slate-500">Twimzi Guides</span>
+          {translations.length > 1 ? (
+            <nav aria-label="Available article languages" className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs font-semibold text-slate-500">Read in:</span>
+              {translations.map((translation) => (
+                <Link
+                  key={translation.language_code}
+                  href={`/blog/${translation.slug}`}
+                  hrefLang={translation.language_code}
+                  aria-current={translation.slug === post.slug ? "page" : undefined}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${translation.slug === post.slug ? "border-teal-700 bg-teal-50 text-teal-800" : "border-slate-200 text-slate-600 hover:border-teal-500 hover:text-teal-700"}`}
+                >
+                  {languageLabel(translation.language_code)}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
         </div>
       </div>
 
