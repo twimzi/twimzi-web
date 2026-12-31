@@ -75,7 +75,7 @@ async function getCategory(slug: string): Promise<Category | null> {
     for (const value of businessTypes) if (/manufactur/i.test(value)) matchingTypes.push(value);
   }
   if (requestedSlug === "wholesalers") {
-    for (const value of businessTypes) if (/wholesale/i.test(value)) matchingTypes.push(value);
+    for (const value of businessTypes) if (/wholesale|trader|distribut|trading company/i.test(value)) matchingTypes.push(value);
   }
   const businessTypeFilters = [...new Set(matchingTypes)];
   if (businessTypeFilters.length === 0) return null;
