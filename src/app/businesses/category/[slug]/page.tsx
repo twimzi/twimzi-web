@@ -16,7 +16,7 @@ type Category = {
   description: string | null;
   parent_id: string | null;
   sort_order: number | null;
-  business_type_filter?: string | null;
+  business_type_filters?: string[];
 };
 
 type Business = {
@@ -68,16 +68,26 @@ async function getCategory(slug: string): Promise<Category | null> {
     }
     if (batch.length < 100) break;
   }
-  const businessType = [...businessTypes].find((value) => getPluralCategorySlug(value) === normalizeSlug(slug));
-  if (!businessType) return null;
+  const requestedSlug = normalizeSlug(slug);
+  const matchingTypes = [...businessTypes].filter((value) => getPluralCategorySlug(value) === requestedSlug);
+  // Preserve common plural directory URLs and include their actual live business_type variants.
+  if (requestedSlug === "manufacturers") {
+    for (const value of businessTypes) if (/manufactur/i.test(value)) matchingTypes.push(value);
+  }
+  if (requestedSlug === "wholesalers") {
+    for (const value of businessTypes) if (/wholesale/i.test(value)) matchingTypes.push(value);
+  }
+  const businessTypeFilters = [...new Set(matchingTypes)];
+  if (businessTypeFilters.length === 0) return null;
+  const categoryLabel = requestedSlug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
   return {
-    id: "business-type:" + businessType,
-    category_name: businessType.toLowerCase().endsWith("s") ? businessType : businessType + "s",
-    slug: normalizeSlug(slug),
-    description: "Discover public " + businessType.toLowerCase() + " business profiles on Twimzi.",
+    id: "business-type:" + requestedSlug,
+    category_name: categoryLabel,
+    slug: requestedSlug,
+    description: "Discover public " + categoryLabel.toLowerCase() + " business profiles on Twimzi.",
     parent_id: null,
     sort_order: null,
-    business_type_filter: businessType,
+    business_type_filters: businessTypeFilters,
   };
 }
 
@@ -85,7 +95,7 @@ async function getCategoryBusinesses(category: Category): Promise<Business[]> {
   const supabase = await createSupabaseServerClient();
   const businesses: Business[] = [];
   for (let offset = 0; ; offset += 100) {
-    const { data, error } = category.business_type_filter
+    const { data, error } = category.business_type_filters?.length
       ? await supabase.rpc("get_public_businesses", { p_search: null, p_limit: 100, p_offset: offset })
       : await supabase.rpc("get_public_businesses_by_category", { p_category_id: category.id, p_search: null, p_limit: 100, p_offset: offset });
     if (error || !Array.isArray(data)) {
@@ -93,8 +103,8 @@ async function getCategoryBusinesses(category: Category): Promise<Business[]> {
       break;
     }
     const batch = data as Business[];
-    businesses.push(...(category.business_type_filter
-      ? batch.filter((business) => normalizeSlug(business.business_type || "") === normalizeSlug(category.business_type_filter || ""))
+    businesses.push(...(category.business_type_filters?.length
+      ? batch.filter((business) => category.business_type_filters?.some((value) => normalizeSlug(value) === normalizeSlug(business.business_type || "")))
       : batch));
     if (batch.length < 100) break;
   }
