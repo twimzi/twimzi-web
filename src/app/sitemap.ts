@@ -323,8 +323,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       for (const business of businesses) {
         const slug = business.slug?.trim() ?? "";
         // Only stable, human-readable public slugs belong in the sitemap.
-        // Database IDs and incomplete profiles remain accessible but are not indexed.
-        if (!isValidPublicSlug(slug) || !isQualityDirectoryBusiness(business)) continue;
+        // Public inventory RPCs already enforce approval and publication eligibility.
+        if (!isValidPublicSlug(slug)) continue;
         const modified = business.updated_at ? new Date(business.updated_at) : now;
         businessPages.push({
           url: `${siteConfig.url}/businesses/${encodeURIComponent(slug)}`,
