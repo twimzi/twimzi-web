@@ -231,6 +231,8 @@ test("public directory routes do not apply visitor-country filtering", () => {
     assert.ok(!source.includes("getServerAllowedBusinessIds"));
   }
   assert.ok(category.includes("business_type_filter"));
+  assert.ok(category.includes('requestedSlug === "manufacturers"'));
+  assert.ok(category.includes('requestedSlug === "wholesalers"'));
   assert.ok(category.includes("get_public_businesses"));
   assert.ok(cityCategory.includes("Public SEO directory pages must remain global"));
 });
