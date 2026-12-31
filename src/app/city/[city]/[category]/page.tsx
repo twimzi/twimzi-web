@@ -33,6 +33,11 @@ function categorySlug(value: string) {
   return slug.endsWith("s") ? slug.slice(0, -1) : slug;
 }
 
+function canonicalCity(value: string) {
+  const normalized = value.trim().toLowerCase().replace(/\\s+/g, " ");
+  if (normalized === "bengaluru") return "Bangalore";
+  return value.trim().replace(/\\s+/g, " ");
+}
 function titleCase(value: string) {
   return value.split("-").filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
 }
@@ -48,7 +53,7 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
   while (true) {
     const { data: batchData, error: pageError } = await supabase.rpc("get_public_businesses_with_location", {
       p_search: null,
-      p_location: citySlug.replace(/-/g, " "),
+      p_location: null,
       p_limit: pageSize,
       p_offset: offset,
     });
@@ -64,7 +69,7 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
   const priority = await getServerLocationPriority(supabase);
   // Public SEO directory pages must remain global; visitor-IP country filters
   // must never remove inventory from a city/category URL.
-  const cityMatches = all.filter((business) => slugPart(business.city || "") === slugPart(citySlug));
+  const cityMatches = all.filter((business) => slugPart(canonicalCity(business.city || "")) === slugPart(citySlug));
   const countries = new Set(
     cityMatches.map((business) => business.country?.trim().toLowerCase()).filter((country): country is string => Boolean(country)),
   );
