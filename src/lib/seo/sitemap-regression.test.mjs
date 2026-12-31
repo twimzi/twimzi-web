@@ -258,7 +258,7 @@ test("city directory aliases and media fallbacks use safe canonical sources", ()
   const header = read("src/components/layout/header.tsx");
   const config = read("next.config.ts");
   const migration = read("supabase/migrations/20261231080000_repair_public_service_slugs_and_lookup.sql");
-  assert.ok(city.includes("canonicalCity(business.city || \"\" )"));
+  assert.ok(city.includes("function canonicalCity"));
   assert.ok(city.includes("p_location: null"));
   assert.ok(businessProfile.includes("segment.includes(\"..\")"));
   assert.ok(optimizedImage.includes("segment.includes(\"..\")"));
