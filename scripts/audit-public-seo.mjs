@@ -20,7 +20,6 @@ function internalUrl(value, source = base) {
     const url = new URL(decodeXml(value), source);
     if (url.origin !== base.origin || !["http:", "https:"].includes(url.protocol)) return null;
     url.hash = "";
-    if (url.pathname !== "/") url.pathname = url.pathname.replace(/\/+$/, "");
     return url;
   } catch { return null; }
 }
@@ -118,15 +117,17 @@ if (!sitemapResponse.ok) {
 
   report.internalLinksChecked = internalLinks.size;
   await runPool([...internalLinks], async url => {
-    const response = await request(url, { method: "HEAD", redirect: "manual" });
+    const response = await request(url, { redirect: "manual" });
     if (response.status >= 300 && response.status < 400) report.errors.push({ type: "internal_link_redirect", url, status: response.status, location: response.headers.get("location") });
     else if (!response.ok) report.errors.push({ type: "broken_internal_link", url, status: response.status });
+    await response.body?.cancel();
   });
 
   await runPool([...canonicalTargets], async url => {
-    const response = await request(url, { method: "HEAD", redirect: "manual" });
+    const response = await request(url, { redirect: "manual" });
     if (response.status >= 300 && response.status < 400) report.errors.push({ type: "canonical_redirect", url, status: response.status, location: response.headers.get("location") });
     else if (!response.ok) report.errors.push({ type: "canonical_http_error", url, status: response.status });
+    await response.body?.cancel();
   });
 
   report.stylesheetsChecked = stylesheets.size;
@@ -141,11 +142,12 @@ if (!sitemapResponse.ok) {
 
   report.imagesChecked = images.size;
   await runPool([...images], async url => {
-    const response = await request(url, { method: "HEAD", redirect: "manual" });
+    const response = await request(url, { headers: { range: "bytes=0-0" }, redirect: "manual" });
     if (response.status >= 300 && response.status < 400) report.errors.push({ type: "image_redirect", url, status: response.status });
     else if (!response.ok) report.errors.push({ type: "broken_image", url, status: response.status });
     const bytes = Number(response.headers.get("content-length") || 0);
     if (bytes > 500 * 1024) report.warnings.push({ type: "large_image", url, bytes });
+    await response.body?.cancel();
   });
 }
 report.finishedAt = new Date().toISOString();
