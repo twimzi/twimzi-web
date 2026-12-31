@@ -38,6 +38,13 @@ async function runPool(items, worker) {
   }));
 }
 
+const robotsUrl = new URL("/robots.txt", base);
+const robotsResponse = await request(robotsUrl);
+if (!robotsResponse.ok) report.errors.push({ type: "robots_http", url: robotsUrl.href, status: robotsResponse.status });
+else {
+  const robotsText = await robotsResponse.text();
+  if (!/^Sitemap:\s*https:\/\/www\.twimzi\.com\/sitemap\.xml\s*$/im.test(robotsText)) report.errors.push({ type: "robots_missing_sitemap_directive", url: robotsUrl.href });
+}
 const sitemapUrl = new URL("/sitemap.xml", base);
 const sitemapResponse = await request(sitemapUrl);
 if (!sitemapResponse.ok) {
@@ -46,9 +53,11 @@ if (!sitemapResponse.ok) {
   const xml = await sitemapResponse.text();
   const sitemapUrls = [...xml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)].map(match => decodeXml(match[1].trim()));
   report.sitemapUrls = sitemapUrls.length;
+  if (new Set(sitemapUrls).size !== sitemapUrls.length) report.errors.push({ type: "duplicate_sitemap_urls", count: sitemapUrls.length - new Set(sitemapUrls).size });
   if (!sitemapUrls.length) report.errors.push({ type: "empty_sitemap", url: sitemapUrl.href });
 
   const internalLinks = new Set();
+  const canonicalTargets = new Set();
   const stylesheets = new Set();
   const images = new Set();
 
@@ -72,7 +81,7 @@ if (!sitemapResponse.ok) {
     const descriptionTag = metaTags.find(tag => (getAttr(tag, "name") || "").toLowerCase() === "description");
     const robotsTag = metaTags.find(tag => (getAttr(tag, "name") || "").toLowerCase() === "robots");
     const description = descriptionTag ? getAttr(descriptionTag, "content") || "" : "";
-    const robots = robotsTag ? (getAttr(robotsTag, "content") || "").toLowerCase() : "";
+    const robots = ((robotsTag ? (getAttr(robotsTag, "content") || "") : "") + "," + (response.headers.get("x-robots-tag") || "")).toLowerCase();
     const canonicalTag = [...html.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]).find(tag => (getAttr(tag, "rel") || "").toLowerCase().split(/\s+/).includes("canonical"));
     const canonical = canonicalTag ? getAttr(canonicalTag, "href") : null;
     if (/\bnoindex\b/i.test(robots)) report.errors.push({ type: "noindex_in_sitemap", url: rawUrl, robots });
@@ -84,7 +93,10 @@ if (!sitemapResponse.ok) {
     else {
       const canonicalUrl = internalUrl(canonical, target);
       if (!canonicalUrl) report.errors.push({ type: "invalid_canonical", url: rawUrl, canonical });
-      else if (canonicalUrl.href !== target.href) report.errors.push({ type: "canonical_mismatch", url: rawUrl, canonical: canonicalUrl.href });
+      else {
+        canonicalTargets.add(canonicalUrl.href);
+        if (canonicalUrl.href !== target.href) report.errors.push({ type: "canonical_mismatch", url: rawUrl, canonical: canonicalUrl.href });
+      }
     }
     for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
       const tag = match[0];
@@ -109,6 +121,12 @@ if (!sitemapResponse.ok) {
     const response = await request(url, { method: "HEAD", redirect: "manual" });
     if (response.status >= 300 && response.status < 400) report.errors.push({ type: "internal_link_redirect", url, status: response.status, location: response.headers.get("location") });
     else if (!response.ok) report.errors.push({ type: "broken_internal_link", url, status: response.status });
+  });
+
+  await runPool([...canonicalTargets], async url => {
+    const response = await request(url, { method: "HEAD", redirect: "manual" });
+    if (response.status >= 300 && response.status < 400) report.errors.push({ type: "canonical_redirect", url, status: response.status, location: response.headers.get("location") });
+    else if (!response.ok) report.errors.push({ type: "canonical_http_error", url, status: response.status });
   });
 
   report.stylesheetsChecked = stylesheets.size;
