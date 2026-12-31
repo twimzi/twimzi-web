@@ -1,14 +1,16 @@
 name: Public SEO regression audit
 
 on:
-  pull_request:
+  push:
     branches: [main]
     paths:
-      - "src/app/sitemap.ts"
-      - "src/app/businesses/**"
+      - "src/app/**"
+      - "src/components/**"
       - "src/lib/seo/**"
+      - "src/lib/media/**"
       - "scripts/audit-public-seo.mjs"
       - "package.json"
+      - "supabase/migrations/**"
       - ".github/workflows/public-seo-audit.yml"
   workflow_dispatch:
   schedule:
