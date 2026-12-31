@@ -222,3 +222,26 @@ test("AI discovery files identify Twimzi as global and use the current inventory
   assert.ok(ai.includes("global B2B and local-business discovery platform"));
   assert.ok(!ai.includes("Twimzi is an Indian business discovery and marketplace platform"));
 });
+
+test("public directory routes do not apply visitor-country filtering", () => {
+  const category = read("src/app/businesses/category/[slug]/page.tsx");
+  const location = read("src/app/businesses/location/[slug]/page.tsx");
+  const cityCategory = read("src/app/city/[city]/[category]/page.tsx");
+  for (const source of [category, location, cityCategory]) {
+    assert.ok(!source.includes("getServerAllowedBusinessIds"));
+  }
+  assert.ok(category.includes("business_type_filter"));
+  assert.ok(category.includes("get_public_businesses"));
+  assert.ok(cityCategory.includes("Public SEO directory pages must remain global"));
+});
+
+test("public service details resolve by exact slug or legacy service id", () => {
+  const detail = read("src/app/services/[slug]/page.tsx");
+  const directory = read("src/app/services/page.tsx");
+  const migration = read("supabase/migrations/20261231080000_repair_public_service_slugs_and_lookup.sql");
+  assert.ok(detail.includes("get_public_service_by_identifier"));
+  assert.ok(detail.includes("p_identifier: searchValue"));
+  assert.ok(directory.includes("service.slug?.trim() || service.id"));
+  assert.ok(migration.includes("get_public_service_by_identifier"));
+  assert.ok(migration.includes("lower(sv.id::text)"));
+});
