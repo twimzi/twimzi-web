@@ -17,8 +17,10 @@ test("XML sitemap paginates every public content collection", () => {
 test("XML sitemap validates canonical host and deduplicates URLs", () => {
   const sitemap = read("src/app/sitemap.ts");
   assert.ok(sitemap.includes("new Map<string, MetadataRoute.Sitemap[number]>"));
-  assert.ok(sitemap.includes("canonicalUrl.origin !== siteConfig.url"));
-  assert.ok(sitemap.includes("uniqueEntries.set(canonicalUrl.toString()"));
+  assert.ok(sitemap.includes("normalizeSitemapUrl(entry.url, siteConfig.url)"));
+  assert.ok(sitemap.includes("uniqueEntries.set(normalizedUrl"));
+  assert.ok(sitemap.includes("isValidPublicSlug(slug)"));
+  assert.ok(sitemap.includes("isQualityDirectoryBusiness(business)"));
 });
 
 test("HTML sitemap includes the public business registration landing page", () => {
