@@ -312,7 +312,7 @@ function getStoragePublicUrl(
   objectPath: string | null,
   isPublic: boolean | null,
 ): string | null {
-  if (!bucketName || !objectPath || isPublic !== true) {
+  if (!bucketName || !objectPath || isPublic !== true || objectPath.split("/").some((segment) => segment.includes(".."))) {
     return null;
   }
 
