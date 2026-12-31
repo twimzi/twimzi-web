@@ -34,9 +34,9 @@ function categorySlug(value: string) {
 }
 
 function canonicalCity(value: string) {
-  const normalized = value.trim().toLowerCase().replace(/\\s+/g, " ");
+  const normalized = value.trim().toLowerCase().replace(/\s+/g, " ");
   if (normalized === "bengaluru") return "Bangalore";
-  return value.trim().replace(/\\s+/g, " ");
+  return value.trim().replace(/\s+/g, " ");
 }
 function titleCase(value: string) {
   return value.split("-").filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
