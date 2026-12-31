@@ -13,7 +13,6 @@ import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 import { isValidPublicSlug } from "@/lib/seo/sitemap-utils.mjs";
-import { isQualityDirectoryBusiness } from "@/lib/seo/programmatic-directory";
 import { BadgeCheck, MessageCircle, Sparkles, Store } from "lucide-react";
 
 type Business = {
@@ -609,7 +608,7 @@ export async function generateMetadata({
   const hasCanonicalPublicSlug = isValidPublicSlug(publicSlug);
   const businessPath = `/businesses/${hasCanonicalPublicSlug ? encodeURIComponent(publicSlug) : business.id}`;
   const canonicalUrl = new URL(businessPath, siteConfig.url).toString();
-  const isIndexableProfile = hasCanonicalPublicSlug && isQualityDirectoryBusiness(business);
+  const isIndexableProfile = hasCanonicalPublicSlug;
   const media = await getBusinessMedia(business.id);
   const coverImage = getStoragePublicUrl(media?.cover_bucket_name ?? null, media?.cover_object_path ?? null, media?.cover_is_public ?? null);
   const logoImage = getStoragePublicUrl(media?.logo_bucket_name ?? null, media?.logo_object_path ?? null, media?.logo_is_public ?? null);
