@@ -3,7 +3,7 @@ import { getSocialImageMetadata, getSocialImageUrl } from "@/lib/seo/social-meta
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Check, Clock3, Store, Wrench } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -149,6 +149,10 @@ export default async function ServiceDetailPage({ params }: PageProps) {
 
   if (!service) {
     notFound();
+  }
+
+  if (service.slug && service.slug !== slug) {
+    redirect(`/services/${encodeURIComponent(service.slug)}`);
   }
 
   const name = service.service_name?.trim() || "Unnamed Service";
