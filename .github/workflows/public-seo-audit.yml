@@ -1,0 +1,40 @@
+name: Public SEO regression audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/app/sitemap.ts"
+      - "src/app/businesses/**"
+      - "src/lib/seo/**"
+      - "scripts/audit-public-seo.mjs"
+      - "package.json"
+      - ".github/workflows/public-seo-audit.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "30 1 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  public-seo-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit production sitemap, links, CSS and images
+        run: npm run audit:seo
+        env:
+          AUDIT_BASE_URL: https://www.twimzi.com
+          AUDIT_CONCURRENCY: 10
+      - name: Upload full audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: twimzi-public-seo-audit
+          path: seo-audit-report.json
+          if-no-files-found: ignore
