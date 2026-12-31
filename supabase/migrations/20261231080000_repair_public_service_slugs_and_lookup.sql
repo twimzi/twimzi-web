@@ -1,20 +1,30 @@
--- Restore stable, routable slugs for approved public services that currently have no slug,
--- UUID placeholders, or whitespace/unsafe characters. The id suffix prevents collisions.
-UPDATE public.services
-SET slug = COALESCE(
-      NULLIF(trim(both '-' FROM regexp_replace(lower(coalesce(service_name, 'service')), '[^a-z0-9]+', '-', 'g')), ''),
-      'service'
-    ) || '-' || left(replace(id::text, '-', ''), 8),
-    updated_at = now()
-WHERE is_active = true
-  AND deleted_at IS NULL
-  AND (
-    slug IS NULL
-    OR btrim(slug) = ''
-    OR slug ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  );
+-- Preserve legacy service slugs before replacing missing, UUID or unsafe slugs.
+CREATE TABLE IF NOT EXISTS public.service_slug_aliases (
+  legacy_slug text NOT NULL,
+  service_id uuid NOT NULL REFERENCES public.services(id) ON DELETE CASCADE,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  PRIMARY KEY (legacy_slug, service_id)
+);
+CREATE INDEX IF NOT EXISTS service_slug_aliases_lower_slug_idx
+  ON public.service_slug_aliases (lower(legacy_slug));
+ALTER TABLE public.service_slug_aliases ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.service_slug_aliases FROM PUBLIC, anon, authenticated;
 
--- Repair stale internal editorial links to canonical directory paths.
+INSERT INTO public.service_slug_aliases (legacy_slug, service_id)
+SELECT slug, id FROM public.services
+WHERE is_active = true AND deleted_at IS NULL
+  AND slug IS NOT NULL AND btrim(slug) <> '' AND slug !~ '^[a-z0-9-]+$'
+ON CONFLICT (legacy_slug, service_id) DO NOTHING;
+
+-- Backfill safe, collision-resistant slugs. Legacy URLs resolve through the alias table.
+UPDATE public.services
+SET slug = COALESCE(NULLIF(trim(both '-' FROM regexp_replace(lower(coalesce(service_name, 'service')), '[^a-z0-9]+', '-', 'g')), ''), 'service')
+    || '-' || left(replace(id::text, '-', ''), 8),
+    updated_at = now()
+WHERE is_active = true AND deleted_at IS NULL
+  AND (slug IS NULL OR btrim(slug) = ''
+    OR slug ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    OR slug !~ '^[a-z0-9-]+$');
 UPDATE public.blog_posts
 SET content = regexp_replace(
       regexp_replace(
@@ -87,6 +97,7 @@ AS $function$
     AND (
       lower(coalesce(sv.slug, '')) = lower(trim(coalesce(p_identifier, '')))
       OR lower(sv.id::text) = lower(trim(coalesce(p_identifier, '')))
+      OR EXISTS (SELECT 1 FROM public.service_slug_aliases alias WHERE alias.service_id = sv.id AND lower(alias.legacy_slug) = lower(trim(coalesce(p_identifier, ''))))
     )
   ORDER BY (lower(coalesce(sv.slug, '')) = lower(trim(coalesce(p_identifier, '')))) DESC, sv.id
   LIMIT 1;
