@@ -18,10 +18,10 @@ WHERE is_active = true
 UPDATE public.blog_posts
 SET content = regexp_replace(
       regexp_replace(
-        regexp_replace(content, '((https://www\\.twimzi\\.com)?/businesses)/([^a-zA-Z0-9_/-])', '\\1\\3', 'g'),
-        '((https://www\\.twimzi\\.com)?/add-business)/([^a-zA-Z0-9_/-])', '\\1\\3', 'g'
+        regexp_replace(content, '((https://www\.twimzi\.com)?/businesses)/([^a-zA-Z0-9_/-])', '\1\3', 'g'),
+        '((https://www\.twimzi\.com)?/add-business)/([^a-zA-Z0-9_/-])', '\1\3', 'g'
       ),
-      '(/businesses/location/ludhiana-punjab)([^a-zA-Z0-9-]|$)', '\\1-india\\2', 'g'
+      '(/businesses/location/ludhiana-punjab)([^a-zA-Z0-9-]|$)', '\1-india\2', 'g'
     ),
     updated_at = now()
 WHERE status = 'published'
@@ -30,10 +30,10 @@ WHERE status = 'published'
 UPDATE public.business_news
 SET content = regexp_replace(
       regexp_replace(
-        regexp_replace(content, '((https://www\\.twimzi\\.com)?/businesses)/([^a-zA-Z0-9_/-])', '\\1\\3', 'g'),
-        '((https://www\\.twimzi\\.com)?/add-business)/([^a-zA-Z0-9_/-])', '\\1\\3', 'g'
+        regexp_replace(content, '((https://www\.twimzi\.com)?/businesses)/([^a-zA-Z0-9_/-])', '\1\3', 'g'),
+        '((https://www\.twimzi\.com)?/add-business)/([^a-zA-Z0-9_/-])', '\1\3', 'g'
       ),
-      '(/businesses/location/ludhiana-punjab)([^a-zA-Z0-9-]|$)', '\\1-india\\2', 'g'
+      '(/businesses/location/ludhiana-punjab)([^a-zA-Z0-9-]|$)', '\1-india\2', 'g'
     ),
     updated_at = now()
 WHERE status = 'published'
