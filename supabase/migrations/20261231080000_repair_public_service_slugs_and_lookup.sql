@@ -12,8 +12,6 @@ WHERE is_active = true
     slug IS NULL
     OR btrim(slug) = ''
     OR slug ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    OR slug ~ '[[:space:]]'
-    OR slug !~ '^[a-z0-9-]+$'
   );
 
 -- Resolve public service detail by stable slug or legacy UUID. Do not rely on
