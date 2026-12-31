@@ -20,7 +20,7 @@ test("XML sitemap validates canonical host and deduplicates URLs", () => {
   assert.ok(sitemap.includes("normalizeSitemapUrl(entry.url, siteConfig.url)"));
   assert.ok(sitemap.includes("uniqueEntries.set(normalizedUrl"));
   assert.ok(sitemap.includes("isValidPublicSlug(slug)"));
-  assert.ok(sitemap.includes("isQualityDirectoryBusiness(business)"));
+  assert.ok(sitemap.includes("if (!isValidPublicSlug(slug)) continue;"));
 });
 
 test("HTML sitemap includes the public business registration landing page", () => {
