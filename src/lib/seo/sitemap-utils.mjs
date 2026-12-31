@@ -8,7 +8,7 @@ export function isValidPublicSlug(value) {
   const slug = value.trim();
   if (!slug || slug.length > 160 || UUID_PATTERN.test(slug)) return false;
   if (slug.includes("/") || slug.includes("\\") || /[\s?#]/u.test(slug)) return false;
-  return /^[\p{L}\p{N}][\p{L}\p{N}._~-]*$/u.test(slug);
+  return /^[\p{L}\p{N}][\p{L}\p{N}\p{M}._~-]*$/u.test(slug);
 }
 
 export function normalizeSitemapUrl(value, canonicalOrigin) {
