@@ -82,11 +82,6 @@ const nextConfig: NextConfig = {
         destination: "https://www.twimzi.com/:path*",
         permanent: true,
       },
-      {
-        source: "/services/digital-business-profile",
-        destination: "/platform/digital-business-identity",
-        permanent: true,
-      },
       // Legacy WordPress URLs surfaced in backlink reports. Preserve visitors
       // and consolidate any remaining link signals into relevant live pages.
       {
