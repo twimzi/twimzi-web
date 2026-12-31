@@ -245,3 +245,23 @@ test("public service details resolve by exact slug or legacy service id", () => 
   assert.ok(migration.includes("get_public_service_by_identifier"));
   assert.ok(migration.includes("lower(sv.id::text)"));
 });
+
+test("city directory aliases and media fallbacks use safe canonical sources", () => {
+  const city = read("src/app/city/[city]/[category]/page.tsx");
+  const businessProfile = read("src/app/businesses/[slug]/page.tsx");
+  const optimizedImage = read("src/components/media/optimized-image.tsx");
+  const logo = read("src/components/business/business-logo.tsx");
+  const header = read("src/components/layout/header.tsx");
+  const config = read("next.config.ts");
+  const migration = read("supabase/migrations/20261231080000_repair_public_service_slugs_and_lookup.sql");
+  assert.ok(city.includes("canonicalCity(business.city || \"\" )"));
+  assert.ok(city.includes("p_location: null"));
+  assert.ok(businessProfile.includes("segment.includes(\"..\")"));
+  assert.ok(optimizedImage.includes("segment.includes(\"..\")"));
+  assert.ok(!optimizedImage.includes("www.icar.org.in"));
+  assert.ok(logo.includes("segment.includes(\"..\")"));
+  assert.ok(header.includes("/add-business"));
+  assert.ok(!header.includes("/add-business/"));
+  assert.ok(!config.includes("/services/digital-business-profile"));
+  assert.ok(migration.includes("ludhiana-punjab-india"));
+});
