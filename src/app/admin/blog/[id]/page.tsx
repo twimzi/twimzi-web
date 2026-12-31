@@ -26,12 +26,16 @@ async function updateBlogPost(formData: FormData) {
   const metaTitle = String(formData.get("meta_title") ?? "").trim();
   const metaDescription = String(formData.get("meta_description") ?? "").trim();
   const status = String(formData.get("status") ?? "draft");
+  const languageCode = String(formData.get("language_code") ?? "en");
+  const translationGroupId = String(formData.get("translation_group_id") ?? "").trim();
 
   if (!id || title.length < 5 || title.length > 180 || !slug || excerpt.length < 20 || excerpt.length > 500 || content.length < 50) {
     throw new Error("Please complete all required fields with valid lengths.");
   }
   if (image && !(/^https:\/\//i.test(image) || (image.startsWith("/") && !image.startsWith("//")))) throw new Error("Featured image must be an HTTPS URL or a local site path.");
   if (status !== "draft" && status !== "published") throw new Error("Invalid publication status.");
+  if (!/^(en|de-DE|fr-FR|ja-JP|zh-CN|ar|hi|pa)$/.test(languageCode)) throw new Error("Invalid article language.");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(translationGroupId)) throw new Error("Translation group must be a valid UUID.");
 
   const supabase = await requireSuperAdmin();
   const locationFields = await getEditorialLocationFields(supabase, formData);
@@ -58,6 +62,8 @@ async function updateBlogPost(formData: FormData) {
     featured_image_url: image || null,
     meta_title: metaTitle || null,
     meta_description: metaDescription || null,
+    language_code: languageCode,
+    translation_group_id: translationGroupId,
     status,
     published_at: publishedAt,
     ...locationFields,
@@ -99,6 +105,10 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
         <div><label htmlFor="content" className="text-sm font-bold">Article content *</label><textarea id="content" name="content" required minLength={50} rows={16} defaultValue={post.content} className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm leading-6" /><p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">Separate paragraphs with blank lines. Use ## and ### for headings. Add clickable links with [link text](https://example.com), paste a full https:// URL, or use a simple HTML anchor. Unsafe link protocols are disabled.</p></div>
         <div><label className="text-sm font-bold">Cover photo</label><BlogCoverUpload initialValue={post.featured_image_url ?? ""} /></div>
         <div className="grid gap-5 sm:grid-cols-2"><div><label htmlFor="meta_title" className="text-sm font-bold">SEO title</label><input id="meta_title" name="meta_title" maxLength={180} defaultValue={post.meta_title ?? ""} className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm" /></div><div><label htmlFor="meta_description" className="text-sm font-bold">SEO description</label><textarea id="meta_description" name="meta_description" maxLength={320} rows={3} defaultValue={post.meta_description ?? ""} className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm" /></div></div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div><label htmlFor="language_code" className="text-sm font-bold">Article language</label><select id="language_code" name="language_code" defaultValue={post.language_code ?? "en"} className="mt-2 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm"><option value="en">English</option><option value="de-DE">German</option><option value="fr-FR">French</option><option value="ja-JP">Japanese</option><option value="zh-CN">Chinese (Simplified)</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="pa">Punjabi</option></select></div>
+          <div><label htmlFor="translation_group_id" className="text-sm font-bold">Translation group UUID</label><input id="translation_group_id" name="translation_group_id" required defaultValue={post.translation_group_id ?? post.id} className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm" /></div>
+        </div>
         <EditorialLocationFields initialCity={post.location_city} initialState={post.location_state} initialCountry={post.location_country} initialCountryCode={post.location_country_code} initialAdmin1Id={post.location_admin1_id} initialCityGeonameId={post.location_city_geoname_id} />
         <div><label htmlFor="status" className="text-sm font-bold">Status</label><select id="status" name="status" defaultValue={post.status} className="mt-2 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm"><option value="draft">Draft</option><option value="published">Published</option></select></div>
         <div className="flex flex-wrap gap-3"><button type="submit" className="rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white">Save changes</button><Link href="/admin/blog" className="rounded-xl border border-[var(--color-border)] px-5 py-3 text-sm font-bold">Cancel</Link></div>

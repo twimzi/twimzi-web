@@ -187,11 +187,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       newsOffset += contentPageSize;
     }
 
+    const publishedBlogRows: Array<{
+      slug: string;
+      featured_image_url: string | null;
+      updated_at: string | null;
+      published_at: string | null;
+      language_code: string;
+      translation_group_id: string;
+    }> = [];
     let blogOffset = 0;
     while (true) {
       const { data: blogPosts, error: blogError } = await supabase
         .from("blog_posts")
-        .select("slug, featured_image_url, updated_at, published_at")
+        .select("slug, featured_image_url, updated_at, published_at, language_code, translation_group_id")
         .eq("status", "published")
         .lte("published_at", now.toISOString())
         .order("published_at", { ascending: false })
@@ -201,21 +209,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         console.error("Failed to load published blog posts for sitemap:", blogError.message);
         break;
       }
-      for (const post of blogPosts ?? []) {
-        if (!post.slug) continue;
-        const modifiedValue = post.updated_at;
-        const modified = modifiedValue ? new Date(modifiedValue) : now;
-        const imageUrl = getSitemapImageUrl(post.featured_image_url);
-        blogPages.push({
-          url: `${siteConfig.url}/blog/${encodeURIComponent(post.slug)}`,
-          ...(modifiedValue && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
-          changeFrequency: "monthly",
-          priority: 0.65,
-          ...(imageUrl ? { images: [imageUrl] } : {}),
-        });
-      }
+      publishedBlogRows.push(...((blogPosts ?? []) as typeof publishedBlogRows));
       if ((blogPosts ?? []).length < contentPageSize) break;
       blogOffset += contentPageSize;
+    }
+
+    const translationsByGroup = new Map<string, Record<string, string>>();
+    for (const post of publishedBlogRows) {
+      if (!post.slug || !post.translation_group_id || !post.language_code) continue;
+      const group = translationsByGroup.get(post.translation_group_id) ?? {};
+      group[post.language_code] = `${siteConfig.url}/blog/${encodeURIComponent(post.slug)}`;
+      translationsByGroup.set(post.translation_group_id, group);
+    }
+    for (const post of publishedBlogRows) {
+      if (!post.slug) continue;
+      const modifiedValue = post.updated_at;
+      const modified = modifiedValue ? new Date(modifiedValue) : now;
+      const imageUrl = getSitemapImageUrl(post.featured_image_url);
+      const languages = translationsByGroup.get(post.translation_group_id);
+      blogPages.push({
+        url: `${siteConfig.url}/blog/${encodeURIComponent(post.slug)}`,
+        ...(modifiedValue && !Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
+        changeFrequency: "monthly",
+        priority: 0.65,
+        ...(imageUrl ? { images: [imageUrl] } : {}),
+        ...(languages && Object.keys(languages).length > 1
+          ? { alternates: { languages: { ...languages, "x-default": languages.en ?? `${siteConfig.url}/blog/${encodeURIComponent(post.slug)}` } } }
+          : {}),
+      });
     }
 
     // Index only offers that are explicitly public and currently published.

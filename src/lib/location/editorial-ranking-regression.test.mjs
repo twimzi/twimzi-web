@@ -5,11 +5,12 @@ import { readFileSync } from "node:fs";
 const ranking = readFileSync("src/lib/location/editorial-ranking.ts", "utf8");
 const migration = readFileSync("supabase/migrations/20261230100000_classify_editorial_content_countries.sql", "utf8");
 
-test("local editorial feeds include explicit Global content but never unclassified or foreign-country rows", () => {
+test("country relevance changes ordering without hiding international editorial content", () => {
   assert.ok(ranking.includes('=== "global"'));
   assert.ok(ranking.includes("matchesDiscoveryCountry"));
-  assert.ok(ranking.includes("unclassified rows remain excluded"));
-  assert.ok(ranking.includes("const scope = isGlobal ? 1"));
+  assert.ok(ranking.includes("Keep the worldwide journal discoverable"));
+  assert.ok(ranking.includes("const scope = sameCountry ? 0 : isGlobal ? 1 : hasEditorialLocation ? 2 : 3"));
+  assert.ok(!ranking.includes("const countryRows = rows.filter"));
 });
 
 test("editorial classification assigns every news item to India and maps country-specific blog guides", () => {

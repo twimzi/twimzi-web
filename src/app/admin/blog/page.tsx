@@ -38,6 +38,8 @@ async function createBlogPost(formData: FormData) {
   const metaTitle = String(formData.get("meta_title") ?? "").trim();
   const metaDescription = String(formData.get("meta_description") ?? "").trim();
   const status = String(formData.get("status") ?? "draft");
+  const languageCode = String(formData.get("language_code") ?? "en");
+  const translationGroupId = String(formData.get("translation_group_id") ?? "").trim() || crypto.randomUUID();
   const slug = makeSlug(String(formData.get("slug") ?? "").trim() || title);
 
   if (title.length < 5 || title.length > 180) throw new Error("Title must be between 5 and 180 characters.");
@@ -46,6 +48,8 @@ async function createBlogPost(formData: FormData) {
   if (!slug) throw new Error("Please provide a valid title or slug.");
   if (featuredImageUrl && !(/^https:\/\//i.test(featuredImageUrl) || (featuredImageUrl.startsWith("/") && !featuredImageUrl.startsWith("//")))) throw new Error("Featured image must be an HTTPS URL or a local site path.");
   if (status !== "draft" && status !== "published") throw new Error("Invalid publication status.");
+  if (!/^(en|de-DE|fr-FR|ja-JP|zh-CN|ar|hi|pa)$/.test(languageCode)) throw new Error("Invalid article language.");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(translationGroupId)) throw new Error("Translation group must be a valid UUID.");
 
   const { supabase, user } = await requireSuperAdmin();
   const locationFields = await getEditorialLocationFields(supabase, formData);
@@ -54,6 +58,8 @@ async function createBlogPost(formData: FormData) {
     featured_image_url: featuredImageUrl || null,
     meta_title: metaTitle || null,
     meta_description: metaDescription || null,
+    language_code: languageCode,
+    translation_group_id: translationGroupId,
     status,
     author_id: user.id,
     published_at: status === "published" ? new Date().toISOString() : null,
@@ -154,6 +160,19 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Pr
               <div>
                 <label htmlFor="meta_description" className="text-sm font-bold">SEO description (optional)</label>
                 <textarea id="meta_description" name="meta_description" maxLength={320} rows={3} className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm outline-none focus:border-[var(--color-primary)]" placeholder="A clear description for search results." />
+              </div>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="language_code" className="text-sm font-bold">Article language</label>
+                <select id="language_code" name="language_code" defaultValue="en" className="mt-2 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm">
+                  <option value="en">English</option><option value="de-DE">German</option><option value="fr-FR">French</option><option value="ja-JP">Japanese</option><option value="zh-CN">Chinese (Simplified)</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="pa">Punjabi</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="translation_group_id" className="text-sm font-bold">Translation group UUID (optional)</label>
+                <input id="translation_group_id" name="translation_group_id" className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 text-sm" placeholder="Leave blank for a new article group" />
+                <p className="mt-1 text-xs text-[var(--color-text-muted)]">Use the same UUID for translated versions of one article.</p>
               </div>
             </div>
             <EditorialLocationFields />

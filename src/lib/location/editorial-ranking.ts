@@ -38,21 +38,15 @@ function distanceMeters(a: { latitude: number; longitude: number }, b: { latitud
   return 6_371_000 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
 }
 
-/** Country-scoped editorial ranking. Explicitly global guides follow same-country results. */
+/** Keep the worldwide journal discoverable while ranking the visitor's own country first. */
 export async function rankEditorialContent<T extends LocatedEditorial>(
   supabase: SupabaseClient,
   rows: T[],
   visitor: EditorialLocation | null,
 ): Promise<T[]> {
   if (!visitor || visitor.worldwide || (!visitor.country?.trim() && !visitor.countryCode?.trim())) return rows;
-  // A country is a hard feed boundary. Only explicitly tagged Global content may cross it;
-  // unclassified rows remain excluded so another country can never leak into a local feed.
-  const countryRows = rows.filter((row) =>
-    (row.location_country ?? "").trim().toLowerCase() === "global"
-    || matchesDiscoveryCountry({ country: row.location_country, country_code: row.location_country_code }, visitor),
-  );
-  if (countryRows.length < 2) return countryRows;
-  const ids = [...new Set(countryRows.map((row) => row.location_city_geoname_id).filter((id) => id !== null && id !== undefined).map(String))];
+
+  const ids = [...new Set(rows.map((row) => row.location_city_geoname_id).filter((id) => id !== null && id !== undefined).map(String))];
   const cityPoints = new Map<string, { latitude: number; longitude: number }>();
   if (ids.length) {
     const { data, error } = await supabase.from("location_cities").select("geoname_id,latitude,longitude").in("geoname_id", ids);
@@ -63,8 +57,9 @@ export async function rankEditorialContent<T extends LocatedEditorial>(
       }
     }
   }
+
   const visitorPoint = validPoint(visitor.latitude, visitor.longitude);
-  const scored = countryRows.map((row, index) => {
+  const scored = rows.map((row, index) => {
     const hasEditorialLocation = Boolean(row.location_city || row.location_state || row.location_country || row.location_country_code);
     const isGlobal = (row.location_country ?? "").trim().toLowerCase() === "global";
     const sameCountry = !isGlobal && matchesDiscoveryCountry({
@@ -76,10 +71,11 @@ export async function rankEditorialContent<T extends LocatedEditorial>(
     const locality = sameCountry
       ? getDiscoveryLocalityTier(row.location_city, row.location_state, visitor.city, visitor.state)
       : 3;
-    const scope = isGlobal ? 1 : !hasEditorialLocation ? 4 : sameCountry ? 0 : 2;
+    const scope = sameCountry ? 0 : isGlobal ? 1 : hasEditorialLocation ? 2 : 3;
     const date = Date.parse(row.published_at ?? row.created_at ?? "") || 0;
     return { row, index, scope, locality, distance, date };
   });
+
   scored.sort((a, b) => {
     if (a.scope !== b.scope) return a.scope - b.scope;
     if (a.scope === 0 && visitorPoint) {

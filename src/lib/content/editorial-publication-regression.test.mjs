@@ -15,7 +15,7 @@ test("blog archive supports server-side search and preserves query pagination", 
 
 test("public blog article and related queries exclude scheduled future posts", () => {
   const page = read("src/app/blog/[slug]/page.tsx");
-  assert.equal((page.match(/\.lte\("published_at", new Date\(\)\.toISOString\(\)\)/g) ?? []).length, 2);
+  assert.equal((page.match(/\.lte\("published_at", new Date\(\)\.toISOString\(\)\)/g) ?? []).length, 3);
 });
 
 test("news category navigation preserves the active search query", () => {
