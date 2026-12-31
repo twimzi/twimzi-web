@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">us local contractor guide</title>
+  <desc id="desc">Original editorial illustration for a Twimzi small-business guide.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7fcfb"/><stop offset="1" stop-color="#e8f5f2"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#f97316" stop-opacity=".18"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#background)"/>
+  <circle cx="1430" cy="90" r="420" fill="url(#glow)"/>
+  <circle cx="120" cy="810" r="360" fill="#0d9488" opacity=".05"/>
+  <path d="M0 760Q400 680 800 770T1600 750V900H0Z" fill="#d8eee9" opacity=".65"/>
+  
+  <g transform="translate(220 170)">
+    <path d="M0 330 360 40l360 290v330H0Z" fill="#fff" stroke="#0d5b55" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M-30 335 360 0l390 335" fill="none" stroke="#f97316" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="100" y="390" width="180" height="270" fill="#dff3ef"/><rect x="440" y="390" width="180" height="125" fill="#b8e4dc"/>
+    <path d="M100 390h180M440 390h180" stroke="#0d9488" stroke-width="12"/>
+    <path d="M100 520h180M440 455h180" stroke="#fff" stroke-width="12"/>
+  </g>
+  <g transform="translate(1020 230)">
+    <path d="M90 20q125-40 250 0l-30 120q-95 75-190 0Z" fill="#f97316"/>
+    <path d="M90 35q125-40 250 0" fill="none" stroke="#b84a0a" stroke-width="14"/>
+    <rect x="70" y="125" width="290" height="48" rx="20" fill="#183b39"/>
+    <path d="M215 180v160m-80-80h160" stroke="#183b39" stroke-width="24" stroke-linecap="round"/>
+    <rect x="30" y="360" width="370" height="150" rx="28" fill="#fff" stroke="#cbdedb" stroke-width="10"/>
+    <path d="m90 435 55 50 105-110" fill="none" stroke="#0d9488" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <circle cx="1470" cy="790" r="16" fill="#f97316" opacity=".85"/>
+  <circle cx="1400" cy="820" r="8" fill="#0d9488" opacity=".65"/>
+</svg>
