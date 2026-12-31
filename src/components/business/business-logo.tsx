@@ -21,6 +21,9 @@ export default function BusinessLogo({
   const source = typeof src === "string" ? src.trim() : "";
   const imageUrl = (() => {
     if (!source) return "";
+    if (source.startsWith("/") && !source.startsWith("//")) {
+      return source.split("/").some((segment) => segment.includes("..")) ? "" : source;
+    }
     try {
       const url = new URL(source);
       return url.protocol === "https:" && !url.pathname.split("/").some((segment) => segment.includes(".."))
