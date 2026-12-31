@@ -159,8 +159,12 @@ if (!sitemapResponse.ok) {
   await runPool([...images], async url => {
     try {
       const response = await request(url, { redirect: "manual" });
-      if (response.status >= 300 && response.status < 400) report.errors.push({ type: "image_redirect", url, status: response.status });
-      else if (!response.ok) report.errors.push({ type: "broken_image", url, status: response.status });
+      const isExternal = new URL(url).origin !== base.origin;
+      if (response.status >= 300 && response.status < 400) {
+        (isExternal ? report.warnings : report.errors).push({ type: isExternal ? "external_image_redirect" : "image_redirect", url, status: response.status });
+      } else if (!response.ok) {
+        (isExternal ? report.warnings : report.errors).push({ type: isExternal ? "external_image_unavailable" : "broken_image", url, status: response.status });
+      }
       const bytes = Number(response.headers.get("content-length") || 0);
       if (bytes > 500 * 1024) report.warnings.push({ type: "large_image", url, bytes });
       await response.body?.cancel();
