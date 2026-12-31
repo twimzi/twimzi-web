@@ -169,3 +169,28 @@
 2. For each article, record the primary query, supporting queries, search intent, competing pages, content gap, authoritative sources, internal links, CTA, language, and reviewer.
 3. Publish in controlled batches only after the blog archive, article route, language switcher, sitemap, canonicals, and structured data pass production checks.
 4. Do not bulk-publish all 100 merely to fill the blog. Each page must pass originality, source, usefulness, and conversion checks.
+
+
+## Research references used for market framing
+
+These sources establish examples of local discovery and supplier-profile expectations. They are not keyword-volume evidence and do not establish Twimzi search rankings.
+
+- Google Business Profile eligibility and setup: https://support.google.com/business/answer/7039811
+- Google representation guidelines, including accurate business names and service-area rules: https://support.google.com/business/answer/3038177
+- Google overview for service businesses: https://support.google.com/business/answer/10514743
+- US local discovery platforms and directory landscape (secondary compilation; verify individual platform policies): https://www.semrush.com/knowledge-base/en/articles/18180019-what-directories-does-semrush-distribute-citations-to-with-the-listing-management-tool
+- Canada SME digital transformation guidance, Innovation, Science and Economic Development Canada: https://ised-isde.canada.ca/site/innovation-canada/en/first-things-first/digital-transformation
+- Australia Yellow Pages business listing information: https://www.yellow.com.au/product/yellow-online
+- UK Yell free listing and profile features: https://support.yell.com/support/solutions/articles/77000510340
+- Germany Das Örtliche business directory and company profile fields: https://www.dasoertliche.de/firmensuche/
+- Germany B2B supplier marketplace context, wlw: https://www.wlw.de/en
+- France local directory competitor to assess in SERPs: https://www.pagesjaunes.fr/
+- Japan iPROS B2B industrial discovery platform: https://www.ipros.com/en/
+- China supplier profile and supplier verification information, Alibaba: https://suppliers.alibaba.com/
+- China supplier verification process, Global Sources: https://www.globalsources.com/corporate/en/source/
+- UAE local business directory example: https://www.bizlist.ae/
+- UAE/MENA bilingual supplier marketplace example: https://bee2bee.ae/
+- Saudi company discovery platform and commercial registration verification approach: https://www.findinsaudi.com/
+- Saudi Ministry of Commerce commercial registration data query: https://my.gov.sa/en/services/18443
+
+Before publication, editors must reopen each source, confirm it is current, capture the specific claim supported, and add any newer official source relevant to the article.
