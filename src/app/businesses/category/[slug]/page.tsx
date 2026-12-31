@@ -7,7 +7,7 @@ import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 import { isQualityDirectoryBusiness } from "@/lib/seo/programmatic-directory";
-import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
+import { getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 type Category = {
   id: string;
@@ -16,6 +16,7 @@ type Category = {
   description: string | null;
   parent_id: string | null;
   sort_order: number | null;
+  business_type_filter?: string | null;
 };
 
 type Business = {
@@ -31,6 +32,11 @@ type Business = {
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+function getPluralCategorySlug(value: string) {
+  const slug = slugifyCategory(value);
+  return slug.endsWith("s") ? slug : slug + "s";
+}
+
 function normalizeSlug(value: string) {
   return value.trim().toLowerCase();
 }
@@ -45,12 +51,54 @@ async function getCategory(slug: string): Promise<Category | null> {
 
   if (error || !data) return null;
 
-  return (data as Category[]).find((category) => {
-    const categorySlug = normalizeSlug(
-      slugifyCategory(category.slug?.trim() || category.category_name),
-    );
+  const matchedCategory = (data as Category[]).find((category) => {
+    const categorySlug = normalizeSlug(slugifyCategory(category.slug?.trim() || category.category_name));
     return categorySlug === normalizeSlug(slug);
-  }) ?? null;
+  });
+  if (matchedCategory) return matchedCategory;
+
+  // These plural URLs are generated from public business_type values, not only taxonomy categories.
+  const businessTypes = new Set<string>();
+  for (let offset = 0; ; offset += 100) {
+    const { data: batch, error: batchError } = await supabase.rpc("get_public_businesses", { p_search: null, p_limit: 100, p_offset: offset });
+    if (batchError || !Array.isArray(batch)) break;
+    for (const business of batch as Business[]) {
+      const value = business.business_type?.trim();
+      if (value) businessTypes.add(value);
+    }
+    if (batch.length < 100) break;
+  }
+  const businessType = [...businessTypes].find((value) => getPluralCategorySlug(value) === normalizeSlug(slug));
+  if (!businessType) return null;
+  return {
+    id: "business-type:" + businessType,
+    category_name: businessType.toLowerCase().endsWith("s") ? businessType : businessType + "s",
+    slug: normalizeSlug(slug),
+    description: "Discover public " + businessType.toLowerCase() + " business profiles on Twimzi.",
+    parent_id: null,
+    sort_order: null,
+    business_type_filter: businessType,
+  };
+}
+
+async function getCategoryBusinesses(category: Category): Promise<Business[]> {
+  const supabase = await createSupabaseServerClient();
+  const businesses: Business[] = [];
+  for (let offset = 0; ; offset += 100) {
+    const { data, error } = category.business_type_filter
+      ? await supabase.rpc("get_public_businesses", { p_search: null, p_limit: 100, p_offset: offset })
+      : await supabase.rpc("get_public_businesses_by_category", { p_category_id: category.id, p_search: null, p_limit: 100, p_offset: offset });
+    if (error || !Array.isArray(data)) {
+      console.error("Failed to load public category businesses:", error);
+      break;
+    }
+    const batch = data as Business[];
+    businesses.push(...(category.business_type_filter
+      ? batch.filter((business) => normalizeSlug(business.business_type || "") === normalizeSlug(category.business_type_filter || ""))
+      : batch));
+    if (batch.length < 100) break;
+  }
+  return businesses;
 }
 
 function fitMetaTitle(value: string): string {
@@ -80,22 +128,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const categoryCanonicalSlug = slugifyCategory(category.slug?.trim() || category.category_name);
   const canonical = `${siteConfig.url}/businesses/category/${encodeURIComponent(categoryCanonicalSlug)}`;
-  const supabase = await createSupabaseServerClient();
-  const allowedIds = await getServerAllowedBusinessIds(supabase);
-  let qualityCount = 0;
-  for (let offset = 0; ; offset += 100) {
-    const { data, error } = await supabase.rpc("get_public_businesses_by_category", {
-      p_category_id: category.id,
-      p_search: null,
-      p_limit: 100,
-      p_offset: offset,
-    });
-    if (error || !Array.isArray(data)) break;
-    qualityCount += (data as Business[]).filter((business) =>
-      (!allowedIds || allowedIds.has(business.id)) && isQualityDirectoryBusiness(business),
-    ).length;
-    if (data.length < 100) break;
-  }
+  const categoryBusinesses = await getCategoryBusinesses(category);
+  const qualityCount = categoryBusinesses.filter(isQualityDirectoryBusiness).length;
   const canIndex = categoryCanonicalSlug !== "other" && qualityCount >= 5;
   const title = stripMarkdown(fitMetaTitle(`${category.category_name} Businesses | Twimzi`));
   const description = stripMarkdown(fitMetaDescription(
@@ -119,23 +153,8 @@ export default async function BusinessCategoryPage({ params }: PageProps) {
 
   if (!category) notFound();
 
-  const supabase = await createSupabaseServerClient();
-  const allBusinesses: Business[] = [];
-  const pageSize = 100;
-  for (let offset = 0; ; offset += pageSize) {
-    const { data: batch, error: batchError } = await supabase.rpc("get_public_businesses_by_category", {
-      p_category_id: category.id, p_search: null, p_limit: pageSize, p_offset: offset,
-    });
-    if (batchError || !Array.isArray(batch)) break;
-    allBusinesses.push(...(batch as Business[]));
-    if (batch.length < pageSize) break;
-  }
-  const allowedIds = await getServerAllowedBusinessIds(supabase);
-  const priority = await getServerLocationPriority(supabase);
-  const businesses = sortBusinessesByLocation(
-    allowedIds ? allBusinesses.filter((business) => allowedIds.has(business.id)) : allBusinesses,
-    priority,
-  );
+  const priority = await getServerLocationPriority(await createSupabaseServerClient());
+  const businesses = sortBusinessesByLocation(await getCategoryBusinesses(category), priority);
   const error = false;
 
   const canonical = `${siteConfig.url}/businesses/category/${encodeURIComponent(slugifyCategory(category.slug?.trim() || category.category_name))}`;
