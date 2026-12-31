@@ -23,6 +23,13 @@ function internalUrl(value, source = base) {
     return url;
   } catch { return null; }
 }
+function absoluteImageUrl(value, source = base) {
+  if (!value || /^(?:data:|blob:|javascript:)/i.test(value)) return null;
+  try {
+    const url = new URL(decodeXml(value), source);
+    return ["http:", "https:"].includes(url.protocol) ? url : null;
+  } catch { return null; }
+}
 async function request(url, options = {}) {
   return fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs), headers: { "user-agent": "TwimziPublicSEOAudit/1.0", ...(options.headers || {}) } });
 }
@@ -109,8 +116,16 @@ if (!sitemapResponse.ok) {
       if (url && !url.pathname.startsWith("/api/")) internalLinks.add(url.href);
     }
     for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
-      const url = internalUrl(getAttr(match[0], "src"), target);
-      if (url) images.add(url.href);
+      const tag = match[0];
+      const src = absoluteImageUrl(getAttr(tag, "src"), target);
+      if (src) images.add(src.href);
+      const srcset = getAttr(tag, "srcset");
+      if (srcset) {
+        for (const candidate of srcset.split(",")) {
+          const candidateUrl = absoluteImageUrl(candidate.trim().split(/\s+/)[0], target);
+          if (candidateUrl) images.add(candidateUrl.href);
+        }
+      }
     }
     report.pages.push({ url: rawUrl, status: response.status, titleLength: title.length, descriptionLength: description.length, canonical, noindex: /\bnoindex\b/i.test(robots) });
   });
@@ -142,7 +157,7 @@ if (!sitemapResponse.ok) {
 
   report.imagesChecked = images.size;
   await runPool([...images], async url => {
-    const response = await request(url, { headers: { range: "bytes=0-0" }, redirect: "manual" });
+    const response = await request(url, { redirect: "manual" });
     if (response.status >= 300 && response.status < 400) report.errors.push({ type: "image_redirect", url, status: response.status });
     else if (!response.ok) report.errors.push({ type: "broken_image", url, status: response.status });
     const bytes = Number(response.headers.get("content-length") || 0);
