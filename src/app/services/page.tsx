@@ -105,9 +105,7 @@ function ServiceCard({ service }: { service: Service }) {
 
   const duration = formatDuration(service.duration_minutes);
 
-  const serviceHref = service.slug
-    ? `/services/${service.slug}`
-    : null;
+  const serviceHref = `/services/${encodeURIComponent(service.slug?.trim() || service.id)}`;
 
   const businessHref = getBusinessHref(service);
 
