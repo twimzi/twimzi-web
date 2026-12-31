@@ -7,7 +7,7 @@ import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 import { isQualityDirectoryBusiness } from "@/lib/seo/programmatic-directory";
-import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
+import { getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 type Business = {
   id: string;
@@ -61,8 +61,9 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
     if (batch.length < pageSize) break;
     offset += pageSize;
   }
-  const allowedIds = await getServerAllowedBusinessIds(supabase);
   const priority = await getServerLocationPriority(supabase);
+  // Public SEO directory pages must remain global; visitor-IP country filters
+  // must never remove inventory from a city/category URL.
   const cityMatches = all.filter((business) => slugPart(business.city || "") === slugPart(citySlug));
   const countries = new Set(
     cityMatches.map((business) => business.country?.trim().toLowerCase()).filter((country): country is string => Boolean(country)),
@@ -79,8 +80,7 @@ async function getCityCategoryBusinesses(citySlug: string, category: string) {
     cityMatches.filter((business) =>
       business.country?.trim().toLowerCase() === country
       && business.state?.trim().toLowerCase() === [...states][0]
-      && categorySlug(business.business_type || "") === categorySlug(category)
-      && (!allowedIds || allowedIds.has(business.id)),
+      && categorySlug(business.business_type || "") === categorySlug(category),
     ),
     priority,
   );
