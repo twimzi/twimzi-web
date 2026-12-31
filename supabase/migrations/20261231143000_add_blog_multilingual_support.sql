@@ -8,6 +8,15 @@ update public.blog_posts
 set translation_group_id = id
 where translation_group_id is null;
 
+-- Preserve the existing Hindi and Punjabi articles that were previously inferred from their slugs.
+update public.blog_posts
+set language_code = 'hi'
+where slug like 'hi-%';
+
+update public.blog_posts
+set language_code = 'pa'
+where slug like 'pa-%';
+
 alter table public.blog_posts
   alter column translation_group_id set not null;
 
