@@ -246,6 +246,8 @@ test("public service details resolve by exact slug or legacy service id", () => 
   assert.ok(directory.includes("service.slug?.trim() || service.id"));
   assert.ok(migration.includes("get_public_service_by_identifier"));
   assert.ok(migration.includes("lower(sv.id::text)"));
+  assert.ok(migration.includes("service_slug_aliases"));
+  assert.ok(detail.includes("redirect(`/services/${encodeURIComponent(service.slug)}`)"));
 });
 
 test("city directory aliases and media fallbacks use safe canonical sources", () => {
