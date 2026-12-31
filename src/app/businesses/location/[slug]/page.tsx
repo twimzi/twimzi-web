@@ -7,7 +7,7 @@ import { StructuredData } from "@/components/seo/structured-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 import { isQualityDirectoryBusiness } from "@/lib/seo/programmatic-directory";
-import { getServerAllowedBusinessIds, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
+import { getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 
 type Business = {
   id: string;
@@ -65,9 +65,11 @@ async function getLocationBusinesses(slug: string) {
 
   if (locationError) console.error("Failed to load public business locations:", locationError);
 
-  const allowedIds = await getServerAllowedBusinessIds(supabase);
   const priority = await getServerLocationPriority(supabase);
-  const locations = ((locationData ?? []) as BusinessLocation[]).filter((item) => !allowedIds || allowedIds.has(item.business_id));
+  // These are public global location landing pages, not visitor-local search.
+  // Applying IP-country filtering here caused valid pages to 404 for visitors
+  // and crawlers whose detected country differed from the directory location.
+  const locations = (locationData ?? []) as BusinessLocation[];
   const exactMatches = locations.filter((item) => getLocationSlug(item) === normalizedSlug);
   const legacyMatches = locations.filter((item) => `${slugPart(canonicalCity(item.city))}-${slugPart(item.state)}` === normalizedSlug);
   const legacyCountries = new Set(legacyMatches.map((item) => item.country_code || item.country));
