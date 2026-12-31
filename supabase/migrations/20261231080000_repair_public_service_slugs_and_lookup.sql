@@ -54,6 +54,8 @@ RETURNS TABLE(
   description text,
   duration_minutes integer,
   price numeric,
+  pricing_type text,
+  thumbnail_url text,
   booking_required boolean,
   home_service_available boolean,
   service_radius_km numeric,
@@ -71,7 +73,7 @@ AS $function$
   SELECT
     sv.id, sv.business_id, b.business_name::text, b.slug::text,
     sv.service_code, sv.service_name, sv.slug, sv.short_description,
-    sv.description, sv.duration_minutes, sv.price, sv.booking_required,
+    sv.description, sv.duration_minutes, sv.price, sv.pricing_type, sv.thumbnail_url, sv.booking_required,
     sv.home_service_available, sv.service_radius_km, sv.is_featured,
     sv.created_at, sv.updated_at, c.code::text, c.symbol::text
   FROM public.services sv
