@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">us local business photography guide</title>
+  <desc id="desc">Original editorial illustration for a Twimzi small-business guide.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7fcfb"/><stop offset="1" stop-color="#e8f5f2"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#f97316" stop-opacity=".18"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#background)"/>
+  <circle cx="1430" cy="90" r="420" fill="url(#glow)"/>
+  <circle cx="120" cy="810" r="360" fill="#0d9488" opacity=".05"/>
+  <path d="M0 760Q400 680 800 770T1600 750V900H0Z" fill="#d8eee9" opacity=".65"/>
+  
+  <g transform="translate(230 220)">
+    <rect x="0" y="100" width="660" height="390" rx="50" fill="#183b39"/>
+    <rect x="65" y="45" width="200" height="95" rx="24" fill="#0d9488"/>
+    <rect x="320" y="30" width="210" height="100" rx="24" fill="#0d9488"/>
+    <circle cx="330" cy="300" r="170" fill="#e6f4f1" stroke="#f97316" stroke-width="24"/>
+    <circle cx="330" cy="300" r="112" fill="#b7ddd6"/><circle cx="330" cy="300" r="68" fill="#0d9488"/>
+    <circle cx="330" cy="300" r="26" fill="#f97316"/>
+    <path d="M630 130 760 40l100 90-100 90Z" fill="#fff0df" stroke="#f97316" stroke-width="14"/>
+  </g>
+  <g transform="translate(1040 260)">
+    <rect x="0" y="0" width="280" height="360" rx="24" fill="#fff" stroke="#d3e4e1" stroke-width="10"/>
+    <rect x="32" y="35" width="216" height="140" rx="16" fill="#dff3ef"/>
+    <path d="m55 145 55-65 45 48 38-40 45 57" fill="none" stroke="#0d9488" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="32" y="210" width="216" height="16" rx="8" fill="#cbdedb"/><rect x="32" y="250" width="165" height="16" rx="8" fill="#cbdedb"/><rect x="32" y="300" width="95" height="30" rx="12" fill="#f97316"/>
+  </g>
+  <circle cx="1470" cy="790" r="16" fill="#f97316" opacity=".85"/>
+  <circle cx="1400" cy="820" r="8" fill="#0d9488" opacity=".65"/>
+</svg>

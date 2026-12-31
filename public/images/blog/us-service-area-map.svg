@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">us service area map</title>
+  <desc id="desc">Original editorial illustration for a Twimzi small-business guide.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7fcfb"/><stop offset="1" stop-color="#e8f5f2"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#f97316" stop-opacity=".18"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#background)"/>
+  <circle cx="1430" cy="90" r="420" fill="url(#glow)"/>
+  <circle cx="120" cy="810" r="360" fill="#0d9488" opacity=".05"/>
+  <path d="M0 760Q400 680 800 770T1600 750V900H0Z" fill="#d8eee9" opacity=".65"/>
+  
+  <g transform="translate(190 140)">
+    <rect x="0" y="0" width="850" height="610" rx="42" fill="#fff" stroke="#d3e4e1" stroke-width="10"/>
+    <path d="M60 190 270 70l210 100 170-80 145 100M50 430l190-130 200 115 220-140 140 90M340 40l-30 510M650 40l-60 520" fill="none" stroke="#c4ded9" stroke-width="20" stroke-linecap="round"/>
+    <path d="M130 180c130 80 210 50 310 120s170 50 300-10" fill="none" stroke="#0d9488" stroke-width="14" stroke-dasharray="22 20" stroke-linecap="round"/>
+    <g fill="#f97316"><path d="M130 80c-42 0-75 33-75 75 0 55 75 135 75 135s75-80 75-135c0-42-33-75-75-75Z"/><circle cx="130" cy="155" r="24" fill="#fff0df"/><path d="M500 300c-42 0-75 33-75 75 0 55 75 135 75 135s75-80 75-135c0-42-33-75-75-75Z"/><circle cx="500" cy="375" r="24" fill="#fff0df"/><path d="M750 100c-42 0-75 33-75 75 0 55 75 135 75 135s75-80 75-135c0-42-33-75-75-75Z"/><circle cx="750" cy="175" r="24" fill="#fff0df"/></g>
+  </g>
+  <g transform="translate(1080 400)">
+    <rect x="0" y="60" width="300" height="150" rx="35" fill="#0d9488"/><path d="M65 60 112 0h100l50 60" fill="#bfe7df" stroke="#0d5b55" stroke-width="10"/>
+    <rect x="115" y="90" width="95" height="65" rx="8" fill="#fff"/><circle cx="70" cy="215" r="40" fill="#183b39"/><circle cx="240" cy="215" r="40" fill="#183b39"/>
+  </g>
+  <circle cx="1470" cy="790" r="16" fill="#f97316" opacity=".85"/>
+  <circle cx="1400" cy="820" r="8" fill="#0d9488" opacity=".65"/>
+</svg>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">us consultant business profile</title>
+  <desc id="desc">Original editorial illustration for a Twimzi small-business guide.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7fcfb"/><stop offset="1" stop-color="#e8f5f2"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#f97316" stop-opacity=".18"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#background)"/>
+  <circle cx="1430" cy="90" r="420" fill="url(#glow)"/>
+  <circle cx="120" cy="810" r="360" fill="#0d9488" opacity=".05"/>
+  <path d="M0 760Q400 680 800 770T1600 750V900H0Z" fill="#d8eee9" opacity=".65"/>
+  
+  <g transform="translate(210 180)">
+    <rect x="0" y="0" width="900" height="530" rx="34" fill="#fff" stroke="#d2e3df" stroke-width="10"/>
+    <rect x="40" y="40" width="820" height="80" rx="18" fill="#e6f4f1"/>
+    <circle cx="95" cy="80" r="20" fill="#0d9488"/><rect x="145" y="65" width="260" height="28" rx="14" fill="#0f3d3a"/>
+    <rect x="55" y="165" width="320" height="310" rx="22" fill="#fff0df"/>
+    <circle cx="215" cy="270" r="62" fill="#f3c6a5"/><path d="M150 270q65-100 130 0v-35q-65-80-130 0" fill="#183b39"/><path d="M110 450q15-120 105-120t105 120" fill="#0d9488"/>
+    <rect x="430" y="180" width="370" height="20" rx="10" fill="#a9c9c4"/><rect x="430" y="225" width="300" height="20" rx="10" fill="#d2e3df"/>
+    <rect x="430" y="295" width="170" height="150" rx="16" fill="#e5f4f1"/><path d="M465 410v-50l35-25 35 15 35-45" fill="none" stroke="#0d9488" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="630" y="295" width="170" height="150" rx="16" fill="#fff4e8"/><path d="M665 390h100" stroke="#f97316" stroke-width="14" stroke-linecap="round"/><path d="M715 340v100" stroke="#f97316" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <circle cx="1470" cy="790" r="16" fill="#f97316" opacity=".85"/>
+  <circle cx="1400" cy="820" r="8" fill="#0d9488" opacity=".65"/>
+</svg>

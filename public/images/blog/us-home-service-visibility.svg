@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">us home service visibility</title>
+  <desc id="desc">Original editorial illustration for a Twimzi small-business guide.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7fcfb"/><stop offset="1" stop-color="#e8f5f2"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#f97316" stop-opacity=".18"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#background)"/>
+  <circle cx="1430" cy="90" r="420" fill="url(#glow)"/>
+  <circle cx="120" cy="810" r="360" fill="#0d9488" opacity=".05"/>
+  <path d="M0 760Q400 680 800 770T1600 750V900H0Z" fill="#d8eee9" opacity=".65"/>
+  
+  <g transform="translate(220 210)">
+    <path d="M40 280 350 35l310 245v300H40Z" fill="#fff" stroke="#0d5b55" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M0 285 350 0l350 285" fill="none" stroke="#f97316" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="270" y="340" width="160" height="240" rx="16" fill="#dff3ef" stroke="#0d9488" stroke-width="12"/>
+    <rect x="95" y="355" width="115" height="110" rx="10" fill="#b8e4dc"/><rect x="480" y="355" width="115" height="110" rx="10" fill="#b8e4dc"/>
+    <circle cx="350" cy="465" r="12" fill="#f97316"/>
+  </g>
+  <g transform="translate(900 270)">
+    <rect x="0" y="110" width="410" height="220" rx="42" fill="#0d9488"/><path d="M80 110 145 30h150l70 80" fill="#c7e9e3" stroke="#0d5b55" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="160" y="145" width="150" height="90" rx="12" fill="#f6fffd"/><circle cx="95" cy="340" r="55" fill="#183b39"/><circle cx="320" cy="340" r="55" fill="#183b39"/>
+    <path d="M195 185h80m-40-40v80" stroke="#f97316" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(1180 130)"><circle cx="100" cy="100" r="82" fill="#fff0df"/><path d="m60 104 28 28 56-64" fill="none" stroke="#f97316" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <circle cx="1470" cy="790" r="16" fill="#f97316" opacity=".85"/>
+  <circle cx="1400" cy="820" r="8" fill="#0d9488" opacity=".65"/>
+</svg>
