@@ -18,7 +18,19 @@ export default function AdminIntegrationsPage() {
       setStatus(await response.json());
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load status."); }
   }
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/integrations", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Unable to load integration status.");
+        return response.json() as Promise<Status>;
+      })
+      .then((data) => { if (active) setStatus(data); })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? cause.message : "Unable to load status.");
+      });
+    return () => { active = false; };
+  }, []);
   async function action(provider: "ga4" | "gsc" | "bing", actionName = "test", apiKey?: string) {
     setBusy(provider + actionName); setError(""); setResult(null);
     try {
@@ -44,7 +56,7 @@ export default function AdminIntegrationsPage() {
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex items-start justify-between gap-3"><div><h2 className="font-bold text-slate-900">Google Analytics 4 + Search Console</h2><p className="mt-1 text-sm text-slate-600">One secure Google OAuth connection grants read-only access to both services.</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">{status?.google.connected ? "Connected" : "Not connected"}</span></div>
         {status?.google.email && <p className="mt-3 text-sm text-slate-600">Google account: {status.google.email}</p>}
-        <a href="/api/admin/integrations/google/connect" className={`mt-5 inline-flex rounded-xl px-4 py-2.5 text-sm font-semibold text-white ${ready ? "bg-teal-700 hover:bg-teal-800" : "pointer-events-none bg-slate-400"}`}>Connect Google Account</a>
+        <button type="button" onClick={() => window.location.assign("/api/admin/integrations/google/connect")} disabled={!ready} className={`mt-5 inline-flex rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-400 ${ready ? "bg-teal-700 hover:bg-teal-800" : ""}`}>Connect Google Account</button>
         {status?.google.connected && <div className="mt-4 flex flex-wrap gap-2"><button onClick={() => void action("ga4")} disabled={!!busy} className="rounded-lg border px-3 py-2 text-sm">Test GA4</button><button onClick={() => void action("gsc")} disabled={!!busy} className="rounded-lg border px-3 py-2 text-sm">Test Search Console</button><button onClick={() => void action("ga4","disconnect")} disabled={!!busy} className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700">Disconnect Google</button></div>}
       </section>
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
