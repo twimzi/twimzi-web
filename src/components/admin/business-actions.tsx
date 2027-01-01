@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 type Business = {
   id: string;
@@ -28,7 +29,7 @@ type Business = {
 
 type Props = {
   business: Business;
-  onUpdate: (formData: FormData) => Promise<void>;
+  onUpdate: (formData: FormData) => Promise<{ success: true } | { success: false; error: string }>;
   onDelete: (formData: FormData) => Promise<void>;
 };
 
@@ -52,6 +53,7 @@ export function BusinessActions({
   onUpdate,
   onDelete,
 }: Props) {
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
@@ -169,8 +171,13 @@ export function BusinessActions({
 
     startTransition(async () => {
       try {
-        await onUpdate(formData);
+        const result = await onUpdate(formData);
+        if (!result.success) {
+          setError(result.error);
+          return;
+        }
         setEditing(false);
+        router.refresh();
       } catch (err) {
         setError(
           err instanceof Error

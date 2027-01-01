@@ -104,7 +104,11 @@ async function requireSuperAdmin() {
   return supabase;
 }
 
-async function updateBusiness(formData: FormData) {
+type BusinessUpdateResult =
+  | { success: true }
+  | { success: false; error: string };
+
+async function updateBusiness(formData: FormData): Promise<BusinessUpdateResult> {
   "use server";
 
   const businessId = String(formData.get("business_id") ?? "").trim();
@@ -129,77 +133,99 @@ async function updateBusiness(formData: FormData) {
   const featuredUntil = String(formData.get("featured_until") ?? "").trim();
   const priorityScore = String(formData.get("priority_score") ?? "").trim();
 
-  if (!businessId) {
-    throw new Error("Business ID is required.");
-  }
-  if (!businessName) {
-    throw new Error("Business name is required.");
-  }
-  if (!businessCode) {
-    throw new Error("Business code is required.");
-  }
+  if (!businessId) return { success: false, error: "Business ID is required." };
+  if (!businessName) return { success: false, error: "Business name is required." };
+  if (!businessCode) return { success: false, error: "Business code is required." };
 
   const parsedEstablishedYear = establishedYear ? Number(establishedYear) : null;
-  if (parsedEstablishedYear !== null && (!Number.isFinite(parsedEstablishedYear) || parsedEstablishedYear < 1800 || parsedEstablishedYear > new Date().getFullYear() + 1)) {
-    throw new Error("Established year must be a valid year.");
+  if (
+    parsedEstablishedYear !== null &&
+    (!Number.isFinite(parsedEstablishedYear) ||
+      parsedEstablishedYear < 1800 ||
+      parsedEstablishedYear > new Date().getFullYear() + 1)
+  ) {
+    return { success: false, error: "Established year must be a valid year." };
   }
 
   const parsedPriorityScore = Number(priorityScore || "0");
   if (!Number.isFinite(parsedPriorityScore) || parsedPriorityScore < 0) {
-    throw new Error("Priority score must be a valid non-negative number.");
+    return { success: false, error: "Priority score must be a valid non-negative number." };
   }
 
+  // Keep authentication redirects outside the error conversion so Next.js can
+  // handle unauthenticated/non-admin users normally.
   const supabase = await requireSuperAdmin();
-  const { data: primaryBranch, error: branchError } = await supabase
-    .from("business_branches")
-    .select("location_country_code")
-    .eq("business_id", businessId)
-    .eq("is_active", true)
-    .is("deleted_at", null)
-    .order("is_head_office", { ascending: false })
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (branchError) throw new Error("Unable to verify the business country for phone validation.");
-  const phoneCountryCode = String(primaryBranch?.location_country_code ?? "").trim().toUpperCase();
-  const normalizedPhone = phone
-    ? normalizePhoneNumber(phone, phone.startsWith("+") ? undefined : phoneCountryCode)
-    : null;
-  const normalizedWhatsapp = whatsappNumber
-    ? normalizePhoneNumber(whatsappNumber, whatsappNumber.startsWith("+") ? undefined : phoneCountryCode)
-    : null;
-  if (phone && !normalizedPhone) throw new Error("Enter a valid business phone number for the branch country.");
-  if (whatsappNumber && !normalizedWhatsapp) throw new Error("Enter a valid WhatsApp number for the branch country.");
 
-  const { error } = await supabase.rpc("admin_update_business", {
-    p_business_id: businessId,
-    p_business_code: businessCode,
-    p_business_name: businessName,
-    p_legal_name: legalName || null,
-    p_slug: slug || null,
-    p_public_handle: publicHandle || null,
-    p_description: description || null,
-    p_business_type: businessType || null,
-    p_email: email || null,
-    p_phone: normalizedPhone,
-    p_whatsapp_number: normalizedWhatsapp,
-    p_website: website || null,
-    p_established_year: parsedEstablishedYear,
-    p_gst_number: gstNumber || null,
-    p_pan_number: panNumber || null,
-    p_business_status: businessStatus || null,
-    p_verification_status: verificationStatus || null,
-    p_is_active: isActive,
-    p_is_featured: isFeatured,
-    p_featured_until: featuredUntil || null,
-    p_priority_score: parsedPriorityScore,
-  });
+  try {
+    const { data: primaryBranch, error: branchError } = await supabase
+      .from("business_branches")
+      .select("location_country_code")
+      .eq("business_id", businessId)
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .order("is_head_office", { ascending: false })
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
 
-  if (error) {
-    throw new Error(error.message);
+    if (branchError) {
+      return { success: false, error: "Unable to verify the business country for phone validation." };
+    }
+
+    const phoneCountryCode = String(primaryBranch?.location_country_code ?? "").trim().toUpperCase();
+    const normalizedPhone = phone
+      ? normalizePhoneNumber(phone, phone.startsWith("+") ? undefined : phoneCountryCode)
+      : null;
+    const normalizedWhatsapp = whatsappNumber
+      ? normalizePhoneNumber(whatsappNumber, whatsappNumber.startsWith("+") ? undefined : phoneCountryCode)
+      : null;
+
+    if (phone && !normalizedPhone) {
+      return { success: false, error: "Enter a valid business phone number for the branch country." };
+    }
+    if (whatsappNumber && !normalizedWhatsapp) {
+      return { success: false, error: "Enter a valid WhatsApp number for the branch country." };
+    }
+
+    const { error } = await supabase.rpc("admin_update_business", {
+      p_business_id: businessId,
+      p_business_code: businessCode,
+      p_business_name: businessName,
+      p_legal_name: legalName || null,
+      p_slug: slug || null,
+      p_public_handle: publicHandle || null,
+      p_description: description || null,
+      p_business_type: businessType || null,
+      p_email: email || null,
+      p_phone: normalizedPhone,
+      p_whatsapp_number: normalizedWhatsapp,
+      p_website: website || null,
+      p_established_year: parsedEstablishedYear,
+      p_gst_number: gstNumber || null,
+      p_pan_number: panNumber || null,
+      p_business_status: businessStatus || null,
+      p_verification_status: verificationStatus || null,
+      p_is_active: isActive,
+      p_is_featured: isFeatured,
+      p_featured_until: featuredUntil || null,
+      p_priority_score: parsedPriorityScore,
+    });
+
+    if (error) return { success: false, error: error.message };
+
+    revalidatePath("/admin/businesses");
+    revalidatePath("/businesses");
+    revalidatePath("/sitemap.xml");
+    return { success: true };
+  } catch (error) {
+    console.error("[admin/businesses] Business update failed", error);
+    return {
+      success: false,
+      error: error instanceof Error
+        ? error.message
+        : "Unable to update business. Please try again.",
+    };
   }
-
-  revalidatePath("/admin/businesses");
 }
 
 async function updatePrimaryCategory(formData: FormData) {
