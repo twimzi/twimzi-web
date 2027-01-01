@@ -60,3 +60,46 @@ test("global blog and news articles do not route every reader to Ludhiana doorwa
     assert.ok(!source.includes('"/cafes-in-ludhiana"'));
   }
 });
+
+
+test("new free-listing keyword coverage and Punjab manufacturer hubs remain mapped to existing canonical pages", () => {
+  const addBusinessLayout = read("src/app/add-business/layout.tsx");
+  const addBusinessPage = read("src/app/add-business/page.tsx");
+  const indiaListingPage = read("src/app/free-business-listing-india/page.tsx");
+  const directory = read("src/lib/seo/programmatic-directory.ts");
+  for (const keyword of [
+    "list your business online free",
+    "free business listing worldwide",
+    "add your business to a global directory",
+    "free business directory worldwide",
+    "list business online free",
+    "free online business listing",
+    "add business listing free",
+    "business listing sites free",
+    "list your company online free",
+    "free business directory India",
+    "business listing sites India",
+    "list your business free India",
+    "free business listing India",
+  ]) {
+    assert.ok(addBusinessLayout.includes(keyword), "missing registration keyword: " + keyword);
+  }
+  for (const question of [
+    "Where can I list my business for free?",
+    "What is a free business directory worldwide?",
+    "Can manufacturers get a free business listing on Twimzi?",
+    "How can manufacturers get buyers online?",
+    "Is Twimzi an alternative to IndiaMART or Justdial?",
+  ]) {
+    assert.ok(addBusinessPage.includes(question), "missing AEO question: " + question);
+  }
+  for (const slug of [
+    "manufacturers-in-punjab",
+    "textile-manufacturers-in-punjab",
+    "agro-machinery-manufacturers-in-punjab",
+    "auto-parts-manufacturers-in-ludhiana",
+  ]) {
+    assert.ok(directory.includes('slug: "' + slug + '"'), "missing manufacturer directory: " + slug);
+  }
+  assert.ok(indiaListingPage.includes("free business directory India"));
+});
