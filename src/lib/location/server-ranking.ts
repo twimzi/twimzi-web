@@ -78,7 +78,7 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
   }
   const requestHeaders = await headers();
   return await resolveIpDiscoveryLocationWithFallback(requestHeaders, {
-    trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
+    trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS !== "false",
     trustVercel: process.env.VERCEL === "1",
   });
 }
@@ -86,8 +86,9 @@ export async function getServerDiscoveryLocation(): Promise<DiscoveryLocation | 
 /**
  * An explicit worldwide cookie returns null (no country restriction). Otherwise
  * a saved GPS/manual preference or trusted edge-derived IP country is applied.
- * If country resolution is genuinely unavailable, null means an explicit
- * worldwide-safe fallback rather than an empty directory under an unknown code.
+ * If country resolution is genuinely unavailable, null keeps the directory
+ * available; the status endpoint identifies this as unresolved, not as a
+ * detected worldwide preference.
  */
 export async function getServerAllowedBusinessIds(
   supabase: SupabaseServerClient,
