@@ -3,6 +3,7 @@ import { isValidDiscoveryCountryCode } from "./ip-country.mjs";
 import { createHash } from "node:crypto";
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
+const NEGATIVE_CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 500;
 const resultCache = new Map();
 const inFlight = new Map();
@@ -107,10 +108,11 @@ async function lookupIpCountry(ip) {
         ? normalizeProviderResult(data.country_code, data.country_name, data.city, data.region)
         : null,
     );
-    if (second) {
-      if (resultCache.size >= MAX_CACHE_ENTRIES) resultCache.delete(resultCache.keys().next().value);
-      resultCache.set(cacheKey, { value: second, expiresAt: Date.now() + CACHE_TTL_MS });
-    }
+    if (resultCache.size >= MAX_CACHE_ENTRIES) resultCache.delete(resultCache.keys().next().value);
+    resultCache.set(cacheKey, {
+      value: second,
+      expiresAt: Date.now() + (second ? CACHE_TTL_MS : NEGATIVE_CACHE_TTL_MS),
+    });
     return second;
   })().finally(() => inFlight.delete(cacheKey));
   inFlight.set(cacheKey, task);
