@@ -200,7 +200,7 @@ function CountryTicker({ countries }: { countries: PublicCountry[] }) {
           <Link
             key={country.countryCode}
             href={`/businesses/country/${encodeURIComponent(`${slugPart(country.country)}-${country.countryCode.toLowerCase()}`)}`}
-            className="inline-flex min-h-10 items-center rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            className="inline-flex min-h-11 items-center rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
           >
             {country.country} <span className="ml-2 text-xs text-[var(--color-text-muted)]">{country.count}</span>
           </Link>

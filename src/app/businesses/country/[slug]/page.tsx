@@ -246,7 +246,7 @@ export default async function CountryBusinessDirectoryPage({ params }: PageProps
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">City links appear only when at least five quality public profiles are available.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {cityLinks.map((city) => (
-              <Link key={city.href} href={city.href} className="inline-flex min-h-10 items-center rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-medium hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">
+              <Link key={city.href} href={city.href} className="inline-flex min-h-11 items-center rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-medium hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">
                 {city.city}, {city.state} <span className="ml-2 text-xs text-[var(--color-text-muted)]">{city.count}</span>
               </Link>
             ))}
@@ -259,7 +259,7 @@ export default async function CountryBusinessDirectoryPage({ params }: PageProps
           <h2 className="text-xl font-bold text-[var(--color-text)]">Business types with public inventory</h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {typeCounts.map((item) => (
-              <Link key={item.type} href={`/businesses?type=${encodeURIComponent(item.type.toLowerCase())}`} className="inline-flex min-h-10 items-center rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-medium hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">
+              <Link key={item.type} href={`/businesses?type=${encodeURIComponent(item.type.toLowerCase())}`} className="inline-flex min-h-11 items-center rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-medium hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">
                 {item.type} <span className="ml-2 text-xs text-[var(--color-text-muted)]">{item.count}</span>
               </Link>
             ))}
@@ -284,7 +284,7 @@ export default async function CountryBusinessDirectoryPage({ params }: PageProps
               </h3>
               {business.city || business.state ? <p className="mt-1 text-xs text-[var(--color-text-muted)]">{[business.city, business.state, country.name].filter(Boolean).join(", ")}</p> : null}
               <p className="mt-3 line-clamp-3 text-sm leading-6 text-[var(--color-text-muted)]">{business.description}</p>
-              <Link href={getBusinessUrl(business)} className="mt-4 inline-flex min-h-10 items-center text-sm font-semibold text-[var(--color-primary)] hover:underline">View business profile →</Link>
+              <Link href={getBusinessUrl(business)} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-primary)] hover:underline">View business profile →</Link>
             </article>
           ))}
         </div>
