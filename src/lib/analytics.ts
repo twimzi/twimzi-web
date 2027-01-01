@@ -276,8 +276,6 @@ export async function trackAnalyticsEvent(
       // GA4's recommended lead event makes successful submissions measurable as a conversion.
       // Send only non-identifying funnel context; never include form values or contact details.
       gtag?.("event", "generate_lead", {
-        currency: "USD",
-        value: 0,
         source: metadata.last_touch_source ?? metadata.first_touch_source ?? "unknown",
         page_path: metadata.path,
       });
