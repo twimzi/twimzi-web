@@ -109,9 +109,22 @@ Disallow: /register/
 User-agent: ClaudeBot
 Disallow: /
 
-# Training crawlers are blocked; search and retrieval crawlers remain allowed.
+# OpenAI model-training crawler remains blocked.
 User-agent: GPTBot
 Disallow: /
 
+# Google-Extended is allowed to access public pages for eligible Google AI experiences.
+# This does not grant access to authenticated routes or private data.
 User-agent: Google-Extended
-Disallow: /
+Allow: /
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /api
+Disallow: /auth
+Disallow: /businesses/dashboard
+Disallow: /messages
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /register$
+Disallow: /register/
