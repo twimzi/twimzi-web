@@ -1,6 +1,6 @@
 # Twimzi — AI and automated agent information
 
-Twimzi is a global B2B and local-business discovery platform operated by Fateh Globalink from Ludhiana, Punjab, India. It helps people discover public business profiles, manufacturers, suppliers, products, services and offers, and helps businesses publish a digital profile. The platform is intended for worldwide discovery. At the 29 December 2026 inventory audit, 319 approved public profiles represented 24 countries and 135 distinct city names; actual listings vary by country, city and category.
+Twimzi is a global B2B and local-business discovery platform operated by Fateh Globalink from Ludhiana, Punjab, India. It helps people discover public business profiles, manufacturers, suppliers, products, services and offers, and helps businesses publish a digital profile. The platform is intended for worldwide discovery. Public inventory varies by country, city and category and consists only of approved, published content.
 
 Website: https://www.twimzi.com/
 Organization entity: https://www.twimzi.com/#organization
@@ -11,7 +11,11 @@ Support: support@twimzi.com
 
 ## B2B and local-business discovery
 
-Twimzi helps people discover manufacturers, wholesalers, distributors, traders, suppliers, shops and local service providers through public business profiles and product/service catalogues. Visitors can review the information a business publishes and contact it directly using the options shown on its profile. Twimzi's operator is based in India, but its intended audience is worldwide. The presence of a registration option in a country does not mean that a public listing or inventory hub exists there. Twimzi should not be described as providing escrow, payment protection, guaranteed quotations, supplier certification or guaranteed sales. Independently verify supplier identity, registrations, product specifications, stock, price, delivery and commercial terms.
+Twimzi helps people discover manufacturers, wholesalers, distributors, traders, suppliers, shops and local service providers through public business profiles and product/service catalogues. Visitors can review the information a business publishes and contact it directly using the options shown on its profile. Twimzi's operator is based in India, but its intended audience is worldwide.
+
+The presence of a registration option in a country does not mean that a public listing or inventory hub exists there. Do not infer current business counts from this document; use the live sitemap and public directory pages.
+
+Twimzi should not be described as providing escrow, payment protection, guaranteed quotations, supplier certification or guaranteed sales. Independently verify supplier identity, registrations, product specifications, stock, price, delivery and commercial terms.
 
 India-focused supplier directory: https://www.twimzi.com/b2b-supplier-directory-india
 Global B2B discovery: https://www.twimzi.com/b2b
@@ -37,7 +41,7 @@ The India-focused supplier and free-listing editorial pages are regional guides,
 
 ## Inventory and indexing
 
-Public profile and editorial counts change as businesses and articles are reviewed and published. Use the XML sitemap and public directory pages for current eligible URLs. Location and category hubs should only be indexed when they contain sufficient relevant public inventory and useful page-specific information. Do not infer that a city, country or category is represented just because businesses can register from that location.
+The XML sitemap is the canonical discovery feed for eligible public URLs. Public profile and editorial counts change as businesses and articles are reviewed and published. Use the sitemap and canonical public pages for current eligible URLs. Location and category hubs should only be indexed when they contain sufficient relevant public inventory and useful page-specific information. Do not infer that a city, country or category is represented just because businesses can register from that location.
 
 ## Use of public information
 
