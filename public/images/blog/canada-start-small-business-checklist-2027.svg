@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">Start a Small Business in Canada | Twimzi</title><desc id="desc">A practical launch checklist for Canadian small businesses.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ecfeff"/><stop offset="1" stop-color="#f8fafc"/></linearGradient><linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d9488"/><stop offset="1" stop-color="#115e59"/></linearGradient></defs>
+<rect width="1200" height="675" fill="url(#bg)"/><circle cx="1010" cy="110" r="180" fill="#ccfbf1"/><circle cx="1080" cy="575" r="210" fill="#ffedd5"/>
+<rect x="75" y="70" width="1050" height="535" rx="36" fill="#fff" stroke="#dbeafe" stroke-width="3"/>
+<rect x="110" y="110" width="130" height="42" rx="21" fill="#ccfbf1"/><text x="175" y="138" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#0f766e">CANADA</text>
+<text x="110" y="250" font-family="Arial,sans-serif" font-size="54" font-weight="800" fill="#0f172a">Start a Small Business in Canada</text>
+<text x="110" y="315" font-family="Arial,sans-serif" font-size="30" fill="#475569">A practical launch checklist</text>
+<rect x="110" y="390" width="530" height="110" rx="22" fill="#f0fdfa"/><text x="145" y="440" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#0f766e">TWIMZI BUSINESS GUIDE</text><text x="145" y="475" font-family="Arial,sans-serif" font-size="18" fill="#64748b">Practical steps • trusted resources • clear decisions</text>
+<circle cx="890" cy="330" r="135" fill="url(#teal)"/><text x="890" y="355" text-anchor="middle" font-family="Arial,sans-serif" font-size="86" font-weight="800" fill="#fff">01</text>
+<path d="M810 490h160" stroke="#f97316" stroke-width="14" stroke-linecap="round"/><text x="890" y="535" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#0f766e">Launch</text>
+<text x="110" y="565" font-family="Arial,sans-serif" font-size="18" fill="#94a3b8">twimzi.com</text></svg>
