@@ -15,10 +15,14 @@ test("Organization and WebSite entities use canonical global identity and the li
   assert.ok(llms.includes("https://www.twimzi.com/#organization"));
   assert.ok(llms.includes("https://www.twimzi.com/#website"));
   assert.ok(llms.includes("https://www.twimzi.com/explore?q={search_term_string}"));
-  assert.ok(llms.includes("24 countries and 135 distinct city names"));
+  assert.ok(llms.includes("Ludhiana, Punjab, India"));
+  assert.ok(!llms.includes("24 countries and 135 distinct city names"));
+  assert.ok(!llms.includes("319 approved public business profiles"));
   assert.ok(ai.includes("https://www.twimzi.com/#organization"));
   assert.ok(ai.includes("https://www.twimzi.com/explore?q={search_term_string}"));
-  assert.ok(ai.includes("24 countries and 135 distinct city names"));
+  assert.ok(ai.includes("global B2B and local-business discovery platform"));
+  assert.ok(!ai.includes("24 countries and 135 distinct city names"));
+  assert.ok(!ai.includes("319 approved public business profiles"));
   assert.ok(ai.includes("regional guides, not a geographic limit"));
 });
 

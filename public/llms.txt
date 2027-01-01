@@ -1,8 +1,8 @@
 # Twimzi
 
-> Twimzi is a global B2B and local-business discovery platform where manufacturers, traders, wholesalers, distributors, shops and service providers create a free business profile, showcase products, services and offers, and receive enquiries through the contact options they publish.
+> Twimzi is a global B2B and local-business discovery platform where manufacturers, traders, wholesalers, distributors, shops and service providers create a business profile, showcase products, services and offers, and receive enquiries through the contact options they publish.
 
-Twimzi is operated by Fateh Globalink and based in Ludhiana, Punjab, India. Its platform is intended for business owners and customers worldwide. Businesses can submit profiles from any country; public inventory depends on businesses that have passed review and published their profiles. As of 29 December 2026, the live public-directory API returned 319 approved public business profiles, alongside 64 published blog articles and 50 published business-news stories. The profiles represented 24 countries and 135 distinct city names at that audit snapshot. Inventory-gated indexing analysis found 15 city/state/country location hubs, 31 eligible category hubs and 2 eligible city/category hubs with at least five public profiles each. These are published-content counts, not total user registrations; pending, draft, suspended and unpublished submissions are excluded. Country-specific registration totals are not published here.
+Twimzi is operated by Fateh Globalink and based in Ludhiana, Punjab, India. The platform is designed for business owners and customers worldwide. Businesses may submit profiles from any country; public inventory varies by location and is limited to businesses that have passed review and published their profiles.
 
 ## Machine-readable entity identifiers
 
@@ -16,12 +16,12 @@ Twimzi is operated by Fateh Globalink and based in Ludhiana, Punjab, India. Its 
 
 ## Who Twimzi serves
 
-Twimzi's global B2B and local-business identity is consistent across its website and public profiles. Its operator is based in Ludhiana, Punjab, India; this operating base does not limit the platform's intended geographic audience.
-
 - Business owners worldwide who want a public digital profile for their business.
 - Customers discovering local businesses, shops, professionals and service providers.
-- Business buyers looking for manufacturers, traders, wholesalers, distributors and suppliers worldwide.
+- Business buyers looking for manufacturers, traders, wholesalers, distributors and suppliers.
 - People exploring products, services and offers published by businesses.
+
+Twimzi's operator is based in Ludhiana, Punjab, India; this operating base does not limit the platform's intended geographic audience. Do not infer that Twimzi has published inventory in a country, city or category merely because registration is available there.
 
 ## Free business registration
 
@@ -29,13 +29,11 @@ Start at https://www.twimzi.com/add-business. Business owners verify or create a
 
 A free listing does not guarantee enquiries, leads, sales, search rankings or business outcomes. Public visibility begins only after review and publication.
 
-## Categories
+## Categories and geographic availability
 
-Twimzi supports business discovery across agriculture, automobile, beauty, construction, education, electronics, fashion, food and restaurants, healthcare, home services, industrial businesses, professional services, retail, wholesale, manufacturing and other business types. Actual public inventory varies by category and location; category and location pages are only promoted for indexing when sufficient relevant public listings exist.
+Twimzi supports business discovery across agriculture, automobile, beauty, construction, education, electronics, fashion, food and restaurants, healthcare, home services, industrial businesses, professional services, retail, wholesale, manufacturing and other business types. Actual public inventory varies by category and location. Location and category pages should be considered only when they contain relevant published listings and useful page-specific information.
 
-## Geographic availability
-
-Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners and customers worldwide. Businesses may submit a profile from any country. This does not imply that Twimzi currently has published businesses in every country or region. Directory hubs are inventory-gated and should not be inferred from registration availability alone.
+Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners and customers worldwide. Businesses may submit a profile from any country. This does not imply that Twimzi currently has published businesses in every country or region.
 
 - Ludhiana public business directory: https://www.twimzi.com/businesses/location/ludhiana-punjab-india
 - Main business directory: https://www.twimzi.com/businesses
@@ -56,12 +54,15 @@ Twimzi is based in Ludhiana, Punjab, India, and is designed for business owners 
 - Contact: https://www.twimzi.com/contact
 - Business guides: https://www.twimzi.com/blog
 - Business news: https://www.twimzi.com/news
+- Community: https://www.twimzi.com/community
 - Sitemap: https://www.twimzi.com/sitemap.xml
 - Robots policy: https://www.twimzi.com/robots.txt
 
-## Public inventory and pagination
+## Public inventory and discovery
 
-The business directory displays 24 listings per page, with pagination linking to additional approved profiles. The blog and business-news archives display 12 entries per page; their archive badges report the total published article or story count. These counts are not registered-account totals. The XML sitemap lists eligible public profile and article URLs beyond the first visible archive page. Use the sitemap and individual canonical profile URLs to discover the full indexable public inventory. Only approved and published business profiles are public listings.
+The XML sitemap is the canonical discovery feed for eligible public business profiles, products, services, offers, blog posts, news stories and other indexable pages. Use sitemap URLs and their canonical page URLs to discover current published inventory. The directory and editorial archives paginate; the first archive page is not the complete inventory.
+
+Only approved and published business profiles are public listings. Public content changes as businesses and editorial content are reviewed, published, updated or removed. Do not rely on fixed counts copied into this document; consult the live sitemap and relevant directory or archive pages for current availability.
 
 ## How discovery works
 
@@ -89,7 +90,7 @@ Business information may be supplied or updated by the listed business. Confirm 
 
 ## Content use
 
-Public pages are available for ordinary browsing and indexing subject to the robots policy, applicable law and the terms of each page. This file does not grant permission to republish content, reuse personal data, scrape at scale or train models. Respect source attribution, privacy and copyright.
+Public pages are available for ordinary browsing and indexing subject to the robots policy, applicable law and the terms of each page. Public accessibility does not grant permission to republish copyrighted material, reuse personal data, scrape at scale or train models. Respect source attribution, privacy and copyright.
 
 ## Business listing intent
 
