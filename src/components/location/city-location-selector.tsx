@@ -20,6 +20,7 @@ export function CityLocationSelector() {
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
   const [ipCountryName, setIpCountryName] = useState<string>("Checking country…");
+  const [countryError, setCountryError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || query.trim().length < 2) return;
@@ -108,7 +109,7 @@ export function CityLocationSelector() {
       setSelected(null);
       setOpen(false);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Your country could not be selected. Please try again.");
+      setCountryError(cause instanceof Error ? cause.message : "Your country could not be selected. Please try again.");
     } finally {
       setApplying(false);
     }
@@ -177,6 +178,7 @@ export function CityLocationSelector() {
             )) : null}
           </div>
           {gpsFeedback && (status === "denied" || status === "unavailable" || status === "timeout" || status === "error") ? <p role="alert" className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-4 text-amber-900">{gpsFeedback}</p> : null}
+          {countryError ? <p role="alert" className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-4 text-amber-900">{countryError}</p> : null}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button type="button" disabled={applying} onClick={() => void returnToCountryDefault()} className="min-h-10 rounded-xl border border-slate-200 px-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">Use my country</button>
             <button type="button" disabled={applying} onClick={() => void applyWorldwide()} className="min-h-10 rounded-xl border border-teal-200 px-2 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50">Worldwide</button>
