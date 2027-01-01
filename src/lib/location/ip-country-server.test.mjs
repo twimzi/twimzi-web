@@ -97,3 +97,23 @@ test("rejects ZZ from the first IP provider and continues to a valid fallback pr
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("briefly caches failed IP lookups to avoid repeatedly hitting providers", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return new Response("unavailable", { status: 503 });
+  };
+  try {
+    const headers = new Headers({ "x-real-ip": "4.2.2.44" });
+    const first = await resolveIpDiscoveryLocationWithFallback(headers);
+    const second = await resolveIpDiscoveryLocationWithFallback(headers);
+    assert.equal(first, null);
+    assert.equal(second, null);
+    assert.equal(calls, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

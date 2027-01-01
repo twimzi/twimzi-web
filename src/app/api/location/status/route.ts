@@ -15,7 +15,7 @@ export async function GET() {
   }
   const location = await getServerDiscoveryLocation();
   const visitorIp = getVisitorIp(requestHeaders, {
-    trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS === "true",
+    trustCloudflare: process.env.TWIMZI_TRUST_CLOUDFLARE_GEO_HEADERS !== "false",
     trustVercel: process.env.VERCEL === "1",
   });
   const visitorIpAvailable = Boolean(visitorIp);
@@ -23,7 +23,7 @@ export async function GET() {
   const reason = explicitWorldwide ? "explicit_worldwide" : location?.source === "ip" ? "ip_country_resolved" : location ? "saved_location" : visitorIpAvailable ? "ip_lookup_failed" : "location_headers_missing";
   return NextResponse.json({
     ok: true,
-    mode: explicitWorldwide || (!location) ? "worldwide" : "country",
+    mode: explicitWorldwide ? "worldwide" : location ? "country" : "unresolved",
     reason,
     ipAvailable: visitorIpAvailable,
     ipLookup,
