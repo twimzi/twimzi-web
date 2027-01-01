@@ -230,7 +230,7 @@ test("AI discovery files identify Twimzi globally and avoid stale fixed inventor
   for (const source of [llms, ai]) {
     assert.ok(source.includes("global B2B and local-business discovery platform"));
     assert.ok(source.includes("https://www.twimzi.com/sitemap.xml"));
-    assert.ok(source.includes("Public inventory varies"));
+    assert.match(source, /public inventory varies/i);
     assert.ok(!source.includes("319 approved public business profiles"));
     assert.ok(!source.includes("24 countries and 135 distinct city names"));
     assert.ok(!source.includes("As of 29 December 2026"));
