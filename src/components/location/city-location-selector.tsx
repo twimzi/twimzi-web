@@ -80,15 +80,35 @@ export function CityLocationSelector() {
   const returnToCountryDefault = async () => {
     setApplying(true);
     try {
-      if (!(await clearLocation())) return;
+      // Resolve the visitor country first, then persist it as an explicit
+      // country-level preference. Clearing the cookie alone left every request
+      // dependent on a fresh IP lookup and could fall back to mixed inventory.
       const response = await fetch("/api/location/status", { cache: "no-store" });
-      if (response.ok) {
-        const payload = await response.json() as { reason?: string; location?: { country?: string; countryCode?: string } | null };
-        setIpCountryName(getDiscoveryLocationLabel(payload));
+      if (!response.ok) throw new Error("Your country could not be detected. Please try again.");
+      const payload = await response.json() as {
+        reason?: string;
+        location?: { country?: string; countryCode?: string } | null;
+      };
+      const country = payload.location?.country?.trim() ?? "";
+      const countryCode = payload.location?.countryCode?.trim().toUpperCase() ?? "";
+      if (!country || !countryCode) {
+        throw new Error("Your country could not be detected. Search for your country instead.");
       }
+      const displayName = getDiscoveryLocationLabel(payload);
+      await setManualLocation({
+        city: "",
+        state: "",
+        country,
+        countryCode,
+        level: "country",
+        displayName,
+      });
+      setIpCountryName(displayName);
       setQuery("");
       setSelected(null);
       setOpen(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Your country could not be selected. Please try again.");
     } finally {
       setApplying(false);
     }
