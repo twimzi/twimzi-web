@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "https://www.twimzi.com/add-business" },
+  keywords: ["list your business online free", "free business listing", "add business online", "create a business profile", "online business directory", "list a shop online", "global business directory", "B2B supplier listing"],
   openGraph: {
     type: "website",
     siteName: "Twimzi",
