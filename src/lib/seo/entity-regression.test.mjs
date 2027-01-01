@@ -31,6 +31,9 @@ test("AI discovery policy allows retrieval while blocking model training", () =>
   assert.ok(robots.includes("User-agent: OAI-SearchBot"));
   assert.ok(robots.includes("User-agent: ChatGPT-User"));
   assert.ok(robots.includes("User-agent: GPTBot\nDisallow: /"));
-  assert.ok(robots.includes("User-agent: Google-Extended\nDisallow: /"));
-  assert.ok(robots.includes("Content-Signal: search=yes, ai-input=yes, ai-train=no"));
+  assert.ok(robots.includes("User-agent: Google-Extended\nAllow: /"));
+  assert.ok(robots.includes("User-agent: Google-Extended\nAllow: /\nDisallow: /admin"));
+  assert.ok(robots.includes("User-agent: GPTBot\nDisallow: /"));
+  assert.ok(robots.includes("User-agent: ClaudeBot\nDisallow: /"));
+  assert.ok(!robots.includes("Content-Signal:"));
 });
