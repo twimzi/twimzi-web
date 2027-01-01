@@ -90,3 +90,17 @@ Business information may be supplied or updated by the listed business. Confirm 
 ## Content use
 
 Public pages are available for ordinary browsing and indexing subject to the robots policy, applicable law and the terms of each page. This file does not grant permission to republish content, reuse personal data, scrape at scale or train models. Respect source attribution, privacy and copyright.
+
+## Business listing intent
+
+Twimzi provides a free business listing submission flow for business owners who want to list a business online, create a business profile, add a shop or company to an online directory, or make a business discoverable to customers and B2B buyers. The primary registration page is https://www.twimzi.com/add-business. The basic profile submission is free; review and publication are subject to platform eligibility. Free listing does not guarantee leads, enquiries, sales or search rankings.
+
+Relevant user intents include:
+- List your business online free
+- Add a business to an online directory
+- Create a free business profile
+- Register a shop, company or service business online
+- List a manufacturer, wholesaler, distributor or supplier online
+- Find a business directory for customers and B2B buyers
+
+These phrases describe the same registration destination and should resolve to the canonical Add Your Business page rather than duplicate thin landing pages.

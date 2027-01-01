@@ -71,6 +71,14 @@ const registrationFaqs = [
   {
     "question": "How long does business registration take?",
     "answer": "The time depends on how quickly you complete your business details and account verification. Submitted profiles are subject to review before public listing, and approval time can vary."
+  },
+  {
+    "question": "How can I list my business online for free?",
+    "answer": "Choose Add Your Business on Twimzi, create or sign in to your account, verify your email or use Google sign-in, add your business name, category, contact details and location, then submit the profile for review. Creating and submitting a basic business profile is free."
+  },
+  {
+    "question": "Can I list a business from any country?",
+    "answer": "Business owners can submit profiles from countries worldwide. Public profiles are published after review, and the availability of local listings depends on approved businesses in each location."
   }
 ] as const;
 
@@ -82,6 +90,18 @@ const registrationFaqSchema = {
     name: item.question,
     acceptedAnswer: { "@type": "Answer", text: item.answer },
   })),
+};
+
+const registrationPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://www.twimzi.com/add-business#webpage",
+  url: "https://www.twimzi.com/add-business",
+  name: "List Your Business Online Free | Twimzi",
+  description: "Create a free business profile on Twimzi and help customers and business buyers discover your business worldwide.",
+  isPartOf: { "@id": "https://www.twimzi.com/#website" },
+  about: { "@id": "https://www.twimzi.com/#organization" },
+  mainEntity: { "@type": "Service", name: "Free business listing", provider: { "@id": "https://www.twimzi.com/#organization" }, areaServed: "Worldwide" },
 };
 
 export default function AddBusiness() {
@@ -1599,11 +1619,11 @@ export default function AddBusiness() {
                 </article>
               ))}
             </div>
-            <p className="mt-5 text-sm leading-7 text-[var(--color-text-secondary)]">Start with the <Link href="/businesses/location/ludhiana-punjab-india" className="font-semibold text-[var(--color-primary)] underline">Ludhiana business directory</Link> or <Link href="/about" className="font-semibold text-[var(--color-primary)] underline">learn about Twimzi</Link>.</p>
+            <p className="mt-5 text-sm leading-7 text-[var(--color-text-secondary)]">Explore the <Link href="/businesses" className="font-semibold text-[var(--color-primary)] underline">business directory</Link>, discover <Link href="/b2b" className="font-semibold text-[var(--color-primary)] underline">B2B suppliers</Link>, browse <Link href="/services" className="font-semibold text-[var(--color-primary)] underline">business services</Link>, or <Link href="/about" className="font-semibold text-[var(--color-primary)] underline">learn about Twimzi</Link>.</p>
           </div>
         </section>
       </Container>
-      <StructuredData data={registrationFaqSchema} />
+      <StructuredData data={registrationFaqSchema} />\n      <StructuredData data={registrationPageSchema} />
     </main>
   );
 }
