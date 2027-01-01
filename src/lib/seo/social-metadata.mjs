@@ -1,5 +1,5 @@
 export const SITE_URL = "https://www.twimzi.com";
-export const DEFAULT_SOCIAL_IMAGE_URL = "/images/twimzi-og-card-option-2-final-2026-12-28.jpg";
+export const DEFAULT_SOCIAL_IMAGE_URL = "/images/twimzi-og-card-option-2-final-2026-12-28.jpg?v=20270101-blended-logo";
 export const DEFAULT_SOCIAL_IMAGE_ALT = "Twimzi — discover local businesses worldwide";
 
 export function stripMarkdown(value) {
@@ -24,27 +24,18 @@ export function stripMarkdown(value) {
     .trim();
 }
 
-export function getSocialImageUrl(value) {
-  if (typeof value !== "string" || !value.trim()) return DEFAULT_SOCIAL_IMAGE_URL;
-  const candidate = value.trim();
-  if (candidate.startsWith("/") && !candidate.startsWith("//")) return candidate;
-  try {
-    const url = new URL(candidate);
-    return url.protocol === "https:" ? url.toString() : DEFAULT_SOCIAL_IMAGE_URL;
-  } catch {
-    return DEFAULT_SOCIAL_IMAGE_URL;
-  }
+export function getSocialImageUrl(_value) {
+  // Use the approved, versioned blended-logo card consistently for every
+  // public route so social crawlers cannot retain older route-specific cards.
+  return DEFAULT_SOCIAL_IMAGE_URL;
 }
 
 export function getAbsoluteSocialImageUrl(value) {
   return new URL(getSocialImageUrl(value), SITE_URL).toString();
 }
 
-export function getBusinessSocialImageUrl(value) {
-  const image = getSocialImageUrl(value);
-  if (image === DEFAULT_SOCIAL_IMAGE_URL) return getAbsoluteSocialImageUrl(image);
-  const source = new URL(image, SITE_URL).toString();
-  return `${SITE_URL}/api/social-image?src=${encodeURIComponent(source)}`;
+export function getBusinessSocialImageUrl(_value) {
+  return getAbsoluteSocialImageUrl(DEFAULT_SOCIAL_IMAGE_URL);
 }
 
 export function getSocialImageMetadata(value, alt = DEFAULT_SOCIAL_IMAGE_ALT) {
