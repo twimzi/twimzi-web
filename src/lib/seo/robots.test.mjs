@@ -11,7 +11,7 @@ test("robots.txt exposes the canonical XML sitemap and public search access", ()
 });
 
 test("robots.txt allows search and AI retrieval while disallowing model training", () => {
-  assert.match(robots, /Content-Signal: search=yes, ai-input=yes, ai-train=no/);
+  assert.doesNotMatch(robots, /Content-Signal:/);
   assert.match(robots, /User-agent: OAI-SearchBot\s+Allow: \/[\s\S]*?Disallow: \/admin/);
   assert.match(robots, /User-agent: ChatGPT-User\s+Allow: \/[\s\S]*?Disallow: \/admin/);
   assert.match(robots, /User-agent: GPTBot\s+Disallow: \/\s/);
