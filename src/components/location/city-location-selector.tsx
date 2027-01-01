@@ -133,18 +133,18 @@ export function CityLocationSelector() {
         ) : null}
       </div>
       {open ? (
-        <div className="fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+76px)] z-[100] mx-auto w-auto max-w-[420px] max-h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_12px_36px_rgba(15,23,42,0.20)] xl:absolute xl:left-auto xl:right-0 xl:top-[calc(100%+10px)] xl:max-h-[min(72vh,560px)] xl:w-[min(380px,calc(100vw-2rem))]">
+        <div className="fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+76px)] z-[100] mx-auto w-auto max-w-[360px] max-h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_10px_30px_rgba(15,23,42,0.16)] xl:absolute xl:left-auto xl:right-0 xl:top-[calc(100%+8px)] xl:max-h-[min(72vh,480px)] xl:w-[min(340px,calc(100vw-2rem))]">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-bold text-[var(--color-text)]">Set your discovery location</p>
-              <p className="mt-1 text-xs text-[var(--color-text-muted)]">By default, your country is estimated from your network. GPS is optional and is used only when you choose it.</p>
+              <p className="text-sm font-semibold text-[var(--color-text)]">Discovery location</p>
+              <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">Choose an area to explore.</p>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close location selector" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] hover:bg-slate-100"><X className="h-5 w-5" /></button>
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close location selector" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] hover:bg-slate-100"><X className="h-4 w-4" /></button>
           </div>
           <label className="sr-only" htmlFor="twimzi-discovery-location-search">Search city, state or country</label>
-          <div className="relative mt-4">
+          <div className="relative mt-3">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input id="twimzi-discovery-location-search" value={query} onChange={(event) => { setQuery(event.target.value); setSelected(null); }} placeholder="Search city, state or country…" autoComplete="off" className="h-11 w-full rounded-xl border border-[var(--color-border)] bg-white pl-10 pr-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+            <input id="twimzi-discovery-location-search" value={query} onChange={(event) => { setQuery(event.target.value); setSelected(null); }} placeholder="Search city, state or country…" autoComplete="off" className="h-10 w-full rounded-xl border border-[var(--color-border)] bg-white pl-10 pr-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
           </div>
           <div className="mt-2 max-h-64 overflow-y-auto">
             {loading ? <p className="px-3 py-3 text-xs text-slate-500">Searching locations…</p> : null}
@@ -156,16 +156,16 @@ export function CityLocationSelector() {
               </button>
             )) : null}
           </div>
-          {gpsFeedback ? <p role={status === "denied" || status === "unavailable" || status === "timeout" || status === "error" ? "alert" : "status"} className={`mt-3 rounded-xl px-3 py-2 text-xs leading-5 ${status === "granted" ? "bg-emerald-50 text-emerald-800" : status === "denied" || status === "unavailable" || status === "timeout" || status === "error" ? "bg-amber-50 text-amber-900" : "bg-teal-50 text-teal-800"}`}>{gpsFeedback}</p> : null}
+          {gpsFeedback && (status === "denied" || status === "unavailable" || status === "timeout" || status === "error") ? <p role="alert" className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-4 text-amber-900">{gpsFeedback}</p> : null}
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button type="button" disabled={applying} onClick={() => void returnToCountryDefault()} className="min-h-11 rounded-xl border border-slate-200 px-2 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">Use my country</button>
-            <button type="button" disabled={applying} onClick={() => void applyWorldwide()} className="min-h-11 rounded-xl border border-teal-200 px-2 py-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50">Worldwide</button>
+            <button type="button" disabled={applying} onClick={() => void returnToCountryDefault()} className="min-h-10 rounded-xl border border-slate-200 px-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">Use my country</button>
+            <button type="button" disabled={applying} onClick={() => void applyWorldwide()} className="min-h-10 rounded-xl border border-teal-200 px-2 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50">Worldwide</button>
           </div>
-          <div className="mt-3 flex gap-2">
-            <button type="button" disabled={!selected || applying} onClick={() => void apply()} className="min-h-11 flex-1 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white disabled:opacity-50">{applying ? "Applying…" : "Apply location"}</button>
-            <button type="button" onClick={() => { setQuery(""); setSelected(null); void requestLocation(); }} className="min-h-11 rounded-xl border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">Use GPS</button>
+          <div className="mt-2 flex gap-2">
+            <button type="button" disabled={!selected || applying} onClick={() => void apply()} className="min-h-10 flex-1 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white disabled:opacity-50">{applying ? "Applying…" : "Apply location"}</button>
+            <button type="button" onClick={() => { setQuery(""); setSelected(null); void requestLocation(); }} className="min-h-10 rounded-xl border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">Use GPS</button>
           </div>
-          <p className="mt-3 text-[11px] leading-4 text-[var(--color-text-muted)]">Your location preference is saved in this browser until you change it. If you choose GPS, coordinates are sent to geocoding providers to identify your city and region; Twimzi does not store your raw IP for discovery.</p>
+          
           {manualLocation || status === "granted" ? (
             <button type="button" onClick={() => { void clearLocation(); setOpen(false); }} className="mt-2 text-xs font-semibold text-[var(--color-text-secondary)] underline underline-offset-2 hover:text-[var(--color-primary)]">Clear location and return to default discovery</button>
           ) : null}
