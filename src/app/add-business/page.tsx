@@ -81,6 +81,14 @@ const registrationFaqs = [
     "answer": "You can submit a basic business profile through Twimzi's Add Your Business page. Twimzi is a global business discovery directory, and public visibility begins after the submitted profile is reviewed and approved."
   },
   {
+    "question": "How to list my business online free?",
+    "answer": "Open Twimzi's Add Your Business page, enter your business details, sign in or create an account, complete verification and submit the profile for review. The basic business profile submission is free; public publication is subject to review."
+  },
+  {
+    "question": "What is the best free business directory?",
+    "answer": "The right directory depends on your audience, location and business type. Twimzi offers free basic business profile submissions for local businesses and B2B companies worldwide, with public visibility subject to review. Compare directory coverage, profile features, audience and terms before choosing."
+  },
+  {
     "question": "What is a free business directory worldwide?",
     "answer": "A free business directory lets businesses create a public profile without a basic listing fee. Twimzi accepts business profile submissions from locations worldwide; the number of public businesses available in each location depends on approved listings."
   },
