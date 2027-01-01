@@ -189,6 +189,7 @@ export default function BusinessServicesDashboardPage() {
           .eq("owner_profile_id", user.id)
           .eq("is_active", true)
           .is("deleted_at", null)
+          .order("created_at", { ascending: true })
           .limit(1)
           .maybeSingle();
 

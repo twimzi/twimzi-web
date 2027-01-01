@@ -177,8 +177,9 @@ export default function BusinessProductsDashboardPage() {
           .from("businesses")
           .select("id, business_name")
           .eq("owner_profile_id", user.id)
+          .eq("is_active", true)
           .is("deleted_at", null)
-          .order("created_at", { ascending: false })
+          .order("created_at", { ascending: true })
           .limit(1)
           .maybeSingle();
 
