@@ -10,7 +10,7 @@ import CommunityStories, { type CommunityStory } from "@/components/community/co
 import { getServerAllowedBusinessIds, getServerDiscoveryLocation, getServerLocationPriority, sortBusinessesByLocation } from "@/lib/location/server-ranking";
 import { isQualityDirectoryBusiness } from "@/lib/seo/programmatic-directory";
 
-const shareImage = "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg";
+const shareImage = "https://www.twimzi.com/images/twimzi-og-card-option-2-final-2026-12-28.jpg?v=20270101-blended-logo";
 const shareAlt = "Twimzi — Discover local. Grow worldwide. Businesses, products, services and offers.";
 
 export const metadata: Metadata = {
