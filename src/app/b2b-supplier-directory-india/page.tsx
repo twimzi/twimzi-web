@@ -226,6 +226,11 @@ export default function B2BSupplierDirectoryIndiaPage() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/manufacturers-in-india" className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:border-[var(--color-primary)]">Manufacturers in India</Link>
+            <Link href="/manufacturers-in-punjab" className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:border-[var(--color-primary)]">Manufacturers in Punjab</Link>
+            <Link href="/textile-manufacturers-in-punjab" className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:border-[var(--color-primary)]">Textile manufacturers in Punjab</Link>
+            <Link href="/hosiery-manufacturers-in-ludhiana" className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:border-[var(--color-primary)]">Hosiery manufacturers in Ludhiana</Link>
+            <Link href="/agro-machinery-manufacturers-in-punjab" className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:border-[var(--color-primary)]">Agro machinery manufacturers in Punjab</Link>
+            <Link href="/auto-parts-manufacturers-in-ludhiana" className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:border-[var(--color-primary)]">Auto parts manufacturers in Ludhiana</Link>
             <Link href="/wholesale-suppliers-in-india" className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:border-[var(--color-primary)]">Wholesale suppliers</Link>
             <Link href="/distributors-in-india" className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:border-[var(--color-primary)]">Distributors in India</Link>
             <Link href="/traders-in-india" className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:border-[var(--color-primary)]">Traders in India</Link>

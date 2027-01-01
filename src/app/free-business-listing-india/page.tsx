@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   description:
     "Create a free business listing in India on Twimzi. Add your company profile, location, products and services to help customers and business buyers discover you.",
   alternates: { canonical: "https://www.twimzi.com/free-business-listing-india" },
+  keywords: ["free business directory India", "business listing sites India", "list your business free India", "free business listing India", "free online business listing", "add business listing free", "list your company online free", "free listing for manufacturers", "manufacturers directory free listing", "small business listing India"],
   openGraph: {
     type: "website",
     url: "https://www.twimzi.com/free-business-listing-india",

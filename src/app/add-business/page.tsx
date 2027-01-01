@@ -77,6 +77,34 @@ const registrationFaqs = [
     "answer": "Choose Add Your Business on Twimzi, create or sign in to your account, verify your email or use Google sign-in, add your business name, category, contact details and location, then submit the profile for review. Creating and submitting a basic business profile is free."
   },
   {
+    "question": "Where can I list my business for free?",
+    "answer": "You can submit a basic business profile through Twimzi's Add Your Business page. Twimzi is a global business discovery directory, and public visibility begins after the submitted profile is reviewed and approved."
+  },
+  {
+    "question": "How to list my business online free?",
+    "answer": "Open Twimzi's Add Your Business page, enter your business details, sign in or create an account, complete verification and submit the profile for review. The basic business profile submission is free; public publication is subject to review."
+  },
+  {
+    "question": "What is the best free business directory?",
+    "answer": "The right directory depends on your audience, location and business type. Twimzi offers free basic business profile submissions for local businesses and B2B companies worldwide, with public visibility subject to review. Compare directory coverage, profile features, audience and terms before choosing."
+  },
+  {
+    "question": "What is a free business directory worldwide?",
+    "answer": "A free business directory lets businesses create a public profile without a basic listing fee. Twimzi accepts business profile submissions from locations worldwide; the number of public businesses available in each location depends on approved listings."
+  },
+  {
+    "question": "Can manufacturers get a free business listing on Twimzi?",
+    "answer": "Yes. Eligible manufacturers can submit a free business profile and describe the products they make, their operating location and the contact options they publish. Profiles are reviewed before becoming public."
+  },
+  {
+    "question": "How can manufacturers get buyers online?",
+    "answer": "Manufacturers can improve discoverability by publishing accurate company details, specific product descriptions, genuine photographs, location information and working contact details. Twimzi provides a public business discovery profile, but it does not guarantee buyer enquiries, leads or sales."
+  },
+  {
+    "question": "Is Twimzi an alternative to IndiaMART or Justdial?",
+    "answer": "Twimzi is another option for public business profiles, local-business discovery and B2B supplier discovery. It is not identical to IndiaMART or Justdial. Compare the platforms' current audiences, features, coverage and fees before deciding whether to use one or several."
+  },
+  {
     "question": "Can I list a business from any country?",
     "answer": "Business owners can submit profiles from countries worldwide. Public profiles are published after review, and the availability of local listings depends on approved businesses in each location."
   }
