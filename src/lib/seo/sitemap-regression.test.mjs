@@ -224,12 +224,19 @@ test("homepage links to country hubs only from distinct quality business counts"
   assert.ok(categories.includes("/businesses/country/"));
 });
 
-test("AI discovery files identify Twimzi as global and use the current inventory snapshot", () => {
+test("AI discovery files identify Twimzi globally and avoid stale fixed inventory snapshots", () => {
   const llms = read("public/llms.txt");
   const ai = read("public/ai.txt");
-  assert.ok(llms.includes("As of 29 December 2026, the live public-directory API returned 319 approved public business profiles"));
-  assert.ok(llms.includes("64 published blog articles and 50 published business-news stories"));
-  assert.ok(ai.includes("global B2B and local-business discovery platform"));
+  for (const source of [llms, ai]) {
+    assert.ok(source.includes("global B2B and local-business discovery platform"));
+    assert.ok(source.includes("https://www.twimzi.com/sitemap.xml"));
+    assert.ok(source.includes("Public inventory varies"));
+    assert.ok(!source.includes("319 approved public business profiles"));
+    assert.ok(!source.includes("24 countries and 135 distinct city names"));
+    assert.ok(!source.includes("As of 29 December 2026"));
+  }
+  assert.ok(llms.includes("Only approved and published business profiles are public listings"));
+  assert.ok(ai.includes("regional guides, not a geographic limit"));
   assert.ok(!ai.includes("Twimzi is an Indian business discovery and marketplace platform"));
 });
 
