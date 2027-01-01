@@ -32,20 +32,28 @@ async function googleToken() {
   if (!response.ok || !data.access_token) throw new Error("Google authorization expired or was revoked. Reconnect Google.");
   return String(data.access_token);
 }
+function googleApiError(response: Response, data: unknown, fallback: string) {
+  const payload = data && typeof data === "object" ? data as { error?: { message?: unknown; status?: unknown } } : {};
+  const providerError = payload.error;
+  const message = typeof providerError?.message === "string" ? providerError.message.replace(/[\\r\\n\\t]+/g, " ").slice(0, 240) : "";
+  const status = typeof providerError?.status === "string" ? providerError.status : "";
+  const detail = [`HTTP ${response.status}`, status, message].filter(Boolean).join(" — ");
+  return new Error(detail ? `${fallback} Google API response: ${detail}` : `${fallback} Google API returned HTTP ${response.status}.`);
+}
 async function testGoogle(provider: "ga4" | "gsc") {
   const token = await googleToken();
   const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
   if (provider === "ga4") {
     const response = await fetch("https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=100", { headers, cache: "no-store", signal: AbortSignal.timeout(15000) });
     const data = await response.json();
-    if (!response.ok) throw new Error("Could not read Google Analytics properties. Check Analytics Admin API access.");
+    if (!response.ok) throw googleApiError(response, data, "Could not read Google Analytics properties.");
     const properties = (data.accountSummaries || []).flatMap((a: { propertySummaries?: { property?: string; displayName?: string }[]; displayName?: string }) =>
       (a.propertySummaries || []).map((p) => ({ id: String(p.property || "").replace("properties/", ""), name: p.displayName || a.displayName || "GA4 property" })));
     return { ok: true, message: "Google Analytics account access verified.", properties };
   }
   const response = await fetch("https://searchconsole.googleapis.com/webmasters/v3/sites", { headers, cache: "no-store", signal: AbortSignal.timeout(15000) });
   const data = await response.json();
-  if (!response.ok) throw new Error("Could not read Search Console properties. Check Search Console API access.");
+  if (!response.ok) throw googleApiError(response, data, "Could not read Search Console properties.");
   return { ok: true, message: "Google Search Console account access verified.", sites: (data.siteEntry || []).map((s: { siteUrl: string; permissionLevel?: string }) => ({ url: s.siteUrl, permission: s.permissionLevel || "" })) };
 }
 async function testBing(key: string) {
