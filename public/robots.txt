@@ -1,7 +1,4 @@
-# Content Signals are voluntary crawler preferences; not every bot honors them.
-# Twimzi allows search indexing and query-time AI retrieval, but not AI model training.
 User-agent: *
-Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 
 # Private application and account routes.
