@@ -271,8 +271,18 @@ export async function trackAnalyticsEvent(
       ...(typeof extras.status_code === "number" ? { status_code: extras.status_code } : {}),
     };
     const funnelEvents = ["registration_start", "otp_request", "verification_complete", "business_submitted", "business_created", "whatsapp_click"];
+    const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+    if (eventName === "business_submitted") {
+      // GA4's recommended lead event makes successful submissions measurable as a conversion.
+      // Send only non-identifying funnel context; never include form values or contact details.
+      gtag?.("event", "generate_lead", {
+        currency: "USD",
+        value: 0,
+        source: metadata.last_touch_source ?? metadata.first_touch_source ?? "unknown",
+        page_path: metadata.path,
+      });
+    }
     if (funnelEvents.includes(eventName)) {
-      const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
       gtag?.("event", eventName, {
         source: metadata.last_touch_source ?? metadata.first_touch_source ?? "unknown",
         first_touch_source: metadata.first_touch_source ?? "unknown",
