@@ -72,6 +72,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/businesses/location/bengaluru-karnataka-india",
+        destination: "/businesses/location/bangalore-karnataka-india",
+        permanent: true,
+      },
+      {
         source: "/:path*",
         has: [
           {

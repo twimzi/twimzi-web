@@ -124,7 +124,7 @@ export async function generateMetadata({
   const canonicalUrl = new URL(`/services/${encodeURIComponent(canonicalIdentifier)}`, siteConfig.url).toString();
 
   return {
-    title: fitSeoTitle(`${name} | Twimzi`),
+    title: fitSeoTitle(`${name} | Services on Twimzi`),
     description,
     alternates: { canonical: canonicalUrl },
     openGraph: {

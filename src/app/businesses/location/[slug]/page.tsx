@@ -71,7 +71,12 @@ async function getLocationBusinesses(slug: string) {
   // and crawlers whose detected country differed from the directory location.
   const locations = (locationData ?? []) as BusinessLocation[];
   const exactMatches = locations.filter((item) => getLocationSlug(item) === normalizedSlug);
-  const legacyMatches = locations.filter((item) => `${slugPart(canonicalCity(item.city))}-${slugPart(item.state)}` === normalizedSlug);
+  const legacyMatches = locations.filter((item) => {
+    const originalCitySlug = slugPart(item.city);
+    const canonicalCitySlug = slugPart(canonicalCity(item.city));
+    const suffix = `-${slugPart(item.state)}`;
+    return normalizedSlug === `${originalCitySlug}${suffix}` || normalizedSlug === `${canonicalCitySlug}${suffix}`;
+  });
   const legacyCountries = new Set(legacyMatches.map((item) => item.country_code || item.country));
   const matchingLocations = exactMatches.length > 0 ? exactMatches : legacyCountries.size === 1 ? legacyMatches : [];
   const matchingIds = new Set(matchingLocations.map((item) => item.business_id));
