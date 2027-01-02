@@ -70,7 +70,8 @@ export function PushNotificationPrompt() {
       return;
     }
 
-    setVisible(true);
+    const timer = window.setTimeout(() => setVisible(true), 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   async function enableNotifications() {
